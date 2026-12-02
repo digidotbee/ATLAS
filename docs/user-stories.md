@@ -2,7 +2,7 @@
 
 **Journey 1 · MVP v1.0 · November 26, 2026**
 
-The 46 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.28, December 1, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 46 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.29, December 2, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
@@ -29,6 +29,7 @@ As a Planner, I want to start with a place or a vibe so I can bring people toget
 
 - The illustrated homepage shows **Good things await.** and “Gather your people. Pick a date. Plan something worth looking forward to together.” Below the hero, I see my Ventures or an empty state.
 - **Start a Venture** opens **Set the Scene**. I can enter a destination, a spot, or a vibe. The Venture title and broader area are optional.
+- Both themes use compact 14px Fraunces 300 Venture card titles. Only the Next Venture receives the static 2px Horizon Edge. Selected scheduling method uses the In planning colors. See [WILDSTROM](design-system.md).
 
 <a id="launch-02"></a>
 

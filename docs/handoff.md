@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 1, 2026, after PRD v0.28 (**Find a table**) and this file's own PR.
+**Last updated:** December 2, 2026, WILDSTROM visual release (PRD v0.29).
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -10,7 +10,7 @@ Read these in order before changing anything:
 
 1. [`AGENTS.md`](../AGENTS.md): the repo's rules for agents.
 2. This file: where things stand and what's next.
-3. [`docs/prd.md`](prd.md): the living PRD (v0.28), canonical for product behavior.
+3. [`docs/prd.md`](prd.md): the living PRD (v0.29), canonical for product behavior.
 4. [`docs/user-stories.md`](user-stories.md): acceptance criteria by stable ID (46 MVP stories, plus PAID-01–03 after MVP).
 5. [`docs/implementation-plan.md`](implementation-plan.md): milestones M0–M9, story traceability, decisions D1–D20 with the *Decisions made* log, the Supabase data and access model (section 5), and the definition of done (section 7).
 6. The guides: [`venture-launch.md`](venture-launch.md) (wizard and roles), [`crew-invitations.md`](crew-invitations.md) (invitations, joining, Date Lock-In, data contract), [`design-system.md`](design-system.md) (WILDSTROM).
@@ -29,6 +29,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 - **Live today:** https://digidotbee.github.io/ATLAS/ on GitHub Pages, with hash routes. The app is browser-only.
   - Ventures save to `localStorage` (`atlas:data:v1`), with optional private GitHub Gist sync and a JSON backup.
   - The Supabase schema is in the repo, but no hosted Supabase project exists yet.
+- **WILDSTROM:** #56 introduced theme-responsive landscape geometry. Dot approved Meadow, compact Fraunces 14/300 cards, Horizon Edge in both themes, and amber schedule selection. The visual release uses a screen-only CSS layer; next, verify the integrated application, then consolidate the legacy cascade separately without changing the approved appearance. No behavior changes or dependency additions.
 - **M0, done:** LAUNCH-01 and BUDGET-01.
 - **Built in the browser so far:**
   - the four-step wizard

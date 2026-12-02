@@ -1,6 +1,6 @@
 # ORIVOIR Living PRD
 
-**Version 0.28 · December 1, 2026 · MVP v1.0**
+**Version 0.29 · December 2, 2026 · MVP v1.0**
 
 [User stories and acceptance criteria](user-stories.md)
 
@@ -298,7 +298,7 @@ Launch records the Venture, invitations and queued deliveries atomically. Supaba
 | Rescheduling | Define what happens to invitations and attendance when a locked date changes. |
 | Transit | Specify chained Plane, Car, Ship/Cruise, and Train/Bus legs, including the 90-minute Shared Transfer Window. |
 
-Use ORIVOIR’s WILDSTROM design system throughout: dark navy, layered teal and sage graphics, gold primary actions in the Storm theme, and compact pill controls. Token values for Storm and Daylight are in the [design system](design-system.md). The north star remains **Completed Shared Ventures per Active Household**. The pilot targets at least 55% invitee link voting and 35% organizer repeat use within 45 days.
+Use ORIVOIR’s WILDSTROM design system throughout: dark navy, layered teal and sage graphics, gold primary actions in the Storm theme, and compact pill controls. Daylight uses Meadow: luminous surfaces, clover accent and buttercup primary action. Both themes share compact Venture cards with 14px Fraunces 300 titles and a static 2px Horizon Edge only on the Next Venture. Scheduling method selection uses In planning colors, not confirmation green. Exact tokens and rules are in the [design system](design-system.md). The north star remains **Completed Shared Ventures per Active Household**. The pilot targets at least 55% invitee link voting and 35% organizer repeat use within 45 days.
 
 ## Shared Budget journey
 
@@ -360,3 +360,4 @@ The Planner signed off on this journey on November 18, 2026.
 | 0.26 | November 23, 2026 | Planning-together data rules: drafts stay Planner-only until launch; plans, relative days and plan support; Past Crew consent requires an account; **Don't invite me from this person again** on Past Crew invitations; the inviting Planner never sees Past Crew contact details; leaving the main Crew ends side-plan membership. |
 | 0.27 | November 26, 2026 | Decided how the Crew gives availability (D5): calendars of the Planner's proposed dates, showing only the weeks that hold them, with a red X on days that aren't proposed; tap days, a range, or **Available every day** and then the days they can't make. The length is **One day or evening** or **N nights**, and a stretch can start on any proposed day. Stretch summaries read **4 for all 3 days · 1 for Saturday only**. |
 | 0.28 | December 1, 2026 | Dot decided that ORIVOIR builds a **Find a table** link on **Where to eat** decisions, an OpenTable search with the area and, where supported, the locked date, time window and party size, and that it is monetized: dining joins lodging and activities as a paid-link category, under the existing D17 gate, label, neutrality and privacy rules. Dot also decided to measure the revenue path: options record their origin (`search`, `pasted`, `manual`, `ai`), **Found something? Add it here** marks ideas found through **Find a table**, a **search opened** event joins the BOARD-07 click-out, and D17 reads the funnel from searches opened to **Booked**. |
+| 0.29 | December 2, 2026 | D12 / LAUNCH-01: Dot approved the Meadow visual direction, shared compact Fraunces 14/300 cards, Horizon Edge, and planning amber for scheduling method selection. No behavioral or milestone changes. |
