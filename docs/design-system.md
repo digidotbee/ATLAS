@@ -22,32 +22,32 @@ ORIVOIR is a collaborative planning app for shared Ventures of any scale, from a
 
 ## 2. Themes
 
-WILDSTROM ships two switchable themes that share token names. Storm (dark) is the default. Daylight (light) applies when the person picks it in Settings, or when Settings is on Auto and the device prefers light.
+WILDSTROM ships two switchable themes that share token names. Daylight's creative direction is Meadow: luminous cotton surfaces, spring greens and buttercup sunlight. Storm retains its established navy and gold. Both share compact Venture cards, original SVG geometry and editorial/functional typography. Storm (dark) is the default. Daylight (light) applies when the person picks it in Settings, or when Settings is on Auto and the device prefers light.
 
 | Token            | Storm                     | Daylight                  | Use |
 |------------------|---------------------------|---------------------------|-----|
-| `--surface-100`  | `#1d222f`                 | `#f5f4ec`                 | Page background |
-| `--surface-200`  | `#252c3d`                 | `#e9e8db`                 | Cards and raised surfaces (lighter than the page in Storm) |
-| `--ink`          | `#f7faee`                 | `#262b33`                 | Primary text |
-| `--ink-soft`     | `rgba(247,250,238,.75)`   | `#474d57`                 | Secondary text: card dates, hero subtitle |
-| `--ink-muted`    | `--ink-soft` at 68%       | `--ink-soft` at 80%       | Labels, hints, eyebrows |
-| `--accent`       | `#dfb84b` (gold)          | `#6b6418` (olive)         | Text-safe accent: links, nav, the V in the wordmark |
-| `--accent-vivid` | `#dfb84b`                 | `#bad32f`                 | **Graphic accent only:** borders, fills, checkboxes, indicators |
-| `--sunlit`       | `#dfb84b`                 | inherits Storm            | Highlights, Booked chip |
+| `--surface-100`  | `#1d222f`                 | `#F1F6E9`                 | Page background |
+| `--surface-200`  | `#252c3d`                 | `#FFFFFA`                 | Cards and raised surfaces (lighter than the page in both themes) |
+| `--ink`          | `#f7faee`                 | `#1D222F`                 | Primary text |
+| `--ink-soft`     | `rgba(247,250,238,.75)`   | `#476052`                 | Secondary text: card dates, hero subtitle |
+| `--ink-muted`    | `--ink-soft` at 68%       | `#476052`       | Labels, hints, eyebrows |
+| `--accent`       | `#dfb84b` (gold)          | `#315F45` (clover)         | Text-safe accent: links, nav, the V in the wordmark |
+| `--accent-vivid` | `#dfb84b`                 | `#315F45`                 | **Graphic accent only:** borders, fills, checkboxes, indicators |
+| `--sunlit`       | `#dfb84b`                 | `#F4C449`            | Highlights, Booked chip |
 | `--flare`        | `#f0d882`                 | inherits Storm            | Etched-text highlight |
 | `--thicket`      | `#387476`                 | inherits Storm            | Verified prices in budget bars |
 | `--thistle`      | `#bcb4d1`                 | inherits Storm            | Good-fit tags, cushion in budget bars |
-| `--estimate`     | `#e8b84a`                 | `#8a5f10`                 | Estimated prices |
-| `--danger`       | `#ff6b5e`                 | `#b33a2e`                 | Errors, over budget |
-| `--line`         | `rgba(247,250,238,.1)`    | `#d8d6c7`                 | Borders |
+| `--estimate`     | `#e8b84a`                 | `#805916`                 | Estimated prices |
+| `--danger`       | `#ff6b5e`                 | `#9D382D`                 | Errors, over budget |
+| `--line`         | `rgba(247,250,238,.1)`    | `#D8E5CF`                 | Borders |
 | `--hairline`     | `--ink-soft` at 14%       | same as `--line`          | Dividers |
-| `--focus-ring`   | `#dfb84b`                 | `#bad32f`                 | Focus outline |
-| `--on-accent`    | `#272c35`                 | `#f0f9c6`                 | Text on accent fills |
+| `--focus-ring`   | `#dfb84b`                 | `#315F45`                 | Focus outline |
+| `--on-accent`    | `#272c35`                 | `#FFFFFA`                 | Text on accent fills |
 | `--ink-light`    | `#f7faee`                 | inherits Storm            | Fixed light text over photos and the thicket band |
 
-Button shadow tokens and Daylight's hero oranges (`--hero-sun-orange` `#c97700`, `--hero-button-orange` `#f5a623`, which is also Daylight's button hover color) are defined in `theme.css`.
+`--primary-action` separates primary button fill from the text-safe accent: Storm gold `#DFB84B`, Meadow buttercup `#F4C449`. `--on-primary-action` is dark ink. The existing hero aliases resolve to clover and buttercup in Meadow. The screen-only release layer in `theme.css` preserves the approved preview pending architectural consolidation.
 
-> **`--accent` vs `--accent-vivid`:** In Storm both are gold. In Daylight the vivid lime `#bad32f` is too light for text on cream (1.5:1), so use `--accent` for anything with text and `--accent-vivid` only for graphic elements.
+> **Accent roles:** Storm retains gold. Meadow uses clover for links, selections and focus; buttercup is reserved for primary actions. Use `--on-accent` on accent fills and `--on-primary-action` on primary buttons. Meadow's `--control-border` (`#708775`) distinguishes field boundaries from decorative card borders.
 
 Older `styles.css` names (`--bg`, `--paper`, `--teal`, `--verified`, `--estimated` and others) are mapped onto these tokens near the top of `theme.css`. Don't use them in new code.
 
@@ -78,14 +78,14 @@ Google Fonts import (in `index.html`):
 | Wordmark                | 20 / 20     | 600    | Fraunces | 0.08em tracking, V in `--accent` | `.logo-word`, `.logo-v` |
 | Wordmark subline        | 10 / 10     | 700    | DM Sans  | 0.32em tracking, uppercase | `.logo-sub` |
 | Header nav              | 13 / 24     | 500    | DM Sans  | `--accent` | `.app-nav a` |
-| Hero title              | 40 / 44     | 300    | Fraunces | −0.01em tracking | `.hero-title` |
-| Hero subtitle           | 15 / 24     | 500    | DM Sans  | `--ink-soft` | `.hero-subtitle` |
+| Hero title              | 36 / 42     | 300    | Fraunces | Responsive down to 26px | `.hero-title` |
+| Hero subtitle           | 14 / 22     | 400    | DM Sans  | `--ink-soft` | `.hero-subtitle` |
 | Venture title           | 32 / 38     | 600    | Fraunces |  | `.trip-header h1` |
-| Venture card title      | 26 / 32     | 600    | Fraunces |  | `.trip-row h3` |
+| Venture card title      | 14 / 20     | 300    | Fraunces | Both themes, including Next Venture | `.trip-row h3` |
 | Wizard step title       | 28 / 34     | 700    | DM Sans  |  | `.wizard h1` |
-| H2                      | 20 / 26     | 700    | DM Sans  |  | `h2` |
-| H3                      | 16 / 22     | 700    | DM Sans  |  | `h3` |
-| Body                    | 15 / 24     | 400    | DM Sans  |  | `body` |
+| H2                      | 16 / 24     | 500    | DM Sans  | Functional heading | `h2` |
+| H3                      | 14 / 20     | 500    | DM Sans  | Functional subheading | `h3` |
+| Body                    | 14 / 22     | 400    | DM Sans  | Shared base; component exceptions remain | `body` |
 | Small                   | 13 / 20     | 400    | DM Sans  |  | `.small`, `.field-hint`, `.trip-row-when` |
 | Field label             | 13 / 16     | 700    | DM Sans  | 0.04em tracking | `.field-label` |
 | Eyebrow / section label | 13 / 16     | 700    | DM Sans  | 0.08em tracking, uppercase | `.eyebrow`, `.section-label` |
@@ -93,7 +93,7 @@ Google Fonts import (in `index.html`):
 | Footer line             | 10 / 14     | 400    | DM Sans  |  | `.app-footer p` |
 | Printed sheet title     | 22pt        | —      | —        | print only | `.sheet h1` |
 
-**Rule:** headings default to DM Sans 700. Fraunces is reserved for editorial moments: the wordmark, the hero title, Venture titles and Venture card titles. An early rule in `theme.css` sets `h1`–`h3` to Fraunces 600, but later rules override it. Measure in the browser before changing heading styles.
+**Rule:** functional section headings and subheadings use DM Sans 500; larger page and Venture-detail headings retain existing component rules. Fraunces is reserved for editorial moments: the wordmark, the hero title, Venture titles and Venture card titles. An early rule in `theme.css` sets `h1`–`h3` to Fraunces 600, but later rules override it. Measure in the browser before changing heading styles.
 
 ---
 
@@ -133,11 +133,11 @@ Exact values for both themes are in `theme.css`.
 | `--shadow-etch`           | Etched text shadow | Headings and step titles |
 | `--shadow-glint`          | Fine top and bottom highlight | Links, eyebrows, active nav, ghost buttons, estimate badges |
 | `--shadow-sunlit`         | Raised, lit accent | Primary and Choose buttons, `.btn-sunlit` |
-| `--shadow-prism`          | Multicolor prism glow | Hover state of featured and upcoming Venture cards |
+| `--shadow-prism`          | Storm glow / Meadow natural shadow | Legacy treatment; no longer used by Venture cards |
 | `--button-shadow-raised`  | Soft raised button | Neumorphic controls at rest |
 | `--button-shadow-pressed` | Inset with a 1.5px stroke | Pressed and selected toggles |
 
-`--shadow` is `none` on purpose, because data surfaces stay flat. A Venture card at rest uses `0 2px 10px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.25)`.
+`--shadow` is `none` on purpose, because data surfaces stay flat. Venture cards use restrained `--venture-card-shadow` and a simple border hover in both themes. Meadow disables etched/glint text shadows.
 
 ---
 
@@ -297,7 +297,7 @@ These are summaries. The exact rules live in `theme.css`.
 | `.btn-lg`      | 6px    | 14px 24px          | DM Sans 700, 16px         | Home **Start a Venture** |
 | `.btn-ghost`   | 6px    | 10px 20px          | DM Sans 700, 15px         | Transparent, accent text |
 | `.card`        | 10px   | 24px               | —                         | `--surface-200` |
-| `.trip-row`    | 10px   | 16px 12px 16px 24px| —                         | Venture card (§9 for hover) |
+| `.trip-row`    | 8px    | 10px 12px | Restrained | Compact Venture card |
 | `input`        | 6px    | 10px 14px          | DM Sans 400, 15 / 24      | `.input-lg`: 20px text, 14px 16px padding |
 | `.chip`        | 999px  | 3px 10px           | DM Sans 700, 12px, uppercase | Status and filter chips |
 | `.budget-pill` | 999px  | 4px 12px           | DM Sans 700, 13px         | Budget target under the Venture title (BUDGET-01): `--surface-200` with a `--line` border; hover and active use `--accent`. `.unset` (**+Set budget**) is transparent with a dashed `--accent` border and accent text. Transitions only under `prefers-reduced-motion: no-preference`. |
@@ -469,7 +469,8 @@ Full-width call-to-action button with the ORIVOIR landscape palette gradient —
 
 - **Header:** one 68px row holding the wordmark, the centered nav (Home, Ventures, Planner) and flat utility icons (theme, profile, settings). There's no illustration in the header. On phones a bottom nav carries the same three destinations.
 - **Hero:** the home hero card (`.hero-card`, 10px radius, 48px 40px padding) holds the inline `Landscape` component (`src/ui/Landscape.tsx`, `.hero-landscape`), so its gradient colors inherit WILDSTROM tokens without a separate image request. The original SVG remains an unchanged visual reference. Copy: "Good things **await.**" (with "await." in the accent), a subtitle, and **Start a Venture →**.
-- **Landscape palette:** `--landscape-sun-core-*`, `--landscape-sun-bloom-*` and `--landscape-ridge-{back,top,middle,sage,front}-*` in `theme.css` define the 28 decorative gradient-stop colors. Both themes initially inherit the same original palette. When changing Daylight colors, override the relevant tokens in both the explicit Daylight and Auto light rules. Keep the original path geometry, gradient offsets, masks, glow and responsive placement shared. This artwork is decorative and hidden from assistive technology; do not use its paint tokens for text or status semantics.
+- **Landscape palette:** `--landscape-sun-core-*`, `--landscape-sun-bloom-*` and `--landscape-ridge-{back,top,middle,sage,front}-*` in `theme.css` define the 28 decorative gradient-stop colors. Storm retains the original palette; Meadow overrides all 28 paint tokens in explicit Daylight and Auto light rules. Keep the original path geometry, gradient offsets, masks, glow and responsive placement shared. This artwork is decorative and hidden from assistive technology; do not use its paint tokens for text or status semantics.
+- **Horizon Edge:** only the Next Venture card receives a static 2px top gradient. Storm: gold → thicket → card surface. Meadow: buttercup → spring growth → cotton. All card titles are Fraunces 14/20 weight 300. Compact status pills use sentence case and DM Sans 12/18 weight 500. Schedule method selection uses the same `--status-planning-bg` and `--status-planning-ink` tokens as In planning in both themes. It does not imply a confirmed date. Other controls retain their existing selection behavior. Card metadata uses DM Sans 12/18, menus have 44px targets. Budget meter semantics: verified teal, estimated amber, cushion thistle. Calculations are unchanged.
 - **Save status:** the sync badge sits under the Venture title, not in the header.
 - `public/hero/hero-{wide,tall}.{jpg,webp}` and `scripts/grade-hero.py` belong to the earlier photo hero. The UI doesn't reference them.
 
@@ -485,7 +486,7 @@ Transitions should be functional and minimal. The first four rows are guidance; 
 | Transform    | 200ms    | `cubic-bezier(.2,0,.2,1)` |
 | Fade in/out  | 200ms    | `ease`            |
 | Panel slide  | 280ms    | `cubic-bezier(.2,0,.2,1)` |
-| Venture card hover (border, glow) | 560ms | `ease` — rest and hover shadows have the same layers, so the glow eases in |
+| Venture card hover (border) | 150ms | `ease`, only when reduced motion is not requested |
 
 Do not animate layout (width, height, top, left) in the critical path. Use `transform` and `opacity` for all animated states.
 
@@ -495,9 +496,9 @@ Do not animate layout (width, height, top, left) in the critical path. Use `tran
 
 - **Contrast:** text against its background must be at least 4.5:1 (WCAG AA). Measured values:
   - Storm accent on the page: 8.4:1, on cards: 7.4:1
-  - Daylight accent on the page: 5.5:1, on cards: 4.9:1
-  - `--on-accent` text on accent fills: 7.4:1 in Storm, 5.5:1 in Daylight
-  - Daylight `--accent-vivid` on cream: 1.5:1, so it is never used for text
+  - Meadow clover is a text-safe accent on the page and card surfaces.
+  - Meadow cotton on clover and deep ink on buttercup are text-safe pairings; Storm accent values remain unchanged.
+  - Meadow uses clover focus and a stronger field border. Full-app contrast and keyboard review remain required.
 - **Focus:** buttons and links use `outline: 2px solid var(--focus-ring); outline-offset: 2px` on `:focus-visible`. Menus and wizard answers use an accent tint or border instead.
 - **Icons:** add `aria-hidden="true"` when decorative. Use `aria-label` or an `.sr-only` label when the icon carries meaning.
 - **Form fields:** always associate a `<label>` with its input.
@@ -528,6 +529,7 @@ Icons are sourced from the `lucide-react` npm package. No local SVG files or gen
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-02 | LAUNCH-01 / D12: founder-approved Meadow, shared compact Fraunces 14/300 cards, semantic planning amber, static 2px Horizon Edge and budget paint semantics. Storm gold and shared artwork geometry retained. Architectural consolidation follows separately. |
 | 2026-12-02 | LAUNCH-01 / D12: home landscape moved to a reusable inline SVG with per-instance IDs and theme-inherited gradient colors. Original appearance, geometry and responsive placement retained; no palette redesign. |
 | 2026-11-26 | Docs only: "candidate range" now reads "proposed dates" (D5). The availability calendar's styles arrive with its M2 build. No UI change. |
 | 2026-11-23 | **Time zone** select in Set the Scene's optional details and in Venture settings, using the existing field and `.stack-sm` spacing. No new tokens or CSS. |
