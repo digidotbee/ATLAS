@@ -271,6 +271,7 @@ As a Collaborator, I want to suggest a place by name or with a link I already ha
 
 - The Planner and signed-in Collaborators use one editable **Add Idea** form for manual entry, a provider link, or supported provider JSON. Recognized fields populate the form. An unfamiliar link can still be saved as the source.
 - Only the title is required. An option can carry a note, place, source URL, proposed time, and estimated cost with currency and basis.
+- Each option records its origin without asking anyone: `search` (added through **Found something? Add it here** after an ORIVOIR-built search), `pasted`, `manual` or `ai`. Origin never changes the carousel order, support counts or the locked choice.
 - Each decision has one horizontally scrolling carousel of options. A proposed time and quoted price belong to the option they describe.
 
 <a id="board-03"></a>
@@ -280,7 +281,9 @@ As a Collaborator, I want to suggest a place by name or with a link I already ha
 As a Collaborator looking for dinner, I want to use the date and spending limit already on the decision so I can find places that fit without asking the crew again.
 
 - The decision carries forward applicable dates and limits from Date Lock-In and Budget. A whole-Venture target provides context until a decision-specific spending limit is set.
-- A **Where to eat** decision shows **Find a table** to the Planner and signed-in Collaborators. ORIVOIR builds the link: an OpenTable search for the broad area with, where OpenTable supports them, the locked date, the decision's time window and the planning headcount as party size. Before date lock it searches by area alone. It carries no names, contact details, Venture title, brief or invite links, and manual entry stays available beside it.
+- A **Where to eat** decision shows **Find a table** to the Planner and signed-in Collaborators. ORIVOIR builds the link: an OpenTable search for the broad area with, where OpenTable supports them, the locked date, the decision's time window and the planning headcount as party size. Before date lock it searches by area alone. It carries no names, contact details, Venture title, brief or invite links, and manual entry stays available beside it, never below it.
+- Opening **Find a table** records one D15 **search opened** event with only the decision ID, the decision kind, the provider, my member or account ID and the time.
+- When I return to the board, the dinner card offers **Found something? Add it here** with **Add Idea** open. An idea added there is saved with origin `search`.
 - Dinner starts with provider links such as OpenTable. Where the provider supports date or budget constraints they are passed through. Otherwise, available comparison data can be used to rank or flag results.
 
 <a id="board-04"></a>
@@ -323,6 +326,7 @@ As a Planner, I want to open a locked option’s provider page from the plan so 
 - The locked option’s source link opens the provider’s page.
 - Opening it records one click-out event for pilot measurement (D15) with only the option ID, the decision kind, my member or account ID, and the time. Nothing else changes: RSVP, support and **Booked** stay as they were.
 - Collaborators and Attendees can open it too.
+- The pilot report for D17 reads this click-out with the funnel from BOARD-03: searches opened, ideas with origin `search`, those locked, and those marked **Booked**.
 
 <a id="board-08"></a>
 

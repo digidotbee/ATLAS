@@ -98,7 +98,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | D14 · privacy policy and terms (waits on the registered business) | M3 and the R1 pilot |
 | D15 · pilot measurement | the R1 pilot |
 | D16 · order after R1 | M5 onward |
-| D17–D20 · paid links (dining, lodging and activities; **Find a table** added in PRD v0.28) | after MVP |
+| D17–D20 · paid links (dining, lodging and activities; **Find a table** and the funnel D17 reads added in PRD v0.28) | after MVP |
 
 **Before M2 builds the availability calendar,** show Dot how a tap starts a range instead of picking one day (plan M2).
 
