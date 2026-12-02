@@ -45,6 +45,36 @@
   --hairline: color-mix(in srgb, var(--ink-soft) 14%, transparent);
   --estimate: #e8b84a;
   --danger: #ff6b5e;
+  /* Decorative landscape paint: both themes inherit the original artwork palette.
+     A future Daylight override belongs in both the explicit and Auto light rules. */
+  --landscape-sun-core-1: #FFE05A;
+  --landscape-sun-core-2: #FFBB24;
+  --landscape-sun-core-3: #FF9517;
+  --landscape-sun-core-4: #ED7624;
+  --landscape-sun-bloom-1: #FFC53B;
+  --landscape-sun-bloom-2: #F4B63C;
+  --landscape-sun-bloom-3: #FFB942;
+  --landscape-ridge-back-1: #237B75;
+  --landscape-ridge-back-2: #74B99B;
+  --landscape-ridge-back-3: #A5C889;
+  --landscape-ridge-back-4: #7FAA82;
+  --landscape-ridge-back-5: #477A66;
+  --landscape-ridge-top-1: #4CA18E;
+  --landscape-ridge-top-2: #8BC29A;
+  --landscape-ridge-top-3: #70B09B;
+  --landscape-ridge-top-4: #316E68;
+  --landscape-ridge-middle-1: #076B6B;
+  --landscape-ridge-middle-2: #1D8B80;
+  --landscape-ridge-middle-3: #4F9C8A;
+  --landscape-ridge-middle-4: #164E50;
+  --landscape-ridge-sage-1: #B3CD8F;
+  --landscape-ridge-sage-2: #86B48B;
+  --landscape-ridge-sage-3: #4B806D;
+  --landscape-ridge-front-1: #053E48;
+  --landscape-ridge-front-2: #004C52;
+  --landscape-ridge-front-3: #006168;
+  --landscape-ridge-front-4: #0A4C52;
+  --landscape-ridge-front-5: #07373F;
   color-scheme: dark;
 }
 
