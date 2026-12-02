@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** November 26, 2026, after #53 (`main` at `580bfce`) and this file's own PR.
+**Last updated:** December 1, 2026, after PRD v0.28 (**Find a table**) and this file's own PR.
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -10,7 +10,7 @@ Read these in order before changing anything:
 
 1. [`AGENTS.md`](../AGENTS.md): the repo's rules for agents.
 2. This file: where things stand and what's next.
-3. [`docs/prd.md`](prd.md): the living PRD (v0.27), canonical for product behavior.
+3. [`docs/prd.md`](prd.md): the living PRD (v0.28), canonical for product behavior.
 4. [`docs/user-stories.md`](user-stories.md): acceptance criteria by stable ID (46 MVP stories, plus PAID-01–03 after MVP).
 5. [`docs/implementation-plan.md`](implementation-plan.md): milestones M0–M9, story traceability, decisions D1–D20 with the *Decisions made* log, the Supabase data and access model (section 5), and the definition of done (section 7).
 6. The guides: [`venture-launch.md`](venture-launch.md) (wizard and roles), [`crew-invitations.md`](crew-invitations.md) (invitations, joining, Date Lock-In, data contract), [`design-system.md`](design-system.md) (WILDSTROM).
@@ -98,7 +98,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | D14 · privacy policy and terms (waits on the registered business) | M3 and the R1 pilot |
 | D15 · pilot measurement | the R1 pilot |
 | D16 · order after R1 | M5 onward |
-| D17–D20 · paid links | after MVP |
+| D17–D20 · paid links (dining, lodging and activities; **Find a table** added in PRD v0.28) | after MVP |
 
 **Before M2 builds the availability calendar,** show Dot how a tap starts a range instead of picking one day (plan M2).
 
@@ -178,7 +178,7 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 - **Unbuilt pieces:** `.icon-tile` is specified but not built, and the `Icon` component isn't used yet.
 - **Wording:** "Family profile" and the side panel's "travelers" conflict with the scale-agnostic principle. They go away with Shape it in M5 (D8).
 - **Geoapify:** its formal terms weren't read. Confirm them before M5 builds the geocoding fallback.
-- **Paid links on activities:** these would need an activity decision kind; the data model has only `general` and `stay`.
+- **Decision kinds:** the plan now has `general`, `stay` and `eat` (`eat` shows **Find a table**, PRD v0.28). Paid links on activities would still need an activity kind.
 - **Claude-drafted copy:** the early-lock departure message (**This Venture has departed.**), **Don't invite me from this person again**, and the D5 stretch summaries (**4 for all 3 days · 1 for Saturday only**, **N for part**) are Claude's wording, merged without changes. So is D5's 92-day limit on a proposal. Dot may revise them.
 
 ## Keeping this file current
