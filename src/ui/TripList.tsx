@@ -6,6 +6,7 @@ import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
 import type { Trip } from '../domain/types';
 import { useStore } from '../state/store';
 import { BudgetMeter } from './BudgetPanel';
+import { Landscape } from './Landscape';
 import { formatDate, formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
 import { go, href } from './router';
 
@@ -181,7 +182,7 @@ export function TripList() {
   return (
     <div className="page home">
       <section className="hero-card">
-        <img className="hero-landscape" src={`${import.meta.env.BASE_URL}hero/orivoir-landscape.svg`} alt="" aria-hidden="true" />
+        <Landscape />
         <div className="hero-copy">
           <h1 className="hero-title">
             Good things <span className="accent">await.</span>

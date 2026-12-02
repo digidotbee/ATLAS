@@ -468,7 +468,8 @@ Full-width call-to-action button with the ORIVOIR landscape palette gradient —
 ## 9. Header and Hero Art
 
 - **Header:** one 68px row holding the wordmark, the centered nav (Home, Ventures, Planner) and flat utility icons (theme, profile, settings). There's no illustration in the header. On phones a bottom nav carries the same three destinations.
-- **Hero:** the home hero card (`.hero-card`, 10px radius, 48px 40px padding) holds the atmospheric landscape `public/hero/orivoir-landscape.svg` (`.hero-landscape`). It loads through `import.meta.env.BASE_URL`, so it works under `/ATLAS/`. Copy: "Good things **await.**" (with "await." in the accent), a subtitle, and **Start a Venture →**.
+- **Hero:** the home hero card (`.hero-card`, 10px radius, 48px 40px padding) holds the inline `Landscape` component (`src/ui/Landscape.tsx`, `.hero-landscape`), so its gradient colors inherit WILDSTROM tokens without a separate image request. The original SVG remains an unchanged visual reference. Copy: "Good things **await.**" (with "await." in the accent), a subtitle, and **Start a Venture →**.
+- **Landscape palette:** `--landscape-sun-core-*`, `--landscape-sun-bloom-*` and `--landscape-ridge-{back,top,middle,sage,front}-*` in `theme.css` define the 28 decorative gradient-stop colors. Both themes initially inherit the same original palette. When changing Daylight colors, override the relevant tokens in both the explicit Daylight and Auto light rules. Keep the original path geometry, gradient offsets, masks, glow and responsive placement shared. This artwork is decorative and hidden from assistive technology; do not use its paint tokens for text or status semantics.
 - **Save status:** the sync badge sits under the Venture title, not in the header.
 - `public/hero/hero-{wide,tall}.{jpg,webp}` and `scripts/grade-hero.py` belong to the earlier photo hero. The UI doesn't reference them.
 
@@ -510,10 +511,11 @@ Do not animate layout (width, height, top, left) in the critical path. Use `tran
 src/
   ui/
     Icon.tsx        ← Icon component (wraps lucide-react)
+    Landscape.tsx   ← Shared decorative SVG geometry; inherits theme paint tokens
   theme.css         ← token values and WILDSTROM component rules (exact values)
   styles.css        ← base layout and legacy styles that theme.css re-skins
 public/hero/
-  orivoir-landscape.svg ← home hero landscape
+  orivoir-landscape.svg ← original landscape reference (not loaded by home)
 docs/
   design-system.md  ← THIS FILE (describes the system; update with every UI change)
 ```
@@ -526,6 +528,7 @@ Icons are sourced from the `lucide-react` npm package. No local SVG files or gen
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-02 | LAUNCH-01 / D12: home landscape moved to a reusable inline SVG with per-instance IDs and theme-inherited gradient colors. Original appearance, geometry and responsive placement retained; no palette redesign. |
 | 2026-11-26 | Docs only: "candidate range" now reads "proposed dates" (D5). The availability calendar's styles arrive with its M2 build. No UI change. |
 | 2026-11-23 | **Time zone** select in Set the Scene's optional details and in Venture settings, using the existing field and `.stack-sm` spacing. No new tokens or CSS. |
 | 2026-11-22 | Storm is the first-visit default. Choosing Auto saves the device-following preference. The sync indicator stays steady with reduced motion. |
