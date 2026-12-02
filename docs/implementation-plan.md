@@ -1,6 +1,6 @@
 # ORIVOIR implementation plan · MVP v1.0
 
-**Draft 0.2 · November 26, 2026 · for the [living PRD v0.27](prd.md) and its [46 MVP user stories](user-stories.md)**
+**Draft 0.3 · December 1, 2026 · for the [living PRD v0.28](prd.md) and its [46 MVP user stories](user-stories.md)**
 
 This plan turns the PRD into an ordered build. Every user story is assigned to exactly one milestone, every milestone lists what it depends on, and every decision the PRD leaves open is named with a recommendation and the milestone it blocks.
 
@@ -45,7 +45,7 @@ The size labels are relative (S, M, L, XL) and are not time estimates. Each mile
 | Release | Milestones | What a group can do | Pilot measure |
 | --- | --- | --- | --- |
 | **R1 · Gather and pick a date** | M1–M4 | Invite people by email, text or link; collect availability; lock a date; RSVP | Share of invitees who vote through their link (target 55%) |
-| **R2 · Plan together** | M5–M6 | Suggest and decide where to eat and stay; compare alternative plans; see the shared budget | Planners who start another Venture within 45 days (target 35%). Also reported: how often a locked option’s booking link is opened, read alongside **Booked** marks ([BOARD-07](user-stories.md#board-07); evidence for D17). |
+| **R2 · Plan together** | M5–M6 | Suggest and decide where to eat and stay; compare alternative plans; see the shared budget | Planners who start another Venture within 45 days (target 35%). Also reported, as evidence for D17: the funnel from **Find a table** searches opened to ideas with origin `search`, locked and marked **Booked**, plus how often a locked option’s booking link is opened ([BOARD-03](user-stories.md#board-03), [BOARD-07](user-stories.md#board-07)). |
 | **R3 · MVP v1.0 complete** | M7–M9 | Followers, side plans, invitations from Past Crew, AI dinner ideas | Completed Shared Ventures per Active Household |
 
 ```mermaid
@@ -98,7 +98,7 @@ Every one of the 46 MVP stories appears here exactly once. The three PAID storie
 | [VIEW-03](user-stories.md#view-03) | M7 | **My Ventures → Following**; redacted, read-only plan |
 | [BOARD-01](user-stories.md#board-01) | M5 | Expandable days, decision cards, **Whole Venture**, starters on an empty board, must-dos as decisions |
 | [BOARD-02](user-stories.md#board-02) | M5 | **Add Idea** form: manual entry, link, or provider JSON; carousel |
-| [BOARD-03](user-stories.md#board-03) | M5 | Inherited dates and limits; OpenTable links |
+| [BOARD-03](user-stories.md#board-03) | M5 | Inherited dates and limits; **Find a table** on **Where to eat** decisions (an OpenTable search ORIVOIR builds, unpaid until D17) |
 | [BOARD-04](user-stories.md#board-04) | M5 | 👍 support, including Attendees with no account |
 | [BOARD-05](user-stories.md#board-05) | M5 | **Lock this option**, **Locked in**, itinerary updates instantly |
 | [BOARD-06](user-stories.md#board-06) | M5 | Exact time / window / **Time TBD**, location with **Open in Maps**, map pin on **Show map**, **Drop a pin** before any geocoder, **Booked** with one reminder |
@@ -125,7 +125,7 @@ Every one of the 46 MVP stories appears here exactly once. The three PAID storie
 
 | Story | Milestone | What remains |
 | --- | --- | --- |
-| [PAID-01](user-stories.md#paid-01) | None (D17) | Placement only on lodging and activity booking links; the **Paid link** label on cards and the print one-sheet; click-ID-only tracking; partners named in the privacy policy |
+| [PAID-01](user-stories.md#paid-01) | None (D17) | Placement only on ORIVOIR-built links such as **Find a table**, and on dining, lodging and activity booking links; the **Paid link** label on cards and the print one-sheet; click-ID-only tracking; partners named in the privacy policy |
 | [PAID-02](user-stories.md#paid-02) | None (D17) | Order, support, locked choice, budget, search buttons and Gemini drafts unchanged by commission |
 | [PAID-03](user-stories.md#paid-03) | None (D17, D19) | Pasted links never rewritten; paid links only on links ORIVOIR builds |
 
@@ -174,11 +174,11 @@ These are the decisions only Dot can make, with Claude's recommendation for each
 | D12 | **Visual and stack wording in the PRD** | **Decided November 22, 2026.** The PRD now matches the code: WILDSTROM CSS with no Tailwind, and gold primary actions in the Storm theme (`#dfb84b`, used since Nov 19). Daylight's accent values stay as the [design system](design-system.md) records them. | M2 (new UI) |
 | D13 | **Gemini pilot scope and key storage** | Keep it in MVP v1.0 as the last milestone. Store the Planner's key encrypted server-side (Supabase Vault). Only an Edge Function reads it. | M9 |
 | D14 | **Privacy policy and terms** | Needed before invitations go to people outside the household. SMS registration requires public privacy and opt-in disclosures. Claude can draft them for Dot's review; they are not legal advice. The policy lists Geoapify and the map tile host (D11). Once paid links are on (D17), the policy must name every commission partner (PRD [Paid booking links](prd.md#paid-booking-links), rule 4). | M3, R1 |
-| D15 | **Pilot measurement** | A first-party event table in Supabase, with no third-party analytics. Events carry IDs and timestamps only: no names, contact details or Planner address-book data. The booking click-out event ([BOARD-07](user-stories.md#board-07)) carries only the option ID, decision kind, member or account ID and timestamp. | R1 |
+| D15 | **Pilot measurement** | A first-party event table in Supabase, with no third-party analytics. Events carry IDs and timestamps only: no names, contact details or Planner address-book data. The booking click-out event ([BOARD-07](user-stories.md#board-07)) carries only the option ID, decision kind, member or account ID and timestamp. The **search opened** event ([BOARD-03](user-stories.md#board-03)) carries only the decision ID, decision kind, provider, member or account ID and timestamp. | R1 |
 | D16 | **Order after R1** | M5 → M6 → M7 → M8 → M9, as above. Confirm or reorder. | M5 |
-| D17 | **When to turn on paid links** (PRD [Paid booking links](prd.md#paid-booking-links)) | After the R2 pilot shows people opening booking links from locked options (the [BOARD-07](user-stories.md#board-07) click-out, read alongside **Booked** marks). Dot sets the threshold. Until then paid links stay off, and [PAID-01](user-stories.md#paid-01) to [PAID-03](user-stories.md#paid-03) stay unscheduled. Programs such as Tripadvisor's pay nothing on the account holder's own click-outs, so Dot's own household bookings won't earn. | PAID-01–03 (after MVP v1.0) |
+| D17 | **When to turn on paid links** (PRD [Paid booking links](prd.md#paid-booking-links)) | After the R2 pilot shows the revenue path working: searches opened from ORIVOIR-built links such as **Find a table**, ideas added with origin `search`, and how many of those are locked and marked **Booked** ([BOARD-03](user-stories.md#board-03)), read with the [BOARD-07](user-stories.md#board-07) click-out. Dot sets the threshold at the end of that funnel, for example the share of locked dinners that came from **Find a table** and were marked **Booked**. A pasted link never pays (D19), so the click-out alone can't show revenue. Until then paid links stay off, and [PAID-01](user-stories.md#paid-01) to [PAID-03](user-stories.md#paid-03) stay unscheduled. Programs such as Tripadvisor's pay nothing on the account holder's own click-outs, so Dot's own household bookings won't earn. | PAID-01–03 (after MVP v1.0) |
 | D18 | **Route:** direct programs (Booking.com via CJ, Expedia Group including Vrbo, Viator) or an aggregator such as Stay22 | Start with one aggregator to cut integration and approval work. The trade-off is a smaller share and one more dependency: when Airbnb closed its affiliate program in March 2021, Stay22 lost 80% of its booking inventory. Airbnb has no program today, so Airbnb stays never pay. Commission is paid only after the stay or experience, and some programs exclude multi-room group bookings, so check each program's terms. Current published rates are under *Sources checked*. | After D17 |
-| D19 | **Links people paste** | Never rewrite a link a Planner or Collaborator pasted. Paid links appear only where ORIVOIR builds the link itself, such as a **Find stays** button on a lodging decision ([PAID-03](user-stories.md#paid-03)). | After D17 |
+| D19 | **Links people paste** | Never rewrite a link a Planner or Collaborator pasted. Paid links appear only where ORIVOIR builds the link itself, such as **Find a table** on a **Where to eat** decision or a **Find stays** button on a lodging decision ([PAID-03](user-stories.md#paid-03)). | After D17 |
 | D20 | **Payee** | Programs pay a business. Decide it with D4 (EIN and registered business), and apply to programs in that business's name. | After D17; ties to D4 |
 
 ### Decisions made
@@ -201,6 +201,7 @@ These are the decisions only Dot can make, with Claude's recommendation for each
 | November 23, 2026 | D3 | Dot chose Resend for sign-in codes (SMTP for Supabase Auth) and later invitations. Its free plan allows 100 emails a day and 3,000 a month. Its DNS records go in Cloudflare once `orivoir.com` moves there (D1). |
 | November 26, 2026 | D5 | Dot chose day-level availability on a calendar over pre-cut windows (PRD v0.27). She ruled out tying stretches to weekdays: a stretch can start on any day in the range. She specified tapping single days, a range, or **Available every day** and then the days someone can't make, with the proposed dates shown as calendars and a red X on days that aren't proposed. She then accepted Claude's recommendations: one calendar for every length; showing only the weeks that hold proposed days; the red X reserved for days not proposed; the length as **One day or evening** or **N nights**, with the summary **4 for all 3 days · 1 for Saturday only** (Claude-drafted wording); and the calendar answer moving to M2. The 92-day span limit is Claude's suggestion. |
 | November 23, 2026 | D4, D14 | ORIVOIR will sit under a registered business. Its EIN goes on the toll-free registration (D4), and its legal name goes in the privacy policy and terms (D14). |
+| December 1, 2026 | Revenue path, BOARD-03 | Dot decided that ORIVOIR builds a **Find a table** link on **Where to eat** decisions and that it is monetized, so dining joins lodging and activities as a paid-link category under the same placement, label, neutrality and privacy rules (PRD v0.28). The earlier exclusion of dinner was never a recorded decision: the November 21 research had covered only lodging and activity programs. Decisions gain the `eat` kind so the app knows where to show the button. Paid links stay off until D17. Dot then accepted Claude's fix for the D17 evidence, which measured pasted links that can never pay: options record their `origin`, **Found something? Add it here** marks ideas found through **Find a table**, a **search opened** event joins the click-out, and D17 reads the funnel to **Booked**. Rejected: rewriting pasted links even with consent, asking people where they booked, and placing **Find a table** above manual entry. |
 
 ## 5. Architecture
 
@@ -249,10 +250,10 @@ These responsibilities come from [PRD *Routing and data*](prd.md#routing-and-dat
 | `crew_blocks` | Blocking account, blocked account, created time | From **Don't invite me from this person again** on a Past Crew invitation. Blocked pairs are left out of Past Crew lists and sends. |
 | `plans` | Venture, title, outline note, length, optional proposed window, proposer membership, revision, chosen | Every Venture starts with one plan. At most one chosen per Venture (a partial unique index). Changing a plan's proposed dates or length bumps its revision. |
 | `plan_supports` | Plan, membership, supported revision | One per (plan, member). Support for an older revision shows as needing reconfirmation. Separate from availability and attendance. |
-| `decisions`, `options`, `supports` | Plan, relative day (Day N) or Whole Venture, title, kind (general or stay), window, limit; option title, place, address, coordinates (`lat`, `lng`, `coords_source`: `provider`, `planner_pin` or `geocoder`; D11), source, proposed time, estimate (amount, currency, basis, quantity), cost state, confirmed amount and quantity, included, booked, private draft, `client_request_id`; support per member | One support row per (option, member). One locked option per decision. Only the chosen plan's decisions feed the itinerary and budget. `client_request_id` is unique per member, so an idea posted through sign-in is created once. |
+| `decisions`, `options`, `supports` | Plan, relative day (Day N) or Whole Venture, title, kind (`general`, `stay` or `eat`), window, limit; option title, place, address, coordinates (`lat`, `lng`, `coords_source`: `provider`, `planner_pin` or `geocoder`; D11), source, proposed time, estimate (amount, currency, basis, quantity), cost state, confirmed amount and quantity, included, booked, `origin` (`search`, `pasted`, `manual` or `ai`, set by the app), private draft, `client_request_id`; support per member | One support row per (option, member). One locked option per decision. Only the chosen plan's decisions feed the itinerary and budget. `client_request_id` is unique per member, so an idea posted through sign-in is created once. |
 | `child_links` | Child Venture, main Venture, status (requested, approved), linked cost | Updates flow from the child |
 | `ai_connections`, `ai_requests` | Planner, encrypted key reference, per-Venture Collaborator access, limit, usage | Requests log counts and outcomes, never prompt text containing personal data |
-| `events` | Event name, Venture ID, member or account ID, timestamp | For D15 only. No names or contact details. The booking click-out event (BOARD-07) records only the option ID, decision kind, member or account ID and timestamp. |
+| `events` | Event name, Venture ID, member or account ID, timestamp | For D15 only. No names or contact details. The booking click-out event (BOARD-07) records only the option ID, decision kind, member or account ID and timestamp. The **search opened** event (BOARD-03) records only the decision ID, decision kind, provider, member or account ID and timestamp. |
 
 **Budget rule on the server.** The client's `withBudgetTotal` won't run on server-side writes. The PRD says a group estimate is "derived when needed … without overwriting the saved entry", so the database stores the entry (amount, currency, basis) and computes the group target when it's read, in a view or function. It doesn't store the derived total. The same applies to estimates that use the default quantity (M6).
 
@@ -395,7 +396,7 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
 
 - **Build:**
   - **Board and decisions:** expandable days in the Venture time zone, **Whole Venture**, decision cards (title required; window, limit and note optional), and **A place to stay** covering several nights ([BOARD-01](user-stories.md#board-01)).
-  - **Ideas:** one **Add Idea** form for manual entry, links and provider JSON, mapped to the common option schema, with one carousel per decision ([BOARD-02](user-stories.md#board-02)). Dates and limits are inherited, with OpenTable links for dinner ([BOARD-03](user-stories.md#board-03)).
+  - **Ideas:** one **Add Idea** form for manual entry, links and provider JSON, mapped to the common option schema, with one carousel per decision ([BOARD-02](user-stories.md#board-02)). Dates and limits are inherited. A decision of kind `eat` (the **Where to eat** starter) shows **Find a table** to the Planner and Collaborators: an OpenTable search URL built from the broad area and, where OpenTable supports them, the locked date, the decision's time window and the planning headcount, with no names, title, brief or links. No tracking parameters until D17. Opening it records the D15 **search opened** event; on return, **Found something? Add it here** opens **Add Idea**, and ideas added there are saved with origin `search`. Every option gets its `origin` from how it was added ([BOARD-02](user-stories.md#board-02), [BOARD-03](user-stories.md#board-03)).
   - **Support and locking:** 👍 support through accounts or private access ([BOARD-04](user-stories.md#board-04)). **Lock this option**: **Locked in**, the locked option first, the itinerary updated in the same transaction ([BOARD-05](user-stories.md#board-05)).
   - **Itinerary details:** exact time, window or **Time TBD**; the location as text with **Open in Maps**; with coordinates, **Show map** loads MapLibre through a dynamic import in the single `MapView` component and draws the pin; coordinates from the provider, then a pin the Planner drops or confirms with **Drop a pin**, then the geocoding fallback (D11), saved with `coords_source`; **Booked** with one reminder when switching away ([BOARD-06](user-stories.md#board-06)).
   - **Booking click-out:** the Planner, Collaborators and Attendees can open a locked option's source link. Opening it records the D15 click-out event and changes nothing else ([BOARD-07](user-stories.md#board-07)). No paid links (D17).
@@ -416,6 +417,8 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
   - a Viewer of a Venture whose stay is a private home gets no coordinates for it
   - the PRD [Paid booking links](prd.md#paid-booking-links) acceptance check: opening a locked option's link records exactly one event with only the option ID, decision kind, member or account ID and timestamp, and leaves RSVP, support and **Booked** unchanged, for a Planner, a Collaborator and an account-free Attendee
   - the opened URL is exactly the saved source URL
+  - **Find a table** on an `eat` decision builds an OpenTable search with the area, and after date lock the date, time window and party size; it carries no names, title, brief, links or tracking parameters, and manual entry still works beside it
+  - opening **Find a table** records exactly one **search opened** event with only the decision ID, kind, provider, member or account ID and timestamp; an idea added through **Found something? Add it here** is saved as `search`, a pasted link as `pasted`, a typed idea as `manual` and a shared Gemini draft as `ai`; origin never changes order, support or the locked choice (the PRD funnel acceptance check)
   - the PRD brief acceptance check: the crew sees the brief; a Viewer's data, invite cards, previews, emails and texts don't include it; a one-evening Venture with no decisions offers no **A place to stay** starter
   - an imported draft brief is invisible to Collaborators and Attendees until the Planner taps **Share with crew**, and holds no kids answer
 - **Needs first:** M4, D8, D11.
@@ -434,7 +437,7 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
   - only the chosen plan's costs count toward the working budget; other plans show their own estimates ([FLOW-01](user-stories.md#flow-01))
 - **Closes:** BUDGET-02, BUDGET-03, BUDGET-04, BUDGET-06, FLOW-01.
 - **Verify:** the cabin weekend table in [user stories](user-stories.md#budget-06): $460 → $510 → $720 confirmed, a $120 average for six, with the pill at $150 per person throughout.
-- **R2 gate:** at the end of M6, run the pilot and report the R2 measure together with how often locked options' booking links were opened, read alongside **Booked** marks. That report is the evidence for D17.
+- **R2 gate:** at the end of M6, run the pilot and report the R2 measure together with the paid-link funnel (searches opened, ideas with origin `search`, locked, **Booked**) and how often locked options' booking links were opened. That report is the evidence for D17.
 
 ### M7 · Follow
 
@@ -540,6 +543,11 @@ These are recorded so they aren't built by accident:
 - [Tripadvisor affiliate FAQ](https://www.tripadvisor.in/affiliates?tab=faqs): an affiliate can't earn commission on their own click-outs.
 - [Marriott affiliate FAQ, 2019](https://www.marriott.com/marriottassets/Multimedia/PDF/Corporate/Marriott_Affiliate_FAQs_2019.pdf) (old): no commission on group bookings of 10–12 rooms; commission applies to completed stays of nine rooms or fewer.
 - [FTC Endorsement Guides FAQ, May 2015](https://www.ftc.gov/system/files/documents/plain-language/pdf-0205-endorsement-guides-faqs_0.pdf): consumers might not understand that "affiliate link" means the person placing it is paid; the disclosure must be clear and conspicuous, and the closer to the recommendation the better. [Gordon Law, updated April 21, 2025](https://gordonlaw.com/learn/ftc-endorsement-guidelines/): "paid link" wording is given as an example that works, while "affiliate link" may not be as effective.
+
+**Dining (Find a table), checked December 1, 2026.**
+
+- [OpenTable restaurant FAQ](https://restaurant.opentable.com/?p=66408) and [OpenTable Australia](https://www.opentable.com.au/restaurant-solutions/?p=16516): restaurants pay cover fees for diners from OpenTable's affiliate network, and only for seated diners. The payout to affiliate partners was not found and is unconfirmed.
+- [OpenTable partner portal FAQ](https://dev.opentable.com/partner-portal/faqs): reservation links come through a linking affiliate partnership, whose terms ask partners to show "Powered by OpenTable". Check the current terms, link parameters and approval for an app before PAID-01.
 
 **Maps and coordinates (D11), checked November 22, 2026.**
 

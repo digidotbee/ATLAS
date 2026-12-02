@@ -2,7 +2,7 @@
 
 **Journey 1 · MVP v1.0 · November 26, 2026**
 
-The 46 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.27, November 26, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 46 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.28, December 1, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
@@ -271,6 +271,7 @@ As a Collaborator, I want to suggest a place by name or with a link I already ha
 
 - The Planner and signed-in Collaborators use one editable **Add Idea** form for manual entry, a provider link, or supported provider JSON. Recognized fields populate the form. An unfamiliar link can still be saved as the source.
 - Only the title is required. An option can carry a note, place, source URL, proposed time, and estimated cost with currency and basis.
+- Each option records its origin without asking anyone: `search` (added through **Found something? Add it here** after an ORIVOIR-built search), `pasted`, `manual` or `ai`. Origin never changes the carousel order, support counts or the locked choice.
 - Each decision has one horizontally scrolling carousel of options. A proposed time and quoted price belong to the option they describe.
 
 <a id="board-03"></a>
@@ -280,6 +281,9 @@ As a Collaborator, I want to suggest a place by name or with a link I already ha
 As a Collaborator looking for dinner, I want to use the date and spending limit already on the decision so I can find places that fit without asking the crew again.
 
 - The decision carries forward applicable dates and limits from Date Lock-In and Budget. A whole-Venture target provides context until a decision-specific spending limit is set.
+- A **Where to eat** decision shows **Find a table** to the Planner and signed-in Collaborators. ORIVOIR builds the link: an OpenTable search for the broad area with, where OpenTable supports them, the locked date, the decision's time window and the planning headcount as party size. Before date lock it searches by area alone. It carries no names, contact details, Venture title, brief or invite links, and manual entry stays available beside it, never below it.
+- Opening **Find a table** records one D15 **search opened** event with only the decision ID, the decision kind, the provider, my member or account ID and the time.
+- When I return to the board, the dinner card offers **Found something? Add it here** with **Add Idea** open. An idea added there is saved with origin `search`.
 - Dinner starts with provider links such as OpenTable. Where the provider supports date or budget constraints they are passed through. Otherwise, available comparison data can be used to rank or flag results.
 
 <a id="board-04"></a>
@@ -322,6 +326,7 @@ As a Planner, I want to open a locked option’s provider page from the plan so 
 - The locked option’s source link opens the provider’s page.
 - Opening it records one click-out event for pilot measurement (D15) with only the option ID, the decision kind, my member or account ID, and the time. Nothing else changes: RSVP, support and **Booked** stay as they were.
 - Collaborators and Attendees can open it too.
+- The pilot report for D17 reads this click-out with the funnel from BOARD-03: searches opened, ideas with origin `search`, those locked, and those marked **Booked**.
 
 <a id="board-08"></a>
 
@@ -517,14 +522,14 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## Decisions still open
 
-| Area | Where v0.27 leaves the decision |
+| Area | Where v0.28 leaves the decision |
 |---|---|
 | Post-lock guest visibility | Opted-in members can see the chosen time, RSVP, and support eligible options. The full set of details visible to an opted-in guest and how to confirm previously offered days are still open. |
 | Rescheduling | A child plan affected by changed main dates has a review rule. The general rules for existing invitations and attendance when a locked date changes are still open. |
 | Direct delivery | Select providers and supported destinations. Enable the first SMS invitation and date updates only where ORIVOIR meets the chosen sender and permission requirements. |
 | Transit | Chained Plane, Car, Ship/Cruise, and Train/Bus legs and the 90-minute Shared Transfer Window remain in ideation. |
 | Provider expansion | Deeper provider integrations depend on supported access. Easier AI setup, additional providers, and extending suggestions to lodging or activities are future work. |
-| Paid links | When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
+| Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ORIVOIR-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
 
 **Icebox.** The PRD parks *Roll the dice for a date* for later consideration.
 
@@ -540,7 +545,7 @@ These stories record the rules in [Paid booking links](prd.md#paid-booking-links
 
 As a crew member, I want to know when ORIVOIR earns a commission from a link so I can decide how to book with that in mind.
 
-- A paid link appears only as the booking link on an option in a Plan Board decision for lodging (**A place to stay**) or an activity. Invite cards, group cards, Date Decision, Viewer emails and every message ORIVOIR sends carry no paid link.
+- A paid link appears only on a link ORIVOIR builds on a Plan Board decision, such as **Find a table** on a **Where to eat** decision, or as the booking link on an option in a decision for dining (**Where to eat**), lodging (**A place to stay**) or an activity. Invite cards, group cards, Date Decision, Viewer emails and every message ORIVOIR sends carry no paid link.
 - Every option card with a paid link shows a plain label next to the link, such as “Paid link · ORIVOIR earns a commission if you book through it.” The label never says “affiliate link” on its own. The print one-sheet shows the same label beside the same link.
 - A paid link’s tracking parameters carry only an opaque click ID, with no names, emails, phone numbers, Venture titles, dates or destination text. The privacy policy names every commission partner.
 
@@ -561,5 +566,5 @@ As a crew member, I want ideas ordered by what the crew chooses, not by what pay
 As a Planner or Collaborator, I want a link I paste to stay exactly as I pasted it so ORIVOIR never swaps in its own tracking.
 
 - ORIVOIR never rewrites a link a Planner or Collaborator pasted. It opens exactly the URL that was saved, with no parameters added or changed.
-- Paid links appear only where ORIVOIR builds the link itself, such as a **Find stays** button on a lodging decision.
+- Paid links appear only where ORIVOIR builds the link itself, such as **Find a table** on a **Where to eat** decision or a **Find stays** button on a lodging decision.
 - A pasted link never shows the paid-link label, because it never pays ORIVOIR.

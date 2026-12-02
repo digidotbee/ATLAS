@@ -1,6 +1,6 @@
 # ORIVOIR Living PRD
 
-**Version 0.27 · November 26, 2026 · MVP v1.0**
+**Version 0.28 · December 1, 2026 · MVP v1.0**
 
 [User stories and acceptance criteria](user-stories.md)
 
@@ -161,6 +161,10 @@ Use one horizontally scrolling carousel of option cards per decision. Manual ent
 
 Show applicable dates and spending limits from Date Lock-In, the decision, and Budget without asking people to re-enter them. A proposed time or quoted cost belongs to the option. Pass date and budget constraints to providers where supported. Otherwise rank or flag results where available data supports a comparison. A whole-Venture budget provides context until a decision-specific limit is set. Start with provider links, using OpenTable for the dinner scenario. Deeper provider integrations depend on supported access.
 
+**Find a table.** A **Where to eat** decision shows **Find a table** to the Planner and Collaborators. ORIVOIR builds the link itself. It opens an OpenTable search for the Venture's broad area and adds, where OpenTable's link supports them, the locked date, the decision's time window and the planning headcount as party size. Before the date is locked it searches by area alone. The search carries no names, contact details, Venture title, brief or invite links. Someone who finds a restaurant brings it back through **Add Idea**, like any other idea. **Find a table** sits beside manual entry and never replaces it. After Dot turns paid links on (D17), it is a paid link under the rules in [Paid booking links](#paid-booking-links).
+
+**Where an idea came from.** Every option records its origin: `search` (found through a link ORIVOIR built, such as **Find a table**), `pasted`, `manual` or `ai` (a shared Gemini draft). ORIVOIR sets it; nobody is asked. When someone returns to the board after opening **Find a table**, the dinner card offers **Found something? Add it here** with **Add Idea** already open, and an idea added there is saved as `search`. **Find a table** sits beside manual entry, never above it, and the board never nudges anyone toward it.
+
 ### Support and decision lock
 
 Each option open for voting has a 👍 support toggle. The Planner, Collaborators, and Attendees can give or withdraw support on any number of open options through their own Crew access. Support counts update independently of Venture RSVP. An unchecked box expresses no support signal. The Planner can lock a choice without waiting for votes.
@@ -184,13 +188,18 @@ Locking a choice moves it to the first position in the same carousel and gives i
 
 ORIVOIR’s planned revenue path is commission from booking sites through **paid links**. The consumer core stays free. Paid links stay out of MVP v1.0 until Dot decides when to turn them on (D17 in the [implementation plan](implementation-plan.md#4-decisions-needed)). The route, links people paste, and the payee are open as D18–D20. The click-out measurement in rule 5 ships with the Plan Board in MVP v1.0 ([BOARD-07](user-stories.md#board-07)). [PAID-01 to PAID-03](user-stories.md#after-mvp-v1-0) hold the acceptance criteria for rules 1–4.
 
-1. **Where paid links can appear.** Only as the booking link on an option in a Plan Board decision: lodging (**A place to stay**) and activities. Never on invite cards, group cards, Date Decision, Viewer emails, or any message ORIVOIR sends.
-2. **Disclosure.** Every option card with a paid link shows a plain label next to the link, for example: “Paid link · ORIVOIR earns a commission if you book through it.” Don’t use “affiliate link” on its own. Show the same label on the print one-sheet. *This wording is a draft for Dot’s review, not legal advice.*
+1. **Where paid links can appear.** Only on links ORIVOIR builds on a Plan Board decision, such as **Find a table** on a **Where to eat** decision, or as the booking link on an option in a decision: dining (**Where to eat**), lodging (**A place to stay**) and activities. Never on invite cards, group cards, Date Decision, Viewer emails, or any message ORIVOIR sends.
+2. **Disclosure.** Every option card or search button with a paid link, **Find a table** included, shows a plain label next to the link, for example: “Paid link · ORIVOIR earns a commission if you book through it.” Don’t use “affiliate link” on its own. Show the same label on the print one-sheet. *This wording is a draft for Dot’s review, not legal advice.*
 3. **Ranking stays neutral.** A paid link never changes the carousel order, support counts, the locked choice, Gemini draft cards ([PILOT-02](user-stories.md#pilot-02)), budget math, or which provider a search button opens. The Gemini prompt never includes commission data.
-4. **Privacy.** Tracking parameters carry an opaque click ID only. No names, emails, phone numbers, Venture titles, dates or destination text. The privacy policy (D14) must name every commission partner.
-5. **Measure before monetizing.** Opening a locked option’s source link records a D15 event (option ID, decision kind, member or account ID, timestamp; nothing else). Read it alongside the existing **Booked** mark ([BOARD-06](user-stories.md#board-06)) to see how often locked choices get booked.
+4. **Privacy.** Tracking parameters carry an opaque click ID only. No names, emails, phone numbers, Venture titles, dates or destination text. A search link such as **Find a table** may carry the area, date, time and party size the search itself needs, never as tracking data. The privacy policy (D14) must name every commission partner.
+5. **Measure before monetizing.** Commission starts when someone opens a link ORIVOIR built, so measure that path from start to finish.
+   - Opening **Find a table** or another ORIVOIR-built search link records a D15 **search opened** event (decision ID, decision kind, provider, member or account ID, timestamp; nothing else).
+   - Opening a locked option’s source link records a D15 click-out event (option ID, decision kind, member or account ID, timestamp; nothing else). It shows whether groups book at all.
+   - D17 reads the funnel: searches opened, ideas added with origin `search`, those ideas locked, and those marked **Booked** ([BOARD-06](user-stories.md#board-06)). The count of searches opened leads, because someone can book on the provider's site and never add the idea back; the later steps show that booking happens. The friends-and-family pilot gives a direction, not a forecast.
 
 **Acceptance check.** Maya, a Collaborator, opens the locked cabin’s source link from the itinerary. The provider’s page opens. ORIVOIR records one event with the cabin option’s ID, the **A place to stay** decision kind, Maya’s account ID and the time, and nothing else. Her RSVP, her support and the cabin’s **Booked** mark stay as they were.
+
+**Funnel acceptance check.** Jules, a Collaborator, opens **Find a table** on Saturday Dinner. ORIVOIR records one **search opened** event with the decision's ID, the `eat` kind, OpenTable, Jules's account ID and the time. Jules returns, taps **Found something? Add it here** and adds a restaurant, which is saved with origin `search`. Maya pastes a different restaurant link, which is saved as `pasted`. The Planner locks Jules's restaurant and marks it **Booked**. Neither origin changes the carousel order, support counts or the locked choice.
 
 ## Delegated planning · Child Ventures
 
@@ -350,3 +359,4 @@ The Planner signed off on this journey on November 18, 2026.
 | 0.25 | November 23, 2026 | A single day or evening can run past midnight: an end time earlier than the start time ends the next day, and every place the times appear says "(next day)". |
 | 0.26 | November 23, 2026 | Planning-together data rules: drafts stay Planner-only until launch; plans, relative days and plan support; Past Crew consent requires an account; **Don't invite me from this person again** on Past Crew invitations; the inviting Planner never sees Past Crew contact details; leaving the main Crew ends side-plan membership. |
 | 0.27 | November 26, 2026 | Decided how the Crew gives availability (D5): calendars of the Planner's proposed dates, showing only the weeks that hold them, with a red X on days that aren't proposed; tap days, a range, or **Available every day** and then the days they can't make. The length is **One day or evening** or **N nights**, and a stretch can start on any proposed day. Stretch summaries read **4 for all 3 days · 1 for Saturday only**. |
+| 0.28 | December 1, 2026 | Dot decided that ORIVOIR builds a **Find a table** link on **Where to eat** decisions, an OpenTable search with the area and, where supported, the locked date, time window and party size, and that it is monetized: dining joins lodging and activities as a paid-link category, under the existing D17 gate, label, neutrality and privacy rules. Dot also decided to measure the revenue path: options record their origin (`search`, `pasted`, `manual`, `ai`), **Found something? Add it here** marks ideas found through **Find a table**, a **search opened** event joins the BOARD-07 click-out, and D17 reads the funnel from searches opened to **Booked**. |
