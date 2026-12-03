@@ -19,3 +19,21 @@ For WILDSTROM, read [the design system](docs/design-system.md) before any UI cha
 - Flag scope creep, risks and contradictions directly, even when nobody asked. When sources disagree, point out the conflict instead of choosing.
 - Mark anything you couldn't verify as unconfirmed, and cite sources for prices, limits and terms. Correct your own mistakes openly.
 - Report what you ran and what it showed. Don't claim a check passed that you didn't run.
+
+## Approval
+
+- Show Dot the exact change and get explicit approval before any push, merge, branch deletion, message, purchase or other change outside your workspace.
+- "Push" or "open the PR" approves pushing that branch and opening the PR. Only "merge" approves a merge.
+- Praise isn't approval, and agreeing with a recommendation is a decision, not permission to push.
+
+## Working in lanes
+
+Several sessions can work at once, one per lane. The handoff's [Active lanes](docs/handoff.md#active-lanes) table says which lanes exist, what each owns and what each is working on now.
+
+- **Start by checking:** `git fetch origin`, the open PRs, and the *Active lanes* table. If another lane's open PR touches the files you need, stop and tell Dot.
+- **Stay in your lane.** If a task needs files another lane owns, describe it to Dot instead of doing it. She decides which lane takes it.
+- **Only the Build lane** adds migrations under `supabase/migrations/`, dependencies in `package.json`, or changes to CI workflows.
+- **Shared files:** the PRD revision history, the plan's *Decisions made* log and the handoff. Before asking Dot to merge, rebase onto `origin/main` and diff your additions against `main` to make sure no other lane's text was dropped.
+- **In the handoff,** update only your own lane's row, the *Last updated* line, and status your PR changes. A lane that finishes its work says so in its row.
+- **Approvals don't change.** Each PR needs Dot's own "open a pull request" and "merge". She merges one at a time, so the second PR rebases after the first merges.
+- **Lane 4 (Cloudflare host, M1 part 4)** opens only after M1 part 2 merges, because both change routing. Until then it belongs to the Build lane.

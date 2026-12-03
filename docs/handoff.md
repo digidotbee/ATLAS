@@ -59,15 +59,7 @@ Several Claude sessions can work at once, one per lane. Each lane has its own ch
 | **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | The reduced-motion cleanup, then `.icon-tile` (*Known issues*) | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D6 and D7 (block M4), D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
 
-**Rules for every lane**
-
-- **Start by checking:** `git fetch origin`, the open PRs, and this table. If another lane's open PR touches the files you need, stop and tell Dot.
-- **Stay in your lane.** If a task needs files another lane owns, describe it to Dot instead of doing it. She decides which lane takes it.
-- **Only the Build lane** adds migrations under `supabase/migrations/`, dependencies in `package.json`, or changes to CI workflows.
-- **Shared files:** the PRD revision history, the plan's *Decisions made* log and this file. Before asking Dot to merge, rebase onto `origin/main` and diff your additions against `main` to make sure no other lane's text was dropped.
-- **In this file,** update only your own lane's row, the *Last updated* line, and status your PR changes. A lane that finishes its work says so in its row.
-- **Approvals don't change.** Each PR needs Dot's own "open a pull request" and "merge". She merges one at a time, so the second PR rebases after the first merges.
-- **Lane 4 (Cloudflare host, M1 part 4)** opens only after M1 part 2 merges, because both change routing. Until then it belongs to the Build lane.
+The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes).
 
 ## Next task: M1 part 2, sign-in and Ventures in the cloud
 
@@ -134,10 +126,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 
 `AGENTS.md`, the PRD and the plan are the sources; this is a summary.
 
-- **Approval:**
-  - Show Dot the exact change and get explicit approval before any push, merge, branch deletion, message, purchase or other change outside your workspace.
-  - "Push" or "open the PR" approves pushing that branch and opening the PR. Only "merge" approves a merge.
-  - Praise isn't approval, and agreeing with a recommendation is a decision, not permission to push.
+- **Approval:** see [`AGENTS.md`](../AGENTS.md#approval). Nothing leaves your workspace without Dot's explicit word.
 - **Docs move with decisions:**
   - A changed decision updates the PRD (with a dated revision-history row), the affected stories, the guides, the plan's traceability and the *Decisions made* log, all in the same PR.
   - A UI change updates the owning WILDSTROM module and `docs/design-system.md` together (and the canonical token map plus generated CSS if values change) and adds a design-system change-log line.
