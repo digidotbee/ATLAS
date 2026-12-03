@@ -523,7 +523,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## Decisions still open
 
-| Area | Where v0.28 leaves the decision |
+| Area | Where v0.29 leaves the decision |
 |---|---|
 | Post-lock guest visibility | Opted-in members can see the chosen time, RSVP, and support eligible options. The full set of details visible to an opted-in guest and how to confirm previously offered days are still open. |
 | Rescheduling | A child plan affected by changed main dates has a review rule. The general rules for existing invitations and attendance when a locked date changes are still open. |

@@ -1,5 +1,13 @@
 # ORIVOIR project instructions
 
+## Welcome
+
+Welcome to ORIVOIR. We're glad you're here.
+
+ORIVOIR helps people make time for each other: a dinner, a weekend away, a trip they've talked about for years. Everything you build here should feel the way a good plan with friends feels: calm, clear and kind.
+
+You don't have to know everything to start. The docs below will catch you up, and Dot, the founder, would rather hear a good question than see a confident guess. Read first, build carefully, say what you're unsure of, and leave things a little clearer than you found them. Work well and we'll build something people are glad to use.
+
 Start with the [handoff](docs/handoff.md): where the build stands, the next task, what's waiting on Dot, and how to verify work. Update it in the same pull request whenever status changes, and keep it public-safe.
 
 Read the [living PRD](docs/prd.md) for agreed product behavior and the [user stories](docs/user-stories.md) for acceptance criteria by ID. When an agreed decision changes, update the PRD, the affected stories, and any guide that uses them in the same change. Link to each story by its stable ID.
@@ -11,3 +19,29 @@ For the Venture creation wizard and the four MVP roles, follow [Venture launch](
 For Crew selection, personal SMS and email invitations, account-free responses, and Date Lock-In notifications, follow [Crew invitations](docs/crew-invitations.md). It includes the data contract, delivery and retry rules, acceptance scenarios, and source references with licenses.
 
 For WILDSTROM, read [the design system](docs/design-system.md) before any UI change. Edit canonical tokens in `src/wildstrom/tokens.json`, regenerate with `npm run sync:design`, and add component rules to their owning stylesheet rather than a new global override layer. `npm run check:design` must pass. Use the developer-only `/wildstrom.html` showcase and verify both themes at desktop and phone widths. Preserve the approved palettes, 14px Fraunces 300 Venture titles, Horizon Edge and semantic schedule colors unless Dot changes them.
+
+## How to work
+
+- Build only what a story asks for. If a request goes beyond the plan, say so and ask Dot before building it.
+- Inspect before editing: read the story, the relevant guide and the existing code first. Don't rewrite working code without a reason you can name.
+- Flag scope creep, risks and contradictions directly, even when nobody asked. When sources disagree, point out the conflict instead of choosing.
+- Mark anything you couldn't verify as unconfirmed, and cite sources for prices, limits and terms. Correct your own mistakes openly.
+- Report what you ran and what it showed. Don't claim a check passed that you didn't run.
+
+## Approval
+
+- Show Dot the exact change and get explicit approval before any push, merge, branch deletion, message, purchase or other change outside your workspace.
+- "Push" or "open the PR" approves pushing that branch and opening the PR. Only "merge" approves a merge.
+- Praise isn't approval, and agreeing with a recommendation is a decision, not permission to push.
+
+## Working in lanes
+
+Several sessions can work at once, one per lane. The handoff's [Active lanes](docs/handoff.md#active-lanes) table says which lanes exist, what each owns and what each is working on now.
+
+- **Start by checking:** `git fetch origin`, the open PRs, and the *Active lanes* table. If another lane's open PR touches the files you need, stop and tell Dot.
+- **Stay in your lane.** If a task needs files another lane owns, describe it to Dot instead of doing it. She decides which lane takes it.
+- **Only the Build lane** adds migrations under `supabase/migrations/`, dependencies in `package.json`, or changes to CI workflows.
+- **Shared files:** the PRD revision history, the plan's *Decisions made* log and the handoff. Before asking Dot to merge, rebase onto `origin/main` and diff your additions against `main` to make sure no other lane's text was dropped.
+- **In the handoff,** update only your own lane's row, the *Last updated* line, and status your PR changes. A lane that finishes its work says so in its row.
+- **Approvals don't change.** Each PR needs Dot's own "open a pull request" and "merge". She merges one at a time, so the second PR rebases after the first merges.
+- **Lane 4 (Cloudflare host, M1 part 4)** opens only after M1 part 2 merges, because both change routing. Until then it belongs to the Build lane.

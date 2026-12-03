@@ -1,6 +1,6 @@
 # ORIVOIR implementation plan · MVP v1.0
 
-**Draft 0.3 · December 1, 2026 · for the [living PRD v0.29](prd.md) and its [46 MVP user stories](user-stories.md)**
+**Draft 0.3 · December 3, 2026 · for the [living PRD v0.29](prd.md) and its [46 MVP user stories](user-stories.md)**
 
 This plan turns the PRD into an ordered build. Every user story is assigned to exactly one milestone, every milestone lists what it depends on, and every decision the PRD leaves open is named with a recommendation and the milestone it blocks.
 
@@ -10,7 +10,7 @@ This plan turns the PRD into an ordered build. Every user story is assigned to e
 
 ## 1. Baseline
 
-Measured on `main` at `cb3c757` (November 23, 2026):
+Measured on `main` at `9d8356d` (December 3, 2026):
 
 - **What exists:**
   - a single-user planner that saves to the browser, with optional private GitHub Gist sync
@@ -19,8 +19,11 @@ Measured on `main` at `cb3c757` (November 23, 2026):
   - the budget engine
   - the Budget pill and Budget view
   - the Venture time zone (D10), set in Set the Scene and Venture settings and saved in the browser
-  - 107 unit tests and 7 browser flows
-- **What doesn't exist:** a backend, accounts, invitations, Crew, voting, a Plan Board, or Viewers. The stack is Vite, React, TypeScript and hand-written WILDSTROM CSS. Tailwind, Supabase and a map library are not in the code yet.
+  - single evenings that run past midnight (#49)
+  - the WILDSTROM visual release (#56, #57) and CSS architecture (#58): canonical tokens in `src/wildstrom/tokens.json`, ordered modules imported by `src/theme.css`, `npm run check:design` and a CI parity test against the deployed look
+  - the M1 database: `supabase/` with the `ventures` and `candidate_windows` migration, row-level security and CI checks (#51); no hosted Supabase project yet
+  - 119 unit tests, 22 browser tests (14 flows and 8 WILDSTROM parity checks) and 36 database checks
+- **What doesn't exist:** a running backend, accounts, invitations, Crew, voting, a Plan Board, or Viewers. The stack is Vite, React, TypeScript and hand-written WILDSTROM CSS. The app doesn't call Supabase yet, and there is no Tailwind or map library.
 - **Stories already done:** [LAUNCH-01](user-stories.md#launch-01) and [BUDGET-01](user-stories.md#budget-01).
 
 ## 2. The plan at a glance
