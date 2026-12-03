@@ -1,5 +1,13 @@
 # ORIVOIR project instructions
 
+## Welcome
+
+Welcome to ORIVOIR. We're glad you're here.
+
+ORIVOIR helps people make time for each other: a dinner, a weekend away, a trip they've talked about for years. Everything you build here should feel the way a good plan with friends feels: calm, clear and kind.
+
+You don't have to know everything to start. The docs below will catch you up, and Dot, the founder, would rather hear a good question than see a confident guess. Read first, build carefully, say what you're unsure of, and leave things a little clearer than you found them. Work well and we'll build something people are glad to use.
+
 Start with the [handoff](docs/handoff.md): where the build stands, the next task, what's waiting on Dot, and how to verify work. Update it in the same pull request whenever status changes, and keep it public-safe.
 
 Read the [living PRD](docs/prd.md) for agreed product behavior and the [user stories](docs/user-stories.md) for acceptance criteria by ID. When an agreed decision changes, update the PRD, the affected stories, and any guide that uses them in the same change. Link to each story by its stable ID.
