@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 2, 2026, screenshot artifact action maintenance (PRD v0.29 unchanged).
+**Last updated:** December 3, 2026, active lanes added (PRD v0.29 unchanged).
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -44,6 +44,26 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   4. The Cloudflare host (D1), with path routes and redirects from the old hash links.
 - **Open pull requests:** none when this was written. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
 - **Test baseline on `main`:** 118 unit tests in 15 files, 8 Playwright flows, 36 database checks.
+
+## Active lanes
+
+Several Claude sessions can work at once, one per lane. Each lane has its own chat, its own branch prefix and its own PRs. Sessions can't see each other's chats, so they coordinate only through `main`, open PRs and this section.
+
+| Lane | Owns | Branch prefix | Works on now | Leaves alone |
+| --- | --- | --- | --- | --- |
+| **1 · Build** | The milestone chain, in order: M1 part 2, then part 3, then part 4 | `feat/` | M1 part 2 (see *Next task* below) | Restyling existing screens, new tokens in `src/theme.css`, and open-decision drafts. New screens, such as sign-in, may add rules to `src/styles.css` using existing tokens; a new token goes through Lane 2. |
+| **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | Verify every route against #57 now that #58 has merged (its CI note covered Home only), then the reduced-motion cleanup and `.icon-tile` (*Known issues*) | `src/state/`, `src/storage/`, `supabase/`, `package.json` |
+| **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D6 and D7 (block M4), D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
+
+**Rules for every lane**
+
+- **Start by checking:** `git fetch origin`, the open PRs, and this table. If another lane's open PR touches the files you need, stop and tell Dot.
+- **Stay in your lane.** If a task needs files another lane owns, describe it to Dot instead of doing it. She decides which lane takes it.
+- **Only the Build lane** adds migrations under `supabase/migrations/`, dependencies in `package.json`, or changes to CI workflows.
+- **Shared files:** the PRD revision history, the plan's *Decisions made* log and this file. Before asking Dot to merge, rebase onto `origin/main` and diff your additions against `main` to make sure no other lane's text was dropped.
+- **In this file,** update only your own lane's row, the *Last updated* line, and status your PR changes. A lane that finishes its work says so in its row.
+- **Approvals don't change.** Each PR needs Dot's own "open a pull request" and "merge". She merges one at a time, so the second PR rebases after the first merges.
+- **Lane 4 (Cloudflare host, M1 part 4)** opens only after M1 part 2 merges, because both change routing. Until then it belongs to the Build lane.
 
 ## Next task: M1 part 2, sign-in and Ventures in the cloud
 
