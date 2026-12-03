@@ -116,11 +116,9 @@ span.trip-row-budget {
    Consistency pass
    ========================================================================== */
 
-/* Solid header: nothing scrolls through it. */
+/* Solid header surface; backdrop treatment is owned by shell.css. */
 .app-header {
   background: var(--surface-100);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 #root {
   min-height: 100vh;
@@ -261,8 +259,6 @@ textarea,
 }
 .bottom-nav {
   background: var(--surface-200);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 .page.home {
   padding-bottom: 8px;

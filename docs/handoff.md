@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 2, 2026, WILDSTROM architecture parity correction (PRD v0.29 unchanged).
+**Last updated:** December 2, 2026, WILDSTROM architecture production parity (PRD v0.29 unchanged).
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -29,7 +29,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 - **Live today:** https://digidotbee.github.io/ATLAS/ on GitHub Pages, with hash routes. The app is browser-only.
   - Ventures save to `localStorage` (`atlas:data:v1`), with optional private GitHub Gist sync and a JSON backup.
   - The Supabase schema is in the repo, but no hosted Supabase project exists yet.
-- **WILDSTROM:** #56 introduced theme-responsive landscape geometry. Dot approved Meadow, compact Fraunces 14/300 cards, Horizon Edge in both themes, and amber schedule selection. PR #57 merged and deployed successfully. This architecture candidate introduces one canonical token map, ordered CSS modules, shared card and schedule components, a dev-only showcase and CI parity checks. Initial #58 CI: design validation, unit tests, build, database checks and 14 existing browser tests passed; eight new parity tests failed at Home on backdrop blur and background-position serialization. The correction removes obsolete header/mobile navigation blur and builds the original deployed commit in a temporary worktree for compiled-to-compiled parity. New CI is required. Verify the full app against #57 before merging. Remaining cross-selector compatibility rules are intentionally preserved pending evidence. No behavior changes or dependency additions.
+- **WILDSTROM:** #56 introduced theme-responsive landscape geometry. Dot approved Meadow, compact Fraunces 14/300 cards, Horizon Edge in both themes, and amber schedule selection. PR #57 merged and deployed successfully. This architecture candidate introduces one canonical token map, ordered CSS modules, shared card and schedule components, a dev-only showcase and CI parity checks. Initial #58 CI: design validation, unit tests, build, database checks and 14 existing browser tests passed; eight new parity tests failed at Home on backdrop blur and background-position serialization. The second CI run built the original deployed commit in a temporary worktree: 119/119 unit tests, design validation, production build, database checks and 14 existing browser tests passed. Compiled-to-compiled comparison resolved background-position discrepancies but revealed production already uses 8px header and 10px phone navigation backdrop blur; eight Home parity tests still failed. Founder approved preserving production blur, consolidating its declarations and keeping strict equality. New full CI is required; remaining routes are not yet verified. Verify the full app against #57 before merging. Remaining cross-selector compatibility rules are intentionally preserved pending evidence. No behavior changes or dependency additions.
 - **M0, done:** LAUNCH-01 and BUDGET-01.
 - **Built in the browser so far:**
   - the four-step wizard

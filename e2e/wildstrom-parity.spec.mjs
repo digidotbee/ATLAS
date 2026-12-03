@@ -55,8 +55,8 @@ for(const width of [390,1280])for(const theme of ['storm','daylight','auto-light
     await page.addInitScript(({data,mode})=>{localStorage.setItem('atlas:data:v1',JSON.stringify(data));localStorage.setItem('atlas:theme',mode);},{data:fixture,mode:theme.startsWith('auto')?'auto':theme});
     await page.goto('./');
     await expect(page.locator('.trip-row')).toHaveCount(2);
-    await expect(page.locator('.app-header')).toHaveCSS('backdrop-filter','none');
-    if(width<=640) await expect(page.locator('.bottom-nav')).toHaveCSS('backdrop-filter','none');
+    await expect(page.locator('.app-header')).toHaveCSS('backdrop-filter','blur(8px)');
+    await expect(page.locator('.bottom-nav')).toHaveCSS('backdrop-filter',width<=640?'blur(10px)':'none');
     const output=name=>info.outputPath(name);
     await compare(page,'home',output);
     await page.getByRole('button',{name:'Actions for Sunday Picnic'}).click();

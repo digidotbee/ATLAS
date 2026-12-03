@@ -4,6 +4,8 @@
    and the save status shown beside the venture title.
    ========================================================================== */
 .app-header {
+  /* Preserve the deployed #57 computed appearance. */
+  backdrop-filter: blur(8px);
   height: 68px;
   min-height: 68px;
   padding-top: 0;
