@@ -1,8 +1,8 @@
 # ORIVOIR user stories
 
-**Journey 1 · MVP v1.0 · November 26, 2026**
+**Journey 1 · MVP v1.0 · December 3, 2026**
 
-The 46 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.29, December 2, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 46 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.30, December 3, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
@@ -50,7 +50,7 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 - **Set for date decision** asks for the length first, and it's optional: **One day or evening**, or **N nights**. Then I propose dates: one or more ranges, with single days struck out where they don't work.
 - Launch needs at least one proposed day, and the proposal spans at most 92 days. With a length set, at least one unbroken run of proposed days must hold a stretch of that length.
 - **Opt in by** is required. I can choose 24 hours, 3 days, or a custom deadline. The deadline appears on the invite preview.
-- Launching opens the Plan Board in **voting**, with **Review dates** available. The personal card and the group invite both ask for availability.
+- Launching opens the Plan Board in **voting**, with **Review dates** available. The Venture card and the group link ask for availability by **Opt in by**.
 
 <a id="launch-04"></a>
 
@@ -58,7 +58,7 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 
 As a Planner, I want to distinguish how many people can opt in from how many I expect to attend so I can plan for people who will never fill out an invite.
 
-- **Max crew opt-ins** counts people who submit their first response through either a personal or group link. Sending six invitations uses zero spots. Leaving the limit blank allows uncapped joining while the join window is open.
+- **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. The limit is required, because the link can be forwarded beyond the people I meant.
 - I can separately enter a planning headcount that includes me and people attending without a response. A named roster is optional.
 
 <a id="launch-05"></a>
@@ -67,19 +67,19 @@ As a Planner, I want to distinguish how many people can opt in from how many I e
 
 As a Planner, I want to preview the invitation before signing in so I can decide whether the Venture is ready to share.
 
-- In **Budget & Launch**, I can enter an amount and currency with **Total (Everything included)** or **Per person**, or choose **Skip for now**. With six ready contacts, **Launch & invite 6** is the final action on this screen.
-- I can preview the invite while signed out. After entering the email one-time code, I return with the same draft, selected people, delivery choices and preview. Completing sign-in alone never sends an invite.
-- With nobody selected, **Launch Venture** creates the Venture. **Share a group link** gives me one forwardable URL for an existing group conversation. Retrying a launch after a network interruption returns to the same Venture.
+- In **Budget & Launch**, I can enter an amount and currency with **Total (Everything included)** or **Per person**, or choose **Skip for now**. **Launch Venture** is the final action on this screen. For fixed dates, I also set **RSVP by** here ([CREW-08](#crew-08)).
+- I can preview the invite card while signed out. After entering the email one-time code, I return with the same draft and preview. Completing sign-in alone never shares anything.
+- **Launch Venture** creates the Venture and offers **Invite your Crew**. Retrying a launch after a network interruption returns to the same Venture.
 
 <a id="launch-06"></a>
 
-### LAUNCH-06 · Choose people from my contacts
+### LAUNCH-06 · Invite my Crew from my phone
 
-As a Planner, I want to choose familiar names and faces from my phone so I can gather my crew as easily as I start a group text.
+As a Planner, I want to invite people the way I start a group text so I can use the chats my Crew already has.
 
-- In **Crew**, **Choose from contacts** opens my device picker where supported. I select several people in one visit. Only the people and available details I choose are shared. I can always **Add by phone or email**.
-- A selected row shows the name, contact photo or initials and one chosen destination. I can change the destination or remove the person. Canceling or declining access retains my previous selections.
-- Selecting one person twice gives me one invitation. Two people with the same name and different destinations stay distinct. If a mobile number or email is shared by two people, I can supply a separate route or use the group link.
+- **Invite your Crew** opens my phone's share menu with a short message and the Venture's group link. I pick any app I have, such as Messages, WhatsApp, Discord, Slack or Messenger, choose a group chat or people from my own contacts, and send it myself.
+- On a computer, ORIVOIR's own menu leads with **Copy invite**, which copies the message and link so I can paste them into any app. **More apps** opens my computer's share menu where it has one, and **Email** opens my own email app. ORIVOIR sends nothing and keeps no record of who I sent it to.
+- The message reads well where no preview appears, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11." followed by the link. I can share again at any time, and sharing uses no spot.
 
 ## Join and manage the Crew
 
@@ -90,7 +90,7 @@ As a Planner, I want to choose familiar names and faces from my phone so I can g
 As an invitee, I want to respond from the link someone sent me so I can join without installing an app or creating an account.
 
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Opt in by** deadline when one applies.
-- While joining is open, I enter a display name and submit availability, including **None of these work**, or an RSVP for a fixed date.
+- While joining is open, I enter my name under **Enter your name or log in** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. I can tap **log in**, the link on that same line, instead. It opens the log in or sign up screen; signing up asks for my name and an optional photo. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 
 <a id="crew-02"></a>
@@ -109,8 +109,10 @@ As an Attendee, I want to return to the response I submitted so I can update it 
 
 As an Attendee, I want to become a Collaborator so I can suggest ideas or organize a side plan and keep the responses I already gave.
 
-- I sign in or create an account by email one-time code. Linking to my Crew entry requires both the verified account and that entry’s private response credential.
-- After linking, I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account.
+- I sign in or create an account by email one-time code, from **log in** on the invitation or later. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
+- After I answer while logged in, I see **Send [Planner] a request to be a Collaborator?** One tap sends it and shows **Request sent**. I can send one request per Venture.
+- The Planner sees **[Name] wants to be a Collaborator** at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, and I see **You’re a Collaborator now.** the next time I open the Venture. **Not now** leaves the request on my row, where **Approve** stays available, and I’m not told. ORIVOIR sends no message either way.
+- I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
 
 <a id="crew-04"></a>
 
@@ -118,7 +120,7 @@ As an Attendee, I want to become a Collaborator so I can suggest ideas or organi
 
 As an invitee responding to a nearly full Venture, I want to know whether I got the last spot so I can make plans accordingly.
 
-- With five active members and six spots, simultaneous first submissions from a personal and a group link produce exactly one new member with one response. The other submission gets the departure screen.
+- With five active members and six spots, two simultaneous first submissions from the group link produce exactly one new member with one response. The other submission gets the departure screen.
 - A new visitor to a full Venture sees **This Venture has departed. All [limit] spots are filled.**
 - Filling the last spot leaves date selection with the Planner. Existing members can still edit availability while voting is open and return to RSVP after Date Lock-In.
 
@@ -128,8 +130,8 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 
 As a Planner, I want to see the active Crew and manage capacity so the roster and date results reflect the people taking part.
 
-- **Who** shows joined members and capacity, such as **5 of 6 spots filled**. Named invitations awaiting a response are listed separately. I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
-- **Remove from Crew** revokes that member’s personal invitation and private response access, excludes their responses from active counts and availability overlap, and removes them from future direct sends.
+- **Who** shows joined members and capacity, such as **5 of 6 spots filled**. I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
+- **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.
 
 <a id="crew-06"></a>
@@ -145,33 +147,33 @@ As an invitee, I want to tell the Planner which days I can come so they can incl
 
 <a id="crew-07"></a>
 
-### CREW-07 · Answer my personal invitation
+### CREW-07 · Open the Venture from its card
 
-As an invited Attendee, I want the card to recognize my invitation so I can tell the Planner when I can come without creating an account.
+As an invitee, I want the link in my group chat to show what the Venture is so I can open it with one tap.
 
-- My text or email names the Planner and Venture. My personal link opens in my browser and asks for availability or an RSVP according to the current schedule. I can answer without entering a name, typing a code or installing an app.
-- Opening the card or generating a message preview takes no spot. My first accepted answer claims one Crew entry. Reopening or receiving an updated card lets me respond on the same entry. Personal links identify invitations and can be forwarded.
-- The ordinary open, full, cutoff and early-lock rules apply. My invitation cannot grant me access to someone else’s entry by a matching name or sign me into a Viewer or Collaborator account.
+- The Venture card shows the title, the proposed or locked dates, the deadline and the Planner's first name. Before lock it reads **Pick your dates by [Opt in by]**; for a locked or fixed date, **Count you in? Respond by: [RSVP by]**. It never shows Crew names, private links, addresses, the Venture brief, maps or paid links.
+- The card is drawn in the Planner's theme and date format when they share. The invitation page shows dates in my own format.
+- Tapping the card opens the Venture in my browser. A preview or an open takes no spot, and a message shown without a card still has a readable link.
 
 <a id="crew-08"></a>
 
-### CREW-08 · Send the selected Crew their own cards in one tap
+### CREW-08 · Close RSVPs by a deadline
 
-As a Planner, I want to tap once to send each person a personal card so I do not have to open a separate text or email for everyone.
+As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan.
 
-- I review the names and one eligible SMS or email destination for each person. The final action counts ready recipients. A missing or unavailable route shows **Add email** or **Share personal invite** on the affected row. If none are ready, **Launch Venture** can save them for later and give me the group link.
-- One tap queues one separate message for each ready recipient. Each message identifies me and links to that recipient’s invitation for this Venture. **Send N invites** also works for people I add after launch.
-- With five successes and one failure, I see the affected person and can retry just that delivery. A double tap, refreshed page or repeated delivery receipt preserves the original invitations. A provider-accepted message can still be awaiting an RSVP.
+- **Lock this time**, or launching with fixed dates, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start.
+- The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
+- When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP.
 
 <a id="crew-09"></a>
 
 ### CREW-09 · Recognize each person’s reply
 
-As a Planner, I want familiar names and photos beside the answers so I can see at a glance who is available and who is coming.
+As a Planner, I want each person's name beside their answer so I can see at a glance who is available and who is coming.
 
-- My view shows my saved name and photo, or initials, beside the person’s latest answer. I can open the row to see the chosen number or email. For example, **Mom · Saturday works** becomes **Mom · Going** when she confirms the locked date.
-- Other Crew members see only a name and photo the invitee chooses to share within their access. The Planner’s address-book nickname, photo and contact details stay out of shared cards, Viewer data and analytics.
-- Each named invitation can show **Awaiting reply**. The forwardable group link has no list of intended recipients. Availability, attendance and delivery have separate statuses and counts.
+- My **Who** view shows the name each person entered beside their latest answer. For example, **Linda · Saturday works** becomes **Linda · Going** when Linda confirms the locked date. Members who logged in are listed first, with their account photo when they have one, then everyone else.
+- ORIVOIR keeps no phone numbers, email addresses or contact photos from my phone for the Crew; a member who logged in shows their own account name and photo. It can't list people who received the message but haven't answered.
+- Availability and attendance have separate statuses and counts.
 
 ## Choose a date and confirm attendance
 
@@ -204,9 +206,10 @@ As a Planner, I want to review the results or give the crew another chance to re
 
 As a Planner, I want one explicit action to lock the dates so everyone can move on to planning around the same date.
 
-- **Lock this time** saves the chosen stretch or day and moves the Venture to **planning** together. The existing board maps its outline onto the locked dates.
-- After a successful lock, the usual fixed-date flow prepares the same **Set a date** RSVP card and notification text. **Send date to N** sends in one action to active Crew with a permitted direct route and preserves each recipient’s existing entry. I can also **Share a group link** using the original group URL.
-- An unjoined or removed person is excluded from the direct resend. Dismissing the send or retrying a failed delivery leaves the date locked and the card available to send later.
+- **Lock this time** saves the chosen stretch or day with its **RSVP by** date ([CREW-08](#crew-08)) and moves the Venture to **planning** together. The existing board maps its outline onto the locked dates.
+- Only after the lock is saved do I see the locked card and one main button, **Share the date**. It opens the share menu with that card and a message such as "Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Sat, Dec 19." I type nothing, so the dates can't disagree. It uses the original group URL, so I can send it to the same chat.
+- A double tap locks once, and a failed save changes nothing and asks me to try again. Until I've shared once, **Who** shows **Not shared yet** with **Share the date**; closing the share menu keeps that reminder, and the date stays locked. After a share it reads **Shared**, with **Share again**.
+- Members who answered reach their own entry from it, including from the first invitation in the chat, and a new visitor sees the departure screen. The locked card uses a new image address, so a chat doesn't reuse the old card's picture.
 - An early lock immediately closes availability and new opt-ins. Submitting from a stale tab shows the current phase. Reopening the invite also loads the current state.
 - After an early lock, someone who never responded sees the departure screen with **This Venture has departed.**
 
@@ -216,9 +219,9 @@ As a Planner, I want one explicit action to lock the dates so everyone can move 
 
 As an opted-in Attendee or Collaborator, I want to see the time the Planner chose and confirm whether I can come so the crew has an accurate attendance count.
 
-- I can open the original invite or the resent fixed-date card. With my private response access restored, I see the locked schedule and the usual **Count me in** or **Can’t make it** actions. My RSVP updates my existing Crew entry.
+- I can open the original link or the locked card. With my private response access restored, I see the locked schedule and the usual **Count me in** or **Can’t make it** actions. My RSVP updates my existing Crew entry.
 - The Planner sees confirmed, declined, and pending attendance. My RSVP stays pending after I offer days, for all of the locked dates or part of them, until I answer for the locked date. Availability and attendance totals remain distinct.
-- If I joined via the group link, I can choose **Text me when [Planner] picks a date** after submitting availability. I can continue through my original link and private response access if I skip the offer or withdraw that permission.
+- I can change my answer until **RSVP by**. If it passes without an answer, I see the departure screen unless the Planner lets me back in ([CREW-08](#crew-08)).
 
 ## Follow a Venture
 
@@ -229,7 +232,7 @@ As an opted-in Attendee or Collaborator, I want to see the time the Planner chos
 As a visitor who missed the join window, I want to ask to follow the Venture so I can still see the plans the Planner chooses to share.
 
 - When capacity is full, or Date Decision joining has closed at cutoff or early lock, I see the departure screen and **Request to follow**, even if I previously opened an invitation. Its message depends on how joining closed ([CREW-04](#crew-04), [DATE-02](#date-02), [DATE-03](#date-03)).
-- From a group link, I can request directly if signed in. If signed out, I enter my email and tap **Request to follow** in the private email to sign in or create my account and submit the original request. A direct Viewer invitation takes me to that same action.
+- From a group link, I can request directly if signed in. If signed out, I enter my email and tap **Request to follow** in the private email to sign in or create my account and submit the original request. A follow link the Planner shares with **Invite to follow** takes me to that same action.
 - An email preview leaves the private link usable. An intentional tap shows **Request sent** and repeating it creates at most one pending request. Following takes no Crew spot or RSVP and requires the Planner’s approval for access.
 
 <a id="view-02"></a>
@@ -428,7 +431,7 @@ As a Collaborator, I want to organize a side plan from the main Plan Board so I 
 
 As a child Planner, I want to invite just the main Crew members interested in my activity so I can coordinate with the people who intend to come.
 
-- I choose invitees only from the main Crew. I can launch to that subgroup before the main Planner approves itinerary placement. Those invitees can use their personal links.
+- I choose invitees only from the main Crew. I can launch to that subgroup before the main Planner approves itinerary placement. They open the side plan from the main Plan Board, where they're already recognized. ORIVOIR sends them nothing.
 - RSVPs belong to their respective Ventures. If six people confirm for a cabin weekend and four join kayaking, the main Venture still shows six and kayaking shows four.
 - If someone leaves or is removed from the main Crew, their side-plan membership ends too.
 
@@ -506,7 +509,7 @@ As a Crew member, I want to know what the group is deciding and when I have fini
 As a guest, I want to take my next action without losing the response or idea I already entered.
 
 - Guest availability, RSVP and support work before sign-in. Confirm the saved response and offer private return access plus an optional Save to My Ventures.
-- Let a guest draft a suggestion or side plan. Ask for sign-in or account creation at sharing or organizing. Restore the draft on cancellation; after verification and private membership proof, complete the intended action once, even on retry.
+- Let a guest draft a suggestion or side plan. Ask for sign-in or account creation at sharing or organizing. Restore the draft on cancellation. After verification and private membership proof, send the Planner one Collaborator request unless I'm already a Collaborator, and complete the intended action exactly once when the Planner approves, even on retry. Until then the draft stays private.
 - Saving a Venture links the same membership. Posting or organizing uses Collaborator permissions. Keep the original spot, answers and support. From a completed Venture, a guest can also draft a new Venture and sign in at launch.
 
 <a id="crew-10"></a>
@@ -523,11 +526,11 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## Decisions still open
 
-| Area | Where v0.29 leaves the decision |
+| Area | Where v0.30 leaves the decision |
 |---|---|
 | Post-lock guest visibility | Opted-in members can see the chosen time, RSVP, and support eligible options. The full set of details visible to an opted-in guest and how to confirm previously offered days are still open. |
 | Rescheduling | A child plan affected by changed main dates has a review rule. The general rules for existing invitations and attendance when a locked date changes are still open. |
-| Direct delivery | Select providers and supported destinations. Enable the first SMS invitation and date updates only where ORIVOIR meets the chosen sender and permission requirements. |
+| Messages from ORIVOIR | ORIVOIR sends no Crew or Viewer invitations. Messages a person asks for themselves could come later, with consent recorded. Where **Past Crew** sits beside **Invite your Crew** is decided before M8. |
 | Transit | Chained Plane, Car, Ship/Cruise, and Train/Bus legs and the 90-minute Shared Transfer Window remain in ideation. |
 | Provider expansion | Deeper provider integrations depend on supported access. Easier AI setup, additional providers, and extending suggestions to lodging or activities are future work. |
 | Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ORIVOIR-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |

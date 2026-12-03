@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 3, 2026, docs brought up to date after #55–#59, and active lanes added (PRD v0.29 unchanged).
+**Last updated:** December 3, 2026: ORIVOIR sends no Crew invitations. Share-first inviting, the Venture card and **RSVP by** (PRD v0.30).
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -10,10 +10,10 @@ Read these in order before changing anything:
 
 1. [`AGENTS.md`](../AGENTS.md): the repo's rules for agents.
 2. This file: where things stand and what's next.
-3. [`docs/prd.md`](prd.md): the living PRD (v0.29), canonical for product behavior.
+3. [`docs/prd.md`](prd.md): the living PRD (v0.30), canonical for product behavior.
 4. [`docs/user-stories.md`](user-stories.md): acceptance criteria by stable ID (46 MVP stories, plus PAID-01–03 after MVP).
 5. [`docs/implementation-plan.md`](implementation-plan.md): milestones M0–M9, story traceability, decisions D1–D20 with the *Decisions made* log, the Supabase data and access model (section 5), and the definition of done (section 7).
-6. The guides: [`venture-launch.md`](venture-launch.md) (wizard and roles), [`crew-invitations.md`](crew-invitations.md) (invitations, joining, Date Lock-In, data contract), [`design-system.md`](design-system.md) (WILDSTROM).
+6. The guides: [`venture-launch.md`](venture-launch.md) (wizard and roles), [`crew-invitations.md`](crew-invitations.md) (sharing, joining, Date Lock-In and **RSVP by**, data contract), [`design-system.md`](design-system.md) (WILDSTROM).
 
 **When sources disagree:**
 - The PRD outranks the plan.
@@ -41,6 +41,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   - the Venture time zone (D10, #43, #47, #48)
   - single evenings that run past midnight (#49)
 - **D5 decided (#53, PRD v0.27):** the Crew answers on calendars of the Planner's proposed dates, with a red X on days that aren't proposed. They can tap single days, a range, or **Available every day** and then the days they can't make. The calendar answer (CREW-06) moved from M4 to M2; M4 ranks stretches of the Planner's length. Plan D5, M2 and M4 have the details.
+- **D4 decided (PRD v0.30):** ORIVOIR sends no Crew invitations, neither texts nor emails. **Invite your Crew** opens the Planner’s share menu with the group link, and apps that show previews show the Venture card, drawn in the Planner’s theme and date format. Locked and fixed dates get an **RSVP by** deadline, **Max crew opt-ins** is required, and Viewers are invited with a shared follow link (**Invite to follow**). Invitees can **log in** on the invitation; they're listed first for the Planner, and becoming a Collaborator takes the Planner's approval of their request (CREW-03, M5). M3 is now *Sharing and the Venture card*, CREW-08 moved to M4, and Resend sends only sign-in codes in R1. Plan D4, M2–M4 and the *Decisions made* log have the details.
 - **M1, Foundation, in progress.** Goal: a signed-in Planner can launch and reopen Ventures from the cloud on any device, on the new domain. It's split into four pull requests:
   1. **Merged (#51):** `supabase/` with the `ventures` and `candidate_windows` migration, row-level security, 36 database checks, and a CI `database` job.
   2. **Next:** email-code sign-in and Ventures saved to and loaded from Supabase.
@@ -69,7 +70,7 @@ From the plan's M1 section. Read it and plan sections 5.3–5.5 first.
   - Add `@supabase/supabase-js`.
   - The browser gets only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, the project's publishable key (`sb_publishable_…`). Don't use the legacy anon key: Supabase is deprecating the anon and service_role keys in early 2027 ([API keys](https://supabase.com/docs/guides/api/api-keys)). Nothing else reaches the client, and secret keys never do.
 - **Sign-in:**
-  - An email one-time code at launch. There are no recipients yet; that's M2–M3.
+  - An email one-time code at launch. There are no recipients: the Planner shares the group link after launch (M3).
   - The draft Venture must survive sign-in: save it before asking for the code, and restore it after.
   - Supabase sends a magic link unless the email template uses the code. Configure the template to send `{{ .Token }}`, and check Supabase's docs for the current method.
   - Codes are 6 digits (`supabase/config.toml`).
@@ -104,7 +105,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
    - a sending domain (suggested: `mail.orivoir.com`)
    - its DNS records in Cloudflare
    - its SMTP details entered in Supabase's auth settings
-3. **The registered business for D4 and D14**, which is in progress. Texting registration and the privacy policy and terms wait on it.
+3. **The registered business for D14**, which is in progress. The privacy policy and terms wait on it. Texting registration is no longer needed (D4, December 3).
 
 ## Open decisions
 
@@ -119,6 +120,8 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | D15 · pilot measurement | the R1 pilot |
 | D16 · order after R1 | M5 onward |
 | D17–D20 · paid links (dining, lodging and activities; **Find a table** and the funnel D17 reads added in PRD v0.28) | after MVP |
+
+**Open from PRD v0.30:** the invitation page’s theme, before M2; **RSVP by** on fixed-date launches (Claude’s reading), before M3; where **Past Crew** sits beside **Invite your Crew**, before M8.
 
 **Before M2 builds the availability calendar,** show Dot how a tap starts a range instead of picking one day (plan M2).
 
@@ -196,7 +199,7 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 - **Wording:** "Family profile" and the side panel's "travelers" conflict with the scale-agnostic principle. They go away with Shape it in M5 (D8).
 - **Geoapify:** its formal terms weren't read. Confirm them before M5 builds the geocoding fallback.
 - **Decision kinds:** the plan now has `general`, `stay` and `eat` (`eat` shows **Find a table**, PRD v0.28). Paid links on activities would still need an activity kind.
-- **Claude-drafted copy:** the early-lock departure message (**This Venture has departed.**), **Don't invite me from this person again**, and the D5 stretch summaries (**4 for all 3 days · 1 for Saturday only**, **N for part**) are Claude's wording, merged without changes. So is D5's 92-day limit on a proposal. Dot may revise them.
+- **Claude-drafted copy:** **Copy invite**, **More apps**, **Not shared yet**, **Shared**, **Share again**, **Invite to follow**, **Request sent**, **[Name] wants to be a Collaborator**, **Approve**, **Not now** and **You’re a Collaborator now.** (PRD v0.30), the early-lock departure message (**This Venture has departed.**), **Don't invite me from this person again**, and the D5 stretch summaries (**4 for all 3 days · 1 for Saturday only**, **N for part**) are Claude's wording, merged without changes. So is D5's 92-day limit on a proposal. Dot may revise them.
 
 ## Keeping this file current
 
