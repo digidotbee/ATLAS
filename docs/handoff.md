@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 2, 2026, WILDSTROM architecture production parity (PRD v0.29 unchanged).
+**Last updated:** December 2, 2026, screenshot artifact action maintenance (PRD v0.29 unchanged).
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -26,6 +26,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 
 ## Where things stand
 
+- **CI maintenance after merged PR #58:** screenshot uploads use `actions/upload-artifact@v7` (Node 24), retaining the existing condition, artifact name, PNG glob and missing-file behavior. Local verification: `npm test` passed 119 tests; `npm run build` and `npm run check:design` passed. `npm run test:e2e -- --forbid-only` could not launch Chromium; the pinned browser download returned HTTP 403. A GitHub Actions run is still required to verify artifact upload and the full browser suite. No test assertions changed.
 - **Live today:** https://digidotbee.github.io/ATLAS/ on GitHub Pages, with hash routes. The app is browser-only.
   - Ventures save to `localStorage` (`atlas:data:v1`), with optional private GitHub Gist sync and a JSON backup.
   - The Supabase schema is in the repo, but no hosted Supabase project exists yet.
