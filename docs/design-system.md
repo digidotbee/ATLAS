@@ -1,7 +1,7 @@
 # WILDSTROM Design System
 ### Source of Truth — ORIVOIR Adventure Planner
 
-> **How this document and the code relate.** `src/wildstrom/tokens.json` is the canonical token source; `tokens.generated.css` is generated and must not be hand edited. `src/theme.css` is the ordered CSS entry point. Component rules live in the imported WILDSTROM modules. This document describes them and explains how to use them. Every UI change updates its source module, canonical tokens if affected, and this document in the same pull request and adds a line to the change log (§13). Sizes, colors and contrast below were measured from the running app on November 21, 2026.
+> **How this document and the code relate.** `src/wildstrom/tokens.json` is the canonical token source; `tokens.generated.css` is generated and must not be hand edited. `src/theme.css` is the ordered CSS entry point. Component rules live in the imported WILDSTROM modules. This document describes them and explains how to use them. Every UI change updates its source module, canonical tokens if affected, and this document in the same pull request and adds a line to the change log (§13). The original measurements date to November 21, 2026. The screen button, Venture card and semantic-state tables were reconciled against the current CSS and canonical tokens on December 3, 2026; this source review does not constitute a new browser measurement or actual-font visual sign-off.
 
 ---
 
@@ -33,7 +33,7 @@ WILDSTROM ships two switchable themes that share token names. Daylight's creativ
 | `--ink-muted`    | `--ink-soft` at 68%       | `#476052`       | Labels, hints, eyebrows |
 | `--accent`       | `#dfb84b` (gold)          | `#315F45` (clover)         | Text-safe accent: links, nav, the V in the wordmark |
 | `--accent-vivid` | `#dfb84b`                 | `#315F45`                 | **Graphic accent only:** borders, fills, checkboxes, indicators |
-| `--sunlit`       | `#dfb84b`                 | `#F4C449`            | Highlights, Booked chip |
+| `--sunlit`       | `#dfb84b`                 | `#F4C449`            | Highlights; legacy Booked chip outside Venture cards |
 | `--flare`        | `#f0d882`                 | inherits Storm            | Etched-text highlight |
 | `--thicket`      | `#387476`                 | inherits Storm            | Verified prices in budget bars |
 | `--thistle`      | `#bcb4d1`                 | inherits Storm            | Good-fit tags, cushion in budget bars |
@@ -71,7 +71,7 @@ Google Fonts import (in `index.html`):
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,300&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
 ```
 
-### Type Scale (measured in Storm at 1280px wide)
+### Type Scale (screen rules; original measurements in Storm at 1280px)
 
 | Role                    | Size / line | Weight | Family   | Notes | Selector |
 |-------------------------|-------------|--------|----------|-------|----------|
@@ -86,10 +86,13 @@ Google Fonts import (in `index.html`):
 | H2                      | 16 / 24     | 500    | DM Sans  | Functional heading | `h2` |
 | H3                      | 14 / 20     | 500    | DM Sans  | Functional subheading | `h3` |
 | Body                    | 14 / 22     | 400    | DM Sans  | Shared base; component exceptions remain | `body` |
-| Small                   | 13 / 20     | 400    | DM Sans  |  | `.small`, `.field-hint`, `.trip-row-when` |
+| Small                   | 13 / 20     | 400    | DM Sans  | Generic helper text | `.small`, `.field-hint` |
+| Venture card metadata   | 12 / 18     | 400    | DM Sans  | Screen-specific date text | `.trip-row-when` |
 | Field label             | 13 / 16     | 700    | DM Sans  | 0.04em tracking | `.field-label` |
 | Eyebrow / section label | 13 / 16     | 700    | DM Sans  | 0.08em tracking, uppercase | `.eyebrow`, `.section-label` |
-| Chip                    | 12 / 16     | 700    | DM Sans  | 0.04em tracking, uppercase | `.chip` |
+| Generic chip            | 13 / 16     | 700    | DM Sans  | 0.04em tracking, uppercase; component overrides apply | `.chip` |
+| Venture status chip     | 12 / 18     | 500    | DM Sans  | Sentence case, no tracking or text shadow | `.trip-row .chip` |
+| Standard button         | 14 / 20     | 500    | DM Sans  | Screen rule, including `.btn.btn-lg` | `.btn`, `.btn-primary`, `.btn-choose` |
 | Footer line             | 10 / 14     | 400    | DM Sans  |  | `.app-footer p` |
 | Printed sheet title     | 22pt        | —      | —        | print only | `.sheet h1` |
 
@@ -286,31 +289,41 @@ import { Icon } from '@/ui/Icon';
 
 ## 8. Component Patterns
 
-### Buttons, cards, chips and fields (measured)
+### Buttons, cards, chips and fields (screen)
 
-These are summaries. Exact rules live in the modules imported by `src/theme.css`.
+These are screen summaries, not email-client rendering guarantees. `screen-components.css` supplies the final shared button typography, primary-action colors and Venture card overrides. Earlier modules retain generic and non-screen compatibility rules; their declarations alone do not describe the final screen appearance. Component-specific selectors and responsive rules still apply.
 
 | Element        | Radius | Padding            | Type                      | Notes |
 |----------------|--------|--------------------|---------------------------|-------|
-| `.btn`         | 6px    | 10px 20px          | DM Sans 700, 15px         | Accent text, raised button shadow |
-| `.btn-primary` | 6px (10px in the wizard) | 10px 20px | DM Sans 700, 15px | Accent fill, `--on-accent` text, `--shadow-sunlit` |
-| `.btn-lg`      | 6px    | 14px 24px          | DM Sans 700, 16px         | Home **Start a Venture** |
-| `.btn-ghost`   | 6px    | 10px 20px          | DM Sans 700, 15px         | Transparent, accent text |
+| `.btn`         | 6px    | 10px 20px          | DM Sans 500, 14 / 20      | Ink text at rest; component variants override color; raised button shadow |
+| `.btn-primary`, `.btn-choose` | 6px (10px for `.wizard-next`) | 10px 20px | DM Sans 500, 14 / 20 | `--primary-action` fill and `--on-primary-action` text; hover/pressed use their primary tokens. Shared raised shadow; wizard has its own pressed rule. |
+| `.btn.btn-lg`  | 6px    | 14px 24px          | DM Sans 500, 14 / 20      | Home **Start a Venture**; hero padding becomes 9px 16px at its mobile breakpoint |
+| `.btn.btn-ghost` | 6px  | 10px 20px          | DM Sans 500, 14 / 20      | Transparent, accent text; component overrides apply |
 | `.card`        | 10px   | 24px               | —                         | `--surface-200` |
-| `.trip-row`    | 8px    | 10px 12px | Restrained | Compact Venture card |
+| `.trip-row`    | 8px    | 10px 12px; phone 10px 8px 10px 12px | Title: Fraunces 300, 14 / 20 | Compact Venture card; phone breakpoint 640px |
 | `input`        | 6px    | 10px 14px          | DM Sans 400, 15 / 24      | `.input-lg`: 20px text, 14px 16px padding |
-| `.chip`        | 999px  | 3px 10px           | DM Sans 700, 12px, uppercase | Status and filter chips |
+| `.chip`        | 999px  | 4px 12px           | DM Sans 700, 13 / 16, uppercase | Generic chip; status classes outside Venture cards retain 12px and 3px 10px compatibility styling |
+| `.trip-row .chip` | 999px | 1px 8px           | DM Sans 500, 12 / 18, sentence case | Transparent 1px border; semantic background/text pairs below |
 | `.budget-pill` | 999px  | 4px 12px           | DM Sans 700, 13px         | Budget target under the Venture title (BUDGET-01): `--surface-200` with a `--line` border; hover and active use `--accent`. `.unset` (**+Set budget**) is transparent with a dashed `--accent` border and accent text. Transitions only under `prefers-reduced-motion: no-preference`. |
 
 ### Status Colors
 
 | State | Treatment |
 |-------|-----------|
-| Estimated price | `.badge-estimated`: accent text and border on a transparent background. `--estimate` in budget bars. |
-| Verified price | `.badge-verified`: accent fill with `--on-accent` text. `--thicket` in budget bars. |
+| Estimated price | `.badge-estimated`: accent text and border on a transparent background. `--budget-estimated-fill` in screen budget bars (amber in both themes); `--estimate` is the theme-specific estimate text color. |
+| Verified price | `.badge-verified`: accent fill with `--on-accent` text. `--budget-verified-fill` (resolves to `--thicket`) in screen budget bars. |
 | Good fit | `.tag-good`: `--thistle` fill with dark text |
-| Venture status chips | **Booked:** `--sunlit` fill. **Dates set:** `--accent` fill. **In planning:** default chip. **Draft:** `--surface-200` with a `--line` border and `--ink-soft` text. |
+| Venture status chips | On `.trip-row`, use the dedicated pairs below. Earlier `.chip-*` fills in `home-layout.css` remain compatibility rules outside that screen context. |
 | Error, over budget | `--danger` |
+
+| Screen state | Background / text tokens | Storm background / text | Meadow background / text |
+| --- | --- | --- | --- |
+| Dates set | `--status-dates-bg` / `--status-dates-ink` | `#354B43` / `#C4DFC1` | `#E4F1DC` / `#315F45` |
+| In planning | `--status-planning-bg` / `--status-planning-ink` | `#3B3B30` / `#F0D882` | `#FFF1CA` / `#805916` |
+| Draft | `--status-draft-bg` / `--status-draft-ink` | `#363E50` / `#D4DBE5` | `#E8EDF3` / `#50647A` |
+| Booked | `--status-booked-bg` / `--status-booked-ink` | `#3B3B30` / `#F0D882` | `#FFF1CA` / `#805916` |
+
+The selected schedule method uses the In planning pair and an ink-colored border. It does not indicate a confirmed date. Booked and In planning share colors, so retain their explicit labels. Draft is a presentation state, not a third persisted Venture date phase.
 
 ### Icon Controls Pill
 
@@ -415,9 +428,9 @@ AI research brief display — card with monospaced body text and a landscape-gra
 </div>
 ```
 
-### CTA Landscape Button
+### CTA Landscape Button (legacy compatibility example)
 
-Full-width call-to-action button with the ORIVOIR landscape palette gradient — lime leading into warm orange, coral, and teal horizon. The gradient echoes the `orivoir-landscape.svg` hero illustration.
+This retained `.btn-cta-landscape` example describes the older decorative gradient in `editorial-controls.css`. It is not the current primary-button recipe and must not become the email action style. Current primary buttons use the semantic pair documented above; no CSS is changed here.
 
 ```css
 .btn-cta-landscape {
@@ -461,7 +474,7 @@ Full-width call-to-action button with the ORIVOIR landscape palette gradient —
 </button>
 ```
 
-> **Gradient palette:** `--accent-vivid` (lime) → `#d4a234` (warm gold) → `#3ec4b0` (sea) → `#3a7a9e` (deep sky). Matches the landscape SVG's atmospheric horizon. Use `var(--on-accent)` (`#272c35` Storm / `#f0f9c6` Daylight) for button text.
+> **Legacy gradient:** its first stop resolves to Storm gold or Meadow clover, followed by the hard-coded decorative stops shown above. Its `--on-accent` resolves to `#272c35` in Storm and `#FFFFFA` in screen Daylight. `#f0f9c6` belongs only to historical non-screen compatibility. These values do not establish contrast across this gradient; do not copy the example into email.
 
 ---
 
@@ -543,10 +556,29 @@ Icons are sourced from the `lucide-react` npm package. The original landscape SV
 - Known historical debt: one undefined `--border` in the old header control compatibility rule; allowlisted for now because changing the fallback would alter appearance. Remove it only in a reviewed follow-up.
 - Visual parity is a release gate: `npm run test:e2e` first builds the pinned deployed commit `700c320` in a temporary worktree using its locked dependencies. Compare production-compiled CSS against production-compiled CSS on the same DOM at 390px and 1280px in Storm, Daylight, and Auto, including print and planner routes. Assert the deployed header blur (8px) and phone navigation blur (10px); the desktop navigation has no blur. The shell and phone navigation each have one authoritative backdrop-filter declaration. Keep the independent header utility pill unchanged. Keep computed-style and geometry equality strict, review both screenshot sets, and do not merge on an unexplained difference. A direct Playwright invocation requires the compiled baseline (`npm run pretest:e2e`).
 
+### What the parity gate verifies
+
+[`e2e/wildstrom-parity.spec.mjs`](../e2e/wildstrom-parity.spec.mjs) compares current production-compiled CSS with the compiled `700c320` baseline on the same current React DOM. It runs at 390px and 1280px in Storm, Daylight, Auto light and Auto dark with reduced motion enabled.
+
+| Covered route or state | Paired screenshots saved |
+| --- | --- |
+| Home | Yes |
+| Home Venture action menu | No |
+| All Ventures | No |
+| Settings | No |
+| Wizard: Set the Scene | No |
+| Wizard: Schedule, initial state | Yes |
+| Wizard: Schedule, Date Decision selected | No |
+| Workspace: plan, dates, explore, itinerary, setup and budget | No |
+| Print route with print media | Yes |
+
+All listed states receive strict computed-style and geometry comparisons, including selected pseudo-element properties. This is not pixel-diff testing of screenshots or a comparison of two independently rendered React versions. Google Fonts requests are deliberately blocked; actual-font appearance remains unconfirmed. Animation and transition properties and caret color are excluded. Profile, the Crew and Budget & Launch wizard screens, and other unvisited states are not covered by this parity gate. It does not verify email-client rendering. Screenshot upload runs on pull requests; a successful `main` deployment alone does not establish screenshot-artifact upload success.
+
 ## 13. Change Log
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-03 | LAUNCH-01 / BUDGET-01 / D12, docs only: reconcile screen button and Venture status tables with canonical tokens and CSS; distinguish legacy examples and print compatibility; enumerate parity coverage and actual-font limitations before email design. No appearance, test or product behavior changes. |
 | 2026-12-03 | CREW-07 / LAUNCH-06: Dot chose the Venture card art for link previews (M3): layered waves in the landscape ridge tokens, lit by the title and dates with the sun tokens, no sun, no shape touching text, and locked dates only slightly larger than the proposed date chips. Docs only; nothing built and no token changes. |
 | 2026-12-02 | LAUNCH-01 / D12: PR #58 production parity: compiled baseline confirmed header blur 8px and phone navigation blur 10px. Founder approved preserving both; consolidate each into its owning component rule, remove conflicting resets, and retain strict equality. |
 | 2026-12-02 | LAUNCH-01 / D12: PR #58 parity correction: remove obsolete header and mobile navigation blur declarations, build the deployed baseline using the original Vite pipeline, and retain strict computed-style comparisons. No intended visual change. |
