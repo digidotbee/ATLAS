@@ -6,7 +6,7 @@ A Planner launches a Venture and taps **Invite your Crew**. Their phone’s shar
 
 ORIVOIR sends no Crew invitations, neither texts nor emails, and keeps no record of who received the link (D4, decided December 3, 2026). Messages go from the Planner’s own phone and accounts to people they already talk to. Build this in ORIVOIR with React, TypeScript, Supabase and the Cloudflare Worker (D1).
 
-This is the implementation contract for the [living PRD v0.30](prd.md). The [user stories](user-stories.md) define acceptance criteria for each story ID, and the [implementation plan](implementation-plan.md) sets the order: group joining in M2, sharing and the Venture card in M3, Date Lock-In and **RSVP by** in M4. The current wizard previews the invitation and saves the Venture locally, with optional Gist sync. Start with [the wizard](../src/ui/NewTrip.tsx), [the store](../src/state/store.tsx) and [the launch guide](venture-launch.md).
+This is the implementation contract for the [living PRD v0.31](prd.md). The [user stories](user-stories.md) define acceptance criteria for each story ID, and the [implementation plan](implementation-plan.md) sets the order: group joining in M2, sharing and the Venture card in M3, Date Lock-In and **RSVP by** in M4. The current wizard previews the invitation and saves the Venture locally, with optional Gist sync. Start with [the wizard](../src/ui/NewTrip.tsx), [the store](../src/state/store.tsx) and [the launch guide](venture-launch.md).
 
 ## Planner and guest experience
 
@@ -83,7 +83,7 @@ Use the repository’s existing unit, build and browser checks as the baseline. 
 
 ## Returning Crew and contextual accounts
 
-After a guest response, confirm it and retain private return access. Save to My Ventures is optional. Authenticate at posting or organizing, verify account plus private membership credential, and finish the saved intent exactly once.
+After a guest response, confirm it and retain private return access. Save to My Ventures is optional. A member who isn't a Collaborator who taps **+ Add an idea** or **Start a side plan** sees the Collaborators-only screen before writing anything (PRD **Only Collaborators add ideas**). Log in verifies the account plus the private membership credential and returns to the same place with the Collaborator request ready and unsent.
 
 Index eligible Past Crew by the specific completed Venture, including child Ventures. Require active invitation permission for that Crew at selection and send. An invitation references an eligible account without disclosing contact details. Withdrawal and blocks suppress future delivery. Deduplicate selected people across sources. A new invitation has fresh capacity and RSVP state. A shared parent Venture never discloses private child participation.
 

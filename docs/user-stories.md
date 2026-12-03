@@ -110,7 +110,7 @@ As an Attendee, I want to return to the response I submitted so I can update it 
 As an Attendee, I want to become a Collaborator so I can suggest ideas or organize a side plan and keep the responses I already gave.
 
 - I sign in or create an account by email one-time code, from **log in** on the invitation or later. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
-- After I answer while logged in, I see **Send [Planner] a request to be a Collaborator?** One tap sends it and shows **Request sent**. I can send one request per Venture.
+- After I answer while logged in, I see **Send [Planner] a request to be a Collaborator?** One tap sends it and shows **Collaborator request sent**. I can send one request per Venture.
 - The Planner sees **[Name] wants to be a Collaborator** at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, and I see **You’re a Collaborator now.** the next time I open the Venture. **Not now** leaves the request on my row, where **Approve** stays available, and I’m not told. ORIVOIR sends no message either way.
 - I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
 
@@ -263,7 +263,7 @@ As a Planner, I want to open a decision such as Saturday dinner so the crew has 
 
 - The board accepts unscheduled ideas and relative days before date lock. It builds calendar days from the locked dates in the Venture time zone. A one-day Venture opens its day by default. Collapsed days show open and decided counts.
 - I can add a decision to a day or to **Whole Venture**, the PRD’s label for decisions spanning days. A title is enough. A time window, spending limit, and note are optional.
-- The decision shows **Suggest an idea** to the Planner and signed-in Collaborators.
+- The decision shows **+ Add an idea** to everyone in the Crew except Viewers. For me and signed-in Collaborators it opens the **Add Idea** form; anyone else sees the Collaborators-only screen (FLOW-03).
 - A board with no decisions offers starters chosen by the Venture’s length: **A place to stay** when it includes at least one night, **Where to eat** and **Something to do**. Tapping one opens the matching decision card with an editable title. Nothing is added until I tap, and the starters disappear once the board has a decision.
 - A must-do I already know goes on the board as a decision card, even before it has options.
 
@@ -504,13 +504,15 @@ As a Crew member, I want to know what the group is deciding and when I have fini
 
 <a id="flow-03"></a>
 
-### FLOW-03 · Keep the contribution through account creation
+### FLOW-03 · Know when an action needs a Collaborator, and keep my place
 
-As a guest, I want to take my next action without losing the response or idea I already entered.
+As a guest, I want to know before I start writing that an action needs a Collaborator, so I never lose what I entered or my place in the Venture.
 
 - Guest availability, RSVP and support work before sign-in. Confirm the saved response and offer private return access plus an optional Save to My Ventures.
-- Let a guest draft a suggestion or side plan. Ask for sign-in or account creation at sharing or organizing. Restore the draft on cancellation. After verification and private membership proof, send the Planner one Collaborator request unless I'm already a Collaborator, and complete the intended action exactly once when the Planner approves, even on retry. Until then the draft stays private.
-- Saving a Venture links the same membership. Posting or organizing uses Collaborator permissions. Keep the original spot, answers and support. From a completed Venture, a guest can also draft a new Venture and sign in at launch.
+- If I'm not a Collaborator, **+ Add an idea** and **Start a side plan** open nothing to write in. A screen says **Only Collaborators can add ideas.** (or **Only Collaborators can start side plans.**) with **Log in or sign up** and **Return to the Venture as a guest**. If I'm logged in, it shows **Send [Planner] a request to be a Collaborator?** instead of log in, or **Collaborator request sent** once I've asked.
+- **Log in or sign up** brings me back to the same place, logged in, with my entry linked and the request ready. Nothing is sent until I tap it. Cancelling sign-in brings me back the same way. Retrying gives one account link and at most one request.
+- **Return to the Venture as a guest** leaves me where I was, with nothing changed. Once the Planner approves, the same button opens the form.
+- Saving a Venture links the same membership. Keep the original spot, answers and support. From a completed Venture, a guest can also draft a new Venture and sign in at launch.
 
 <a id="crew-10"></a>
 
