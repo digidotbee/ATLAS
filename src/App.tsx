@@ -145,7 +145,7 @@ export function App() {
       {!isPrint && (
         <footer className="app-footer no-print">
           <div className="footer-inner">
-            <p className="footer-tag">Orivoir was engineered with wild intention and love for you.</p>
+            <p className="footer-tag">Orivoir was engineered with love for family and friends.</p>
           </div>
         </footer>
       )}
