@@ -41,7 +41,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   - the Venture time zone (D10, #43, #47, #48)
   - single evenings that run past midnight (#49)
 - **D5 decided (#53, PRD v0.27):** the Crew answers on calendars of the Planner's proposed dates, with a red X on days that aren't proposed. They can tap single days, a range, or **Available every day** and then the days they can't make. The calendar answer (CREW-06) moved from M4 to M2; M4 ranks stretches of the Planner's length. Plan D5, M2 and M4 have the details.
-- **D4 decided (PRD v0.30):** ORIVOIR sends no Crew invitations, neither texts nor emails. **Invite your Crew** opens the Planner’s share menu with the group link, and apps that show previews show the Venture card, drawn in the Planner’s theme and date format. Locked and fixed dates get an **RSVP by** deadline. M3 is now *Sharing and the Venture card*, CREW-08 moved to M4, and Resend sends only sign-in codes in R1. Plan D4, M2–M4 and the *Decisions made* log have the details.
+- **D4 decided (PRD v0.30):** ORIVOIR sends no Crew invitations, neither texts nor emails. **Invite your Crew** opens the Planner’s share menu with the group link, and apps that show previews show the Venture card, drawn in the Planner’s theme and date format. Locked and fixed dates get an **RSVP by** deadline, **Max crew opt-ins** is required, and Viewers are invited with a shared follow link (**Invite to follow**). M3 is now *Sharing and the Venture card*, CREW-08 moved to M4, and Resend sends only sign-in codes in R1. Plan D4, M2–M4 and the *Decisions made* log have the details.
 - **M1, Foundation, in progress.** Goal: a signed-in Planner can launch and reopen Ventures from the cloud on any device, on the new domain. It's split into four pull requests:
   1. **Merged (#51):** `supabase/` with the `ventures` and `candidate_windows` migration, row-level security, 36 database checks, and a CI `database` job.
   2. **Next:** email-code sign-in and Ventures saved to and loaded from Supabase.
@@ -121,7 +121,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | D16 · order after R1 | M5 onward |
 | D17–D20 · paid links (dining, lodging and activities; **Find a table** and the funnel D17 reads added in PRD v0.28) | after MVP |
 
-**Open from PRD v0.30:** the name prompt’s label (Dot turned down *What should the Crew call you?*) and the invitation page’s theme, before M2; **RSVP by** on fixed-date launches (Claude’s reading), before M3; the R1 pilot measure, before the pilot; the Viewer invitation email, before M7; where **Past Crew** sits beside **Invite your Crew**, before M8.
+**Open from PRD v0.30:** the invitation page’s theme, before M2; **RSVP by** on fixed-date launches (Claude’s reading), before M3; where **Past Crew** sits beside **Invite your Crew**, before M8.
 
 **Before M2 builds the availability calendar,** show Dot how a tap starts a range instead of picking one day (plan M2).
 
@@ -199,7 +199,7 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 - **Wording:** "Family profile" and the side panel's "travelers" conflict with the scale-agnostic principle. They go away with Shape it in M5 (D8).
 - **Geoapify:** its formal terms weren't read. Confirm them before M5 builds the geocoding fallback.
 - **Decision kinds:** the plan now has `general`, `stay` and `eat` (`eat` shows **Find a table**, PRD v0.28). Paid links on activities would still need an activity kind.
-- **Claude-drafted copy:** the early-lock departure message (**This Venture has departed.**), **Don't invite me from this person again**, and the D5 stretch summaries (**4 for all 3 days · 1 for Saturday only**, **N for part**) are Claude's wording, merged without changes. So is D5's 92-day limit on a proposal. Dot may revise them.
+- **Claude-drafted copy:** **Copy invite**, **More apps**, **Not shared yet**, **Shared**, **Share again** and **Invite to follow** (PRD v0.30), the early-lock departure message (**This Venture has departed.**), **Don't invite me from this person again**, and the D5 stretch summaries (**4 for all 3 days · 1 for Saturday only**, **N for part**) are Claude's wording, merged without changes. So is D5's 92-day limit on a proposal. Dot may revise them.
 
 ## Keeping this file current
 

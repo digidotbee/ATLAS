@@ -58,7 +58,7 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 
 As a Planner, I want to distinguish how many people can opt in from how many I expect to attend so I can plan for people who will never fill out an invite.
 
-- **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. Leaving the limit blank allows uncapped joining while the join window is open.
+- **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. The limit is required, because the link can be forwarded beyond the people I meant.
 - I can separately enter a planning headcount that includes me and people attending without a response. A named roster is optional.
 
 <a id="launch-05"></a>
@@ -77,8 +77,8 @@ As a Planner, I want to preview the invitation before signing in so I can decide
 
 As a Planner, I want to invite people the way I start a group text so I can use the chats my Crew already has.
 
-- **Invite your Crew** opens my phone's share menu with a short message and the Venture's group link. I pick Messages, WhatsApp, Mail or another app, choose a group chat or people from my own contacts, and send it myself.
-- Where my browser has no share menu, ORIVOIR offers **Copy**, **Email** (my own email app) and **WhatsApp**. ORIVOIR sends nothing and keeps no record of who I sent it to.
+- **Invite your Crew** opens my phone's share menu with a short message and the Venture's group link. I pick any app I have, such as Messages, WhatsApp, Discord, Slack or Messenger, choose a group chat or people from my own contacts, and send it myself.
+- On a computer, ORIVOIR's own menu leads with **Copy invite**, which copies the message and link so I can paste them into any app. **More apps** opens my computer's share menu where it has one, and **Email** opens my own email app. ORIVOIR sends nothing and keeps no record of who I sent it to.
 - The message reads well where no preview appears, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11." followed by the link. I can share again at any time, and sharing uses no spot.
 
 ## Join and manage the Crew
@@ -90,7 +90,7 @@ As a Planner, I want to invite people the way I start a group text so I can use 
 As an invitee, I want to respond from the link someone sent me so I can join without installing an app or creating an account.
 
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Opt in by** deadline when one applies.
-- While joining is open, I enter my name and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway.
+- While joining is open, I enter my name under **Your name** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. I can tap **Log in** instead. It opens the log in or sign up screen; signing up asks for my name and an optional photo. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 
 <a id="crew-02"></a>
@@ -205,8 +205,9 @@ As a Planner, I want to review the results or give the crew another chance to re
 As a Planner, I want one explicit action to lock the dates so everyone can move on to planning around the same date.
 
 - **Lock this time** saves the chosen stretch or day with its **RSVP by** date ([CREW-08](#crew-08)) and moves the Venture to **planning** together. The existing board maps its outline onto the locked dates.
-- After a successful lock, **Share the date** opens the share menu with the locked card and a message such as "Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Sat, Dec 19." It uses the original group URL, so I can send it to the same chat.
-- Members who answered reach their own entry from it, and a new visitor sees the departure screen. Dismissing the share leaves the date locked, and I can share again later.
+- Only after the lock is saved do I see the locked card and one main button, **Share the date**. It opens the share menu with that card and a message such as "Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Sat, Dec 19." I type nothing, so the dates can't disagree. It uses the original group URL, so I can send it to the same chat.
+- A double tap locks once, and a failed save changes nothing and asks me to try again. Until I've shared once, **Who** shows **Not shared yet** with **Share the date**; closing the share menu keeps that reminder, and the date stays locked. After a share it reads **Shared**, with **Share again**.
+- Members who answered reach their own entry from it, including from the first invitation in the chat, and a new visitor sees the departure screen. The locked card uses a new image address, so a chat doesn't reuse the old card's picture.
 - An early lock immediately closes availability and new opt-ins. Submitting from a stale tab shows the current phase. Reopening the invite also loads the current state.
 - After an early lock, someone who never responded sees the departure screen with **This Venture has departed.**
 
@@ -229,7 +230,7 @@ As an opted-in Attendee or Collaborator, I want to see the time the Planner chos
 As a visitor who missed the join window, I want to ask to follow the Venture so I can still see the plans the Planner chooses to share.
 
 - When capacity is full, or Date Decision joining has closed at cutoff or early lock, I see the departure screen and **Request to follow**, even if I previously opened an invitation. Its message depends on how joining closed ([CREW-04](#crew-04), [DATE-02](#date-02), [DATE-03](#date-03)).
-- From a group link, I can request directly if signed in. If signed out, I enter my email and tap **Request to follow** in the private email to sign in or create my account and submit the original request. A direct Viewer invitation takes me to that same action.
+- From a group link, I can request directly if signed in. If signed out, I enter my email and tap **Request to follow** in the private email to sign in or create my account and submit the original request. A follow link the Planner shares with **Invite to follow** takes me to that same action.
 - An email preview leaves the private link usable. An intentional tap shows **Request sent** and repeating it creates at most one pending request. Following takes no Crew spot or RSVP and requires the Planner’s approval for access.
 
 <a id="view-02"></a>
@@ -527,7 +528,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 |---|---|
 | Post-lock guest visibility | Opted-in members can see the chosen time, RSVP, and support eligible options. The full set of details visible to an opted-in guest and how to confirm previously offered days are still open. |
 | Rescheduling | A child plan affected by changed main dates has a review rule. The general rules for existing invitations and attendance when a locked date changes are still open. |
-| Messages from ORIVOIR | ORIVOIR sends no Crew invitations. Messages a person asks for themselves could come later, with consent recorded. Whether the private Viewer invitation (M7) becomes a share is still open. |
+| Messages from ORIVOIR | ORIVOIR sends no Crew or Viewer invitations. Messages a person asks for themselves could come later, with consent recorded. Where **Past Crew** sits beside **Invite your Crew** is decided before M8. |
 | Transit | Chained Plane, Car, Ship/Cruise, and Train/Bus legs and the 90-minute Shared Transfer Window remain in ideation. |
 | Provider expansion | Deeper provider integrations depend on supported access. Easier AI setup, additional providers, and extending suggestions to lodging or activities are future work. |
 | Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ORIVOIR-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
