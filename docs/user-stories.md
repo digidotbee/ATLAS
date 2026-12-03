@@ -90,7 +90,7 @@ As a Planner, I want to invite people the way I start a group text so I can use 
 As an invitee, I want to respond from the link someone sent me so I can join without installing an app or creating an account.
 
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Opt in by** deadline when one applies.
-- While joining is open, I enter my name under **Your name** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. I can tap **Log in** instead. It opens the log in or sign up screen; signing up asks for my name and an optional photo. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
+- While joining is open, I enter my name under **Enter your name or log in** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. I can tap **log in**, the link on that same line, instead. It opens the log in or sign up screen; signing up asks for my name and an optional photo. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 
 <a id="crew-02"></a>
@@ -109,8 +109,10 @@ As an Attendee, I want to return to the response I submitted so I can update it 
 
 As an Attendee, I want to become a Collaborator so I can suggest ideas or organize a side plan and keep the responses I already gave.
 
-- I sign in or create an account by email one-time code. Linking to my Crew entry requires both the verified account and that entry’s private response credential.
-- After linking, I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account.
+- I sign in or create an account by email one-time code, from **log in** on the invitation or later. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
+- After I answer while logged in, I see **Send [Planner] a request to be a Collaborator?** One tap sends it and shows **Request sent**. I can send one request per Venture.
+- The Planner sees **[Name] wants to be a Collaborator** at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, and I see **You’re a Collaborator now.** the next time I open the Venture. **Not now** leaves the request on my row, where **Approve** stays available, and I’m not told. ORIVOIR sends no message either way.
+- I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
 
 <a id="crew-04"></a>
 
@@ -169,8 +171,8 @@ As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan
 
 As a Planner, I want each person's name beside their answer so I can see at a glance who is available and who is coming.
 
-- My **Who** view shows the name each person entered beside their latest answer. For example, **Linda · Saturday works** becomes **Linda · Going** when she confirms the locked date.
-- ORIVOIR stores no phone numbers, email addresses or contact photos for the Crew, and it can't list people who received the message but haven't answered.
+- My **Who** view shows the name each person entered beside their latest answer. For example, **Linda · Saturday works** becomes **Linda · Going** when Linda confirms the locked date. Members who logged in are listed first, with their account photo when they have one, then everyone else.
+- ORIVOIR keeps no phone numbers, email addresses or contact photos from my phone for the Crew; a member who logged in shows their own account name and photo. It can't list people who received the message but haven't answered.
 - Availability and attendance have separate statuses and counts.
 
 ## Choose a date and confirm attendance
@@ -507,7 +509,7 @@ As a Crew member, I want to know what the group is deciding and when I have fini
 As a guest, I want to take my next action without losing the response or idea I already entered.
 
 - Guest availability, RSVP and support work before sign-in. Confirm the saved response and offer private return access plus an optional Save to My Ventures.
-- Let a guest draft a suggestion or side plan. Ask for sign-in or account creation at sharing or organizing. Restore the draft on cancellation; after verification and private membership proof, complete the intended action once, even on retry.
+- Let a guest draft a suggestion or side plan. Ask for sign-in or account creation at sharing or organizing. Restore the draft on cancellation. After verification and private membership proof, send the Planner one Collaborator request unless I'm already a Collaborator, and complete the intended action exactly once when the Planner approves, even on retry. Until then the draft stays private.
 - Saving a Venture links the same membership. Posting or organizing uses Collaborator permissions. Keep the original spot, answers and support. From a completed Venture, a guest can also draft a new Venture and sign in at launch.
 
 <a id="crew-10"></a>

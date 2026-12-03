@@ -22,11 +22,11 @@ The draft board accepts ideas before launch, and only the Planner sees a draft. 
 | Role | Account | What the person can do |
 | --- | --- | --- |
 | Planner | Required at launch | Own the Venture, invite the Crew by sharing the group link from their own phone, manage access, lock the date and set **RSVP by**, make plan choices, and lead planning. Email-code sign-in restores the draft and preview. |
-| Collaborator | Required | Opt in, submit availability and RSVP, give or withdraw a 👍 on open options, suggest ideas, and start child Ventures. |
+| Collaborator | Required, plus the Planner’s approval | Opt in, submit availability and RSVP, give or withdraw a 👍 on open options, suggest ideas, and start child Ventures. |
 | Attendee | Optional | Opt in, submit their own availability and RSVP, and give or withdraw a 👍 on open options. A private response credential restores their Crew entry. |
 | Viewer | Required to request access | A private emailed **Request to follow** action signs in or creates the account and submits one pending request. A signed-in group-link visitor can request directly, and the Planner can share a follow link with **Invite to follow**. After Planner approval, read the redacted plan from **My Ventures → Following**. |
 
-An Attendee who becomes a Collaborator links their verified account to the existing entry using the private response credential. They keep their spot, availability, RSVP, and support votes. Collaborator actions use the linked account.
+An Attendee who logged in can tap **Send [Planner] a request to be a Collaborator?** after answering, and becomes one when the Planner taps **Approve**. A guest Attendee first links their verified account to the existing entry using the private response credential. They keep their spot, availability, RSVP, and support votes. Collaborator actions use the linked account.
 
 ## Implementation milestones
 
