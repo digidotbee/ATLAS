@@ -523,6 +523,7 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
 These are recorded so they aren't built by accident:
 - Transit legs and the 90-minute Shared Transfer Window (PRD *Remaining ideation*)
 - **Roll the dice for a date** (PRD *Icebox*)
+- **Photos on Past Ventures** (PRD *Icebox*)
 - deeper provider integrations beyond links and supported JSON
 - AI for lodging and activities, and other AI providers
 - partial-day attendance after lock (D6)

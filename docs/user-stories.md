@@ -537,7 +537,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 | Provider expansion | Deeper provider integrations depend on supported access. Easier AI setup, additional providers, and extending suggestions to lodging or activities are future work. |
 | Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ORIVOIR-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
 
-**Icebox.** The PRD parks *Roll the dice for a date* for later consideration.
+**Icebox.** The PRD parks *Roll the dice for a date* and *Photos on Past Ventures* for later consideration.
 
 <a id="after-mvp-v1-0"></a>
 
