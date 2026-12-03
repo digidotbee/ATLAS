@@ -1,6 +1,6 @@
 # ORIVOIR implementation plan · MVP v1.0
 
-**Draft 0.4 · December 3, 2026 · for the [living PRD v0.30](prd.md) and its [46 MVP user stories](user-stories.md)**
+**Draft 0.4 · December 3, 2026 · for the [living PRD v0.31](prd.md) and its [46 MVP user stories](user-stories.md)**
 
 This plan turns the PRD into an ordered build. Every user story is assigned to exactly one milestone, every milestone lists what it depends on, and every decision the PRD leaves open is named with a recommendation and the milestone it blocks.
 
@@ -89,7 +89,7 @@ Every one of the 46 MVP stories appears here exactly once. The three PAID storie
 | [CREW-04](user-stories.md#crew-04) | M2 | Atomic last-spot join; **This Venture has departed** |
 | [CREW-05](user-stories.md#crew-05) | M2 | **Who** view, **5 of 6 spots filled**, **Remove from Crew**, raising the limit |
 | [CREW-06](user-stories.md#crew-06) | M2 | Calendar answer: single days, a range, or **Available every day** then the days I can't make; red X on days not proposed |
-| [CREW-07](user-stories.md#crew-07) | M3 | The Venture card from the Worker, in the Planner’s theme and date format, with only preview-safe fields; a tap opens the Venture; a preview or open takes no spot |
+| [CREW-07](user-stories.md#crew-07) | M3 | The Venture card from the Worker, in the Planner’s theme and date format, with only preview-safe fields and waves lit by the title and dates that never touch the text; a tap opens the Venture; a preview or open takes no spot |
 | [CREW-08](user-stories.md#crew-08) | M4 | **RSVP by** at **Lock this time** and fixed-date launch (seven days later by default, no later than three days before the start); a lapsed member sees **This Venture has departed.** and shows as **Didn’t respond**; **Let back in** |
 | [CREW-09](user-stories.md#crew-09) | M2 | **Linda · Saturday works**; members who logged in listed first; no contact details from the Planner’s phone; separate statuses |
 | [DATE-01](user-stories.md#date-01) | M4 | Response pills, countdown, two-layer heatmap: counts per day and ranked stretches of the length |
@@ -99,7 +99,7 @@ Every one of the 46 MVP stories appears here exactly once. The three PAID storie
 | [VIEW-01](user-stories.md#view-01) | M7 | **Request to follow** from the departure screen, a group link and private email |
 | [VIEW-02](user-stories.md#view-02) | M7 | Approve, decline, revoke |
 | [VIEW-03](user-stories.md#view-03) | M7 | **My Ventures → Following**; redacted, read-only plan |
-| [BOARD-01](user-stories.md#board-01) | M5 | Expandable days, decision cards, **Whole Venture**, starters on an empty board, must-dos as decisions |
+| [BOARD-01](user-stories.md#board-01) | M5 | Expandable days, decision cards, **Whole Venture**, starters on an empty board, must-dos as decisions, **+ Add an idea** for everyone but Viewers |
 | [BOARD-02](user-stories.md#board-02) | M5 | **Add Idea** form: manual entry, link, or provider JSON; carousel |
 | [BOARD-03](user-stories.md#board-03) | M5 | Inherited dates and limits; **Find a table** on **Where to eat** decisions (an OpenTable search ORIVOIR builds, unpaid until D17) |
 | [BOARD-04](user-stories.md#board-04) | M5 | 👍 support, including Attendees with no account |
@@ -121,7 +121,7 @@ Every one of the 46 MVP stories appears here exactly once. The three PAID storie
 | [PILOT-03](user-stories.md#pilot-03) | M9 | **Suggest to crew**; failures create no cards |
 | [FLOW-01](user-stories.md#flow-01) | M6 | Compare alternatives, lock a date in either order, retain ideas and count only selected costs. |
 | [FLOW-02](user-stories.md#flow-02) | M5 | Verify duration first, Planner override and completed responses. |
-| [FLOW-03](user-stories.md#flow-03) | M8 | Cancel and retry account linking with one draft, member and posted idea. |
+| [FLOW-03](user-stories.md#flow-03) | M8 | The Collaborators-only screen for ideas (built in M5) and side plans; log in returns to the same place with the request ready; cancel and retry give one link and at most one request |
 | [CREW-10](user-stories.md#crew-10) | M8 | Test subgroup isolation, consent only with an account, withdrawn consent, a per-person block, deduplication, hidden destinations and fresh RSVP. |
 
 **After MVP v1.0, gated by D17.** These stories aren't scheduled and aren't counted in the 46.
@@ -141,7 +141,7 @@ Every one of the 46 MVP stories appears here exactly once. The three PAID storie
 | Wizard order; **Launch Venture**, then **Invite your Crew** | M3 |
 | Signed-out Planner signs in and returns to the same draft and preview | M3 |
 | **Invite your Crew** opens the phone’s share menu, or **Copy invite**, **More apps** and **Email** on a computer; nothing sent or recorded; replays deduplicated | M3 |
-| The Venture card’s fields, theme and group URL; previews take nothing; a missing name is asked for and a name in use suggests an initial | M3 (name rules in M2) |
+| The Venture card’s fields, theme, waves clear of the text, and group URL; previews take nothing; a missing name is asked for and a name in use suggests an initial | M3 (name rules in M2) |
 | Two same-name members; same-browser restore; manage link on another device | M2 |
 | Attendee availability, RSVP and 👍 without an account; Collaborator-only ideas and child Ventures; becoming a Collaborator takes the Planner’s approval; account linking keeps everything | M5 (child part in M8) |
 | Two simultaneous submissions for the last spot admit exactly one | M2 |
@@ -209,6 +209,8 @@ These are the decisions only Dot can make, with Claude's recommendation for each
 | December 2, 2026 | D12 / LAUNCH-01 | Dot approved the visual review of Meadow and shared compact cards, 14px Fraunces 300, Horizon Edge and planning amber for schedule selection, and requested deployment. CSS architecture consolidation is separate. |
 | December 3, 2026 | D4, D3, D14, M3, CREW-08 | Claude flagged the legal risk of texts sent on a Planner’s behalf to people who never opted in. Dot decided that ORIVOIR sends no Crew invitations, neither texts nor emails (PRD v0.30). **Invite your Crew** is the one action after launch: it opens the phone’s share menu (Messages, WhatsApp, Mail, Copy) with the group link and the Venture card, and the Planner sends it to the people or group chat they choose. Dot removed separate **Email invites** and **Copy group link** buttons and left WhatsApp business messaging off. The locked card reads **Count you in? Respond by: [date]** (Dot’s wording). The card is drawn in the Planner’s theme and date format when they share; the invitation page follows the viewer’s. Dot made an RSVP deadline required and accepted Claude’s rules: **RSVP by** is set at **Lock this time**, seven days later by default and no later than three days before the start; missing it shows **This Venture has departed.**, opens the spot, and the Planner can **Let back in**. Applying the same deadline to fixed-date launches is Claude’s reading and needs Dot’s confirmation. M3 becomes Sharing and the Venture card, CREW-08 moves to M4, and personal links, contact selection, delivery retries, **Send date to N** and **Text me when [Planner] picks a date** are removed. Resend now sends only sign-in codes in R1 (D3). Still open: the name prompt’s label (Dot turned down *What should the Crew call you?*), the invitation page’s theme, the M7 Viewer email and the R1 pilot measure. |
 | December 3, 2026 | LAUNCH-04, LAUNCH-06, DATE-03, M7, R1 measure | Follow-ups on the same PR. Dot made **Max crew opt-ins** required (over the planning headcount or both), so the R1 measure is spots filled out of it. Computer sharing must work with any app, so ORIVOIR’s computer menu leads with **Copy invite**, with **More apps** and **Email** after it (Claude’s design; Dot asked for app-agnostic sharing such as Discord, Slack, Facebook and TikTok). **Share the date** became one guarded flow: shown only after the lock is saved, built from saved data, **Not shared yet** until shared, and a versioned card image (Claude’s design; Dot asked for a simple flow with guards). Dot agreed the Viewer invitation becomes a share, **Invite to follow** (Claude’s wording). She labeled the name field **Enter your name or log in**, with **log in** as a link on the same line: it opens the log in or sign up screen and comes back to the invitation with the person’s name and photo filled in, and their response linked to their account. Members who logged in are listed first in the Planner’s Crew lists. Dot chose to make becoming a Collaborator need the Planner’s approval (over keeping it automatic): after a logged-in answer, **Send [Planner] a request to be a Collaborator?**, then **Approve** or **Not now** on **Who** (CREW-03, M5; Claude’s wording for the request card). Account linking, Collaborators, child Planners and Past Crew never used Planner contact data, so nothing they need was removed. Still open: the invitation page’s theme, **RSVP by** on fixed-date launches, and where **Past Crew** sits beside **Invite your Crew**. |
+| December 3, 2026 | BOARD-01, FLOW-03, CHILD-01, CREW-03 | PRD v0.31. Dot proposed the guest flow for adding ideas: **+ Add an idea** for guests too, a screen saying only Collaborators can add ideas, then **Log in or sign up** or **Return to the Venture as a guest**. Claude filled in the rest and Dot said go: log in comes back to the same place with the Collaborator request ready and unsent, a logged-in member sees the request instead of log in, Viewers don’t see the button, and **Start a side plan** uses the same screen. FLOW-03 no longer drafts an idea before sign-in. Dot renamed the pending request **Collaborator request sent**. |
+| December 3, 2026 | CREW-07, LAUNCH-06 | The Venture card’s picture. Dot rejected illustrations that cross the text and a thin strip that “loses itself”, then proposed waves with the title and dates casting the light instead of a sun. Dot chose it: five layered waves along the bottom in the theme’s landscape colors, the crests nearest the text catching the light, and no shape touching the text. She also set the locked dates only slightly larger than the proposed date chips. The card image is still; nothing animates it. |
 
 ## 5. Architecture
 
@@ -362,11 +364,12 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
   - **Launch Venture** in **Budget & Launch**: the draft and preview kept through sign-in, a retried launch returning the same Venture through a stable operation key, and **RSVP by** for fixed dates ([LAUNCH-05](user-stories.md#launch-05), [CREW-08](user-stories.md#crew-08)).
   - **Invite your Crew** after launch and on **Who**. On a phone: the Web Share API with a short message and the group link, so the Planner picks any installed app (Messages, WhatsApp, Discord, Slack, Messenger and so on) and the people or group chat. On a computer: ORIVOIR’s own menu, led by **Copy invite**, which copies the message and link for any app (Discord, Slack, Facebook, WhatsApp, TikTok); **More apps** calls `navigator.share` where the computer has it; **Email** is a `mailto:` link that opens the Planner’s own email app ([LAUNCH-06](user-stories.md#launch-06)). Copying shows a confirmation, and where the clipboard is blocked the text is shown selected to copy by hand. Nothing records who it went to.
   - **The message:** the title, the deadline and the link, so it reads well where no card appears, for example “Cabin weekend? Pick the dates that work for you by Fri, Dec 11.”
-  - **The Venture card:** the D1 Worker serves the preview tags and a card image for `/invite/:token` from preview-safe fields only. Before lock it reads **Pick your dates by [Opt in by]**; for a fixed or locked date, **Count you in? Respond by: [RSVP by]**. Sharing saves the Planner’s theme (Storm or Daylight) and date format on the Venture, and the image follows them. The invitation page shows dates in the visitor’s own format ([CREW-07](user-stories.md#crew-07)).
+  - **The Venture card:** the D1 Worker serves the preview tags and a card image for `/invite/:token` from preview-safe fields only. Before lock it reads **Pick your dates by [Opt in by]**; for a fixed or locked date, **Count you in? Respond by: [RSVP by]**. Sharing saves the Planner’s theme (Storm or Daylight) and date format on the Venture, and the image follows them. The picture is five layered waves along the bottom in the theme’s landscape colors, with no sun: the title and dates are the light, and the wave crests nearest them catch it; no shape touches the text, and the locked dates are only slightly larger than the proposed date chips ([design system](design-system.md#9-header-and-hero-art)). The invitation page shows dates in the visitor’s own format ([CREW-07](user-stories.md#crew-07)).
 - **Closes:** LAUNCH-05, LAUNCH-06, CREW-07.
 - **Verify:**
   - browser tests: on a phone, the share call gets the message and the group URL; on a computer, the menu shows **Copy invite** first, then **More apps** only where `navigator.share` exists, then **Email**, all with the same text; a blocked clipboard falls back to selected text; a double-tapped launch creates one Venture
   - Worker tests: the tags and image hold only the listed fields, in both themes and in month-first and day-first formats, with no Crew name, brief, address, map or private token
+  - image checks: in both themes, with the longest allowed title and dates, no wave or light shape overlaps any text
   - a preview fetch or an open takes no spot and creates no membership
   - real devices: Messages and WhatsApp previews on iPhone and Android; Slack, Discord, Facebook Messenger and TikTok messages on a computer and a phone; Mail; and a message with no preview. Which of these apps show the card, how long each caches it and which image sizes it accepts are unconfirmed until these tests run.
 - **Needs first:** M2, D1 (the Worker on `orivoir.com`), D14 published before anyone outside the household gets a link.
@@ -411,13 +414,14 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
   - **Collaborators and launch:** after a logged-in member answers, **Send [Planner] a request to be a Collaborator?**; the Planner’s **Approve** or **Not now** at the top of **Who**; linking a guest entry with a verified account plus the member's private credential ([CREW-03](user-stories.md#crew-03)). Both schedule modes open the Plan Board ([LAUNCH-02](user-stories.md#launch-02)).
   - **Plans:** every Venture's one working plan; **Suggest another plan**, comparison, plan support with reconfirmation, **Choose this plan** and **Other plans**; ideas on relative days (Day N) and undated ideas; adding ideas to a draft before launch ([FLOW-01](user-stories.md#flow-01)).
   - **Next action:** one primary action per person, **Ask the Crew** to feature an open decision, the names behind support counts for the Crew, and distinct interest, support, availability and RSVP states ([FLOW-02](user-stories.md#flow-02)).
-  - **Guest suggestions:** a guest drafts an idea in the browser, signs in at **Create account & share**, and the idea posts once on the same membership ([FLOW-03](user-stories.md#flow-03)).
+  - **Collaborators-only screen:** a member who isn't a Collaborator taps **+ Add an idea** and sees **Only Collaborators can add ideas.** before writing anything, with **Log in or sign up** (or the Collaborator request when logged in) and **Return to the Venture as a guest**. Log in returns to the same decision with the request ready and unsent ([FLOW-03](user-stories.md#flow-03)).
   - **Migration:** existing Explore candidates and the itinerary move into decisions and options under D8, inside one chosen plan per Venture. Shape it answers imported in M1 appear as the Planner-only draft brief.
 - **Closes:** LAUNCH-02, CREW-03, BOARD-01–08, FLOW-02.
 - **Verify:**
   - the PRD Saturday Dinner acceptance check (Maya adds a link, Jules supports two options, a lock with no votes, Jules's RSVP unchanged, the itinerary window with the address, **Open in Maps** and **Show map**, switching away from a booked choice)
   - the lodging check (one stay covering Friday and Saturday nights; a $360 cabin counts once)
   - linking keeps the member's spot, answers and votes
+  - the PRD Collaborators-only check: Jules sees the screen before writing anything; **Return to the Venture as a guest** changes nothing; log in comes back to Saturday Dinner with the request ready and unsent; a Viewer never sees **+ Add an idea**
   - the PRD **Ask to collaborate** check: a member who logged in can't add an idea until the Planner approves, one request per member per Venture, and **Not now** sends nothing and leaves **Approve** on the member's row
   - a Plan Board session that never taps **Show map** or **Drop a pin** makes no map or tile requests
   - without provider coordinates, a pin the Planner drops or confirms is saved with `coords_source` `planner_pin` and no geocoder request is made; with neither, the geocoder's result is saved as `geocoder`
@@ -477,7 +481,7 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
   - request inclusion, Planner approval, a linked summary on the main itinerary, changes flowing through, and a review flag when the main dates change ([CHILD-03](user-stories.md#child-03))
   - a linked child cost counted once in the main budget (closes [BUDGET-05](user-stories.md#budget-05))
   - leaving or removal from the main Crew ends side-plan memberships ([CHILD-02](user-stories.md#child-02))
-  - a guest drafts a side plan in the browser and signs in to organize it; it is created once on the same membership ([FLOW-03](user-stories.md#flow-03))
+  - a member who isn't a Collaborator taps **Start a side plan** and sees **Only Collaborators can start side plans.** with the same choices as for ideas; nothing is created until they're a Collaborator ([FLOW-03](user-stories.md#flow-03))
   - **Past Crew** ([CREW-10](user-stories.md#crew-10)): **Let this Crew invite me again** after the gathering, with account creation for guests; **Invite Crew → Past Crew** and **Plan something together again**; fresh invitations whose destinations the inviting Planner never sees; **Don't invite me from this person again** on a Past Crew invitation; consent withdrawal
 - **Closes:** CHILD-01–03, BUDGET-05, FLOW-03, CREW-10.
 - **Verify:** the PRD kayaking check: six RSVPs on the weekend and four on kayaking; moving kayaking from 10 to 11 a.m. updates the main itinerary; the linked cost counts once.
@@ -521,6 +525,7 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
 These are recorded so they aren't built by accident:
 - Transit legs and the 90-minute Shared Transfer Window (PRD *Remaining ideation*)
 - **Roll the dice for a date** (PRD *Icebox*)
+- **Photos on Past Ventures** (PRD *Icebox*)
 - deeper provider integrations beyond links and supported JSON
 - AI for lodging and activities, and other AI providers
 - partial-day attendance after lock (D6)
