@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 3, 2026, active lanes added (PRD v0.29 unchanged).
+**Last updated:** December 3, 2026, docs brought up to date after #55–#59, and active lanes added (PRD v0.29 unchanged).
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -26,11 +26,15 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 
 ## Where things stand
 
-- **CI maintenance after merged PR #58:** screenshot uploads use `actions/upload-artifact@v7` (Node 24), retaining the existing condition, artifact name, PNG glob and missing-file behavior. Local verification: `npm test` passed 119 tests; `npm run build` and `npm run check:design` passed. `npm run test:e2e -- --forbid-only` could not launch Chromium; the pinned browser download returned HTTP 403. A GitHub Actions run is still required to verify artifact upload and the full browser suite. No test assertions changed.
+- **CI maintenance (#59):** screenshot uploads use `actions/upload-artifact@v7` (Node 24). `main`'s CI at `9d8356d` passed (unit tests, build, all 22 browser tests, database checks) and deployed.
 - **Live today:** https://digidotbee.github.io/ATLAS/ on GitHub Pages, with hash routes. The app is browser-only.
   - Ventures save to `localStorage` (`atlas:data:v1`), with optional private GitHub Gist sync and a JSON backup.
   - The Supabase schema is in the repo, but no hosted Supabase project exists yet.
-- **WILDSTROM:** #56 introduced theme-responsive landscape geometry. Dot approved Meadow, compact Fraunces 14/300 cards, Horizon Edge in both themes, and amber schedule selection. PR #57 merged and deployed successfully. This architecture candidate introduces one canonical token map, ordered CSS modules, shared card and schedule components, a dev-only showcase and CI parity checks. Initial #58 CI: design validation, unit tests, build, database checks and 14 existing browser tests passed; eight new parity tests failed at Home on backdrop blur and background-position serialization. The second CI run built the original deployed commit in a temporary worktree: 119/119 unit tests, design validation, production build, database checks and 14 existing browser tests passed. Compiled-to-compiled comparison resolved background-position discrepancies but revealed production already uses 8px header and 10px phone navigation backdrop blur; eight Home parity tests still failed. Founder approved preserving production blur, consolidating its declarations and keeping strict equality. New full CI is required; remaining routes are not yet verified. Verify the full app against #57 before merging. Remaining cross-selector compatibility rules are intentionally preserved pending evidence. No behavior changes or dependency additions.
+- **WILDSTROM (#56–#58, merged and deployed):**
+  - #56: the home landscape is a reusable, theme-responsive inline SVG.
+  - #57: Dot approved Meadow for Daylight, compact Fraunces 14/300 Venture cards, a static Horizon Edge on the Next Venture, and planning amber for scheduling method selection (PRD v0.29).
+  - #58: the CSS architecture. `src/wildstrom/tokens.json` holds every token value, `npm run sync:design` generates `tokens.generated.css`, and `src/theme.css` imports the ordered modules in `src/wildstrom/`. `src/styles.css` is gone. A developer-only showcase is at `/wildstrom.html`. CI runs `npm run check:design` and a parity test comparing every screen with the deployed baseline in four theme modes at phone and desktop widths. Production's header and phone-navigation blur were kept, by Dot's decision.
+  - No behavior changes and no new dependencies.
 - **M0, done:** LAUNCH-01 and BUDGET-01.
 - **Built in the browser so far:**
   - the four-step wizard
@@ -42,8 +46,8 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   2. **Next:** email-code sign-in and Ventures saved to and loaded from Supabase.
   3. The browser import offer (D9), and Gist sync made export-only.
   4. The Cloudflare host (D1), with path routes and redirects from the old hash links.
-- **Open pull requests:** none when this was written. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
-- **Test baseline on `main`:** 118 unit tests in 15 files, 8 Playwright flows, 36 database checks.
+- **Open pull requests:** only the one adding *Active lanes* when this was written. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
+- **Test baseline on `main`:** 119 unit tests in 16 files, 22 Playwright tests (14 flows and 8 WILDSTROM parity checks), 36 database checks.
 
 ## Active lanes
 
@@ -51,8 +55,8 @@ Several Claude sessions can work at once, one per lane. Each lane has its own ch
 
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
-| **1 · Build** | The milestone chain, in order: M1 part 2, then part 3, then part 4 | `feat/` | M1 part 2 (see *Next task* below) | Restyling existing screens, new tokens in `src/theme.css`, and open-decision drafts. New screens, such as sign-in, may add rules to `src/styles.css` using existing tokens; a new token goes through Lane 2. |
-| **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | Verify every route against #57 now that #58 has merged (its CI note covered Home only), then the reduced-motion cleanup and `.icon-tile` (*Known issues*) | `src/state/`, `src/storage/`, `supabase/`, `package.json` |
+| **1 · Build** | The milestone chain, in order: M1 part 2, then part 3, then part 4 | `feat/` | M1 part 2 (see *Next task* below) | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
+| **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | The reduced-motion cleanup, then `.icon-tile` (*Known issues*) | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D6 and D7 (block M4), D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
 
 **Rules for every lane**
@@ -175,7 +179,7 @@ npm run test:db:local        # the same checks on a throwaway Postgres, no Docke
 TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-related
 ```
 
-- **UI changes:** screenshot both themes at desktop and phone widths. Run `npm run check:design` and the WILDSTROM parity gate before merging the architecture candidate.
+- **UI changes:** screenshot both themes at desktop and phone widths, and run `npm run check:design`. CI's WILDSTROM parity test must pass; a change meant to alter the look needs Dot's approval and a new baseline.
 - **CI:** runs unit tests, the build and e2e in the `build` job, and the database checks in the `database` job. A push to `main` deploys only after both pass.
 
 ## Environment notes
