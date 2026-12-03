@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 3, 2026: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31).
+**Last updated:** December 3, 2026: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -33,7 +33,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 - **WILDSTROM (#56–#58, merged and deployed):**
   - #56: the home landscape is a reusable, theme-responsive inline SVG.
   - #57: Dot approved Meadow for Daylight, compact Fraunces 14/300 Venture cards, a static Horizon Edge on the Next Venture, and planning amber for scheduling method selection (PRD v0.29).
-  - #58: the CSS architecture. `src/wildstrom/tokens.json` holds every token value, `npm run sync:design` generates `tokens.generated.css`, and `src/theme.css` imports the ordered modules in `src/wildstrom/`. `src/styles.css` is gone. A developer-only showcase is at `/wildstrom.html`. CI runs `npm run check:design` and a parity test comparing every screen with the deployed baseline in four theme modes at phone and desktop widths. Production's header and phone-navigation blur were kept, by Dot's decision.
+  - #58: the CSS architecture. `src/wildstrom/tokens.json` holds every token value, `npm run sync:design` generates `tokens.generated.css`, and `src/theme.css` imports the ordered modules in `src/wildstrom/`. `src/styles.css` is gone. A developer-only showcase is at `/wildstrom.html`. CI runs `npm run check:design` and a parity test comparing compiled CSS on the same current React DOM for the [listed routes and states](design-system.md#what-the-parity-gate-verifies), in four theme modes at 390px and 1280px. The test deliberately blocks Google Fonts; actual-font visual inspection remains unconfirmed. Production's header and phone-navigation blur were kept, by Dot's decision.
   - No behavior changes and no new dependencies.
 - **M0, done:** LAUNCH-01 and BUDGET-01.
 - **Built in the browser so far:**
@@ -47,7 +47,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   2. **Next:** email-code sign-in and Ventures saved to and loaded from Supabase.
   3. The browser import offer (D9), and Gist sync made export-only.
   4. The Cloudflare host (D1), with path routes and redirects from the old hash links.
-- **Open pull requests:** only this docs PR (PRD v0.31) when this was written. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
+- **Open pull requests:** #60 and #63 merged; none were open at this review. Dot approved pushing and merging this documentation follow-up after verification. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
 - **Test baseline on `main`:** 119 unit tests in 16 files, 22 Playwright tests (14 flows and 8 WILDSTROM parity checks), 36 database checks.
 
 ## Active lanes
@@ -57,7 +57,7 @@ Several Claude sessions can work at once, one per lane. Each lane has its own ch
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
 | **1 · Build** | The milestone chain, in order: M1 part 2, then part 3, then part 4 | `feat/` | M1 part 2 (see *Next task* below) | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
-| **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | The reduced-motion cleanup, then `.icon-tile` (*Known issues*) | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
+| **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | Documentation reconciliation complete for Dot’s requested email preparation; push and merge approved, subject to verification. R1 email scope is sign-in codes only (D3/D4); this correction adds no invitation-email templates. Actual-font inspection remains open. Reduced-motion cleanup and `.icon-tile` remain queued (*Known issues*). | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D6 and D7 (block M4), D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
 
 The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes).
