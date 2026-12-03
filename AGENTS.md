@@ -18,7 +18,7 @@ For the Venture creation wizard and the four MVP roles, follow [Venture launch](
 
 For **Invite your Crew**, the Venture card, account-free responses, Date Lock-In and **RSVP by**, follow [Crew invitations](docs/crew-invitations.md). ORIVOIR sends no Crew invitations; the Planner shares the group link from their own phone. The guide includes the data contract, acceptance scenarios, and source references with licenses.
 
-For WILDSTROM, read [the design system](docs/design-system.md) before any UI change. Edit canonical tokens in `src/wildstrom/tokens.json`, regenerate with `npm run sync:design`, and add component rules to their owning stylesheet rather than a new global override layer. `npm run check:design` must pass. Use the developer-only `/wildstrom.html` showcase and verify both themes at desktop and phone widths. Preserve the approved palettes, 14px Fraunces 300 Venture titles, Horizon Edge and semantic schedule colors unless Dot changes them.
+For WILDSTROM, read [the design system](docs/design-system.md) before any UI change. Edit canonical tokens in `src/wildstrom/tokens.json`, regenerate with `npm run sync:design`, and add component rules to their owning stylesheet rather than a new global override layer. `npm run check:design` must pass. Use the developer-only `/wildstrom.html` showcase and verify both themes at desktop and phone widths. Preserve the approved palettes, 14px Fraunces 300 Venture titles, Horizon Edge, semantic schedule colors and the Venture card’s waves lit by its title and dates unless Dot changes them. On the Venture card, no shape crosses or touches text.
 
 ## How to work
 

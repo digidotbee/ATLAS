@@ -1,6 +1,6 @@
 # Venture launch
 
-Use this document for the creation wizard and the four MVP roles in the [ORIVOIR living PRD v0.30](prd.md), dated December 3, 2026. The backend, sharing rules and test cases for inviting the Crew are in [Crew invitations](crew-invitations.md).
+Use this document for the creation wizard and the four MVP roles in the [ORIVOIR living PRD v0.31](prd.md), dated December 3, 2026. The backend, sharing rules and test cases for inviting the Crew are in [Crew invitations](crew-invitations.md).
 
 ## Creation wizard
 
