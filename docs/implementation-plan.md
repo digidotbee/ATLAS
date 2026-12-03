@@ -21,7 +21,7 @@ Measured on `main` at `9d8356d` (December 3, 2026):
   - the Venture time zone (D10), set in Set the Scene and Venture settings and saved in the browser
   - single evenings that run past midnight (#49)
   - the WILDSTROM visual release (#56, #57) and CSS architecture (#58): canonical tokens in `src/wildstrom/tokens.json`, ordered modules imported by `src/theme.css`, `npm run check:design` and a CI parity test against the deployed look
-  - the M1 database: `supabase/` with the `ventures` and `candidate_windows` migration, row-level security and CI checks (#51); no hosted Supabase project yet
+  - the M1 database: `supabase/` with the `ventures` and `candidate_windows` migration, row-level security and CI checks (#51); hosted `orivoir-dev` and `orivoir-staging` projects exist, with no migrations deployed yet
   - 119 unit tests, 22 browser tests (14 flows and 8 WILDSTROM parity checks) and 36 database checks
 - **What doesn't exist:** a running backend, accounts, invitations, Crew, voting, a Plan Board, or Viewers. The stack is Vite, React, TypeScript and hand-written WILDSTROM CSS. The app doesn't call Supabase yet, and there is no Tailwind or map library.
 - **Stories already done:** [LAUNCH-01](user-stories.md#launch-01) and [BUDGET-01](user-stories.md#budget-01).
@@ -231,7 +231,7 @@ A Cloudflare Worker (D1) serves `/i/:token` and `/invite/:token` with only the p
   - schema and policies as migrations in `supabase/migrations/`
   - Edge Functions in `supabase/functions/`
   - seed data for tests
-- **Secrets:** stay in Supabase Edge Function secrets and the hosting provider's environment. Never in the repo, the client bundle or this chat. The Vite client gets only the project URL and the public anon key.
+- **Secrets:** stay in Supabase Edge Function secrets and the hosting provider's environment. Never in the repo, the client bundle or this chat. The Vite client gets only the project URL and the publishable key (`sb_publishable_…`), never the legacy anon key, which Supabase deprecates in early 2027.
 - **Auth:** email one-time code for Planners, Collaborators and Viewers, through the D3 provider. The Viewer's private **Request to follow** link is a separate, single-use, expiring token issued by an Edge Function, not a reusable sign-in link.
 
 ### 5.3 Data model
