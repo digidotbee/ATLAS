@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 2, 2026, WILDSTROM visual release (PRD v0.29).
+**Last updated:** December 2, 2026, WILDSTROM architecture production parity (PRD v0.29 unchanged).
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -29,7 +29,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 - **Live today:** https://digidotbee.github.io/ATLAS/ on GitHub Pages, with hash routes. The app is browser-only.
   - Ventures save to `localStorage` (`atlas:data:v1`), with optional private GitHub Gist sync and a JSON backup.
   - The Supabase schema is in the repo, but no hosted Supabase project exists yet.
-- **WILDSTROM:** #56 introduced theme-responsive landscape geometry. Dot approved Meadow, compact Fraunces 14/300 cards, Horizon Edge in both themes, and amber schedule selection. The visual release uses a screen-only CSS layer; next, verify the integrated application, then consolidate the legacy cascade separately without changing the approved appearance. No behavior changes or dependency additions.
+- **WILDSTROM:** #56 introduced theme-responsive landscape geometry. Dot approved Meadow, compact Fraunces 14/300 cards, Horizon Edge in both themes, and amber schedule selection. PR #57 merged and deployed successfully. This architecture candidate introduces one canonical token map, ordered CSS modules, shared card and schedule components, a dev-only showcase and CI parity checks. Initial #58 CI: design validation, unit tests, build, database checks and 14 existing browser tests passed; eight new parity tests failed at Home on backdrop blur and background-position serialization. The second CI run built the original deployed commit in a temporary worktree: 119/119 unit tests, design validation, production build, database checks and 14 existing browser tests passed. Compiled-to-compiled comparison resolved background-position discrepancies but revealed production already uses 8px header and 10px phone navigation backdrop blur; eight Home parity tests still failed. Founder approved preserving production blur, consolidating its declarations and keeping strict equality. New full CI is required; remaining routes are not yet verified. Verify the full app against #57 before merging. Remaining cross-selector compatibility rules are intentionally preserved pending evidence. No behavior changes or dependency additions.
 - **M0, done:** LAUNCH-01 and BUDGET-01.
 - **Built in the browser so far:**
   - the four-step wizard
@@ -115,14 +115,14 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
   - Praise isn't approval, and agreeing with a recommendation is a decision, not permission to push.
 - **Docs move with decisions:**
   - A changed decision updates the PRD (with a dated revision-history row), the affected stories, the guides, the plan's traceability and the *Decisions made* log, all in the same PR.
-  - A UI change updates `src/theme.css` and `docs/design-system.md` together and adds a design-system change-log line.
+  - A UI change updates the owning WILDSTROM module and `docs/design-system.md` together (and the canonical token map plus generated CSS if values change) and adds a design-system change-log line.
 - **Small PRs:** each one cites its story IDs, leaves `main` deployable, and passes CI before it merges.
 - **Vocabulary:**
   - Say **Venture**, never "trip" or "event", in UI copy and new code.
   - Legacy names stay: `TripView.tsx`, `NewTrip.tsx`, the `atlas:` storage keys and the package name. Renaming the storage keys would strand saved Ventures.
   - There are four MVP roles: **Planner**, **Collaborator**, **Attendee** and **Viewer**.
   - Use the PRD's bold UI strings word for word.
-- **Style:** hand-written WILDSTROM CSS (`src/theme.css`, `src/styles.css`), with Storm (dark, the default) and Daylight themes and a gold accent in Storm. No Tailwind or other CSS framework, and no accent changes without Dot.
+- **Style:** hand-written WILDSTROM CSS (the ordered `src/theme.css` entry point and `src/wildstrom/` modules), with Storm (dark, the default) and Daylight themes and a gold accent in Storm. No Tailwind or other CSS framework, and no accent changes without Dot.
 - **Maps (M5):** MapLibre GL JS with OpenFreeMap tiles, loaded only on **Show map** or **Drop a pin**. No Mapbox.
 - **AI:** none in scheduling, budgeting or state. The only AI feature in MVP is the optional Gemini dinner-ideas pilot (M9).
 - **No invented live data:** an estimate is always labeled as one.
@@ -154,7 +154,7 @@ npm run test:db:local        # the same checks on a throwaway Postgres, no Docke
 TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-related
 ```
 
-- **UI changes:** screenshot both themes at desktop and phone widths.
+- **UI changes:** screenshot both themes at desktop and phone widths. Run `npm run check:design` and the WILDSTROM parity gate before merging the architecture candidate.
 - **CI:** runs unit tests, the build and e2e in the `build` job, and the database checks in the `database` job. A push to `main` deploys only after both pass.
 
 ## Environment notes

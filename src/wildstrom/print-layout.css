@@ -1,0 +1,156 @@
+/* Print sheet */
+.print-page {
+  background: #e9e4d8;
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+}
+.print-toolbar {
+  max-width: 8.5in;
+  margin: 0 auto 1rem;
+  display: flex;
+  justify-content: space-between;
+}
+.sheet {
+  max-width: 8.5in;
+  margin: 0 auto;
+  padding: 0.55in 0.6in;
+  box-shadow: 0 6px 30px rgb(0 0 0 / 12%);
+  font-size: 10.5pt;
+  line-height: 1.35;
+}
+.sheet h1 {
+  font-size: 22pt;
+  margin: 0.1rem 0;
+}
+.sheet h2 {
+  font: 700 8.5pt var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0.9rem 0 0.35rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid #e6e0d2;
+}
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 2px solid var(--teal);
+  padding-bottom: 0.6rem;
+}
+.sheet-head p {
+  margin: 0;
+}
+.sheet-brand {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #777;
+}
+.sheet-remaining {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 8.5pt;
+  color: #555;
+}
+.sheet-remaining strong {
+  font: 650 18pt var(--serif);
+  color: var(--verified);
+}
+.sheet-remaining.over strong {
+  color: var(--danger);
+}
+.sheet-highlights {
+  margin: 0.6rem 0 0;
+  font-size: 9.5pt;
+}
+.sheet-cols {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 0.35in;
+}
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sheet-table td {
+  padding: 0.12rem 0;
+}
+.sheet-table .total td {
+  border-top: 1px solid #ccc;
+  font-weight: 700;
+  padding-top: 0.25rem;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sheet-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.1rem 0;
+}
+.sheet-note {
+  font-size: 8.5pt;
+  color: #666;
+  margin: 0.25rem 0 0;
+}
+.sheet-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sheet-days li {
+  padding: 0.22rem 0;
+  border-bottom: 1px dotted #ddd;
+  break-inside: avoid;
+}
+.sheet-day-item {
+  padding-left: 0.8rem;
+}
+.sheet-day-item::before {
+  content: '• ';
+  color: var(--terra);
+}
+.sheet-day-note {
+  padding-left: 0.8rem;
+  color: #666;
+  font-style: italic;
+  font-size: 9pt;
+}
+.sheet-foot {
+  margin-top: 0.7rem;
+  font-size: 7.5pt;
+  color: #888;
+  text-align: center;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.4in;
+  }
+  body,
+  .print-page {
+    padding: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheet {
+    box-shadow: none;
+    padding: 0;
+    max-width: none;
+  }
+  .sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

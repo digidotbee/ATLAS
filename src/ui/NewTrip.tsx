@@ -1,3 +1,4 @@
+import { ScheduleModeControl } from './ScheduleModeControl';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { formatMoney, nightsBetween } from '../domain/budget';
 import { createTrip } from '../domain/factory';
@@ -247,14 +248,7 @@ export function NewTrip() {
         {step === 'when' && (
           <div className="stack when-step">
             {otherZone && <p className="muted small">Times are in {timeZoneOptionLabel(d.timeZone)}.</p>}
-            <div className="segmented budget-toggle when-toggle" role="group" aria-label="Date planning mode">
-              <button type="button" className={d.whenMode === 'date' ? 'on' : ''} aria-pressed={d.whenMode === 'date'} onClick={() => set({ whenMode: 'date' })}>
-                SET A DATE
-              </button>
-              <button type="button" className={d.whenMode === 'decision' ? 'on' : ''} aria-pressed={d.whenMode === 'decision'} onClick={() => set({ whenMode: 'decision' })}>
-                SET FOR DATE DECISION
-              </button>
-            </div>
+            <ScheduleModeControl value={d.whenMode} onChange={whenMode => set({ whenMode })} />
             {d.whenMode === 'date' ? (
               <div className="stack when-mode-content">
                 <label className="single-day-checkbox">

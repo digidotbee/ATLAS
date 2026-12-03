@@ -1,7 +1,7 @@
 # WILDSTROM Design System
 ### Source of Truth — ORIVOIR Adventure Planner
 
-> **How this document and the code relate.** `src/theme.css` holds the exact token values and component rules. This document describes them and explains how to use them. Every UI change updates both in the same pull request and adds a line to the change log (§13). Sizes, colors and contrast below were measured from the running app on November 21, 2026.
+> **How this document and the code relate.** `src/wildstrom/tokens.json` is the canonical token source; `tokens.generated.css` is generated and must not be hand edited. `src/theme.css` is the ordered CSS entry point. Component rules live in the imported WILDSTROM modules. This document describes them and explains how to use them. Every UI change updates its source module, canonical tokens if affected, and this document in the same pull request and adds a line to the change log (§13). Sizes, colors and contrast below were measured from the running app on November 21, 2026.
 
 ---
 
@@ -45,11 +45,11 @@ WILDSTROM ships two switchable themes that share token names. Daylight's creativ
 | `--on-accent`    | `#272c35`                 | `#FFFFFA`                 | Text on accent fills |
 | `--ink-light`    | `#f7faee`                 | inherits Storm            | Fixed light text over photos and the thicket band |
 
-`--primary-action` separates primary button fill from the text-safe accent: Storm gold `#DFB84B`, Meadow buttercup `#F4C449`. `--on-primary-action` is dark ink. The existing hero aliases resolve to clover and buttercup in Meadow. The screen-only release layer in `theme.css` preserves the approved preview pending architectural consolidation.
+`--primary-action` separates primary button fill from the text-safe accent: Storm gold `#DFB84B`, Meadow buttercup `#F4C449`. `--on-primary-action` is dark ink. The existing hero aliases resolve to clover and buttercup in Meadow. The screen-only component rules preserve the approved PR #57 appearance; non-screen compatibility preserves print.
 
 > **Accent roles:** Storm retains gold. Meadow uses clover for links, selections and focus; buttercup is reserved for primary actions. Use `--on-accent` on accent fills and `--on-primary-action` on primary buttons. Meadow's `--control-border` (`#708775`) distinguishes field boundaries from decorative card borders.
 
-Older `styles.css` names (`--bg`, `--paper`, `--teal`, `--verified`, `--estimated` and others) are mapped onto these tokens near the top of `theme.css`. Don't use them in new code.
+Legacy compatibility names (`--bg`, `--paper`, `--teal`, `--verified`, `--estimated` and others) are mapped onto these tokens in the shared token map. Don't use them in new code.
 
 **Applying a theme:** set `data-theme="storm"` or `data-theme="daylight"` on `<html>`. Use `data-theme="auto"` to follow `prefers-color-scheme`. A missing preference uses Storm. The choice is saved per device in `localStorage` under `atlas:theme`.
 
@@ -93,7 +93,7 @@ Google Fonts import (in `index.html`):
 | Footer line             | 10 / 14     | 400    | DM Sans  |  | `.app-footer p` |
 | Printed sheet title     | 22pt        | —      | —        | print only | `.sheet h1` |
 
-**Rule:** functional section headings and subheadings use DM Sans 500; larger page and Venture-detail headings retain existing component rules. Fraunces is reserved for editorial moments: the wordmark, the hero title, Venture titles and Venture card titles. An early rule in `theme.css` sets `h1`–`h3` to Fraunces 600, but later rules override it. Measure in the browser before changing heading styles.
+**Rule:** functional section headings and subheadings use DM Sans 500; larger page and Venture-detail headings retain existing component rules. Fraunces is reserved for editorial moments: the wordmark, the hero title, Venture titles and Venture card titles. An early rule in `primitives.css` sets `h1`–`h3` to Fraunces 600, but later rules override it. Measure in the browser before changing heading styles.
 
 ---
 
@@ -126,7 +126,7 @@ Spacing tokens: `--space-1` 4px, `--space-2` 8px, `--space-4` 16px, `--space-6` 
 
 ## 6. Shadow Tokens
 
-Exact values for both themes are in `theme.css`.
+Exact values for both themes are in `src/wildstrom/tokens.json`.
 
 | Token                     | What it does | Where it's used |
 |---------------------------|--------------|-----------------|
@@ -173,7 +173,7 @@ Lucide icons render via `currentColor` by default. Set color on the icon's conta
 
 ### Icon Tile (gradient container)
 
-> **Not built yet.** `.icon-tile` is not defined in `theme.css`. The CSS below is the proposed design. It references `--radius-lg`, which doesn't exist, so use `--radius-md` when implementing it, and move the gradients into theme tokens.
+> **Not built yet.** `.icon-tile` is not defined in the imported WILDSTROM modules. The CSS below is the proposed design. It references `--radius-lg`, which doesn't exist, so use `--radius-md` when implementing it, and move the gradients into theme tokens.
 
 ```css
 .icon-tile {
@@ -288,7 +288,7 @@ import { Icon } from '@/ui/Icon';
 
 ### Buttons, cards, chips and fields (measured)
 
-These are summaries. The exact rules live in `theme.css`.
+These are summaries. Exact rules live in the modules imported by `src/theme.css`.
 
 | Element        | Radius | Padding            | Type                      | Notes |
 |----------------|--------|--------------------|---------------------------|-------|
@@ -469,7 +469,7 @@ Full-width call-to-action button with the ORIVOIR landscape palette gradient —
 
 - **Header:** one 68px row holding the wordmark, the centered nav (Home, Ventures, Planner) and flat utility icons (theme, profile, settings). There's no illustration in the header. On phones a bottom nav carries the same three destinations.
 - **Hero:** the home hero card (`.hero-card`, 10px radius, 48px 40px padding) holds the inline `Landscape` component (`src/ui/Landscape.tsx`, `.hero-landscape`), so its gradient colors inherit WILDSTROM tokens without a separate image request. The original SVG remains an unchanged visual reference. Copy: "Good things **await.**" (with "await." in the accent), a subtitle, and **Start a Venture →**.
-- **Landscape palette:** `--landscape-sun-core-*`, `--landscape-sun-bloom-*` and `--landscape-ridge-{back,top,middle,sage,front}-*` in `theme.css` define the 28 decorative gradient-stop colors. Storm retains the original palette; Meadow overrides all 28 paint tokens in explicit Daylight and Auto light rules. Keep the original path geometry, gradient offsets, masks, glow and responsive placement shared. This artwork is decorative and hidden from assistive technology; do not use its paint tokens for text or status semantics.
+- **Landscape palette:** `--landscape-sun-core-*`, `--landscape-sun-bloom-*` and `--landscape-ridge-{back,top,middle,sage,front}-*` in `src/wildstrom/tokens.json` define the 28 decorative gradient-stop colors. Storm retains the original palette; Meadow overrides all 28 paint tokens in explicit Daylight and Auto light rules. Keep the original path geometry, gradient offsets, masks, glow and responsive placement shared. This artwork is decorative and hidden from assistive technology; do not use its paint tokens for text or status semantics.
 - **Horizon Edge:** only the Next Venture card receives a static 2px top gradient. Storm: gold → thicket → card surface. Meadow: buttercup → spring growth → cotton. All card titles are Fraunces 14/20 weight 300. Compact status pills use sentence case and DM Sans 12/18 weight 500. Schedule method selection uses the same `--status-planning-bg` and `--status-planning-ink` tokens as In planning in both themes. It does not imply a confirmed date. Other controls retain their existing selection behavior. Card metadata uses DM Sans 12/18, menus have 44px targets. Budget meter semantics: verified teal, estimated amber, cushion thistle. Calculations are unchanged.
 - **Save status:** the sync badge sits under the Venture title, not in the header.
 - `public/hero/hero-{wide,tall}.{jpg,webp}` and `scripts/grade-hero.py` belong to the earlier photo hero. The UI doesn't reference them.
@@ -513,22 +513,42 @@ src/
   ui/
     Icon.tsx        ← Icon component (wraps lucide-react)
     Landscape.tsx   ← Shared decorative SVG geometry; inherits theme paint tokens
-  theme.css         ← token values and WILDSTROM component rules (exact values)
-  styles.css        ← base layout and legacy styles that theme.css re-skins
+    VentureCard.tsx ← Shared presentational Venture card
+    ScheduleModeControl.tsx ← Shared planning selector
+  theme.css         ← Single ordered CSS entry point
+  wildstrom/
+    tokens.json     ← Canonical values for Storm, Meadow and shared tokens
+    tokens.generated.css ← Generated CSS, including native Auto and non-screen compatibility
+    base.css, primitives.css, shell.css, home-layout.css, wizard.css, ...
+  showcase/        ← Developer-only living component gallery
 public/hero/
   orivoir-landscape.svg ← original landscape reference (not loaded by home)
 docs/
   design-system.md  ← THIS FILE (describes the system; update with every UI change)
 ```
 
-Icons are sourced from the `lucide-react` npm package. No local SVG files or generator script.
+Icons are sourced from the `lucide-react` npm package. The original landscape SVG is an unchanged reference; the shared component owns its geometry.
 
 ---
+
+### Architecture and agent guardrails
+
+- Edit tokens in `src/wildstrom/tokens.json` only. Run `npm run sync:design`; CI runs `npm run check:design` to reject stale generated CSS, missing imports, new unknown variables or missing gradient colors. Explicit and Auto Daylight use the same canonical values.
+- Add rules to the existing owning component module. Do not add release override blocks at the bottom of the entry point. Keep the manifest order stable until parity tests demonstrate a safe reordering.
+- The first migration removes declarations superseded in the same selector and media context, not uncertain fallbacks. Existing cross-selector compatibility rules and legacy aliases remain where removing them could affect approved visuals. New components must use semantic WILDSTROM names.
+- `VentureCard` is a presentational component; its parent owns actions and storage. `ScheduleModeControl` is shared with the showcase. Keep Horizon Edge static and restricted to the Next Venture, and Fraunces card titles 14/20 weight 300.
+- `npm run dev` then open `/wildstrom.html` to inspect production components with synthetic data and theme selection. This page is not included in the normal production build and never opens or writes user data.
+- The old Daylight print-compatible token values are intentionally retained in `nonScreen`; do not use these for email. Email can consume the approved screen tokens through a future client-specific adapter without another palette source.
+- Known historical debt: one undefined `--border` in the old header control compatibility rule; allowlisted for now because changing the fallback would alter appearance. Remove it only in a reviewed follow-up.
+- Visual parity is a release gate: `npm run test:e2e` first builds the pinned deployed commit `700c320` in a temporary worktree using its locked dependencies. Compare production-compiled CSS against production-compiled CSS on the same DOM at 390px and 1280px in Storm, Daylight, and Auto, including print and planner routes. Assert the deployed header blur (8px) and phone navigation blur (10px); the desktop navigation has no blur. The shell and phone navigation each have one authoritative backdrop-filter declaration. Keep the independent header utility pill unchanged. Keep computed-style and geometry equality strict, review both screenshot sets, and do not merge on an unexplained difference. A direct Playwright invocation requires the compiled baseline (`npm run pretest:e2e`).
 
 ## 13. Change Log
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-02 | LAUNCH-01 / D12: PR #58 production parity: compiled baseline confirmed header blur 8px and phone navigation blur 10px. Founder approved preserving both; consolidate each into its owning component rule, remove conflicting resets, and retain strict equality. |
+| 2026-12-02 | LAUNCH-01 / D12: PR #58 parity correction: remove obsolete header and mobile navigation blur declarations, build the deployed baseline using the original Vite pipeline, and retain strict computed-style comparisons. No intended visual change. |
+| 2026-12-02 | LAUNCH-01 / D12: architecture candidate: canonical token map and generated Auto CSS, ordered modules, conservative cascade deduplication, shared Venture card and schedule selector, dev-only showcase, CI guard and visual parity gate. No intended visual or product change. |
 | 2026-12-02 | LAUNCH-01 / D12: founder-approved Meadow, shared compact Fraunces 14/300 cards, semantic planning amber, static 2px Horizon Edge and budget paint semantics. Storm gold and shared artwork geometry retained. Architectural consolidation follows separately. |
 | 2026-12-02 | LAUNCH-01 / D12: home landscape moved to a reusable inline SVG with per-instance IDs and theme-inherited gradient colors. Original appearance, geometry and responsive placement retained; no palette redesign. |
 | 2026-11-26 | Docs only: "candidate range" now reads "proposed dates" (D5). The availability calendar's styles arrive with its M2 build. No UI change. |

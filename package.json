@@ -12,7 +12,10 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "test:db": "bash scripts/db-test.sh",
-    "test:db:local": "bash scripts/db-test-local.sh"
+    "test:db:local": "bash scripts/db-test-local.sh",
+    "sync:design": "node scripts/sync-wildstrom.mjs",
+    "check:design": "node scripts/sync-wildstrom.mjs --check",
+    "pretest:e2e": "node scripts/build-wildstrom-baseline.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.73.0",
