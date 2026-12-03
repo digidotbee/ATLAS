@@ -1,0 +1,379 @@
+/* ==========================================================================
+   Mobile & structure fixes
+   ========================================================================== */
+
+/* Section titles sit inside their cards (browsers draw <legend> on the border by default). */
+fieldset.card > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+fieldset.card > legend + * {
+  clear: both;
+}
+.logo-sub {
+  white-space: nowrap;
+}
+.tab-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  h2 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  legend {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .lede {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .page {
+    padding-top: 20px;
+  }
+  .card,
+  fieldset.card {
+    padding: var(--space-4);
+  }
+  /* Wordmark fits beside the three icons */
+  .logo-word {
+    font-size: 30px;
+  }
+  .logo-sub {
+    font-size: 9px;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  /* Trip header: actions in one tidy row */
+  .trip-header {
+    gap: 12px;
+  }
+  .trip-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .trip-header-actions .btn {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+  /* Four step tabs always fit */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 16px 0;
+    overflow: visible;
+  }
+  .tab {
+    padding: 10px 4px;
+    align-items: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .tab small,
+  .tab-long {
+    display: none;
+  }
+  .tab-short {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .tab-short b {
+    display: block;
+    font-size: 12px;
+    opacity: 0.7;
+  }
+  /* Budget follows the step content and stays compact */
+  .budget-panel {
+    order: 2;
+    padding: var(--space-4);
+  }
+  .budget-big .money {
+    font-size: 28px;
+    line-height: 1.1;
+  }
+}
+
+/* Header content follows the same 1280px column as the page and footer. */
+.app-header {
+  padding-left: max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 1280px) / 2 + 2.5rem));
+  padding-right: max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 1280px) / 2 + 2.5rem));
+}
+span.trip-row-budget {
+  display: block;
+  white-space: nowrap;
+}
+
+
+/* ==========================================================================
+   Consistency pass
+   ========================================================================== */
+
+/* Solid header: nothing scrolls through it. */
+.app-header {
+  background: var(--surface-100);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+#root > .page {
+  flex: 1 0 auto;
+}
+.app-header {
+  position: sticky;
+  isolation: isolate;
+  overflow: hidden;
+}
+.app-header > :not(.header-landscape) {
+  position: relative;
+  z-index: 1;
+}
+.header-landscape {
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 -1px;
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: fill;
+  transform: translateX(-4vw);
+  filter: drop-shadow(-5px -5px 10px var(--button-shadow-highlight)) drop-shadow(5px 5px 10px var(--button-shadow-lowlight));
+  pointer-events: none;
+}
+.logo {
+  gap: 0;
+}
+.logo-copy {
+  gap: 4px;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-100) 82%, transparent);
+}
+.header-actions .icon-btn {
+  flex: 0 0 40px;
+  border-radius: var(--radius-md);
+}
+@media (max-width: 640px) {
+  .app-header {
+    padding-top: 8px;
+    padding-bottom: 32px;
+  }
+  .header-landscape {
+    height: 94px;
+  }
+  .logo-word {
+    font-size: clamp(22px, 6.5vw, 28px);
+  }
+  .logo-sub {
+    letter-spacing: 0.2em;
+  }
+  .header-actions {
+    gap: 0;
+    padding: 5px 7px;
+  }
+  .header-actions .icon-btn {
+    flex-basis: 38px;
+  }
+}
+
+/* Budget bars in Wildstrom colours: verified = accent, estimated = thicket, cushion = thistle. */
+.seg-verified {
+  background: var(--accent);
+}
+.seg-estimated {
+  background: var(--thicket);
+}
+.seg-contingency {
+  background: var(--thistle);
+}
+.low,
+.low .money {
+  color: var(--estimate) !important;
+  font-weight: 700;
+}
+
+/* One radius rule: containers 10px · controls 6px · chips pill. */
+.card,
+fieldset.card,
+.hero-card,
+.trip-row,
+.trip-row.featured,
+.budget-panel,
+.table-wrap,
+.empty,
+.window,
+.cand,
+.locked-card,
+.day,
+.leg,
+.unscheduled,
+.compare,
+.month-table,
+.print-page .sheet {
+  border-radius: var(--radius-md);
+}
+.btn,
+.btn-primary,
+.btn-choose,
+.btn-sunlit,
+.btn-ghost,
+input,
+select,
+textarea,
+.banner,
+.trip-menu-list,
+.availability-pill,
+.afford,
+.cand-cat {
+  border-radius: var(--radius-sm);
+}
+.trip-menu-list a,
+.trip-menu-list button {
+  border-radius: 4px;
+}
+.chip,
+.tag,
+.badge,
+.mode-pill,
+.segmented,
+.segmented button,
+.more-btn,
+.icon-btn {
+  border-radius: var(--radius-pill);
+}
+.bottom-nav {
+  background: var(--surface-200);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.page.home {
+  padding-bottom: 8px;
+}
+
+/* ==========================================================================
+   Minimal utility direction
+   - Sans for interface headings, forms and numbers; serif only for
+     destination names, the hero line and the wordmark.
+   - Colour carries meaning: accent = actions & selections; neutrals otherwise.
+   - One featured surface (next trip) keeps shadow-prism; nothing else glows.
+   ========================================================================== */
+h1,
+h2,
+h3,
+legend {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: none;
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-size: 28px;
+  line-height: 34px;
+}
+h2 {
+  font-size: 20px;
+  line-height: 26px;
+}
+h3,
+legend {
+  font-size: 16px;
+  line-height: 22px;
+}
+/* Serif reserved for destinations and editorial moments */
+.trip-header h1,
+.trip-row h3,
+.hero-title,
+.sheet h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+.trip-header h1 {
+  font-size: 32px;
+  line-height: 38px;
+  color: var(--ink);
+}
+.trip-row h3 {
+  color: var(--ink);
+}
+.trip-row.featured h3 {
+  font-size: 26px;
+  line-height: 32px;
+}
+/* Quiet labels and links */
+.eyebrow {
+  color: var(--ink-muted);
+  text-shadow: none;
+}
+a,
+.chip,
+.tab.active,
+.btn-ghost,
+.badge-estimated,
+details > summary,
+.bottom-nav a.active,
+.app-nav a.active,
+.app-nav a:hover {
+  text-shadow: none;
+}
+/* Numbers: clean sans, tabular, ink */
+.cand-price > .money,
+.window-total > .money,
+.budget-big .money {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.budget-big .money {
+  font-size: 32px;
+  line-height: 38px;
+}
+.day-num {
+  font-family: var(--sans);
+  font-weight: 700;
+  text-shadow: none;
+}
+.step {
+  box-shadow: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.8rem;
+}
+/* Only the featured trip glows */
+.locked-card,
+.window.status-locked,
+.cand.status-selected,
+.editor,
+.research,
+.question {
+  box-shadow: none;
+}
+.locked-card,
+.editor,
+.research {
+  border: 1px solid var(--hairline);
+}
+.card,
+fieldset.card {
+  border: 1px solid var(--hairline);
+}

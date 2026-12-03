@@ -1,0 +1,146 @@
+/* ---------- Icon controls pill (header) ---------- */
+/* Groups .icon-btn elements into a floating rounded pill in the app header */
+.icon-controls-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: color-mix(in srgb, var(--surface-200) 90%, transparent);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ---------- Brief block (editorial left-accent callout) ---------- */
+/* "One targeted request for this window." — vivid left border, natural editorial text */
+.brief-block {
+  border-left: 3px solid var(--accent-vivid);
+  padding: 2px 0 2px 16px;
+}
+.brief-block strong {
+  display: block;
+  font: 700 15px/22px var(--sans);
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.brief-block p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ink-soft);
+}
+
+/* ---------- Brief card (AI research brief display) ---------- */
+/* Monospace card for showing copy-able AI research prompts */
+.brief-card {
+  background: var(--surface-200);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.brief-card-body {
+  flex: 1;
+  font: 400 13px/20px var(--mono);
+  color: var(--ink-soft);
+  margin: 0;
+}
+.brief-card-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  /* icon tile with landscape-inspired warm-to-teal gradient */
+  background: linear-gradient(135deg, #f5a623 0%, #f27059 60%, #2dd4bf 100%);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+/* ---------- CTA landscape button ---------- */
+/* "Use this fare →" — primary action with lime-to-landscape gradient bleed (per UI prototype) */
+.btn-cta-landscape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font: 700 16px/1 var(--sans);
+  color: var(--on-accent);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  /* lime left → warm sun → teal horizon — the landscape in a button */
+  background: linear-gradient(
+    to right,
+    var(--accent-vivid) 0%,
+    var(--accent-vivid) 35%,
+    #d4a234 58%,
+    #3ec4b0 80%,
+    #3a7a9e 100%
+  );
+  box-shadow: var(--shadow-sunlit);
+  text-shadow: none;
+}
+.btn-cta-landscape:hover {
+  filter: brightness(1.06);
+}
+.btn-cta-landscape .arrow {
+  flex: none;
+  opacity: 0.9;
+}
+
+/* Raised controls across the app; pressed controls use the matching inset treatment. */
+button,
+.btn,
+.icon-btn,
+.btn-cta-landscape,
+[role='button'],
+.trip-menu-list a,
+.bottom-nav a {
+  box-shadow: var(--button-shadow-raised);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, color 0.12s ease;
+}
+:where(button:not(:disabled), .btn, .icon-btn, .btn-cta-landscape, [role='button'], .trip-menu-list a, .bottom-nav a):hover,
+:where(button:not(:disabled), .btn, .icon-btn, .btn-cta-landscape, [role='button'], .trip-menu-list a, .bottom-nav a):focus-visible {
+  transform: scale(1.04);
+}
+button[aria-pressed='true'],
+button.on,
+button.active,
+button.selected,
+.btn.active,
+.segmented button.on,
+.chip.on,
+.calendar-day.selected {
+  box-shadow: var(--button-shadow-pressed);
+}
+.bottom-nav a.active {
+  box-shadow: 0 0 0 1.5px var(--surface-200), var(--button-shadow-pressed-inset);
+}
+button:active:not(:disabled),
+.btn:active,
+.icon-btn:active,
+.btn-cta-landscape:active,
+[role='button']:active,
+.trip-menu-list a:active {
+  box-shadow: var(--button-shadow-pressed);
+  transform: scale(0.98);
+}
+.btn:not(.btn-primary):not(.btn-choose):hover,
+button:not(:disabled):not(.btn-primary):not(.btn-choose):not(.btn-cta-landscape):not(.on):not(.active):not(.selected):not([aria-pressed='true']):hover,
+.trip-menu-list a:hover {
+  color: var(--button-hover-color);
+  opacity: 1;
+}
+.bottom-nav a:hover {
+  color: var(--button-hover-color);
+}

@@ -1,0 +1,110 @@
+@media screen {
+
+/* Shared, compact functional hierarchy; expressive hero and detail headings stay distinct. */
+body { font: 400 14px/22px var(--sans); }
+h2 { font: 500 16px/24px var(--sans); }
+h3, legend { font: 500 14px/20px var(--sans); }
+.hero-title { font: 300 clamp(26px, 4vw, 36px)/1.17 var(--serif); }
+.hero-title .accent { color: var(--hero-sun-orange, var(--sunlit)); }
+.hero-subtitle { font: 400 14px/22px var(--sans); }
+.home .section-head { margin: 24px 0 8px; }
+.home .section-label { font: 500 16px/24px var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.home .view-all { font: 500 12px/18px var(--sans); }
+.trip-row, .trip-row.featured, .trip-row.upcoming {
+  min-height: 68px;
+  padding: 10px 12px;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 30%) 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--surface-200);
+  box-shadow: var(--venture-card-shadow);
+  transition: none;
+}
+.trip-row.featured {
+  margin-bottom: 8px;
+  /* Horizon Edge: only the next Venture, static; no overflow clipping of its menu. */
+  background-image: linear-gradient(90deg, var(--horizon-start), var(--horizon-middle) 40%, var(--surface-200));
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: top;
+  background-clip: padding-box;
+}
+.trip-row:hover, .trip-row.featured:hover, .trip-row.upcoming:hover {
+  border-color: var(--venture-hover-border);
+  box-shadow: var(--venture-card-shadow);
+}
+.trip-row:has(.stretched:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.trip-row-main { gap: 2px; }
+.trip-row h3, .trip-row.featured h3 { font: 300 14px/20px var(--serif); color: var(--ink); text-shadow: none; letter-spacing: 0; overflow-wrap: anywhere; }
+.trip-row h3 a { text-shadow: none; }
+.trip-row .eyebrow, .trip-row .trip-row-region { font: 500 11px/16px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
+.trip-row-when { font: 400 12px/18px var(--sans); white-space: normal; color: var(--ink-soft); }
+.trip-row-when span { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.trip-row-when svg { width: 14px; height: 14px; }
+.trip-row-side { gap: 4px; min-width: 0; }
+.trip-row-budget { width: 100%; font: 400 12px/18px var(--sans); color: var(--ink-soft); gap: 4px; }
+span.trip-row-budget { white-space: normal; overflow-wrap: anywhere; }
+.trip-row .chip { font: 500 12px/18px var(--sans); padding: 1px 8px; border: 1px solid transparent; letter-spacing: 0; text-transform: none; text-shadow: none; }
+.trip-row .chip-dates { background: var(--status-dates-bg); color: var(--status-dates-ink); }
+.trip-row .chip-planning { background: var(--status-planning-bg); color: var(--status-planning-ink); }
+.trip-row .chip-draft { background: var(--status-draft-bg); color: var(--status-draft-ink); }
+.trip-row .chip-booked { background: var(--status-booked-bg); color: var(--status-booked-ink); }
+.trip-menu .more-btn, .trip-menu .more-btn:hover, .trip-menu .more-btn:active, .trip-menu .more-btn:focus-visible {
+  width: 44px; height: 44px; box-shadow: none; transform: none; border-radius: 6px; color: var(--ink-soft);
+}
+.trip-menu .more-btn:hover, .trip-menu .more-btn[aria-expanded='true'] { background: var(--selection-tint); color: var(--accent); }
+.trip-menu .more-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.trip-menu-list { background: var(--surface-200); }
+.trip-row:has(.trip-menu button[aria-expanded='true']) { z-index: 3; }
+.trip-row-budget .meter-compact .meter-bar { height: 4px; border-radius: 999px; }
+/* Shared budget semantics: verified teal, estimates amber, cushion thistle. */
+.seg-verified { background: var(--budget-verified-fill); }
+.seg-estimated { background: var(--budget-estimated-fill); }
+.seg-contingency { background: var(--budget-cushion-fill); }
+.meter-bar, .seg-free { background: var(--budget-track); }
+/* Keep the existing controls and behavior. Separate text-safe accent and primary fill. */
+.btn, .btn-primary, .btn-choose { font: 500 14px/20px var(--sans); }
+.btn-primary, .btn-choose, .hero-card .btn-primary, .wizard-actions .wizard-next {
+  color: var(--on-primary-action); background: var(--primary-action); border-color: transparent;
+}
+.btn-primary:hover, .btn-choose:hover, .hero-card .btn-primary:hover, .wizard-actions .wizard-next:hover {
+  color: var(--on-primary-action); background: var(--primary-hover); border-color: transparent; opacity: 1;
+}
+.btn-primary:active, .btn-choose:active, .hero-card .btn-primary:active, .wizard-actions .wizard-next:active {
+  background: var(--primary-pressed); color: var(--on-primary-action);
+}
+.btn:disabled, button:disabled { cursor: not-allowed; }
+input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { border-color: var(--control-border); }
+input:focus, select:focus, textarea:focus { border-color: var(--focus-ring); }
+.app-nav a.active, .bottom-nav a.active { background: var(--selection-tint); }
+@media (max-width: 640px) {
+  .trip-row, .trip-row.featured, .trip-row.upcoming { grid-template-columns: minmax(0, 1fr) 44px; padding: 10px 8px 10px 12px; gap: 4px 8px; }
+  .trip-row-side { grid-column: 1 / -1; grid-row: 2; flex-direction: row; align-items: center; justify-content: space-between; }
+  .trip-row-budget { flex: 1; min-width: 0; width: auto; max-width: 200px; }
+  .trip-menu { grid-column: 2; grid-row: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-row, .trip-row.featured, .trip-row.upcoming { transition: border-color 150ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .icon-btn, .more-btn, button, [role='button'], .bottom-nav a { transition: none; transform: none; }
+  .btn:hover, .btn:active, button:hover, button:active, .icon-btn:hover, .icon-btn:active { transform: none; }
+}
+/* Daylight surfaces are naturally lit. Keep Storm's existing atmosphere. */
+:root[data-theme='daylight'] .hero-card { box-shadow: var(--venture-card-shadow); border-color: var(--line); }
+:root[data-theme='daylight'] .trip-menu-list { box-shadow: 0 6px 18px rgb(49 95 69 / 13%); }
+@media (prefers-color-scheme: light) {
+  :root[data-theme='auto'] .hero-card { box-shadow: var(--venture-card-shadow); border-color: var(--line); }
+  :root[data-theme='auto'] .trip-menu-list { box-shadow: 0 6px 18px rgb(49 95 69 / 13%); }
+}
+/* Schedule method is an active planning choice, not a confirmed date. */
+.when-toggle button[aria-pressed='true'],
+.when-toggle button[aria-pressed='true']:hover,
+.when-toggle button[aria-pressed='true']:active {
+  background: var(--status-planning-bg);
+  color: var(--status-planning-ink);
+  border: 1px solid var(--status-planning-ink);
+  box-shadow: none;
+}
+}

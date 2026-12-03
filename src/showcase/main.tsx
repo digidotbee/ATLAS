@@ -1,0 +1,41 @@
+import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { blankCandidate, createTrip } from '../domain/factory';
+import { summarize } from '../domain/budget';
+import { Landscape } from '../ui/Landscape';
+import { VentureCard } from '../ui/VentureCard';
+import { ScheduleModeControl, type ScheduleMode } from '../ui/ScheduleModeControl';
+import { CalendarPicker } from '../ui/CalendarPicker';
+import { BudgetMeter } from '../ui/BudgetPanel';
+import { Banner, Field, NumberInput, PriceBadge } from '../ui/common';
+import '../theme.css';
+import './showcase.css';
+
+// Dev-only fixture. No StoreProvider, network calls, localStorage or actual Crew.
+const sample = createTrip({name:'Sunday Picnic', destination:'The park', region:'', timeZone:'UTC', currency:'USD', budgetTotal:100, adults:4, children:0, flexibility:'', dateOptions:[{label:'',start:'2030-06-15',end:'2030-06-15',flightPerPerson:null,flightStatus:'estimated',notes:''}]});
+sample.candidates=[{...blankCandidate('food'),name:'Sample picnic supplies',price:24,basis:'total',status:'selected',priceStatus:'verified'},{...blankCandidate('activities'),name:'Sample activity',price:18,basis:'total',status:'selected',priceStatus:'estimated'}];
+const second={...sample,id:'showcase-second',name:'Ridge to Cove'};
+const draft={...sample,id:'showcase-draft',name:'Botanical Gardens',dateOptions:[],chosenDateId:null};
+function Showcase() {
+  const [theme,setTheme]=useState('storm');
+  const [mode,setMode]=useState<ScheduleMode>('date');
+  const [date,setDate]=useState('');
+  const [amount,setAmount]=useState<number|null>(100);
+  const [title,setTitle]=useState('Sunday Picnic');
+  const [notice,setNotice]=useState('');
+  const [menu,setMenu]=useState(false);
+  function chooseTheme(value:string) {document.documentElement.dataset.theme=value;setTheme(value);}
+  return <main className="page wildstrom-showcase">
+    <header className="showcase-head"><div><p className="eyebrow">ORIVOIR · Developer preview</p><h1>WILDSTROM</h1><p className="muted">Living components · Fictional data only</p></div><Field label="Theme"><select value={theme} onChange={e=>chooseTheme(e.target.value)}><option value="storm">Storm</option><option value="daylight">Daylight / Meadow</option><option value="auto">Auto</option></select></Field></header>
+    <section className="hero-card"><Landscape/><div className="hero-copy"><h2 className="hero-title">Good things <span className="accent">await.</span></h2><p className="hero-subtitle">Gather your people. Pick a date. Plan something worth looking forward to together.</p><button className="btn btn-primary btn-lg" onClick={()=>setNotice('Primary action previewed.')}>Start a Venture <span aria-hidden="true">→</span></button></div></section>
+    <section className="home" aria-label="Venture cards"><div className="section-head"><h2 className="section-label">Upcoming · 2</h2></div><VentureCard t={sample} featured upcoming link="#cards" actions={<div className="trip-menu"><button type="button" className="more-btn" aria-label="Example actions" aria-haspopup="menu" aria-expanded={menu} onClick={()=>setMenu(v=>!v)}>···</button>{menu&&<div className="trip-menu-list" role="menu"><button type="button" role="menuitem" onClick={()=>{setMenu(false);setNotice('Example action only.');}}>Open example</button></div>}</div>}/><div id="cards" className="trip-stack"><VentureCard t={second} upcoming link="#cards"/><VentureCard t={draft} link="#cards"/></div></section>
+    <div className="showcase-grid">
+      <section className="card stack"><h2>Actions</h2><div className="actions"><button className="btn btn-primary" onClick={()=>setNotice('Primary action previewed.')}>Primary</button><button className="btn" onClick={()=>setNotice('Secondary action previewed.')}>Secondary</button><button className="btn btn-ghost" onClick={()=>setNotice('Optional action previewed.')}>Skip for now</button><button className="btn danger" onClick={()=>setNotice('Nothing was removed.')}>Remove</button><button className="btn btn-primary" disabled>Unavailable</button></div><p role="status" className="small muted">{notice}</p></section>
+      <section className="card stack"><h2>Fields and selection</h2><Field label="Venture title"><input value={title} onChange={e=>setTitle(e.target.value)}/></Field><Field label="Budget target"><NumberInput value={amount} onChange={setAmount}/></Field><ScheduleModeControl value={mode} onChange={setMode}/></section>
+      <section className="card stack"><h2>Calendar</h2><CalendarPicker label="Set a date" mode="single" start={date} onChange={setDate}/></section>
+      <section className="card stack"><h2>Budget and feedback</h2><BudgetMeter summary={summarize(sample)} currency="USD"/><div className="actions"><PriceBadge status="verified"/><PriceBadge status="estimated"/></div><Banner tone="info">Illustrative example only.</Banner><Banner tone="warn">Review this decision.</Banner><Banner tone="error">Example error state.</Banner></section>
+    </div>
+  </main>;
+}
+const root=document.getElementById('root');if(!root)throw Error('Missing showcase root');
+document.documentElement.dataset.theme='storm';createRoot(root).render(<Showcase/>);

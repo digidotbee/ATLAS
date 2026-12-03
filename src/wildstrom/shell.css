@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Header rework: one 68px row (wordmark · nav · utility icons),
+   flat icon buttons, landscape moved into the home hero card,
+   and the save status shown beside the venture title.
+   ========================================================================== */
+.app-header {
+  height: 68px;
+  min-height: 68px;
+  padding-top: 0;
+  padding-bottom: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow: visible;
+}
+.app-header .app-nav {
+  flex: 1;
+  justify-content: center;
+}
+.app-header .header-actions {
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* Flat icon buttons: no raised shadow, same 40px click area */
+.app-header .icon-btn,
+.app-header .icon-btn:hover,
+.app-header .icon-btn:active,
+.app-header .icon-btn:focus-visible {
+  box-shadow: none;
+}
+.app-header .header-actions .icon-btn {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+}
+
+/* Home hero: landscape anchored to the card's lower-right edge */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+}
+.hero-card > .hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.hero-landscape {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 52%);
+  height: auto;
+  z-index: 0;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Planner: save status sits under the venture title */
+.trip-header .sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    height: 64px;
+    min-height: 64px;
+  }
+  .app-header .header-actions .icon-btn {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+  .hero-landscape {
+    width: 60%;
+    opacity: 0.6;
+  }
+}
+
+/* Featured and upcoming venture cards: the WILDSTROM sandbox card.
+   Rest and hover use shadow lists with the same layer count and order
+   (eight layers, inset first) so the glow eases in instead of switching.
+   Hover uses the Storm prism shadow the card used to carry at rest. */
+.trip-row.featured,
+.trip-row.upcoming {
+  background: var(--surface-200);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 transparent, 0 2px 10px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25),
+    0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent;
+  transition: border-color 0.56s ease, box-shadow 0.56s ease;
+}
+.trip-row.featured:hover,
+.trip-row.upcoming:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: inset 0 1px 0 rgba(242, 244, 233, 0.06), -6px -6px 14px rgba(242, 244, 233, 0.07), 1px 2px 1px #540b0059,
+    3px 5px 6px #bb4a0840, 7px 11px 10px #ecff0026, 13px 21px 28px #0096ad26, 16px 26px 36px rgba(126, 134, 198, 0.11),
+    0 1px 0 1px #00000042;
+}
+
+/* Home hero title: the sandbox's light Fraunces weight (300), not the bold 600 */
+.hero-title {
+  font-weight: 300;
+}
+
+/* Hero subtitle: the same soft ink as the venture card dates */
+.hero-subtitle {
+  color: var(--ink-soft);
+}

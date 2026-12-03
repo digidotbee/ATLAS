@@ -1,0 +1,74 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import { createTrip, emptyData } from '../src/domain/factory.ts';
+
+// Temporary release gate: compare the same real React DOM with its deployed CSS
+// and the refactored CSS. Do not update the baseline to hide drift.
+const BASE='700c3201b67ba12d009b25283c3d572158356581';
+const baseline=['src/styles.css','src/theme.css'].map(path=>execFileSync('git',['show',`${BASE}:${path}`],{encoding:'utf8'})).join('\n');
+const fixture=emptyData();
+fixture.trips=['Sunday Picnic','Ridge to Cove'].map((name,i)=>createTrip({name,destination:name,region:'',timeZone:'UTC',currency:'USD',budgetTotal:100,adults:4,children:0,flexibility:'',dateOptions:[{label:'',start:`2030-06-${15+i}`,end:`2030-06-${15+i}`,flightPerPerson:null,flightStatus:'estimated',notes:''}]}));
+
+async function snapshot(page) {
+  return page.evaluate(async()=>{
+    await document.fonts.ready;
+    return Array.from(document.querySelectorAll('#root, #root *')).filter(el=>!['SCRIPT','STYLE'].includes(el.tagName)).map(el=>{
+      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+      // Compare actual computed values, not raw custom-property whitespace or CSS text.
+      const props=Array.from(style).filter(k=>!k.startsWith('--')&&!k.startsWith('animation')&&!k.startsWith('transition')&&k!=='caret-color');
+      const values=Object.fromEntries(props.map(k=>[k,style.getPropertyValue(k)]));
+      const pseudo=['::before','::after'].map(part=>{const p=getComputedStyle(el,part);return ['content','display','position','background-color','background-image','color','width','height','inset','border','box-shadow'].map(k=>p.getPropertyValue(k));});
+      return {tag:el.tagName,cls:el.getAttribute('class'),bounds:[rect.x,rect.y,rect.width,rect.height].map(n=>Math.round(n*100)/100),values,pseudo};
+    });
+  });
+}
+
+async function compare(page, label, output) {
+  // The built app loads same-origin CSS; Google Fonts are blocked in this test
+  // so fallback metrics remain stable across both passes.
+  const links=page.locator('link[rel="stylesheet"]');
+  const appCss=await links.evaluateAll(els=>els.filter(el=>new URL(el.href).origin===location.origin).map(el=>el.href));
+  expect(appCss.length).toBeGreaterThan(0);
+  const actual=await snapshot(page);
+  const capture=['home','wizard-schedule','print'].includes(label);
+  if(capture)await page.screenshot({path:output(`${label}-refactored.png`),fullPage:true,animations:'disabled'});
+  const style=await page.addStyleTag({content:baseline});
+  await links.evaluateAll((els,urls)=>els.forEach(el=>{if(urls.includes(el.href))el.disabled=true;}),appCss);
+  try {
+    const before=await snapshot(page);
+    if(capture)await page.screenshot({path:output(`${label}-baseline.png`),fullPage:true,animations:'disabled'});
+    expect(actual,`CSS parity: ${label}`).toEqual(before);
+  } finally {
+    await style.evaluate(el=>el.remove());
+    await links.evaluateAll((els,urls)=>els.forEach(el=>{if(urls.includes(el.href))el.disabled=false;}),appCss);
+  }
+}
+
+for(const width of [390,1280])for(const theme of ['storm','daylight','auto-light','auto-dark']){
+  test(`LAUNCH-01 / BUDGET-01: WILDSTROM cascade parity ${theme} ${width}px`,async({page},info)=>{
+    test.setTimeout(120_000);
+    await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
+    await page.route('https://fonts.googleapis.com/**',r=>r.abort());
+    await page.route('https://fonts.gstatic.com/**',r=>r.abort());
+    await page.setViewportSize({width,height:844});
+    await page.emulateMedia({colorScheme:theme==='auto-light'||theme==='daylight'?'light':'dark',reducedMotion:'reduce'});
+    await page.addInitScript(({data,mode})=>{localStorage.setItem('atlas:data:v1',JSON.stringify(data));localStorage.setItem('atlas:theme',mode);},{data:fixture,mode:theme.startsWith('auto')?'auto':theme});
+    await page.goto('./');
+    await expect(page.locator('.trip-row')).toHaveCount(2);
+    const output=name=>info.outputPath(name);
+    await compare(page,'home',output);
+    await page.getByRole('button',{name:'Actions for Sunday Picnic'}).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await compare(page,'card-menu',output);
+    await page.keyboard.press('Escape');
+    await page.goto('./#/all');await page.reload();await expect(page.getByRole('heading',{name:'All Ventures',exact:true})).toBeVisible();await expect(page.locator('.trip-row')).toHaveCount(2);await compare(page,'all',output);
+    await page.goto('./#/settings');await page.reload();await expect(page.getByRole('button',{name:'Storm',exact:true})).toBeVisible();await compare(page,'settings',output);
+    await page.goto('./#/new');await page.reload();await page.getByRole('textbox',{name:'Destination'}).fill('Picnic');await compare(page,'wizard-scene',output);
+    await page.getByRole('button',{name:'Next →',exact:true}).click();await expect(page.getByRole('group',{name:'Date planning mode'})).toBeVisible();await compare(page,'wizard-schedule',output);
+    await page.getByRole('button',{name:/^set for date decision$/i}).click();await compare(page,'wizard-decision',output);
+    for(const tab of ['plan','dates','explore','itinerary','setup','budget']){
+      await page.goto(`./#/trip/${fixture.trips[0].id}/${tab}`);await page.reload();await expect(page.getByRole('heading',{name:'Sunday Picnic',exact:true})).toBeVisible();await compare(page,`workspace-${tab}`,output);
+    }
+    await page.goto(`./#/trip/${fixture.trips[0].id}/print`);await page.reload();await expect(page.locator('.print-page')).toBeVisible();await page.emulateMedia({media:'print'});await compare(page,'print',output);
+  });
+}
