@@ -1,11 +1,11 @@
-import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createTrip, emptyData } from '../src/domain/factory.ts';
 
-// Temporary release gate: compare the same real React DOM with its deployed CSS
-// and the refactored CSS. Do not update the baseline to hide drift.
-const BASE='700c3201b67ba12d009b25283c3d572158356581';
-const baseline=['src/styles.css','src/theme.css'].map(path=>execFileSync('git',['show',`${BASE}:${path}`],{encoding:'utf8'})).join('\n');
+// Compare production-compiled styles on the same real React DOM. The pretest:e2e
+// script builds the immutable deployed commit; never update it to conceal drift.
+const baseline=readFileSync(new URL('../.wildstrom-parity/baseline.css', import.meta.url),'utf8');
+if (!baseline.trim()) throw new Error('Missing compiled WILDSTROM baseline. Run npm run test:e2e.');
 const fixture=emptyData();
 fixture.trips=['Sunday Picnic','Ridge to Cove'].map((name,i)=>createTrip({name,destination:name,region:'',timeZone:'UTC',currency:'USD',budgetTotal:100,adults:4,children:0,flexibility:'',dateOptions:[{label:'',start:`2030-06-${15+i}`,end:`2030-06-${15+i}`,flightPerPerson:null,flightStatus:'estimated',notes:''}]}));
 
@@ -55,6 +55,8 @@ for(const width of [390,1280])for(const theme of ['storm','daylight','auto-light
     await page.addInitScript(({data,mode})=>{localStorage.setItem('atlas:data:v1',JSON.stringify(data));localStorage.setItem('atlas:theme',mode);},{data:fixture,mode:theme.startsWith('auto')?'auto':theme});
     await page.goto('./');
     await expect(page.locator('.trip-row')).toHaveCount(2);
+    await expect(page.locator('.app-header')).toHaveCSS('backdrop-filter','none');
+    if(width<=640) await expect(page.locator('.bottom-nav')).toHaveCSS('backdrop-filter','none');
     const output=name=>info.outputPath(name);
     await compare(page,'home',output);
     await page.getByRole('button',{name:'Actions for Sunday Picnic'}).click();

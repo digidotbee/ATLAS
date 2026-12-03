@@ -1,0 +1,53 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Approved Meadow deployment (#57). Keep fixed until the architecture review is complete.
+const BASE = '700c3201b67ba12d009b25283c3d572158356581';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, '.wildstrom-parity');
+const target = join(out, 'baseline.css');
+const temporary = mkdtempSync(join(tmpdir(), 'wildstrom-parity-'));
+const worktree = join(temporary, 'baseline');
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+let added = false;
+const git = (args) => execFileSync('git', args, { cwd: root, stdio: 'inherit' });
+mkdirSync(out, { recursive: true });
+rmSync(target, { force: true }); // Never allow an old build to hide a failed preparation.
+try {
+  git(['worktree', 'add', '--detach', '--quiet', worktree, BASE]);
+  added = true;
+  // Identical lockfiles permit reuse of the npm ci installation. If the lockfile
+  // changes in future work, install the original baseline dependencies instead.
+  const lock = readFileSync(join(worktree, 'package-lock.json'));
+  if (lock.equals(readFileSync(join(root, 'package-lock.json')))) {
+    symlinkSync(join(root, 'node_modules'), join(worktree, 'node_modules'), 'junction');
+  } else {
+    execFileSync(npm, ['ci'], { cwd: worktree, stdio: 'inherit' });
+  }
+  execFileSync(npm, ['run', 'build'], { cwd: worktree, stdio: 'inherit' });
+  const dist = join(worktree, 'dist');
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  // Vite emits stylesheet links for the entry point. Read them in document order.
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(m => m[0])
+    .filter(tag => /\brel=["']stylesheet["']/i.test(tag))
+    .map(tag => tag.match(/\bhref=["']([^"']+)["']/i)?.[1])
+    .filter(href => href && !/^(?:[a-z]+:|\/\/)/i.test(href));
+  if (!links.length) throw new Error('Deployed baseline produced no local stylesheets');
+  const css = links.map(href => {
+    const file = resolve(dist, href.replace(/^\//, ''));
+    if (!file.startsWith(dist + '/') && !file.startsWith(dist + '\\')) throw new Error('Unexpected baseline CSS path: ' + href);
+    return readFileSync(file, 'utf8');
+  }).join('\n');
+  if (!css.trim()) throw new Error('Deployed baseline CSS is empty');
+  writeFileSync(target, css);
+  console.log('Compiled WILDSTROM baseline ' + BASE.slice(0, 7) + ': ' + links.length + ' stylesheet(s).');
+} finally {
+  try {
+    if (added) git(['worktree', 'remove', '--force', worktree]);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+}
