@@ -29,7 +29,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 - **CI maintenance (#59):** screenshot uploads use `actions/upload-artifact@v7` (Node 24). `main`'s CI at `9d8356d` passed (unit tests, build, all 22 browser tests, database checks) and deployed.
 - **Live today:** https://digidotbee.github.io/ATLAS/ on GitHub Pages, with hash routes. The app is browser-only.
   - Ventures save to `localStorage` (`atlas:data:v1`), with optional private GitHub Gist sync and a JSON backup.
-  - The Supabase schema is in the repo, but no hosted Supabase project exists yet.
+  - The Supabase schema is in the repo. Dot's hosted `orivoir-dev` and `orivoir-staging` projects exist, but no migration has been deployed to them yet.
 - **WILDSTROM (#56–#58, merged and deployed):**
   - #56: the home landscape is a reusable, theme-responsive inline SVG.
   - #57: Dot approved Meadow for Daylight, compact Fraunces 14/300 Venture cards, a static Horizon Edge on the Next Venture, and planning amber for scheduling method selection (PRD v0.29).
@@ -67,7 +67,7 @@ From the plan's M1 section. Read it and plan sections 5.3–5.5 first.
 
 - **Client:**
   - Add `@supabase/supabase-js`.
-  - The browser gets only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, the public anon key. Nothing else reaches the client.
+  - The browser gets only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, the project's publishable key (`sb_publishable_…`). Don't use the legacy anon key: Supabase is deprecating the anon and service_role keys in early 2027 ([API keys](https://supabase.com/docs/guides/api/api-keys)). Nothing else reaches the client, and secret keys never do.
 - **Sign-in:**
   - An email one-time code at launch. There are no recipients yet; that's M2–M3.
   - The draft Venture must survive sign-in: save it before asking for the code, and restore it after.
@@ -87,9 +87,9 @@ From the plan's M1 section. Read it and plan sections 5.3–5.5 first.
   - New browser flows for sign-in with the draft restored, and for launching then reopening a Venture in another browser session.
   - Every existing test still passes.
   - In CI, sign-in flows need a local Supabase with auth. `supabase start` runs Mailpit at port 54324, which captures the code emails.
-  - The current `database` job runs only `supabase db start`. The sign-in flows need a job that runs `supabase start` and builds the app with that stack's local URL and anon key.
+  - The current `database` job runs only `supabase db start`. The sign-in flows need a job that runs `supabase start` and builds the app with that stack's local URL and publishable key (check that the pinned CLI's `supabase status` prints one).
   - Without Docker, the sign-in flows can't run locally: `npm run test:db:local` covers only the database. Run those flows in CI, and say so when you report.
-- **Hosted projects:** deploying migrations to hosted projects needs Dot's Supabase projects (below). Building and testing doesn't.
+- **Hosted projects:** deploying migrations to `orivoir-dev` and `orivoir-staging` needs the GitHub secrets Dot adds when part 2 asks for them (below). Building and testing doesn't.
 
 ## Waiting on Dot
 
@@ -97,7 +97,9 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** `orivoir.com`'s nameservers moved to Cloudflare (Dot, November 26, 2026). Resend's DNS records and M1 part 4 no longer wait on DNS.
 
-1. **Create two free Supabase projects**, `orivoir-dev` and `orivoir-staging`. When part 2 needs them, the agent names the GitHub Actions secrets and variables to add.
+**Done:** two free Supabase projects, `orivoir-dev` and `orivoir-staging`, in a Free organization, with two-factor sign-in on Dot's Supabase account (Dot, December 2026). When part 2 needs them, the agent names the GitHub Actions secrets and variables for Dot to add, and the auth settings to enter (Site URL, redirect URLs, the code email template).
+
+1. **Before the first real invitation, create production on Pro (D2).** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
 2. **Set up Resend (D3).** The DNS move is done, so this can start:
    - a sending domain (suggested: `mail.orivoir.com`)
    - its DNS records in Cloudflare
@@ -140,7 +142,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 - **Maps (M5):** MapLibre GL JS with OpenFreeMap tiles, loaded only on **Show map** or **Drop a pin**. No Mapbox.
 - **AI:** none in scheduling, budgeting or state. The only AI feature in MVP is the optional Gemini dinner-ideas pilot (M9).
 - **No invented live data:** an estimate is always labeled as one.
-- **Secrets:** never in the repo, the client bundle or chat. The client gets only the Supabase URL and the anon key.
+- **Secrets:** never in the repo, the client bundle or chat. The client gets only the Supabase URL and the publishable key.
 - **Privacy:**
   - No children's details are collected (see the open question above).
   - Minors' details, home addresses and their coordinates are redacted for Viewers and kept out of AI context.
