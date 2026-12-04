@@ -29,6 +29,8 @@ async function compare(page, label, output) {
   const links=page.locator('link[rel="stylesheet"]');
   const appCss=await links.evaluateAll(els=>els.filter(el=>new URL(el.href).origin===location.origin).map(el=>el.href));
   expect(appCss.length).toBeGreaterThan(0);
+  // Park the pointer and let hover transitions settle, so both passes see the same state.
+  await page.mouse.move(0,0);await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished.catch(()=>{}))));
   const actual=await snapshot(page);
   const capture=['home','wizard-schedule','print'].includes(label);
   if(capture)await page.screenshot({path:output(`${label}-refactored.png`),fullPage:true,animations:'disabled'});
