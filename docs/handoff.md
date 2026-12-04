@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 3, 2026: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
+**Last updated:** December 4, 2026: the privacy policy and terms (D14) now gate the R1 pilot, not M3’s build. December 3: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -47,7 +47,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   2. **Next:** email-code sign-in and Ventures saved to and loaded from Supabase.
   3. The browser import offer (D9), and Gist sync made export-only.
   4. The Cloudflare host (D1), with path routes and redirects from the old hash links.
-- **Open pull requests:** #60 and #63 merged; none were open at this review. Dot approved pushing and merging this documentation follow-up after verification. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
+- **Open pull requests:** #65 (the design lane’s Venture card review) merged; only this docs PR (D14) was open when this was written. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
 - **Test baseline on `main`:** 119 unit tests in 16 files, 22 Playwright tests (14 flows and 8 WILDSTROM parity checks), 36 database checks.
 
 ## Active lanes
@@ -105,7 +105,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
    - a sending domain (suggested: `mail.orivoir.com`)
    - its DNS records in Cloudflare
    - its SMTP details entered in Supabase's auth settings
-3. **The registered business for D14**, which is in progress. The privacy policy and terms wait on it. Texting registration is no longer needed (D4, December 3).
+3. **The registered business for D14**, which is in progress. Its legal name is settled, so the privacy policy and terms can be drafted now. They gate the R1 pilot, not M3’s build (December 4). Texting registration is no longer needed (D4, December 3).
 
 ## Open decisions
 
@@ -116,7 +116,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | D6 · attendance after lock and guest visibility | M4 |
 | D7 · changing a locked date | M4 |
 | D13 · Gemini pilot scope and key storage | M9 |
-| D14 · privacy policy and terms (waits on the registered business) | M3 and the R1 pilot |
+| D14 · privacy policy and terms (waits on the registered business) | the R1 pilot (M3 is built without them) |
 | D15 · pilot measurement | the R1 pilot |
 | D16 · order after R1 | M5 onward |
 | D17–D20 · paid links (dining, lodging and activities; **Find a table** and the funnel D17 reads added in PRD v0.28) | after MVP |
