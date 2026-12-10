@@ -6,7 +6,7 @@ A Planner launches a Venture and taps **Invite your Crew**. Their phone’s shar
 
 ORIVOIR sends no Crew invitations, neither texts nor emails, and keeps no record of who received the link (D4, decided December 3, 2026). Messages go from the Planner’s own phone and accounts to people they already talk to. Build this in ORIVOIR with React, TypeScript, Supabase and the Cloudflare Worker (D1).
 
-This is the implementation contract for the [living PRD v0.32](prd.md). The [user stories](user-stories.md) define acceptance criteria for each story ID, and the [implementation plan](implementation-plan.md) sets the order: group joining in M2, sharing and the Venture card in M3, Date Lock-In and **RSVP by** in M4. The current wizard previews the invitation and saves the Venture locally, with optional Gist sync. Start with [the wizard](../src/ui/NewTrip.tsx), [the store](../src/state/store.tsx) and [the launch guide](venture-launch.md).
+This is the implementation contract for the [living PRD v0.33](prd.md). The [user stories](user-stories.md) define acceptance criteria for each story ID, and the [implementation plan](implementation-plan.md) sets the order: group joining in M2, sharing and the Venture card in M3, Date Lock-In, **RSVP by**, and calendar reminders and Planner nudges in M4 ([Calendar reminders](calendar-reminders.md)). The current wizard previews the invitation and saves the Venture locally, with optional Gist sync. Start with [the wizard](../src/ui/NewTrip.tsx), [the store](../src/state/store.tsx) and [the launch guide](venture-launch.md).
 
 ## Planner and guest experience
 

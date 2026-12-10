@@ -1,0 +1,80 @@
+# Calendar reminders
+
+**Status: decided December 10, 2026 (implementation plan [D21](implementation-plan.md#decisions-made), PRD v0.33).** Dot proposed calendar reminders on December 4, walked the flow on December 10, and chose to add them with Planner nudges. Stories [CREW-11](user-stories.md#crew-11) and [CREW-12](user-stories.md#crew-12), built in M4. Where this guide and the [PRD](prd.md) disagree, the PRD wins.
+
+## Idea
+
+Reminders come from each person’s own calendar app, the way a calendar invitation’s do. ORIVOIR puts the Venture and its deadlines in the person’s calendar with alarms, and their phone or computer reminds them. ORIVOIR sends no email, text or push for this, needs no app install, and learns no contact details, so it fits D4.
+
+## What a calendar invitation does that ORIVOIR can’t
+
+A calendar invitation from Google or Outlook arrives by email to an address the organizer typed, and the calendar adds it and keeps it updated. ORIVOIR doesn’t know who received the group link and sends no invitation email (D4), so it can’t place anything in someone’s calendar unasked. The person takes one tap, in one of two ways:
+
+| | **Add to calendar** (a file) | **Subscribe** (a calendar feed) |
+| --- | --- | --- |
+| What it is | A one-time .ics file for this Venture | A calendar URL the person’s calendar app checks for changes |
+| After a change, such as the lock or a changed date (D7) | Doesn’t update on its own. Whether a re-downloaded file replaces the old entry is **unconfirmed** and varies by app | Updates by itself the next time the calendar app checks. Apps check on their own schedule, from minutes to many hours (**unconfirmed** until tested) |
+| Before the lock | Can only hold the **Opt in by** deadline | Shows the deadline, then the locked date when it’s set |
+| Alarms | Usually kept (**unconfirmed** per app) | Some apps drop or turn off alarms from subscribed calendars (**unconfirmed** per app) |
+| Guests without an account | Works | Works: the feed belongs to the Venture, not to an account |
+
+**Recommendation:** offer both, with **Subscribe** first because it is the closer match to an invitation: the deadline goes in before the lock, then the locked date appears and later changes follow without another tap. **Add to calendar** is the fallback for apps that handle subscriptions poorly.
+
+## What goes in the calendar
+
+- **Opt in by:** an event at the deadline, with an alarm one day before (“Pick your dates for Cabin weekend by tomorrow”).
+- **The locked or fixed date:** an all-day event across the dates, or a timed event when times are set, with alarms one day and two hours before (two hours only for timed events).
+- **RSVP by:** an event at the deadline, with an alarm one day before.
+- The feed is the same for everyone with the link and holds nothing about any one person.
+
+## Rules
+
+- **Only card-safe fields** (PRD *The Venture card*): the title, the dates and set times, the deadlines and the Planner’s first name, plus the Venture’s group URL in the description. Never Crew names, a private response link, the brief, an address, a map or a paid link. No organizer or attendee email addresses: files are published, not sent as invitations (`METHOD:PUBLISH`).
+- **No location in this draft.** The event links to the Venture, where members see the place. Calendars sync to shared and work accounts, and leaving location out keeps home addresses and their coordinates out of them.
+- **Time zone:** the Venture time zone (D10), written into each event.
+- **Stable identity:** one UID per Venture and event type, with a higher SEQUENCE on each change.
+- **The feed URL:** its own random token per Venture, stored as a digest (plan section 7), separate from the group link’s token. It reveals only what the card already shows. The Planner can reset it, which stops updates for everyone subscribed.
+- **Served by** the Cloudflare Worker (D1) that already serves the card, read-only, with caching. Calendar servers fetch it, not people, so a fetch never counts as a visit or takes a spot.
+
+## Where the buttons appear
+
+- On the invitation, as soon as it opens and before anyone answers: **Get a reminder before [Opt in by]**, offering **Subscribe** and **Add to calendar** (Dot, December 10). The people who most need the deadline alarm are the ones who haven't answered yet. Tapping it creates no entry, takes no spot and records nothing about the person.
+- On the locked card’s page and the Plan Board after the lock: the same, for the dates and **RSVP by**.
+- It sits below the main action, so answering stays the first thing a guest does.
+
+The button wording is Claude’s and Dot may revise it.
+
+## Planner nudges
+
+ORIVOIR still sends nothing. It reminds the Planner, and the Planner sends the follow-up from their own phone.
+
+- **The Planner’s own calendar.** The Planner’s feed is separate from the Crew’s, with its own token, and adds Planner-only events: **Check in with your Crew** two days before **Opt in by** and two days before **RSVP by**, each opening the Venture. The Crew’s feed never holds them.
+- **A nudge card on the Venture.** In the two days before **Opt in by** or **RSVP by**, the Planner sees a card such as “5 have answered. Opt in by is Friday.” with **Send a reminder**.
+- **Fixed messages.** **Send a reminder** offers two or three short messages, such as a friendly heads-up and a last call, each with the deadline and the group link. Claude drafts them and Dot approves them; no AI writes or picks them. The Planner can edit the text in their messaging app before sending.
+- **Same share menu.** It opens the share menu **Invite your Crew** uses. A web page can fill in the text but not the recipients, and ORIVOIR never learns who got the first message, so the Planner picks the group chat again. On most phones it appears among the first suggestions; that is **unconfirmed** until real-device tests.
+- **One group reminder before the lock** (Dot, December 10). ORIVOIR can’t tell who never opened the link, so the reminder goes to the whole group. It never asks for or keeps phone numbers to target people.
+- **Names after the lock.** Before **RSVP by**, the card names members who opted in but haven’t RSVPed, such as “Sam and Priya haven’t confirmed.” These are names the Planner already sees on **Who**.
+- **After a change.** When the Planner changes a locked date (D7), a **Let your Crew know** card offers the message already written, because subscribed calendars can take hours to refresh. A cancelled Venture would get the same card, but the PRD has no cancel action yet; that waits on D7 or a later decision.
+- The Planner can dismiss a card. Sending or dismissing it records nothing beyond the D15 tap event.
+
+## Trade-offs
+
+- **Reach:** the calendar reminds only people who tapped. Someone who never tapped gets no calendar alarm; the Planner’s nudge to the group chat covers them.
+- **Delay:** a subscribed calendar may show a lock hours after it happens, and an app may drop alarms. A file is immediate but goes stale. Neither is as reliable as a notification, and that is the price of sending nothing.
+- **Cost and risk:** small. No provider, no consent records, no unsubscribe, no new secret. The work is an .ics builder, a Worker route and real-device testing.
+
+## Placement
+
+M4, beside **Lock this time** and **RSVP by**, since that is where the dates and deadlines it carries are built. It adds a Worker route to M4 and a test pass on real devices.
+
+## What must be tested on real devices before it’s promised
+
+Google Calendar (web and Android), Apple Calendar (iPhone and Mac) and Outlook: does a file import with its alarms; does a re-downloaded file update or duplicate; does a subscription keep alarms; how long a subscription takes to show a lock. On iPhone and Android, whether the share menu suggests the group chat the Planner just used. A single report says iPhone Safari ignores an updated file with the same UID ([Apple Developer Forums](https://developer.apple.com/forums/thread/772082)); another says Google Calendar sometimes ignores alarms in an imported file ([Stack Overflow](https://stackoverflow.com/questions/35863320/valarms-from-icalendars-ics-not-being-recognized-by-google-calendar)). Both are unconfirmed.
+
+## What to measure
+
+First-party events with IDs and timestamps only (D15): taps on **Subscribe**, **Add to calendar** and **Send a reminder** per Venture, and the share of those Ventures whose members answer before **Opt in by** and RSVP before **RSVP by**.
+
+## Not part of this
+
+Email, texts and push reminders from ORIVOIR, filling in recipients or a named group chat, storing the Crew’s phone numbers, and native iOS and Android apps.

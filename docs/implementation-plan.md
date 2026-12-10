@@ -1,6 +1,6 @@
 # ORIVOIR implementation plan · MVP v1.0
 
-**Draft 0.4 · December 3, 2026 · for the [living PRD v0.32](prd.md) and its [46 MVP user stories](user-stories.md)**
+**Draft 0.5 · December 10, 2026 · for the [living PRD v0.33](prd.md) and its [48 MVP user stories](user-stories.md)**
 
 This plan turns the PRD into an ordered build. Every user story is assigned to exactly one milestone, every milestone lists what it depends on, and every decision the PRD leaves open is named with a recommendation and the milestone it blocks.
 
@@ -34,7 +34,7 @@ Measured on `main` at `9d8356d` (December 3, 2026):
 | **M1** · Foundation | Domain and routes, Supabase, Planner sign-in, Ventures in the cloud | none (enables everything) | D1, D2, D3, D9, D10 | L |
 | **M2** · Crew and joining | The group link, account-free calendar answers, capacity, **Who** | LAUNCH-03, LAUNCH-04, CREW-01, CREW-02, CREW-04, CREW-05, CREW-06, CREW-09 | M1, D5, D12 | L |
 | **M3** · Sharing and the Venture card | **Launch Venture**, **Invite your Crew** from the Planner’s own phone, and the Venture card in link previews. ORIVOIR sends nothing. | LAUNCH-05, LAUNCH-06, CREW-07 | M2, D1 | M |
-| **M4** · Date Decision and Lock-In | Ranked stretches, overlap heatmap, cutoff, **Lock this time**, **RSVP by**, RSVP | DATE-01, DATE-02, DATE-03, DATE-04, CREW-08 | M3, D6, D7 | L |
+| **M4** · Date Decision and Lock-In | Ranked stretches, overlap heatmap, cutoff, **Lock this time**, **RSVP by**, RSVP, calendar reminders and Planner nudges | DATE-01, DATE-02, DATE-03, DATE-04, CREW-08, CREW-11, CREW-12 | M3, D6, D7 | L |
 | **M5** · Plan Board | Decisions, Venture brief, ideas, 👍 support, alternative plans, lock to itinerary, map pin, booking click-out, Collaborators | LAUNCH-02, CREW-03, BOARD-01–08, FLOW-02 | M4, D8, D11 | XL |
 | **M6** · Shared Budget | Running cost, confirmed vs. estimated, quantities, scope, average | BUDGET-02, BUDGET-03, BUDGET-04, BUDGET-06, FLOW-01 | M5 | M |
 | **M7** · Follow | **Request to follow**, approval, **Following**, redacted reads | VIEW-01–03 | M5 | M |
@@ -73,7 +73,7 @@ flowchart LR
 
 ## 3. Story traceability
 
-Every one of the 46 MVP stories appears here exactly once. The three PAID stories after MVP v1.0 are listed separately below the table.
+Every one of the 48 MVP stories appears here exactly once. The three PAID stories after MVP v1.0 are listed separately below the table.
 
 | Story | Milestone | What remains |
 | --- | --- | --- |
@@ -92,6 +92,8 @@ Every one of the 46 MVP stories appears here exactly once. The three PAID storie
 | [CREW-07](user-stories.md#crew-07) | M3 | The Venture card from the Worker, in the Planner’s theme and date format, with only preview-safe fields and waves lit by the title and dates that never touch the text; a tap opens the Venture; a preview or open takes no spot |
 | [CREW-08](user-stories.md#crew-08) | M4 | **RSVP by** at **Lock this time** and fixed-date launch (seven days later by default, no later than three days before the start); a lapsed member sees **This Venture has departed.** and shows as **Didn’t respond**; **Let back in** |
 | [CREW-09](user-stories.md#crew-09) | M2 | **Linda · Saturday works**; members who logged in listed first; no contact details from the Planner’s phone; separate statuses |
+| [CREW-11](user-stories.md#crew-11) | M4 | **Get a reminder before [Opt in by]** on opening, before answering; **Subscribe** (feed from the Worker) and **Add to calendar** (.ics); alarms before **Opt in by**, the locked dates and **RSVP by**; card-safe fields only, Venture time zone; real-device tests |
+| [CREW-12](user-stories.md#crew-12) | M4 | Planner-only feed events; the nudge card with **Send a reminder** and fixed messages through the share menu; names before **RSVP by**; **Let your Crew know** after a D7 change |
 | [DATE-01](user-stories.md#date-01) | M4 | Response pills, countdown, two-layer heatmap: counts per day and ranked stretches of the length |
 | [DATE-02](user-stories.md#date-02) | M4 | Server cutoff, move the cutoff, revise options, timed-out departure message |
 | [DATE-03](user-stories.md#date-03) | M4 | **Lock this time** with **RSVP by**, **Share the date**, early lock and its departure message |
@@ -184,6 +186,7 @@ These are the decisions only Dot can make, with Claude's recommendation for each
 | D18 | **Route:** direct programs (Booking.com via CJ, Expedia Group including Vrbo, Viator) or an aggregator such as Stay22 | Start with one aggregator to cut integration and approval work. The trade-off is a smaller share and one more dependency: when Airbnb closed its affiliate program in March 2021, Stay22 lost 80% of its booking inventory. Airbnb has no program today, so Airbnb stays never pay. Commission is paid only after the stay or experience, and some programs exclude multi-room group bookings, so check each program's terms. Current published rates are under *Sources checked*. | After D17 |
 | D19 | **Links people paste** | Never rewrite a link a Planner or Collaborator pasted. Paid links appear only where ORIVOIR builds the link itself, such as **Find a table** on a **Where to eat** decision or a **Find stays** button on a lodging decision ([PAID-03](user-stories.md#paid-03)). | After D17 |
 | D20 | **Payee** | Programs pay a business. Decide it with the registered business and its EIN (the November 23 decision under D4 and D14), and apply to programs in that business's name. | After D17 |
+| D21 | **Calendar reminders** ([guide](calendar-reminders.md)) | **Decided December 10, 2026** (PRD v0.33). Reminders come from each person’s own calendar app; ORIVOIR sends nothing, so D4 holds. The invitation offers **Subscribe** (first) or **Add to calendar** as soon as it opens. The Planner gets Planner-only calendar events and a nudge card with **Send a reminder** through the share menu. Card-safe fields only, Venture time zone, no location. Real-device tests of alarms, updates and share-menu suggestions before it’s promised ([CREW-11](user-stories.md#crew-11), [CREW-12](user-stories.md#crew-12)). | M4 |
 
 ### Decisions made
 
@@ -213,6 +216,7 @@ These are the decisions only Dot can make, with Claude's recommendation for each
 | December 4, 2026 | CREW-07 | PRD v0.32. Example cards rendered from `tokens.json` showed a long title, a long first name and three date ranges pushing text into the waves. Dot chose: the title shrinks and uses at most two lines, dropping to one line with “…” when there is more than one proposed date range or the locked dates cross a year (December 10, 2026), at most two proposed date ranges show, the first two the Planner proposed (December 10), with one **+N more** chip for the rest, and card dates use the short form. Dot also chose a faint glow on the Daylight title, matching the mockup. |
 | December 3, 2026 | CREW-07, LAUNCH-06 | The Venture card’s picture. Dot rejected illustrations that cross the text and a thin strip that “loses itself”, then proposed waves with the title and dates casting the light instead of a sun. Dot chose it: five layered waves along the bottom in the theme’s landscape colors, the crests nearest the text catching the light, and no shape touching the text. She also set the locked dates only slightly larger than the proposed date chips. The card image is still; nothing animates it. |
 | December 4, 2026 | D14, M3, R1 | Dot agreed with Claude’s recommendation that M3 not wait on the privacy policy and terms. Sharing, the share menu and the Venture card are built and tested as planned. Only the R1 pilot, when real Crews outside the household get links, waits for the published policy and terms. The share-link decision (D4) removed the SMS disclosures but not the policy itself, because invitees still give ORIVOIR their name, answers and, if they log in, their email. The registered business’s legal name is settled, so drafting can proceed. |
+| December 10, 2026 | D21, CREW-11, CREW-12, M4 | PRD v0.33. Dot proposed reminders that come only from each person’s own calendar app, “just like Google invites”, with no reminder email. Claude explained that a calendar invitation arrives by email to a typed address, which D4 rules out, so each person taps once. Walking the flow, Dot moved the calendar button to show as soon as the invitation opens, before answering, and said the real need is Planners: nudges and options to send a follow-up text. She chose one group reminder before the lock, accepted that a web page can’t fill in recipients or a named group chat (unconfirmed, no device test) over keeping phone numbers, and asked for the **Let your Crew know** card after a change. She then chose “Add with today’s changes”. Two new MVP stories in M4, so MVP v1.0 has 48. Claude-drafted wording: **Get a reminder before [Opt in by]**, **Check in with your Crew**, **Send a reminder**, **Let your Crew know**. |
 
 ## 5. Architecture
 
@@ -388,8 +392,10 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
   - **Cutoff:** enforced on the server, the cutoff can be moved forward, and the proposed dates can be revised with fresh answers requested ([DATE-02](user-stories.md#date-02)).
   - **Locking:** **Lock this time** asks for **RSVP by** (seven days later by default, no later than three days before the start, or the start when that comes sooner) and saves the schedule, the deadline and the switch to planning in one transaction, with a stable operation key so a double tap locks once. Only after the server confirms does the screen show the locked card and **Share the date**, which opens the same share menu as **Invite your Crew** with a message and card built from the saved Venture, on the original group URL; the card is the same as a fixed-date launch’s. The card image address carries the schedule version. **Who** shows **Not shared yet** until the first completed share (a resolved `navigator.share` or **Copy invite**), then **Shared** with **Share again** ([DATE-03](user-stories.md#date-03), [CREW-08](user-stories.md#crew-08)).
   - **After the lock:** **Count me in** / **Can't make it** from the original link or the locked card, changeable until **RSVP by** ([DATE-04](user-stories.md#date-04)). Locked dates can be changed under D7.
+  - **Calendar reminders:** the Worker serves a read-only, cached calendar feed per Venture (`METHOD:PUBLISH`, a random token stored as a digest, separate from the group link’s) and a one-time .ics file, with card-safe fields in the Venture time zone, a stable UID per event and a higher SEQUENCE on each change. The Planner’s feed has its own token and adds **Check in with your Crew**. The invitation shows **Get a reminder before [Opt in by]** before anyone answers ([CREW-11](user-stories.md#crew-11), [Calendar reminders](calendar-reminders.md)).
+  - **Planner nudges:** the nudge card with **Send a reminder** and its fixed messages, names before **RSVP by**, and **Let your Crew know** after a D7 change, all through the **Invite your Crew** share menu ([CREW-12](user-stories.md#crew-12)).
   - **RSVP by:** enforced on the server in the Venture time zone. When it passes, a member without an RSVP lapses: they see **This Venture has departed.** (with **Request to follow** from M7), show as **Didn’t respond** on **Who**, and their spot opens. **Let back in** makes the entry active again with its earlier answers ([CREW-08](user-stories.md#crew-08)).
-- **Closes:** DATE-01, DATE-02, DATE-03, DATE-04, CREW-08.
+- **Closes:** DATE-01, DATE-02, DATE-03, DATE-04, CREW-08, CREW-11, CREW-12.
 - **Verify:**
   - the PRD June 11–13 example (**4 for all 3 days · 1 for Saturday only**, then **5 for all 3 days**)
   - stale tabs after cutoff and after an early lock
@@ -399,6 +405,9 @@ M1 keeps today's local mode working for already-saved Ventures until the Planner
   - a dismissed **Share the date** leaves the date locked and **Who** showing **Not shared yet**; a completed share (or **Copy invite**) shows **Shared** with **Share again**
   - a double-tapped **Lock this time** locks once; a failed lock changes nothing; **Share the date** isn’t offered until the lock is saved; the message and card match the saved schedule
   - the locked card’s image address differs from the invitation card’s
+  - the feed and file hold no location, Crew names, private links or contact details; a feed fetch takes no spot and isn’t a visit; resetting the feed token stops updates
+  - the nudge card appears only in the two days before a deadline, its messages match the saved Venture, and it names only members who opted in without RSVPing
+  - real devices (Google Calendar web and Android, Apple Calendar iPhone and Mac, Outlook): alarms kept, a subscription shows a lock, a re-downloaded file updates or duplicates, and whether the share menu suggests the last group chat
 - **Needs first:** M3, D6, D7.
 - **R1 gate:** at the end of M4, run the friends-and-family pilot with the D15 measures in place.
 
@@ -532,6 +541,7 @@ These are recorded so they aren't built by accident:
 - AI for lodging and activities, and other AI providers
 - partial-day attendance after lock (D6)
 - Side-by-Side Venture Showdown
+- Native iOS and Android apps
 - Paid links (gated by D17; [PAID-01](user-stories.md#paid-01) to [PAID-03](user-stories.md#paid-03)). Click-out measurement ([BOARD-07](user-stories.md#board-07)) is in MVP.
 
 ## 9. Document updates this plan calls for
