@@ -154,7 +154,7 @@ As an invitee, I want the link in my group chat to show what the Venture is so I
 - The Venture card shows the title, the proposed or locked dates, the deadline and the Planner's first name. Before lock it reads **Pick your dates by [Opt in by]**; for a locked or fixed date, **Count you in? Respond by: [RSVP by]**. It never shows Crew names, private links, addresses, the Venture brief, maps or paid links.
 - The card is drawn in the Planner's theme and date format when they share. The invitation page shows dates in my own format.
 - The card's picture is five layered waves along the bottom, lit by the title and dates, with no sun. No shape touches any text, even with the longest title and dates, and the locked dates are only slightly larger than the proposed date chips.
-- A long title shrinks; it may use two lines, but stops at one line, ending in “…”, when the dates need the room: more than one proposed date range, or locked dates that cross a year. The card shows at most two proposed date ranges, and any more appear as one **+N more** chip; if two ranges don’t fit on one row, it shows one range and **+N more**. Card dates use the short form.
+- A long title shrinks; it may use two lines, but stops at one line, ending in “…”, when the dates need the room: more than one proposed date range, or locked dates that cross a year. The card shows at most two proposed date ranges, the first two in the order the Planner proposed them, and any more appear as one **+N more** chip; if two ranges don’t fit on one row, it shows one range and **+N more**. Card dates use the short form.
 - Tapping the card opens the Venture in my browser. A preview or an open takes no spot, and a message shown without a card still has a readable link.
 
 <a id="crew-08"></a>
