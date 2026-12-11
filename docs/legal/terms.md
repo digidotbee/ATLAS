@@ -1,4 +1,4 @@
-<!-- Draft for Dot's review (D14). Not legal advice; a lawyer's review is recommended, above all for sections 8-11. Published at orivoir.com/terms with the privacy policy, effective the same day. Bracketed [[...]] items are open questions for Dot. -->
+<!-- Draft for Dot's review (D14). Not legal advice; a lawyer's review is recommended, above all for sections 8-11. Published at orivoir.com/terms with the privacy policy, effective the same day. Dot approved the minors line, the $100 cap and Clark County courts without arbitration (December 11). -->
 
 # ORIVOIR Terms of Service
 
@@ -12,7 +12,7 @@ ORIVOIR helps a group plan a Venture together: gather a Crew, pick a date, and s
 
 ## 2. Who can use it
 
-You can use ORIVOIR if you can form a binding agreement where you live. [[Dot chose no age rule for accounts. Confirm this line with a lawyer: "If you're not old enough to agree to these terms yourself, use ORIVOIR only with a parent's or guardian's permission, and they agree to these terms for you."]]
+You can use ORIVOIR if you can form a binding agreement where you live. If you're not old enough to agree to these terms yourself, use ORIVOIR only with a parent's or guardian's permission, and they agree to these terms for you.
 
 You don't need an account to answer a Venture you've been sent. To plan a Venture, collaborate, or follow one, you sign in with your email. Keep access to your email secure, because anyone who can read it can sign in as you.
 
@@ -57,7 +57,7 @@ ORIVOIR is provided "as is" and "as available". We work to keep it running and a
 
 ## 9. Limits on our liability
 
-To the extent the law allows, we aren't liable for indirect, incidental, special, consequential or punitive damages, or for lost money, bookings, deposits, travel costs or plans, arising from your use of ORIVOIR or from anything a provider, a Planner or another person does. Our total liability for any claim about ORIVOIR is limited to [[US $100]]. Some places don't allow these limits, so they may not all apply to you.
+To the extent the law allows, we aren't liable for indirect, incidental, special, consequential or punitive damages, or for lost money, bookings, deposits, travel costs or plans, arising from your use of ORIVOIR or from anything a provider, a Planner or another person does. Our total liability for any claim about ORIVOIR is limited to US $100. Some places don't allow these limits, so they may not all apply to you.
 
 ## 10. Your responsibility to us
 
@@ -65,7 +65,7 @@ If someone brings a claim against us because of content you added or how you use
 
 ## 11. Disputes
 
-Nevada law governs these terms, without regard to its conflict-of-law rules. Before filing any claim, contact us at privacy@orivoir.com and give us 30 days to try to resolve it informally. Any claim goes to the state or federal courts in Clark County, Nevada, and both sides agree to those courts' jurisdiction. [[A lawyer may recommend arbitration or a small-claims carve-out; neither is included.]]
+Nevada law governs these terms, without regard to its conflict-of-law rules. Before filing any claim, contact us at privacy@orivoir.com and give us 30 days to try to resolve it informally. Any claim goes to the state or federal courts in Clark County, Nevada, and both sides agree to those courts' jurisdiction.
 
 ## 12. Changes to these terms
 
