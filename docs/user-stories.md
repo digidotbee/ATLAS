@@ -2,7 +2,7 @@
 
 **Journey 1 · MVP v1.0 · December 3, 2026**
 
-The 50 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.34, December 11, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 50 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.36, December 11, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
@@ -258,6 +258,7 @@ As a Planner, I want one explicit action to lock the dates so everyone can move 
 - Members who answered reach their own entry from it, including from the first invitation in the chat, and a new visitor sees the departure screen. The locked card uses a new image address, so a chat doesn't reuse the old card's picture.
 - An early lock immediately closes availability and new opt-ins. Submitting from a stale tab shows the current phase. Reopening the invite also loads the current state.
 - After an early lock, someone who never responded sees the departure screen with **This Venture has departed.**
+- Until the Venture starts, I can **Change the date** (D7) in the same panel, with a new **RSVP by** filled in under the same rules. Saving keeps memberships and availability and resets every RSVP to pending. Only after it’s saved, **Let your Crew know** opens the share menu with the new card and a date-change message, and **Who** shows **Not shared yet** until I share. A double tap changes it once, a failed save changes nothing, and a cancelled Venture doesn’t offer it. Side plans follow [CHILD-03](#child-03).
 
 <a id="date-04"></a>
 
@@ -266,6 +267,7 @@ As a Planner, I want one explicit action to lock the dates so everyone can move 
 As an opted-in Attendee or Collaborator, I want to see the time the Planner chose and confirm whether I can come so the crew has an accurate attendance count.
 
 - I can open the original link or the locked card. With my private response access restored, I see the locked schedule and the usual **Count me in** or **Can’t make it** actions. My RSVP updates my existing Crew entry.
+- My RSVP covers the whole locked Venture; I can’t choose part of it (D6). The Planner still sees the days I offered while voting.
 - The Planner sees confirmed, declined, and pending attendance. My RSVP stays pending after I offer days, for all of the locked dates or part of them, until I answer for the locked date. Availability and attendance totals remain distinct.
 - I can change my answer until **RSVP by**. If it passes without an answer, I see the departure screen unless the Planner lets me back in ([CREW-08](#crew-08)).
 
@@ -576,14 +578,13 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 | Area | Where v0.31 leaves the decision |
 |---|---|
-| Post-lock guest visibility | Opted-in members can see the chosen time, RSVP, and support eligible options. The full set of details visible to an opted-in guest and how to confirm previously offered days are still open. |
-| Rescheduling | A child plan affected by changed main dates has a review rule. The general rules for existing invitations and attendance when a locked date changes are still open. |
+| Post-lock guest visibility | Decided December 11, 2026 (D6): one RSVP covers the whole Venture, and opted-in members see the full Plan Board and itinerary, minus the Planner’s private contact data. RSVPing for some days is in the PRD *Icebox*. |
 | Messages from ORIVOIR | ORIVOIR sends no Crew or Viewer invitations. Reminders come from each person's own calendar app (CREW-11, CREW-12). Messages a person asks for themselves could come later, with consent recorded. Where **Past Crew** sits beside **Invite your Crew** is decided before M8. |
 | Transit | Chained Plane, Car, Ship/Cruise, and Train/Bus legs and the 90-minute Shared Transfer Window remain in ideation. |
 | Provider expansion | Deeper provider integrations depend on supported access. Easier AI setup, additional providers, and extending suggestions to lodging or activities are future work. |
 | Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ORIVOIR-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
 
-**Icebox.** The PRD parks *Roll the dice for a date* and *Photos on Past Ventures* for later consideration.
+**Icebox.** The PRD parks *Roll the dice for a date*, *Count me in for some days* and *Photos on Past Ventures* for later consideration.
 
 <a id="after-mvp-v1-0"></a>
 
