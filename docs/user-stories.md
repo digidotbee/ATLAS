@@ -2,12 +2,12 @@
 
 **Journey 1 · MVP v1.0 · December 3, 2026**
 
-The 48 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.33, December 10, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 49 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.34, December 11, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
 | [Launch a Venture](#launch-a-venture) | LAUNCH-01 to 06 | Homepage entry · Creation wizard · Roles and accounts |
-| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 12 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Roles and accounts · Date Lock-In · MVP acceptance checks |
+| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 13 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Cancelling a Venture · Roles and accounts · Date Lock-In · MVP acceptance checks |
 | [Choose a date and confirm attendance](#choose-a-date-and-confirm-attendance) | DATE-01 to 04 | Date Lock-In · Routing and data · MVP acceptance checks |
 | [Follow a Venture](#follow-a-venture) | VIEW-01 to 03 | View-only access · Roles and accounts |
 | [Build the shared itinerary](#build-the-shared-itinerary) | BOARD-01 to 08 | Plan Board · Venture brief · Suggestions and provider searches · Support and decision lock · Itinerary, time, and booking · Paid booking links |
@@ -15,7 +15,7 @@ The 48 MVP stories follow a Planner and their crew from a rough idea to a locked
 | [Organize a child Venture](#organize-a-child-venture) | CHILD-01 to 03 | Delegated planning · Child Ventures |
 | [Find dinner ideas with Gemini](#find-dinner-ideas-with-gemini) | PILOT-01 to 03 | Plan Board · AI-assisted suggestions · Pilot connection |
 | [Planning together](#planning-together) | FLOW-01 to 03, CREW-10 | Planning together · Roles and accounts · Child Ventures |
-| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 48) | Paid booking links |
+| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 49) | Paid booking links |
 
 ## Launch a Venture
 
@@ -197,6 +197,18 @@ As a Planner, I want a reminder and a ready-made message so I can nudge my group
 - In those two days the Venture shows a card, such as "5 have answered. Opt in by is Friday.", with **Send a reminder**. It offers two or three fixed messages with the deadline and the group link, and opens the same share menu as **Invite your Crew**. I pick the group chat and send it myself; ORIVOIR fills in no recipients and keeps no phone numbers.
 - Before the lock it is one reminder to the whole group. Before **RSVP by**, the card names members who opted in but haven't RSVPed, such as "Sam and Priya haven't confirmed."
 - When I change a locked date (D7), **Let your Crew know** offers the message already written. I can dismiss any of these cards.
+
+<a id="crew-13"></a>
+
+### CREW-13 · Cancel a Venture
+
+As a Planner, I want to cancel a Venture that isn’t happening so my Crew knows and nobody keeps answering or planning for it.
+
+- Only I can cancel, from the Venture’s settings, any time after launch. **Cancel this Venture?** says the Crew will see it was cancelled and that it can’t be undone, lists any options marked **Booked** so I can cancel them with the provider, and offers **Cancel Venture** and **Keep it**. A double tap cancels once; a failed save changes nothing. If there are side plans, the panel names each with its Planner, how many are going and how many options are booked, and cancelling cancels them in the same save.
+- Once it is saved, **Let your Crew know** offers two fixed messages and opens the same share menu as **Invite your Crew**. Closing the menu keeps the card until I share or dismiss it.
+- Anyone opening the group link or a private response link sees **[Title] was cancelled.** with the dates it had and my first name, and no plan, brief or Crew. The server refuses answers, RSVPs, support, ideas and requests. Viewers see **Cancelled** under **Following**. The Venture card shows **Cancelled** in place of the dates.
+- A side plan’s Planner and members see **[Side plan] was cancelled because [Venture] was.** Its Planner also gets its own **Booked** list and its own **Let your Crew know** card for their subgroup.
+- The calendar feed keeps each event as “Cancelled: [Title]”, marked cancelled and without alarms, until the original end date, then holds nothing; my **Check in with your Crew** events go. The Venture stays in my list as **Cancelled**, read-only, and never appears as a **Past Crew** source.
 
 ## Choose a date and confirm attendance
 
@@ -566,7 +578,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## After MVP v1.0 · gated by D17
 
-These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 48. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
+These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 49. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
 
 <a id="paid-01"></a>
 

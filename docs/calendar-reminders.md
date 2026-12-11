@@ -54,8 +54,17 @@ ORIVOIR still sends nothing. It reminds the Planner, and the Planner sends the f
 - **Same share menu.** It opens the share menu **Invite your Crew** uses. A web page can fill in the text but not the recipients, and ORIVOIR never learns who got the first message, so the Planner picks the group chat again. On most phones it appears among the first suggestions; that is **unconfirmed** until real-device tests.
 - **One group reminder before the lock** (Dot, December 10). ORIVOIR can’t tell who never opened the link, so the reminder goes to the whole group. It never asks for or keeps phone numbers to target people.
 - **Names after the lock.** Before **RSVP by**, the card names members who opted in but haven’t RSVPed, such as “Sam and Priya haven’t confirmed.” These are names the Planner already sees on **Who**.
-- **After a change.** When the Planner changes a locked date (D7), a **Let your Crew know** card offers the message already written, because subscribed calendars can take hours to refresh. A cancelled Venture would get the same card, but the PRD has no cancel action yet; that waits on D7 or a later decision.
+- **After a change.** When the Planner changes a locked date (D7), a **Let your Crew know** card offers the message already written, because subscribed calendars can take hours to refresh. When the Planner cancels the Venture (D22), the same card opens with cancel messages ([CREW-13](user-stories.md#crew-13)).
 - The Planner can dismiss a card. Sending or dismissing it records nothing beyond the D15 tap event.
+
+## A cancelled Venture
+
+Decided December 11, 2026 (D22, PRD [Cancelling a Venture](prd.md#cancelling-a-venture)).
+
+- **The feed keeps the events** until the Venture’s original end date (or **Opt in by**, before a lock), with the same UID, a higher SEQUENCE, `STATUS:CANCELLED`, the title “Cancelled: [Title]” and no alarms. The prefix is there because some apps may ignore the status and show the event as normal (**unconfirmed** until real-device tests).
+- **After that date** the feed returns an empty calendar, so the events disappear on the next refresh.
+- **The Planner’s feed** drops **Check in with your Crew**.
+- **A downloaded file can’t change.** Someone who used **Add to calendar** keeps the old event until they delete it, which is why **Let your Crew know** opens right after a cancel.
 
 ## Trade-offs
 
