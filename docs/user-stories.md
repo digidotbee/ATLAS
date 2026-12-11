@@ -2,12 +2,12 @@
 
 **Journey 1 · MVP v1.0 · December 3, 2026**
 
-The 46 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.32, December 4, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 48 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.33, December 10, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
 | [Launch a Venture](#launch-a-venture) | LAUNCH-01 to 06 | Homepage entry · Creation wizard · Roles and accounts |
-| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09 | Crew opt-in and sharing · Roles and accounts · Date Lock-In · MVP acceptance checks |
+| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 12 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Roles and accounts · Date Lock-In · MVP acceptance checks |
 | [Choose a date and confirm attendance](#choose-a-date-and-confirm-attendance) | DATE-01 to 04 | Date Lock-In · Routing and data · MVP acceptance checks |
 | [Follow a Venture](#follow-a-venture) | VIEW-01 to 03 | View-only access · Roles and accounts |
 | [Build the shared itinerary](#build-the-shared-itinerary) | BOARD-01 to 08 | Plan Board · Venture brief · Suggestions and provider searches · Support and decision lock · Itinerary, time, and booking · Paid booking links |
@@ -15,7 +15,7 @@ The 46 MVP stories follow a Planner and their crew from a rough idea to a locked
 | [Organize a child Venture](#organize-a-child-venture) | CHILD-01 to 03 | Delegated planning · Child Ventures |
 | [Find dinner ideas with Gemini](#find-dinner-ideas-with-gemini) | PILOT-01 to 03 | Plan Board · AI-assisted suggestions · Pilot connection |
 | [Planning together](#planning-together) | FLOW-01 to 03, CREW-10 | Planning together · Roles and accounts · Child Ventures |
-| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 46) | Paid booking links |
+| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 48) | Paid booking links |
 
 ## Launch a Venture
 
@@ -176,6 +176,27 @@ As a Planner, I want each person's name beside their answer so I can see at a gl
 - My **Who** view shows the name each person entered beside their latest answer. For example, **Linda · Saturday works** becomes **Linda · Going** when Linda confirms the locked date. Members who logged in are listed first, with their account photo when they have one, then everyone else.
 - ORIVOIR keeps no phone numbers, email addresses or contact photos from my phone for the Crew; a member who logged in shows their own account name and photo. It can't list people who received the message but haven't answered.
 - Availability and attendance have separate statuses and counts.
+
+<a id="crew-11"></a>
+
+### CREW-11 · Get reminders in my own calendar
+
+As an invitee, I want the Venture's deadlines and dates in my own calendar so my phone reminds me without ORIVOIR messaging me.
+
+- As soon as I open the invitation, before I answer, I see **Get a reminder before [Opt in by]** below the main action. It offers **Subscribe** first and **Add to calendar**. Tapping it creates no entry, takes no spot and records nothing about me.
+- My calendar gets the **Opt in by** deadline with an alarm one day before. With **Subscribe**, the locked dates (alarms one day and two hours before; two hours only when times are set) and **RSVP by** (one day before) appear after the lock, and later changes follow, when my calendar app next refreshes. With **Add to calendar**, I can add the dates and **RSVP by** again from the locked card's page or the Plan Board.
+- Events show only what the Venture card shows, in the Venture time zone, with the group link: no location, Crew names, private links or contact details. ORIVOIR sends me no email, text or push.
+
+<a id="crew-12"></a>
+
+### CREW-12 · Nudge my Crew before a deadline
+
+As a Planner, I want a reminder and a ready-made message so I can nudge my group chat before a deadline without writing it myself.
+
+- My own calendar feed adds **Check in with your Crew** two days before **Opt in by** and before **RSVP by**, opening the Venture. The Crew's feed doesn't hold these events.
+- In those two days the Venture shows a card, such as "5 have answered. Opt in by is Friday.", with **Send a reminder**. It offers two or three fixed messages with the deadline and the group link, and opens the same share menu as **Invite your Crew**. I pick the group chat and send it myself; ORIVOIR fills in no recipients and keeps no phone numbers.
+- Before the lock it is one reminder to the whole group. Before **RSVP by**, the card names members who opted in but haven't RSVPed, such as "Sam and Priya haven't confirmed."
+- When I change a locked date (D7), **Let your Crew know** offers the message already written. I can dismiss any of these cards.
 
 ## Choose a date and confirm attendance
 
@@ -534,7 +555,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 |---|---|
 | Post-lock guest visibility | Opted-in members can see the chosen time, RSVP, and support eligible options. The full set of details visible to an opted-in guest and how to confirm previously offered days are still open. |
 | Rescheduling | A child plan affected by changed main dates has a review rule. The general rules for existing invitations and attendance when a locked date changes are still open. |
-| Messages from ORIVOIR | ORIVOIR sends no Crew or Viewer invitations. Messages a person asks for themselves could come later, with consent recorded. Where **Past Crew** sits beside **Invite your Crew** is decided before M8. |
+| Messages from ORIVOIR | ORIVOIR sends no Crew or Viewer invitations. Reminders come from each person's own calendar app (CREW-11, CREW-12). Messages a person asks for themselves could come later, with consent recorded. Where **Past Crew** sits beside **Invite your Crew** is decided before M8. |
 | Transit | Chained Plane, Car, Ship/Cruise, and Train/Bus legs and the 90-minute Shared Transfer Window remain in ideation. |
 | Provider expansion | Deeper provider integrations depend on supported access. Easier AI setup, additional providers, and extending suggestions to lodging or activities are future work. |
 | Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ORIVOIR-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
@@ -545,7 +566,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## After MVP v1.0 · gated by D17
 
-These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 46. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
+These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 48. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
 
 <a id="paid-01"></a>
 
