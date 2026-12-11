@@ -99,14 +99,14 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** `orivoir.com`'s nameservers moved to Cloudflare (Dot, November 26, 2026). Resend's DNS records and M1 part 4 no longer wait on DNS.
 
+**Done:** Resend (D3) for `orivoir-dev` (Dot, December 5, 2026). The sending domain `mail.orivoir.com` is verified in Resend (US East; open and click tracking off), with its DKIM, SPF, MX and return-path records in Cloudflare, all **DNS only**. `orivoir.com` already had a DMARC record. `orivoir-dev` sends auth email through Resend's Supabase integration as **ORIVOIR <greetings@mail.orivoir.com>**; a test invitation reached a Gmail inbox. Free plan: 100 emails a day, 3,000 a month, shared by every project ([pricing](https://resend.com/pricing)).
+
+**Parked:** `orivoir-staging` email. Its SMTP settings were entered by hand (`smtp.resend.com`, port 465, user `resend`, a sending-only key), but test invitations fail with *Error sending invite email* and nothing reaches Resend's logs, so the login is refused before Resend (December 10, during a Supabase maintenance notice). Nothing needs it until M1 part 2's hosted end-to-end runs. Next try: retry, then port 587, then Resend's Supabase integration for staging. Production gets the same setup when it's created.
+
 **Done:** two free Supabase projects, `orivoir-dev` and `orivoir-staging`, in a Free organization, with two-factor sign-in on Dot's Supabase account (Dot, December 2026). When part 2 needs them, the agent names the GitHub Actions secrets and variables for Dot to add, and the auth settings to enter (Site URL, redirect URLs, the code email template).
 
 1. **Before the first real invitation, create production on Pro (D2).** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
-2. **Set up Resend (D3).** The DNS move is done, so this can start:
-   - a sending domain (suggested: `mail.orivoir.com`)
-   - its DNS records in Cloudflare
-   - its SMTP details entered in Supabase's auth settings
-3. **The registered business for D14**, which is in progress. Its legal name is settled, so the privacy policy and terms can be drafted now. They gate the R1 pilot, not M3’s build (December 4). Texting registration is no longer needed (D4, December 3).
+2. **The registered business for D14**, which is in progress. Its legal name is settled, so the privacy policy and terms can be drafted now. They gate the R1 pilot, not M3’s build (December 4). Texting registration is no longer needed (D4, December 3).
 
 ## Open decisions
 
