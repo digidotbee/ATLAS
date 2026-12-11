@@ -1,0 +1,96 @@
+<!-- Draft for Dot's review (D14). Not legal advice. Published at orivoir.com/privacy with the Cloudflare host (D1). The effective date is the day it is published to production (plan R1 gate). Bracketed [[...]] items are filled in before publishing. -->
+
+# ORIVOIR Privacy Policy
+
+Effective [[DATE PUBLISHED TO PRODUCTION]]
+
+ORIVOIR helps people plan time together. This policy explains what ORIVOIR collects, why, who else handles it, and what you can ask us to do with it. ORIVOIR is run by Calyco LLC, doing business as Orivoir ("we", "us").
+
+## The short version
+
+- We collect only what a Venture needs: who's going, which days work, and the plan.
+- We never send invitations or texts. Planners share their Venture themselves, so we never see your contacts.
+- We don't sell your information, show ads, or use third-party analytics or advertising trackers.
+- We don't collect children's details, such as ages.
+- You can delete your account yourself at any time, or ask us to see, correct or delete your information: privacy@orivoir.com.
+
+## 1. What we collect
+
+**If you sign in** (Planners, Collaborators, or anyone who logs in)
+
+- Your email address and name. We email you a one-time code to sign in; we don't use passwords.
+
+**If you plan a Venture**
+
+- The details you enter: its name, place or vibe, broad area, time zone, dates and times, deadlines, budget, expected headcount and spot limit, and your planning notes.
+
+**If you answer a Venture**
+
+- The name you type, the days you can make, whether you're coming, and when you joined. You don't need an account.
+
+**For everyone**
+
+- **Private links.** Each Venture, response and calendar feed has its own private link. We store only a scrambled version, so the link can't be read from our database.
+- **Usage events.** A record that something happened, such as "availability submitted", with a Venture ID, a member or account ID and the time. No names or contact details. We use them only to see whether ORIVOIR works for groups.
+- **Technical information.** Our hosting and database providers log your IP address, browser type and request times to deliver the site and protect it from abuse.
+- **Browser storage.** ORIVOIR saves drafts and keeps you signed in using your browser's storage. We don't use advertising cookies.
+
+**What we don't collect**
+
+- Your contacts or phone number. Planners invite people by sharing a link from their own phone.
+- Children's details, such as ages. If you're a parent and want anything about your child removed, email privacy@orivoir.com and we'll delete it.
+- Payment information or your device's location.
+
+## 2. How we use it
+
+- To run Ventures: collect availability and RSVPs, show each person what their role allows, and keep calendar feeds up to date.
+- To sign you in and keep accounts and private links secure.
+- To fix problems, prevent abuse and, using the usage events above, see whether the product works.
+- To meet legal obligations.
+
+We don't sell or rent personal information, use it for advertising, or send marketing.
+
+## 3. Who sees what
+
+- **The Planner** sees everyone's names, answers and RSVPs.
+- **The Crew** sees the Venture and each other's names and answers.
+- **Link previews and calendar feeds** show only the Venture title, dates, deadlines, the Planner's first name and the link. Never Crew names, answers or a place. Anyone you share a feed or link with sees the same. The Planner can reset the feed link, which stops updates for everyone subscribed.
+- Anyone you forward your private response link to can answer as you. Keep it to yourself, or use **Manage my response** to move to another device.
+- If a Venture is cancelled, its links show only that it was cancelled, its dates and the Planner's first name.
+
+## 4. Who else handles your information
+
+| Provider | What it does | What it receives |
+| --- | --- | --- |
+| Supabase | Database, sign-in and server functions ([[REGION]]) | Everything in section 1 |
+| Resend | Sends sign-in codes | Your email address and the code |
+| Cloudflare | Hosts the website, previews and calendar feeds | IP address, browser details, the page requested |
+
+They handle information only to provide their service to us. We may also share information if the law requires it, to protect someone's safety, or in a sale or reorganization of the business, in which case this policy still applies to it.
+
+## 5. How long we keep it
+
+We keep a Venture and its answers until the Planner deletes it, someone deletes their account, or you ask us to delete your information. [[Once the cleanup job is built: "A cancelled Venture is deleted 90 days after the end date it had."]] [[Confirm with Dot: "Usage events are deleted when our pilot ends."]] We keep only what the law requires after that.
+
+## 6. Your choices
+
+- **Delete your account.** You can delete your account yourself from your account settings. [[Describe exactly what deletion removes once the Delete account story is written.]]
+- **See or correct your information.** Email privacy@orivoir.com from the address involved, or tell us your name and the Venture. We'll respond within 30 days. While a Venture is open you can change your answers with your private link.
+- **Leave a Venture.** Ask the Planner to remove you, which revokes your private links and removes your answers from the counts.
+- **Do Not Track.** ORIVOIR doesn't track you across other websites, so it treats every visitor the same whether or not their browser sends a Do Not Track signal. No third party collects information about your activity on ORIVOIR across other sites.
+
+## 7. Security
+
+We store private links only in scrambled form, limit each person to their own role in their own Ventures, and keep service keys off your device. No system is perfectly secure. If we learn of a breach affecting your information, we'll tell you as the law requires.
+
+## 8. Where ORIVOIR is offered
+
+ORIVOIR is run from the United States and offered to people in the United States. Your information is stored in the United States.
+
+## 9. Changes
+
+If we change this policy, we'll update the effective date. For a significant change, we'll also tell people with accounts by email before it takes effect.
+
+## 10. Contact
+
+Calyco LLC, d/b/a Orivoir · privacy@orivoir.com

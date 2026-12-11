@@ -2,12 +2,12 @@
 
 **Journey 1 · MVP v1.0 · December 3, 2026**
 
-The 49 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.34, December 11, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 50 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.34, December 11, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
 | [Launch a Venture](#launch-a-venture) | LAUNCH-01 to 06 | Homepage entry · Creation wizard · Roles and accounts |
-| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 13 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Cancelling a Venture · Roles and accounts · Date Lock-In · MVP acceptance checks |
+| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 14 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Cancelling a Venture · Roles and accounts · Date Lock-In · MVP acceptance checks |
 | [Choose a date and confirm attendance](#choose-a-date-and-confirm-attendance) | DATE-01 to 04 | Date Lock-In · Routing and data · MVP acceptance checks |
 | [Follow a Venture](#follow-a-venture) | VIEW-01 to 03 | View-only access · Roles and accounts |
 | [Build the shared itinerary](#build-the-shared-itinerary) | BOARD-01 to 08 | Plan Board · Venture brief · Suggestions and provider searches · Support and decision lock · Itinerary, time, and booking · Paid booking links |
@@ -15,7 +15,7 @@ The 49 MVP stories follow a Planner and their crew from a rough idea to a locked
 | [Organize a child Venture](#organize-a-child-venture) | CHILD-01 to 03 | Delegated planning · Child Ventures |
 | [Find dinner ideas with Gemini](#find-dinner-ideas-with-gemini) | PILOT-01 to 03 | Plan Board · AI-assisted suggestions · Pilot connection |
 | [Planning together](#planning-together) | FLOW-01 to 03, CREW-10 | Planning together · Roles and accounts · Child Ventures |
-| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 49) | Paid booking links |
+| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 50) | Paid booking links |
 
 ## Launch a Venture
 
@@ -209,6 +209,17 @@ As a Planner, I want to cancel a Venture that isn’t happening so my Crew knows
 - Anyone opening the group link or a private response link sees **[Title] was cancelled.** with the dates it had and my first name, and no plan, brief or Crew. The server refuses answers, RSVPs, support, ideas and requests. Viewers see **Cancelled** under **Following**. The Venture card shows **Cancelled** in place of the dates.
 - A side plan’s Planner and members see **[Side plan] was cancelled because [Venture] was.** Its Planner also gets its own **Booked** list and its own **Let your Crew know** card for their subgroup.
 - The calendar feed keeps each event as “Cancelled: [Title]”, marked cancelled and without alarms, until the original end date, then holds nothing; my **Check in with your Crew** events go. The Venture stays in my list as **Cancelled**, read-only, and never appears as a **Past Crew** source.
+
+<a id="crew-14"></a>
+
+### CREW-14 · Delete my account
+
+As anyone with an account, I want to delete it myself so ORIVOIR no longer holds my email and name.
+
+- **Delete account** is in my account settings. A confirmation says what goes and that it can't be undone, with **Delete account** and **Keep it**. A double tap deletes once; a failed delete changes nothing.
+- If I plan a launched Venture that hasn't ended or been cancelled, the confirmation lists it and asks me to cancel it first ([CREW-13](#crew-13)).
+- Deleting removes my email, name and sign-in and signs me out on every device. In every Crew I'm removed as **Remove from Crew** does: my private links stop working and my answers leave the counts.
+- Pilot events keep only my account ID, which no longer points to anyone. Nothing else about me remains, except what the law requires.
 
 ## Choose a date and confirm attendance
 
@@ -578,7 +589,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## After MVP v1.0 · gated by D17
 
-These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 49. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
+These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 50. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
 
 <a id="paid-01"></a>
 

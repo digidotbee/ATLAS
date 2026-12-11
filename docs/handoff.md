@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 11, 2026: how a Planner cancels a Venture decided (D22, PRD v0.34, CREW-13 in M4). Earlier the same day: the privacy policy's effective date is the day it's published to production, now a step in the plan's R1 gate checklist (D14). December 10: calendar reminders and Planner nudges decided (D21, PRD v0.33, CREW-11 and CREW-12 in M4). Earlier the same day: the Venture card’s long-content rule (PRD v0.32). December 4: the privacy policy and terms (D14) now gate the R1 pilot, not M3’s build. December 3: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
+**Last updated:** December 11, 2026: the privacy policy's open questions answered and its draft added (D14, PRD v0.35, CREW-14 **Delete account** in M4). Earlier the same day: how a Planner cancels a Venture decided (D22, PRD v0.34, CREW-13 in M4). Earlier the same day: the privacy policy's effective date is the day it's published to production, now a step in the plan's R1 gate checklist (D14). December 10: calendar reminders and Planner nudges decided (D21, PRD v0.33, CREW-11 and CREW-12 in M4). Earlier the same day: the Venture card’s long-content rule (PRD v0.32). December 4: the privacy policy and terms (D14) now gate the R1 pilot, not M3’s build. December 3: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -10,8 +10,8 @@ Read these in order before changing anything:
 
 1. [`AGENTS.md`](../AGENTS.md): the repo's rules for agents.
 2. This file: where things stand and what's next.
-3. [`docs/prd.md`](prd.md): the living PRD (v0.34), canonical for product behavior.
-4. [`docs/user-stories.md`](user-stories.md): acceptance criteria by stable ID (49 MVP stories, plus PAID-01–03 after MVP).
+3. [`docs/prd.md`](prd.md): the living PRD (v0.35), canonical for product behavior.
+4. [`docs/user-stories.md`](user-stories.md): acceptance criteria by stable ID (50 MVP stories, plus PAID-01–03 after MVP).
 5. [`docs/implementation-plan.md`](implementation-plan.md): milestones M0–M9, story traceability, decisions D1–D22 with the *Decisions made* log, the Supabase data and access model (section 5), and the definition of done (section 7).
 6. The guides: [`venture-launch.md`](venture-launch.md) (wizard and roles), [`crew-invitations.md`](crew-invitations.md) (sharing, joining, Date Lock-In and **RSVP by**, data contract), [`design-system.md`](design-system.md) (WILDSTROM), [`calendar-reminders.md`](calendar-reminders.md) (calendar feed and Planner nudges, D21).
 
@@ -107,7 +107,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 **Done:** two free Supabase projects, `orivoir-dev` and `orivoir-staging`, in a Free organization, with two-factor sign-in on Dot's Supabase account (Dot, December 2026). When part 2 needs them, the agent names the GitHub Actions secrets and variables for Dot to add, and the auth settings to enter (Site URL, redirect URLs, the code email template).
 
 1. **Before the first real invitation, create production on Pro (D2).** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
-2. **The registered business for D14**, which is in progress. Its legal name is settled, so the privacy policy and terms can be drafted now. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
+2. **The registered business for D14**, which is in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are not. Before publishing: the Supabase production region, what **Delete account** removes in final wording, self-hosted fonts (Lane 2), and whether pilot events are deleted when the pilot ends. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
 
 ## Open decisions
 
@@ -118,7 +118,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | D6 · attendance after lock and guest visibility | M4 |
 | D7 · changing a locked date | M4 |
 | D13 · Gemini pilot scope and key storage | M9 |
-| D14 · privacy policy and terms (waits on the registered business) | the R1 pilot (M3 is built without them) |
+| D14 · privacy policy decided and drafted (`docs/legal/privacy.md`); terms not drafted yet | the R1 pilot (M3 is built without them) |
 | D15 · pilot measurement | the R1 pilot |
 | D16 · order after R1 | M5 onward |
 | D17–D20 · paid links (dining, lodging and activities; **Find a table** and the funnel D17 reads added in PRD v0.28) | after MVP |
