@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 10, 2026: calendar reminders and Planner nudges decided (D21, PRD v0.33, CREW-11 and CREW-12 in M4). Earlier the same day: the Venture card’s long-content rule (PRD v0.32). December 4: the privacy policy and terms (D14) now gate the R1 pilot, not M3’s build. December 3: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
+**Last updated:** December 11, 2026: the privacy policy's effective date is the day it's published to production, now a step in the plan's R1 gate checklist (D14). December 10: calendar reminders and Planner nudges decided (D21, PRD v0.33, CREW-11 and CREW-12 in M4). Earlier the same day: the Venture card’s long-content rule (PRD v0.32). December 4: the privacy policy and terms (D14) now gate the R1 pilot, not M3’s build. December 3: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -106,7 +106,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 **Done:** two free Supabase projects, `orivoir-dev` and `orivoir-staging`, in a Free organization, with two-factor sign-in on Dot's Supabase account (Dot, December 2026). When part 2 needs them, the agent names the GitHub Actions secrets and variables for Dot to add, and the auth settings to enter (Site URL, redirect URLs, the code email template).
 
 1. **Before the first real invitation, create production on Pro (D2).** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
-2. **The registered business for D14**, which is in progress. Its legal name is settled, so the privacy policy and terms can be drafted now. They gate the R1 pilot, not M3’s build (December 4). Texting registration is no longer needed (D4, December 3).
+2. **The registered business for D14**, which is in progress. Its legal name is settled, so the privacy policy and terms can be drafted now. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
 
 ## Open decisions
 
