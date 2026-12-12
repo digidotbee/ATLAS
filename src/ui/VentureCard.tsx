@@ -8,13 +8,12 @@ import { formatDate, formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
 
 type Status = { key: 'booked' | 'dates' | 'planning' | 'draft'; label: string };
 
-/** Booked = dates locked and every chosen price verified; Dates set; In planning; Draft. */
+/** Only the Planner can mark items booked. A verified quote is still just a quote. */
 export function tripStatus(t: Trip): Status {
   const d = chosenDate(t);
   if (d) {
     const selected = t.candidates.filter((c) => c.status === 'selected');
-    const flightOk = selected.some((c) => c.category === 'flights') || d.flightStatus === 'verified';
-    if (selected.length > 0 && flightOk && selected.every((c) => c.priceStatus === 'verified')) return { key: 'booked', label: 'Booked' };
+    if (selected.length > 0 && selected.every(c => c.booked)) return { key: 'booked', label: 'Booked' };
     return { key: 'dates', label: 'Dates set' };
   }
   if (t.availability || (t.windows ?? []).length > 0) return { key: 'planning', label: 'In planning' };
@@ -30,7 +29,7 @@ function CalendarIcon() {
   );
 }
 
-function whenText(t: Trip): string {
+export function whenText(t: Trip, placement: 'card' | 'board' = 'card'): string {
   const d = chosenDate(t);
   if (d) {
     const n = nightsBetween(d.start, d.end);
@@ -48,13 +47,14 @@ function whenText(t: Trip): string {
             : '';
     const zone = timeText ? plannerZoneSuffix(ventureTimeZone(t), `${d.start}T${d.startTime || d.endTime}`) : '';
     const nextDay = endsNextDay(d) ? NEXT_DAY_SUFFIX : '';
-    return `${dateText}${timeText ? ` · ${timeText}${zone}${nextDay}` : n && n > 0 ? ` · ${n} nights` : ''}`;
+    return `${dateText}${timeText ? ` · ${timeText}${zone}${nextDay}` : placement === 'card' && n && n > 0 ? ` · ${n} nights` : ''}`;
   }
   if (t.availability) {
     const optInBy = t.availability.optInBy;
+    const day = (iso: string) => formatDate(iso, placement === 'board' ? { month: 'short', day: 'numeric', year: 'numeric' } : undefined);
     const optInZone = optInBy?.includes('T') ? plannerZoneSuffix(ventureTimeZone(t), optInBy) : '';
-    return `Available ${formatDate(t.availability.earliestDeparture)} – ${formatDate(t.availability.latestReturn)}${
-      optInBy ? ` · Opt in by ${formatDate(optInBy.split('T')[0])}${optInBy.includes('T') ? ` at ${formatLocalTime(optInBy.split('T')[1])}${optInZone}` : ''}` : ''
+    return `Available ${day(t.availability.earliestDeparture)} – ${day(t.availability.latestReturn)}${
+      optInBy ? ` · Opt in by ${day(optInBy.split('T')[0])}${optInBy.includes('T') ? ` at ${formatLocalTime(optInBy.split('T')[1])}${optInZone}` : ''}` : ''
     }`;
   }
   return 'Dates not set';
@@ -94,8 +94,8 @@ export function VentureCard({ t, featured, upcoming, link, actions }: { t: Trip;
           </div>
         ) : (
           <span className="trip-row-budget muted">
-            {t.budgetTotal === null ? 'No budget target' : <><Money amount={t.budgetTotal} currency={t.currency} /> · </>}
-            {t.travelers.adults + t.travelers.children} travelers
+            {t.budgetTotal === null ? 'No budget target · ' : <><Money amount={t.budgetTotal} currency={t.currency} /> · </>}
+            {s.shape.people} {s.shape.people === 1 ? 'person' : 'people'}
           </span>
         )}
       </div>

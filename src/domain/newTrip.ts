@@ -44,7 +44,7 @@ export function preferredNightsForDuration(value: string): number | null {
   const match = text.match(/^(\d+(?:\.\d+)?)\s*(days?|nights?)$/);
   if (!match) return null;
   const amount = Number(match[1]);
-  return Math.max(1, Math.round(match[2].startsWith('day') ? amount - 1 : amount));
+  return Math.max(0, Math.round(match[2].startsWith('day') ? amount - 1 : amount));
 }
 
 /** The deadline `hours` from now, as a datetime-local value in the Venture's time zone (D10). */

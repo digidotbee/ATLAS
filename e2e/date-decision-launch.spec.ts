@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.use({ timezoneId: 'America/Los_Angeles' });
 
-test('a Planner can revise the opt-in deadline, review the invite, and launch into Date Decision', async ({ page }) => {
+test('a Planner can revise the opt-in deadline, review the invite, and plan while the Date Decision is open', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
@@ -38,8 +38,19 @@ test('a Planner can revise the opt-in deadline, review the invite, and launch in
   await expect(preview).toContainText('5 people');
   await expect(preview).toContainText('$150 per person');
   await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await expect(page).toHaveURL(/\/ventures\/[^/]+\/dates$/);
+  await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lakeside picnic' })).toBeVisible();
   await expect(page.getByText(/Jun 13, 2030.*6:30 PM/)).toBeVisible();
+  await page.getByRole('button', { name: 'Something to do' }).click();
+  await page.getByLabel('Your answer').fill('Frisbee');
+  await page.getByRole('button', { name: 'Lock it in' }).click();
+  await expect(page.getByRole('region', { name: 'Day 1' })).toContainText('Frisbee');
+  await page.getByRole('link', { name: 'Review dates' }).click();
+  await expect(page).toHaveURL(/\/dates$/);
+  await page.getByRole('button', { name: 'Select June 15, 2030' }).click();
+  await page.getByRole('button', { name: 'Use these dates' }).click();
+  await page.getByRole('link', { name: 'Back to Plan Board', exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Saturday, Jun 15' })).toContainText('Frisbee');
 });

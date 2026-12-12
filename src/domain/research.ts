@@ -19,6 +19,14 @@ import {
   type Trip,
 } from './types';
 
+// An edited estimate says how many people to price, not their household mix.
+function groupSize(trip: Trip) {
+  const people = travelerCount(trip);
+  const split = trip.planningHeadcount === undefined ? ` (${trip.travelers.adults} adults, ${trip.travelers.children} children)` : '';
+  return `${people} ${people === 1 ? 'person' : 'people'}${split}`;
+}
+
+
 /**
  * Builds a research prompt you can paste into any AI assistant (or use as a checklist).
  * The assistant is asked to reply with JSON that ATLAS imports directly — no paid API needed.
@@ -61,7 +69,7 @@ export function buildResearchPrompt(trip: Trip, profile: FamilyProfile, focus: C
 
 TRIP
 - Destination: ${trip.destination}${trip.region ? ` (${trip.region})` : ''}
-- Travelers: ${trip.travelers.adults} adults, ${trip.travelers.children} children — ${travelerCount(trip)} people
+- Travelers: ${groupSize(trip)}
 - ${trip.budgetTotal === null ? 'No budget target set; find good options without a spending cap.' : `Total budget: ${trip.budgetTotal} ${trip.currency}, everything included`}
 - Date options:
 ${datesText}
@@ -278,7 +286,7 @@ export function buildAssumptionsPrompt(trip: Trip, profile: FamilyProfile): stri
 TRIP
 - Destination: ${trip.destination}${trip.region ? ` (${trip.region})` : ''}
 - Flying from: ${airport}
-- Travelers: ${trip.travelers.adults} adults, ${trip.travelers.children} children
+- Travelers: ${groupSize(trip)}
 - ${trip.budgetTotal === null ? 'No budget target set; do not treat the trip as having a zero-dollar cap.' : `Total budget: ${trip.budgetTotal} ${trip.currency}, everything included`}
 - Available to travel: leave home on or after ${av?.earliestDeparture ?? '?'}, back home by ${av?.latestReturn ?? '?'}. This is our availability, NOT the trip length.
 ${answers ? `\nWHAT WE WANT\n${answers}\n` : ''}
@@ -403,7 +411,7 @@ export function buildWindowFarePrompt(
   w: { departureDate: string; destinationDepartureDate: string; returnDate: string },
 ): string {
   const airport = trip.constraints?.departureAirport || profile.homeAirport || '(home airport)';
-  return `Please look up the current round-trip economy fare for ${travelerCount(trip)} travelers (${trip.travelers.adults} adults, ${trip.travelers.children} children), one checked bag each:
+  return `Please look up the current round-trip economy fare for ${groupSize(trip)}, one checked bag each:
 - From ${airport} to ${trip.destination}
 - Leave home ${w.departureDate}; return flight leaves ${trip.destination} on ${w.destinationDepartureDate} (back home ${w.returnDate})
 Report the price per person in ${trip.currency}, the airline/itinerary, where you found it (URL) and when. If you cannot see a live fare for these exact dates, say so and give only a clearly labeled estimate.`;

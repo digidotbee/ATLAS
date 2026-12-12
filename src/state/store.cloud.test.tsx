@@ -1,3 +1,4 @@
+import { boardEntries, createDecision } from '../domain/board';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeRepo, FAKE_CODE, type FakeRepo } from '../cloud/fakeRepo';
@@ -82,6 +83,30 @@ describe('M1 store with an account', () => {
     expect(repo.rows.get(trip.id)!.launched_at).not.toBeNull();
     const saved = loadLocal();
     expect(saved.ok && saved.data.trips).toEqual([]);
+  });
+
+  it('saves board updates to the correct account or local store and restores both after re-opening', async () => {
+    vi.useFakeTimers();
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await mount(repo);
+    const account = venture('Account dinner');
+    const local = venture('Local dinner');
+    await act(() => store.launchTrip(account));
+    act(() => store.addTrip(local));
+    act(() => {
+      store.dispatchBoard(account.id, createDecision('food', 0, '', 'Picnic', true));
+      store.updateTrip(account.id, t => ({ ...t, planningHeadcount: 7 }));
+      store.dispatchBoard(local.id, createDecision('activities', 0, '', 'Hike', true));
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(repo.rows.get(account.id)?.planning_headcount).toBe(7);
+    expect(repo.rows.has(local.id)).toBe(false);
+    expect(store.localData.trips.map(t => t.id)).toEqual([local.id]);
+    cleanup();
+    await mount(repo);
+    const restored = (id: string) => boardEntries(store.data.trips.find(t => t.id === id)!)[0].chosen?.name;
+    expect(restored(account.id)).toBe('Picnic');
+    expect(restored(local.id)).toBe('Hike');
   });
 
   it('M1 saves planning-tab edits to the account after a pause, and keeps browser Ventures local', async () => {

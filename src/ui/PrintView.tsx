@@ -1,7 +1,7 @@
 import { candidateCost, chosenDate, summarize } from '../domain/budget';
 import { buildItinerary } from '../domain/itinerary';
+import { claimed } from '../domain/gear';
 import { endsNextDay } from '../domain/newTrip';
-import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import { ventureTimeZone, zoneAbbreviation } from '../domain/timeZone';
 import { CATEGORIES, type Candidate } from '../domain/types';
 import { useStore } from '../state/store';
@@ -27,13 +27,16 @@ export function PrintView({ id }: { id: string }) {
   const selected = trip.candidates.filter((c) => c.status === 'selected');
   const byCat = (cat: Candidate['category']) => selected.filter((c) => c.category === cat);
   const est = (c: { priceStatus: string } | { status: string }) => ('priceStatus' in c ? c.priceStatus : c.status) !== 'verified';
-  const highlights = FOLLOW_UP_QUESTIONS.filter((q) => ['purpose', 'mustDo'].includes(q.id) && trip.answers[q.id]?.trim());
+  const transfers = s.lines.filter(l => !l.candidateId && (l.category === 'flights' || l.key.startsWith('move-')));
+  const travel = [...byCat('flights'), ...byCat('transport')];
+  const unplaced = selected.filter(c => !['lodging', 'flights', 'transport'].includes(c.category)
+    && (!it || c.day === null || c.day >= it.days.length));
 
   return (
     <div className="print-page">
       <div className="print-toolbar no-print">
-        <a className="btn btn-ghost" href={href({ page: 'trip', id: trip.id, tab: 'itinerary' })}>
-          ← Back to planning
+        <a className="btn btn-ghost" href={href({ page: 'trip', id: trip.id, tab: 'plan' })}>
+          ← Back to Plan Board
         </a>
         <button type="button" className="btn btn-primary" onClick={() => window.print()}>
           Print / Save as PDF
@@ -43,13 +46,12 @@ export function PrintView({ id }: { id: string }) {
       <article className="sheet">
         <header className="sheet-head">
           <div>
-            <p className="sheet-brand">ORIVOIR · {data.profile.familyName ? `${data.profile.familyName} family` : 'Family'} itinerary</p>
+            <p className="sheet-brand">ORIVOIR · Venture itinerary</p>
             <h1>{trip.name}</h1>
             <p>
-              {trip.destination}
+              {trip.destination && trip.destination !== trip.name ? trip.destination + ' · ' : ''}
               {d && (
                 <>
-                  {' · '}
                   {formatDate(d.start, { weekday: 'short', month: 'short', day: 'numeric' })}
                   {d.end !== d.start && ` – ${formatDate(d.end, { month: 'short', day: 'numeric', year: 'numeric' })}`}
                   {d.startTime && ` · ${formatLocalTime(d.startTime)}`}
@@ -59,8 +61,8 @@ export function PrintView({ id }: { id: string }) {
                   {s.shape.nights > 0 && ` · ${s.shape.nights} nights`}
                 </>
               )}
-              {' · '}
-              {s.shape.people} travelers
+              {d && ' · '}
+              {s.shape.people} people
             </p>
           </div>
           <div className={`sheet-remaining ${s.remaining !== null && s.remaining < 0 ? 'over' : ''}`}>
@@ -72,16 +74,13 @@ export function PrintView({ id }: { id: string }) {
           </div>
         </header>
 
-        {highlights.length > 0 && (
-          <p className="sheet-highlights">
-            {highlights.map((q) => (
-              <span key={q.id}>
-                <b>{q.id === 'purpose' ? 'The idea:' : 'Must-dos:'}</b> {trip.answers[q.id]}{' '}
-              </span>
-            ))}
-          </p>
-        )}
+        {trip.briefShared && trip.answers.purpose?.trim() && <p className="sheet-highlights">{trip.answers.purpose}</p>}
 
+        {!!trip.gear?.length && <section>
+          <h2>What to bring</h2>
+          <ul>{trip.gear.map(i => <li key={i.id}>{i.name} · {i.kind === 'personal'
+            ? i.quantity + ' per person' : claimed(i) + ' of ' + i.quantity + ' claimed'}</li>)}</ul>
+        </section>}
         <div className="sheet-cols">
           <section>
             <h2>Budget</h2>
@@ -113,45 +112,21 @@ export function PrintView({ id }: { id: string }) {
               Verified <Money amount={s.verified} currency={cur} /> · Estimated <Money amount={s.estimated} currency={cur} /> (marked ≈)
             </p>
 
-            <h2>Staying</h2>
-            {byCat('lodging').length === 0 ? (
-              <p className="sheet-note">Not chosen yet.</p>
-            ) : (
+            {byCat('lodging').length > 0 && <>
+              <h2>Stay</h2>
               <ul className="sheet-list">
-                {byCat('lodging').map((c) => (
-                  <Line key={c.id} c={c} cost={candidateCost(c, s.shape)} cur={cur} est={est(c)} />
-                ))}
+                {byCat('lodging').map(c => <Line key={c.id} c={c} cost={candidateCost(c, s.shape)} cur={cur} est={est(c)} />)}
               </ul>
-            )}
-
-            <h2>Getting there & around</h2>
-            <ul className="sheet-list">
-              {s.lines
-                .filter((l) => l.candidateId === null && (l.category === 'flights' || l.key.startsWith('move-')))
-                .map((l) => (
-                  <li key={l.key}>
-                    <span>{l.label}</span>
-                    <span className="num">
-                      {l.status !== 'verified' && '≈ '}
-                      <Money amount={l.amount} currency={cur} />
-                    </span>
-                  </li>
-                ))}
-              {[...byCat('flights'), ...byCat('transport')].map((c) => (
-                <Line key={c.id} c={c} cost={candidateCost(c, s.shape)} cur={cur} est={est(c)} />
-              ))}
-            </ul>
-
-            {[...byCat('food'), ...byCat('other')].length > 0 && (
-              <>
-                <h2>Food & other</h2>
-                <ul className="sheet-list">
-                  {[...byCat('food'), ...byCat('other')].map((c) => (
-                    <Line key={c.id} c={c} cost={candidateCost(c, s.shape)} cur={cur} est={est(c)} />
-                  ))}
-                </ul>
-              </>
-            )}
+            </>}
+            {(travel.length > 0 || transfers.length > 0) && <>
+              <h2>Getting there &amp; around</h2>
+              <ul className="sheet-list">
+                {transfers.map(l => <li key={l.key}>{l.label}
+                  <span className="num">{l.status !== 'verified' && '≈ '}<Money amount={l.amount} currency={cur} /></span>
+                </li>)}
+                {travel.map(c => <Line key={c.id} c={c} cost={candidateCost(c, s.shape)} cur={cur} est={est(c)} />)}
+              </ul>
+            </>}
           </section>
 
           <section>
@@ -166,7 +141,7 @@ export function PrintView({ id }: { id: string }) {
                       <b>{formatDate(day.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>
                       {day.lodging && <span> · {day.lodging.name}</span>}
                     </div>
-                    {day.legs.map((l) => (
+                    {day.legs.filter(l => trip.moves?.[l.key]).map((l) => (
                       <div key={l.key} className="sheet-day-item sheet-leg">
                         {l.kind === 'arrive' ? `Arrive → ${l.to}` : l.kind === 'depart' ? `${l.from} → airport` : `Move ${l.from} → ${l.to}`}
                         {l.move.mode && ` by ${l.move.mode}`}
@@ -174,25 +149,26 @@ export function PrintView({ id }: { id: string }) {
                         {l.kind === 'move' && ` · out by ${l.move.checkout}`}
                       </div>
                     ))}
-                    {day.items.map((c) => (
+                    {day.items.filter(c => !travel.includes(c)).map((c) => (
                       <div key={c.id} className="sheet-day-item">
-                        {c.name}
+                        {c.time && formatLocalTime(c.time) + ' · '}{c.name}{c.booked && ' · Booked'}
                         {c.location && <span className="muted"> ({c.location})</span>}
                       </div>
                     ))}
                     {day.note && <div className="sheet-day-note">{day.note}</div>}
                     {day.items.length === 0 && day.legs.length === 0 && !day.note && (
-                      <div className="sheet-day-note">{day.index === s.shape.nights ? 'Travel home' : 'Free to explore'}</div>
+                      <div className="sheet-day-note">No plans yet</div>
                     )}
                   </li>
                 ))}
               </ol>
             )}
-            {it && it.unscheduled.filter((c) => c.category === 'activities').length > 0 && (
-              <p className="sheet-note">
-                <b>Also planned:</b> {it.unscheduled.filter((c) => c.category === 'activities').map((c) => c.name).join(', ')}
-              </p>
-            )}
+            {unplaced.length > 0 && <>
+              <h2>Also planned</h2>
+              <ul className="sheet-list">
+                {unplaced.map(c => <Line key={c.id} c={c} cost={candidateCost(c, s.shape)} cur={cur} est={est(c)} />)}
+              </ul>
+            </>}
           </section>
         </div>
         <footer className="sheet-foot">
@@ -207,13 +183,13 @@ function Line({ c, cost, cur, est }: { c: Candidate; cost: number; cur: string; 
   return (
     <li>
       <span>
-        {c.name}
+        {c.time && formatLocalTime(c.time) + ' · '}{c.name}{c.booked && ' · Booked'}
         {c.location && <span className="muted"> · {c.location}</span>}
       </span>
-      <span className="num">
+      {cost > 0 && <span className="num">
         {est && '≈ '}
         <Money amount={cost} currency={cur} />
-      </span>
+      </span>}
     </li>
   );
 }

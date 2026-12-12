@@ -104,7 +104,7 @@ describe('budget', () => {
     const t = trip({ chosenDateId: null });
     const s = summarize(t);
     expect(s.shape.nights).toBe(0);
-    expect(s.warnings[0]).toMatch(/Choose travel dates/);
+    expect(s.warnings[0]).toMatch(/Choose dates/);
   });
 
   it('tracks spend without treating a missing target as a zero-dollar cap', () => {

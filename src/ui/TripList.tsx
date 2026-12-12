@@ -10,7 +10,7 @@ import { go, href } from './router';
 
 export { tripStatus } from './VentureCard';
 
-function TripMenu({ t }: { t: Trip }) {
+export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolean }) {
   const { addTrip, deleteTrip } = useStore();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -36,9 +36,14 @@ function TripMenu({ t }: { t: Trip }) {
       </button>
       {open && (
         <div className="trip-menu-list" role="menu">
-          <a role="menuitem" href={href({ page: 'trip', id: t.id, tab: 'plan' })}>
-            Open
-          </a>
+          {workspace ? (
+            <>
+              <a role="menuitem" href={href({ page: 'trip', id: t.id, tab: 'setup' })}>Edit Venture</a>
+              <a role="menuitem" href={href({ page: 'trip', id: t.id, tab: 'dates' })}>Review dates</a>
+            </>
+          ) : (
+            <a role="menuitem" href={href({ page: 'trip', id: t.id, tab: 'plan' })}>Open</a>
+          )}
           <a role="menuitem" href={href({ page: 'print', id: t.id })}>
             Print one-sheet
           </a>
@@ -54,7 +59,7 @@ function TripMenu({ t }: { t: Trip }) {
           >
             Duplicate
           </button>
-          <button
+          {!workspace && <button
             type="button"
             role="menuitem"
             className="danger"
@@ -64,7 +69,7 @@ function TripMenu({ t }: { t: Trip }) {
             }}
           >
             Exit Venture
-          </button>
+          </button>}
         </div>
       )}
     </div>

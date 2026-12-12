@@ -42,7 +42,7 @@ const links: [hash: string, path: string, check: (page: import('@playwright/test
   [`#/trip/${id}`, `/ventures/${id}/plan`, (p) => expect(p.getByRole('heading', { name: 'Sunday Picnic', exact: true })).toBeVisible()],
   ...ventureTabs.map((tab): [string, string, (p: import('@playwright/test').Page) => Promise<void>] => [
     `#/trip/${id}/${tab}`,
-    `/ventures/${id}/${tab}`,
+    `/ventures/${id}/${tab === 'explore' || tab === 'itinerary' ? 'plan' : tab}`,
     (p) => expect(p.getByRole('heading', { name: 'Sunday Picnic', exact: true })).toBeVisible(),
   ]),
   [`#/trip/${id}/print`, `/ventures/${id}/print`, (p) => expect(p.locator('.print-page')).toBeVisible()],

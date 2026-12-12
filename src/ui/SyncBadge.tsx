@@ -1,8 +1,13 @@
 import { useStore } from '../state/store';
 import { href } from './router';
 
-export function SyncBadge() {
-  const { sync } = useStore();
+export function SyncBadge({ tripId }: { tripId: string }) {
+  const { sync, cloud, localData, saveError } = useStore();
+  if (cloud.mode === 'on' && cloud.user && !localData.trips.some(t => t.id === tripId)) {
+    const status = cloud.error ? 'Check account sync' : cloud.saving ? 'Saving to your account…' : 'In your account';
+    return <a className={'sync-badge ' + (cloud.error ? 'sync-err' : 'sync-ok')} href={href({ page: 'settings' })}><i /> {status}</a>;
+  }
+  if (saveError) return <span className="sync-badge sync-err"><i /> Couldn’t save in this browser</span>;
   const map = {
     off: { cls: 'off', text: 'Saved in this browser' },
     idle: { cls: 'ok', text: 'Synced' },

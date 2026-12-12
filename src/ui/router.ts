@@ -16,8 +16,8 @@ export type Route =
   | { page: 'print'; id: string }
   | { page: 'notFound'; path: string };
 
-export type TripTab = 'plan' | 'dates' | 'explore' | 'itinerary' | 'setup' | 'budget';
-const TABS: TripTab[] = ['plan', 'dates', 'explore', 'itinerary', 'setup', 'budget'];
+export type TripTab = 'plan' | 'dates' | 'setup' | 'budget';
+const TABS: TripTab[] = ['plan', 'dates', 'setup', 'budget'];
 
 type Page = Exclude<Route, { page: 'notFound' }>;
 
@@ -65,7 +65,7 @@ export function parsePath(path: string): Route {
     if (a === 'ventures') {
       if (!b) return { page: 'all' };
       const id = decodeURIComponent(b);
-      if (!c) return { page: 'trip', id, tab: 'plan' };
+      if (!c || c === 'explore' || c === 'itinerary') return { page: 'trip', id, tab: 'plan' };
       if (c === 'print') return { page: 'print', id };
       if ((TABS as string[]).includes(c)) return { page: 'trip', id, tab: c as TripTab };
     }
@@ -84,7 +84,7 @@ export function legacyHashRoute(hash: string): Page | null {
   const [a, b, c] = parts;
   if (parts.length === 1 && ['new', 'all', 'profile', 'settings'].includes(a)) return { page: a as 'new' | 'all' | 'profile' | 'settings' };
   if (a === 'trip' && b && parts.length <= 3) {
-    if (!c) return { page: 'trip', id: b, tab: 'plan' };
+    if (!c || c === 'explore' || c === 'itinerary') return { page: 'trip', id: b, tab: 'plan' };
     if (c === 'print') return { page: 'print', id: b };
     if ((TABS as string[]).includes(c)) return { page: 'trip', id: b, tab: c as TripTab };
   }

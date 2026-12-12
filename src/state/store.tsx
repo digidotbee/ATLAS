@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { reduceBoard, type BoardAction } from '../domain/board';
 import { withBudgetTotal } from '../domain/budget';
 import { emptyData, nowIso } from '../domain/factory';
 import { cloudConfig } from '../cloud/config';
@@ -88,6 +89,7 @@ interface Store {
   /** Loads the account's Ventures again, and retries any save that failed. */
   refreshCloud(): Promise<void>;
   updateTrip(id: string, fn: (t: Trip) => Trip): void;
+  dispatchBoard(id: string, action: BoardAction): void;
   deleteTrip(id: string): void;
   updateProfile(fn: (p: FamilyProfile) => FamilyProfile): void;
   saveClimate(destination: string, climate: Record<string, ClimateMonth>): void;
@@ -400,6 +402,9 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
       trips: d.trips.map((t) => (t.id === id ? { ...withBudgetTotal(fn(t)), updatedAt: nowIso() } : t)),
     }));
   }, [mutate, scheduleCloudSave]);
+  const dispatchBoard = useCallback((id: string, action: BoardAction) => {
+    updateTrip(id, trip => reduceBoard(trip, action));
+  }, [updateTrip]);
   const deleteTrip = useCallback((id: string) => {
     if (repo && cloudTripsRef.current.some((t) => t.id === id)) {
       dirtyIds.current.delete(id);
@@ -557,6 +562,7 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     signOut,
     refreshCloud,
     updateTrip,
+    dispatchBoard,
     deleteTrip,
     updateProfile,
     saveClimate,
@@ -586,6 +592,7 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     signOut,
     refreshCloud,
     updateTrip,
+    dispatchBoard,
     deleteTrip,
     updateProfile,
     saveClimate,

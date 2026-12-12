@@ -16,9 +16,10 @@ export function App() {
   const { sync } = store;
   const isPrint = route.page === 'print';
   const [, setTheme, effectiveTheme] = useThemePref();
-  // "Planner" opens the most recently edited trip, or starts a new one.
+  // Stay with the active Venture even if a different one was edited more recently.
   const latest = [...store.data.trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-  const plannerHref = latest ? href({ page: 'trip', id: latest.id, tab: 'dates' }) : href({ page: 'new' });
+  const current = route.page === 'trip' ? route.id : latest?.id;
+  const plannerHref = current ? href({ page: 'trip', id: current, tab: 'plan' }) : href({ page: 'new' });
 
   return (
     <>
@@ -145,7 +146,7 @@ export function App() {
       {route.page === 'new' && <NewTrip />}
       {route.page === 'profile' && <ProfilePage />}
       {route.page === 'settings' && <SettingsPage />}
-      {route.page === 'trip' && <TripView id={route.id} tab={route.tab} />}
+      {route.page === 'trip' && <TripView key={route.id} id={route.id} tab={route.tab} />}
       {route.page === 'print' && <PrintView id={route.id} />}
       {route.page === 'notFound' && (
         <div className="page narrow">

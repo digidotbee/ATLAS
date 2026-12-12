@@ -28,19 +28,26 @@ test('a Planner can create a fixed-date Venture, choose a cabin, and print the s
   await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
   await expect(page.getByRole('heading', { name: destination, exact: true })).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Venture planning steps' }).getByRole('link', { name: /Explore/ }).click();
+  await expect(page.getByRole('region', { name: 'Sunday, Jun 16' }).getByRole('button', { name: 'Add to the Venture' })).toBeHidden();
+  await page.getByRole('button', { name: 'A place to stay' }).click();
+  await page.getByRole('button', { name: 'Ask Collaborators for ideas' }).click();
+  const whole = page.getByRole('region', { name: 'Whole Venture' });
+  await expect(whole.getByRole('heading', { name: 'Where should we stay?' })).toBeVisible();
   for (const cabin of [chosenCabin, otherCabin]) {
-    await page.getByRole('button', { name: /Add option/ }).click();
-    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(cabin);
-    await page.getByRole('combobox', { name: 'Category' }).selectOption('lodging');
-    await page.getByRole('button', { name: 'Save option' }).click();
+    await whole.getByRole('button', { name: 'Add an idea' }).click();
+    await whole.getByLabel('Your idea').fill(cabin);
+    await whole.getByRole('button', { name: 'Add idea', exact: true }).click();
   }
-  const chosenCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: chosenCabin }) });
-  await chosenCard.getByRole('button', { name: /Choose/ }).click();
-  await expect(chosenCard.getByRole('button', { name: /Back to shortlist/ })).toBeVisible();
+  const choose = (name: string) => whole.locator('.board-option').filter({ hasText: name }).getByRole('button', { name: 'Lock this option' }).click();
+  await choose(otherCabin);
+  await expect(whole.getByRole('heading', { name: otherCabin })).toBeVisible();
+  await choose(chosenCabin);
+  await expect(whole.getByRole('heading', { name: chosenCabin })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: otherCabin })).toBeVisible();
-  await page.getByRole('link', { name: 'Print one-sheet' }).click();
+  await expect(whole.getByRole('heading', { name: chosenCabin })).toBeVisible();
+  await expect(whole.getByText(otherCabin, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Actions for ' + destination }).click();
+  await page.getByRole('menuitem', { name: 'Print one-sheet' }).click();
 
   // Observe the browser print request without opening an operating-system dialog.
   let printRequests = 0;

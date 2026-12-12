@@ -22,10 +22,16 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page.getByRole('heading', { name: destination, exact: true })).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Venture planning steps' }).getByRole('link', { name: /When/ }).click();
+  await expect(page.locator('.board-cover')).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
+  await expect(page.locator('.board-cover')).toContainText('4 hours');
+  await expect(page.getByRole('button', { name: 'A place to stay' })).toHaveCount(0);
+  const actions = page.getByRole('button', { name: 'Actions for ' + destination });
+  await actions.click();
+  await page.getByRole('menuitem', { name: 'Review dates' }).click();
   await expect(page.locator('.locked-card')).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
 
-  await page.getByRole('link', { name: 'Print one-sheet' }).click();
+  await actions.click();
+  await page.getByRole('menuitem', { name: 'Print one-sheet' }).click();
   await expect(page.getByRole('article')).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
 
   await page.goto('./');

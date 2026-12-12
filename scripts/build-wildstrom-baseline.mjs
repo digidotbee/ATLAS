@@ -3,18 +3,21 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
 
 // Approved Meadow deployment (#57). Keep fixed until the architecture review is complete.
 const BASE = '700c3201b67ba12d009b25283c3d572158356581';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '.wildstrom-parity');
 const target = join(out, 'baseline.css');
+const board = join(out, 'plan-board.css');
 const temporary = mkdtempSync(join(tmpdir(), 'wildstrom-parity-'));
 const worktree = join(temporary, 'baseline');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 let added = false;
 const git = (args) => execFileSync('git', args, { cwd: root, stdio: 'inherit' });
 mkdirSync(out, { recursive: true });
+rmSync(board, { force: true });
 rmSync(target, { force: true }); // Never allow an old build to hide a failed preparation.
 try {
   git(['worktree', 'add', '--detach', '--quiet', worktree, BASE]);
@@ -51,3 +54,17 @@ try {
     rmSync(temporary, { recursive: true, force: true });
   }
 }
+
+// The new board has no counterpart in the Meadow deployment. Compile only its
+// scoped rules, separately from both app bundles. Never rewrite baseline.css.
+const result = await build({
+  root, configFile: false, logLevel: 'error',
+  build: {
+    write: false,
+    rolldownOptions: { input: join(root, 'src/wildstrom/plan-board.css') },
+  },
+});
+const assets = (Array.isArray(result) ? result : [result]).flatMap(chunk => chunk.output);
+const sheet = assets.find(asset => asset.type === 'asset' && asset.fileName.endsWith('.css'));
+if (!sheet?.source?.length) throw new Error('No compiled Plan Board stylesheet');
+writeFileSync(board, sheet.source);

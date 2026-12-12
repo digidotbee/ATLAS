@@ -1,3 +1,4 @@
+import { boardEntries, createDecision, reduceBoard } from '../domain/board';
 import { describe, expect, it } from 'vitest';
 import { createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
@@ -62,6 +63,26 @@ function asRead(trip: Trip): VentureRow {
 }
 
 describe('M1 Ventures as server rows', () => {
+  it('keeps the board and its decisions together through an account save and reload', () => {
+    const direct = reduceBoard(fixedEvening(), createDecision('food', 0, '', 'Picnic', true));
+    const trip = reduceBoard(direct, createDecision('activities', 0, '', '', false));
+    const row = asRead(trip);
+    expect(row.planning_data.decisions).toEqual(trip.decisions);
+    const restored = rowToTrip(row);
+    expect(boardEntries(restored)).toEqual(boardEntries(trip));
+    expect(boardEntries(restored)[0].chosen?.name).toBe('Picnic');
+    expect(boardEntries(restored)[1].options).toEqual([]);
+  });
+
+  it('keeps a changed planning estimate separate from household counts and recomputes the per-person total', () => {
+    const trip: Trip = { ...fixedEvening(), planningHeadcount: 6, budgetBasis: 'perPerson', budgetPerPerson: 15 };
+    const row = asRead(trip);
+    expect(row.planning_headcount).toBe(6);
+    expect(row.planning_data).not.toHaveProperty('planningHeadcount');
+    expect(row.planning_data.travelers).toEqual({ adults: 4, children: 0 });
+    expect(rowToTrip(row)).toMatchObject({ planningHeadcount: 6, budgetTotal: 90 });
+  });
+
   it('M1 maps a fixed Venture to its columns', () => {
     const row = tripToRow(fixedEvening());
     expect(row).toMatchObject({
@@ -180,6 +201,21 @@ describe('M1 part 3: a browser Venture as an imported row (D9, plan 5.5)', () =>
     expect(json).not.toContain('Nap at 2');
     expect(json).not.toContain('childAges');
     expect(row.planning_data.answers).not.toHaveProperty('kids');
+  });
+
+  it('BOARD-08 / BOARD-09 imports the plan and gear but keeps even a formerly shared brief private', () => {
+    const trip = reduceBoard(shaped(), createDecision('food', 0, 'Who’s bringing what?', 'Salsa', true, 'potluck'));
+    trip.gear = [{ id: 'a', name: 'Bowls', kind: 'shared', quantity: 2, revision: 1, claims: [{ memberId: 'planner', count: 1 }] }];
+    expect(trip.briefShared).toBe(true);
+    const row = importRow(trip, 'planner-1', '2026-12-12T00:00:00.000Z');
+    expect(row.brief_shared).toBe(false);
+    const reopened = rowToTrip({ ...asRead(trip), id: 'server-id', planning_data: row.planning_data });
+    expect(reopened.briefShared).toBe(false);
+    expect(reopened.answers.purpose).toBe('Slow and warm');
+    expect(reopened.answers).not.toHaveProperty('kids');
+    expect(reopened.gear).toEqual(trip.gear);
+    expect(boardEntries(reopened)[0]).toMatchObject({ foodStyle: 'potluck', chosen: { name: 'Salsa' } });
+    expect(trip.briefShared).toBe(true);
   });
 
   it('M1 keeps the browser ID as legacy_local_id, lets the server pick the row ID, and arrives launched', () => {

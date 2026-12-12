@@ -41,6 +41,16 @@ describe('Shape it questions', () => {
 });
 
 describe('Children in research prompts', () => {
+  it('uses a revised planning figure without reusing an earlier household breakdown', () => {
+    const t = { ...savedTrip(), planningHeadcount: 7 };
+    const profile = defaultProfile();
+    const window = { departureDate: '2027-01-15', destinationDepartureDate: '2027-01-17', returnDate: '2027-01-17' };
+    for (const prompt of [buildResearchPrompt(t, profile, 'all'), buildAssumptionsPrompt(t, profile), buildWindowFarePrompt(t, profile, window)]) {
+      expect(prompt).toContain('7 people');
+      expect(prompt).not.toContain('2 adults, 2 children');
+    }
+  });
+
   it('include how many children are coming but never their ages', () => {
     const base = savedTrip();
     const t: Trip = { ...base, travelers: { ...base.travelers, childAges: '7, 10' } as Trip['travelers'] };

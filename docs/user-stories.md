@@ -1,8 +1,8 @@
 # ORIVOIR user stories
 
-**Journey 1 · MVP v1.0 · December 3, 2026**
+**Journey 1 · MVP v1.0 · December 12, 2026**
 
-The 50 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.37, December 12, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 51 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.40, December 12, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
@@ -10,12 +10,12 @@ The 50 MVP stories follow a Planner and their crew from a rough idea to a locked
 | [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 14 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Cancelling a Venture · Roles and accounts · Date Lock-In · MVP acceptance checks |
 | [Choose a date and confirm attendance](#choose-a-date-and-confirm-attendance) | DATE-01 to 04 | Date Lock-In · Routing and data · MVP acceptance checks |
 | [Follow a Venture](#follow-a-venture) | VIEW-01 to 03 | View-only access · Roles and accounts |
-| [Build the shared itinerary](#build-the-shared-itinerary) | BOARD-01 to 08 | Plan Board · Venture brief · Suggestions and provider searches · Support and decision lock · Itinerary, time, and booking · Paid booking links |
+| [Build the shared itinerary](#build-the-shared-itinerary) | BOARD-01 to 09 | Plan Board · What to bring · Venture brief · Suggestions and provider searches · Support and decision lock · Itinerary, time, and booking · Paid booking links |
 | [Track the shared budget](#track-the-shared-budget) | BUDGET-01 to 06 | Budget amount and basis · Shared Budget journey · Budget acceptance checks · Ownership and lifecycle |
 | [Organize a child Venture](#organize-a-child-venture) | CHILD-01 to 03 | Delegated planning · Child Ventures |
 | [Find dinner ideas with Gemini](#find-dinner-ideas-with-gemini) | PILOT-01 to 03 | Plan Board · AI-assisted suggestions · Pilot connection |
 | [Planning together](#planning-together) | FLOW-01 to 03, CREW-10 | Planning together · Roles and accounts · Child Ventures |
-| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 50) | Paid booking links |
+| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 51) | Paid booking links |
 
 ## Launch a Venture
 
@@ -60,6 +60,7 @@ As a Planner, I want to distinguish how many people can opt in from how many I e
 
 - **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. The limit is required, because the link can be forwarded beyond the people I meant.
 - I can separately enter a planning headcount that includes me and people attending without a response. A named roster is optional.
+- On the board, **Edit Venture** keeps the title, optional place and area, schedule, headcount and budget together. The time zone opens on request. I can change the headcount without losing stored household counts or changing capacity and RSVPs.
 
 <a id="launch-05"></a>
 
@@ -132,6 +133,7 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 As a Planner, I want to see the active Crew and manage capacity so the roster and date results reflect the people taking part.
 
 - **Who** shows joined members and capacity, such as **5 of 6 spots filled**. I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
+- The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.
 
@@ -300,21 +302,23 @@ As a Planner, I want to review and revoke Viewer access so I control who can rea
 As an approved Viewer, I want to find the Venture when I sign in on another device so I can follow along without asking for another invitation.
 
 - **My Ventures → Following** lists the approved Venture on any device signed in to my account.
-- I can read the shared plan. Home addresses, their coordinates and minors’ details are redacted before the data reaches my device, and I see no map for a redacted address. The crew’s Venture brief isn’t included. Viewer access is read-only and gives no permission to vote, generate ideas, or post suggestions.
+- I can read the shared plan. Home addresses, their coordinates and minors’ details are redacted before the data reaches my device, and I see no map for a redacted address. The Crew’s Venture brief, gear list, claims and packing progress are excluded. Viewer access is read-only and gives no permission to vote, generate ideas, or post suggestions.
 
 ## Build the shared itinerary
 
 <a id="board-01"></a>
 
-### BOARD-01 · Give the crew a decision to make
+### BOARD-01 · Build a plan and choose when to ask the Crew
 
-As a Planner, I want to open a decision such as Saturday dinner so the crew has one place to suggest options for it.
+As a Planner, I want to plan Saturday dinner directly or ask Collaborators for options so I can involve the Crew when I need ideas.
 
 - The board accepts unscheduled ideas and relative days before date lock. It builds calendar days from the locked dates in the Venture time zone. A one-day Venture opens its day by default. Collapsed days show open and decided counts.
 - I can add a decision to a day or to **Whole Venture**, the PRD’s label for decisions spanning days. A title is enough. A time window, spending limit, and note are optional.
-- The decision shows **+ Add an idea** to everyone in the Crew except Viewers. For me and signed-in Collaborators it opens the **Add Idea** form; anyone else sees the Collaborators-only screen (FLOW-03).
-- A board with no decisions offers starters chosen by the Venture’s length: **A place to stay** when it includes at least one night, **Where to eat** and **Something to do**. Tapping one opens the matching decision card with an editable title. Nothing is added until I tap, and the starters disappear once the board has a decision.
-- A must-do I already know goes on the board as a decision card, even before it has options.
+- An open question shows **+ Add an idea** to everyone in the Crew except Viewers. For me and signed-in Collaborators it opens the **Add Idea** form; anyone else sees the Collaborators-only screen (FLOW-03).
+- From **+ Add to the Venture**, **Activity**, **Food**, **Flights**, **Transport**, **Other** and overnight **Stay** open [editable prompts](plan-board.md#decide-what-to-add). Opening or closing a prompt adds nothing. On an empty board I see **Something to do**, **Something to eat** and, for an overnight Venture, **A place to stay**. I can also open **What to bring**.
+- **Food** takes a direct answer. **Potluck**, **Cook together**, **Order in** and **Eat out** keep my typed answer when I switch. **Add another dish** preserves the first dish.
+- **Ask Collaborators for ideas** opens a question. **Share as an idea** starts it with my answer. All active Crew can vote. An invitation is never sent by either action.
+- I can lock a must-do directly or start it as a question with no options.
 
 <a id="board-02"></a>
 
@@ -334,7 +338,7 @@ As a Collaborator, I want to suggest a place by name or with a link I already ha
 As a Collaborator looking for dinner, I want to use the date and spending limit already on the decision so I can find places that fit without asking the crew again.
 
 - The decision carries forward applicable dates and limits from Date Lock-In and Budget. A whole-Venture target provides context until a decision-specific spending limit is set.
-- A **Where to eat** decision shows **Find a table** to the Planner and signed-in Collaborators. ORIVOIR builds the link: an OpenTable search for the broad area with, where OpenTable supports them, the locked date, the decision's time window and the planning headcount as party size. Before date lock it searches by area alone. It carries no names, contact details, Venture title, brief or invite links, and manual entry stays available beside it, never below it.
+- A **Food → Eat out** decision shows **Find a table** to the Planner and signed-in Collaborators. ORIVOIR builds the link: an OpenTable search for the broad area with, where OpenTable supports them, the locked date, the decision's time window and the planning headcount as party size. Before date lock it searches by area alone. It carries no names, contact details, Venture title, brief or invite links, and manual entry stays available beside it, never below it.
 - Opening **Find a table** records one D15 **search opened** event with only the decision ID, the decision kind, the provider, my member or account ID and the time.
 - When I return to the board, the dinner card offers **Found something? Add it here** with **Add Idea** open. An idea added there is saved with origin `search`.
 - Dinner starts with provider links such as OpenTable. Where the provider supports date or budget constraints they are passed through. Otherwise, available comparison data can be used to rank or flag results.
@@ -354,7 +358,8 @@ As an Attendee, I want to give or withdraw a 👍 on several options so I can te
 
 As a Planner, I want to lock an option right where the crew discussed it so the decision becomes part of the day’s plan in one action.
 
-- **Lock this option** is available even with zero votes. The chosen option moves first in its existing carousel, gains **Locked in**, and puts the same decision card and its details on the itinerary immediately.
+- With **Your answer** filled in, **Lock it in** adds the item immediately. I can finish the itinerary without creating any poll. The chosen item appears once on the board, in costs when priced, and on **Print one-sheet** in the Venture menu.
+- On a question, **Lock this option** is available even with zero votes. The chosen option moves first in its existing carousel, gains **Locked in**, and puts the same decision card and its details on the itinerary immediately.
 - Other options remain in the carousel. Support can still change on every option open for voting, including the locked choice. Changing support leaves the selection and its position intact.
 - If I explicitly lock a different option, it moves first and the itinerary updates to that choice.
 
@@ -390,8 +395,20 @@ As a Planner, I want a short brief at the top of the Plan Board so everyone sugg
 - The brief has three optional fields: **What should it feel like?**, **Anything to avoid?** and **Notes for the crew**. The form tells me the crew will see what I write.
 - Only I can edit it. Collaborators and Attendees see it at the top of the Plan Board. Viewers never receive it, and it never appears on invite cards, group cards, link previews, emails or texts.
 - When the brief is empty, I see **Add a brief** and the crew sees nothing.
-- The print one-sheet shows the feel line.
-- If I import a Venture planned in this browser before the Plan Board existed, its earlier answers fill a draft brief that only I see until I tap **Share with crew**.
+- Print shows only the feel line of a shared brief. A private draft stays off print.
+- When I import a browser Venture, its brief and earlier planning answers stay private to me until I tap **Share with crew**.
+
+<a id="board-09"></a>
+
+### BOARD-09 · Know what to bring
+
+As a Crew member, I want to see what the group needs and claim my share so we arrive with enough supplies.
+
+- The Planner opens one **What to bring** list from any day, **Whole Venture** or **Food → Potluck**. An item has a name and a positive whole quantity. Only the Planner can add, edit or remove requests.
+- **Shared gear** shows each contributor, the amount claimed and the quantity still needed or **Covered**. Active Crew, including the Planner, Collaborators and account-free Attendees, can claim and release their own units. Releasing a unit makes it available immediately. Leaving or removal frees my claims.
+- Two people can split a request. Two competing claims for the last unit cannot both succeed. Reject stale revisions and show the latest item. A claimed item cannot be renamed or reduced below its claimed quantity. Confirm removal and explain that this clears claims.
+- **Bring your own** sets a quantity for each person. **My list** includes these items and my shares. Packed checks stay on my device. Viewer responses, invitations, previews, calendar feeds and analytics omit the list and claims.
+- Print shows quantities without contributor names or checkmarks. A duplicate keeps the requests with no commitments. Claiming, releasing and packing leave the itinerary, support, RSVP, budget and booking state unchanged.
 
 ## Track the shared budget
 
@@ -419,7 +436,7 @@ As a Planner, I want to see how much a different choice adds or saves before I l
 
 As a Planner, I want estimates to follow my planning headcount and bookings to retain their actual quantities so I can see who is covered.
 
-- The Budget view shows the planning headcount from **Who**. Changing it recalculates the group target for a per-person budget and estimates that use the default quantity. Fixed totals and the saved per-person target retain their values.
+- The Budget view uses the same planning headcount as **Edit Venture** and **Who**. Changing it recalculates the group target for a per-person budget and estimates that use the default quantity. Fixed totals and the saved per-person target retain their values.
 - I can override a line quantity, such as four tickets for a crew of six. A headcount change preserves an overridden quantity and a confirmed booking’s recorded price and booked quantity.
 - If I expected six people to participate and have four booked tickets, I see **4 tickets confirmed** and the two-ticket gap.
 
@@ -591,7 +608,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## After MVP v1.0 · gated by D17
 
-These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 50. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
+These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 51. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
 
 <a id="paid-01"></a>
 
@@ -599,7 +616,7 @@ These stories record the rules in [Paid booking links](prd.md#paid-booking-links
 
 As a crew member, I want to know when ORIVOIR earns a commission from a link so I can decide how to book with that in mind.
 
-- A paid link appears only on a link ORIVOIR builds on a Plan Board decision, such as **Find a table** on a **Where to eat** decision, or as the booking link on an option in a decision for dining (**Where to eat**), lodging (**A place to stay**) or an activity. Invite cards, group cards, Date Decision, Viewer emails and every message ORIVOIR sends carry no paid link.
+- A paid link appears only on a link ORIVOIR builds on a Plan Board decision, such as **Find a table** on a **Food → Eat out** decision, or as the booking link on an option in a decision for dining (**Food → Eat out**), lodging (**Stay**) or an activity. Invite cards, group cards, Date Decision, Viewer emails and every message ORIVOIR sends carry no paid link.
 - Every option card with a paid link shows a plain label next to the link, such as “Paid link · ORIVOIR earns a commission if you book through it.” The label never says “affiliate link” on its own. The print one-sheet shows the same label beside the same link.
 - A paid link’s tracking parameters carry only an opaque click ID, with no names, emails, phone numbers, Venture titles, dates or destination text. The privacy policy names every commission partner.
 
@@ -620,5 +637,5 @@ As a crew member, I want ideas ordered by what the crew chooses, not by what pay
 As a Planner or Collaborator, I want a link I paste to stay exactly as I pasted it so ORIVOIR never swaps in its own tracking.
 
 - ORIVOIR never rewrites a link a Planner or Collaborator pasted. It opens exactly the URL that was saved, with no parameters added or changed.
-- Paid links appear only where ORIVOIR builds the link itself, such as **Find a table** on a **Where to eat** decision or a **Find stays** button on a lodging decision.
+- Paid links appear only where ORIVOIR builds the link itself, such as **Find a table** on a **Food → Eat out** decision or a **Find stays** button on a lodging decision.
 - A pasted link never shows the paid-link label, because it never pays ORIVOIR.

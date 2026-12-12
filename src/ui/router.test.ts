@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { legacyHashRoute, parsePath, pathOf, stripBase } from './router';
 
 describe('Venture routes', () => {
+  it.each(['', '/plan', '/explore', '/itinerary'])('opens the board from a Venture bookmark ending in %s', suffix => {
+    expect(parsePath('/ventures/abc' + suffix)).toEqual({ page: 'trip', id: 'abc', tab: 'plan' });
+    expect(legacyHashRoute('#/trip/abc' + suffix)).toEqual({ page: 'trip', id: 'abc', tab: 'plan' });
+  });
+
   it('opens the Budget view and round-trips its link', () => {
     expect(parsePath('/ventures/abc/budget')).toEqual({ page: 'trip', id: 'abc', tab: 'budget' });
     expect(pathOf({ page: 'trip', id: 'abc', tab: 'budget' })).toBe('/ventures/abc/budget');
@@ -16,7 +21,7 @@ describe('Venture routes', () => {
       { page: 'profile' },
       { page: 'settings' },
       { page: 'print', id: 'v1' },
-      ...(['plan', 'dates', 'explore', 'itinerary', 'setup', 'budget'] as const).map((tab) => ({ page: 'trip' as const, id: 'v1', tab })),
+      ...(['plan', 'dates', 'setup', 'budget'] as const).map((tab) => ({ page: 'trip' as const, id: 'v1', tab })),
     ] as const;
     for (const r of routes) expect(parsePath(pathOf(r))).toEqual(r);
     expect(parsePath('/ventures/v1')).toEqual({ page: 'trip', id: 'v1', tab: 'plan' });
@@ -30,8 +35,10 @@ describe('Venture routes', () => {
       ['#/profile', '/profile'],
       ['#/settings', '/settings'],
       ['#/trip/v1', '/ventures/v1/plan'],
+      ['#/trip/v1/explore', '/ventures/v1/plan'],
+      ['#/trip/v1/itinerary', '/ventures/v1/plan'],
       ['#/trip/v1/print', '/ventures/v1/print'],
-      ...(['plan', 'dates', 'explore', 'itinerary', 'setup', 'budget'] as const).map((tab): [string, string] => [`#/trip/v1/${tab}`, `/ventures/v1/${tab}`]),
+      ...(['plan', 'dates', 'setup', 'budget'] as const).map((tab): [string, string] => [`#/trip/v1/${tab}`, `/ventures/v1/${tab}`]),
     ];
     for (const [hash, path] of cases) {
       const route = legacyHashRoute(hash);

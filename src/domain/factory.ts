@@ -96,6 +96,7 @@ export function createTrip(input: NewTripInput): Trip {
     dateOptions,
     chosenDateId: dateOptions.length === 1 ? dateOptions[0].id : null,
     answers: {},
+    briefShared: true,
     candidates: [],
     dayNotes: {},
     notes: '',
@@ -148,14 +149,21 @@ export function duplicateTrip(t: Trip): Trip {
   const ts = nowIso();
   const winIds = new Map((t.windows ?? []).map((w) => [w.id, newId()]));
   const dateIds = new Map(t.dateOptions.map((d) => [d.id, newId()]));
+  const decisionIds = new Map(t.decisions?.map(d => [d.id, newId()]));
   const candIds = new Map(t.candidates.map((c) => [c.id, newId()]));
   return {
     ...structuredClone(t),
     id: newId(),
     name: `${t.name} (copy)`,
+    briefShared: false,
+    gear: t.gear?.map(i => ({ ...i, id: newId(), revision: 0, claims: [] })),
     createdAt: ts,
     updatedAt: ts,
-    candidates: t.candidates.map((c) => ({ ...structuredClone(c), id: candIds.get(c.id)! })),
+    decisions: t.decisions?.map(d => ({ ...d, id: decisionIds.get(d.id)! })),
+    candidates: t.candidates.map((c) => ({
+      ...structuredClone(c), id: candIds.get(c.id)!,
+      ...(c.decisionId ? { decisionId: decisionIds.get(c.decisionId), plannerVote: false } : {}),
+    })),
     dateOptions: t.dateOptions.map((d) => ({
       ...d,
       id: dateIds.get(d.id)!,
