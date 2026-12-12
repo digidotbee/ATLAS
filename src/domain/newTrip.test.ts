@@ -82,6 +82,7 @@ describe('new trip steps', () => {
   });
   it('maps familiar day and weekend duration text to trip-length preferences', () => {
     expect(preferredNightsForDuration('1 weekend')).toBe(2);
+    expect(preferredNightsForDuration('1 day')).toBe(0);
     expect(preferredNightsForDuration('5 days')).toBe(4);
     expect(preferredNightsForDuration('3 hours')).toBeNull();
   });

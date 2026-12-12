@@ -9,6 +9,13 @@
 
 Lead with Venture title and time commitment. Place the date or proposed dates beneath the duration. Use a single primary action for the current person and decision. Present comparable proposals together and place plan-specific durations on their cards. Reserve travel details for plans that use them. [Planning together](user-stories.md#planning-together).
 
+The [Plan Board](plan-board.md) uses a single column. The cover keeps the title, optional place, duration, people and dates together. Budget, **Edit Venture** and, while dates are open, **Review dates** stay close to this summary. Editing replaces the summary in place. Use the actions menu for **Print one-sheet**.
+
+- **+ Add to the Venture** opens inline. Show category names beside icons. **Food** includes **Potluck**, **Cook together**, **Order in** and **Eat out**. Reserve **Stay** for overnight plans. **What to bring** opens a single list across days.
+- When the answer is empty, lead with **Ask Collaborators for ideas**. Once filled, lead with **Lock it in** and keep **Share as an idea** available. Use **Locked in** and **Open for ideas** as text labels. Preserve the answer when a Food prompt changes.
+- **What to bring** separates **Shared gear** from **Bring your own** and switches between **All gear** and **My list**. Show quantities and **Covered** in text. Preserve keyboard focus when an action disappears. Keep the Planner-only preview notice visible until shared access exists.
+- Keep the controls usable above the phone navigation at 320px. Test long names, wrapped buttons, visible focus and reduced motion in Storm and Daylight. Board component rules live under `.plan-board` in `src/wildstrom/plan-board.css`, after `planning.css` in the manifest.
+
 ## 1. Brand Identity
 
 **Product name:** ORIVOIR
@@ -569,6 +576,8 @@ Icons are sourced from the `lucide-react` npm package. The original landscape SV
 
 [`e2e/wildstrom-parity.spec.mjs`](../e2e/wildstrom-parity.spec.mjs) compares current production-compiled CSS with the compiled `700c320` baseline on the same current React DOM. It runs at 390px and 1280px in Storm, Daylight, Auto light and Auto dark with reduced motion enabled.
 
+On the board and inline editor, the reference pass loads the separately compiled, scoped [Plan Board CSS](../src/wildstrom/plan-board.css) alongside the compiled baseline. A separate test rejects rules outside `.plan-board`. Other screens use the pinned baseline alone. These checks detect cascade changes on the same DOM. They do not establish that the redesigned workspace looks like the old tabs. Verify the new interactions with [Plan Board scenarios](../e2e/plan-board.spec.ts).
+
 | Covered route or state | Paired screenshots saved |
 | --- | --- |
 | Home | Yes |
@@ -578,7 +587,7 @@ Icons are sourced from the `lucide-react` npm package. The original landscape SV
 | Wizard: Set the Scene | No |
 | Wizard: Schedule, initial state | Yes |
 | Wizard: Schedule, Date Decision selected | No |
-| Workspace: plan, dates, explore, itinerary, setup and budget | No |
+| Plan Board, Edit Venture, dates, budget and the old Explore and Itinerary links to the board | No |
 | Print route with print media | Yes |
 
 All listed states receive strict computed-style and geometry comparisons, including selected pseudo-element properties. This is not pixel-diff testing of screenshots or a comparison of two independently rendered React versions. Google Fonts requests are deliberately blocked; actual-font appearance remains unconfirmed. Animation and transition properties and caret color are excluded. Profile, the Crew and Budget & Launch wizard screens, and other unvisited states are not covered by this parity gate. It does not verify email-client rendering. Screenshot upload runs on pull requests; a successful `main` deployment alone does not establish screenshot-artifact upload success.
@@ -587,6 +596,7 @@ All listed states receive strict computed-style and geometry comparisons, includ
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-12 | [Plan Board](plan-board.md) · Added scoped board styling, inline details, Food choices and the shared and personal supply views. Documented the parity reference and coverage. |
 | 2026-12-12 | M1 part 3: the import offer (**Bring your Ventures into your account?**) reuses `.card`, `.stack-sm`, `.banner` and the primary and ghost buttons. On Home it sits between the hero and the Venture lists with `--space-6` above it, and its list of Venture names is `.import-list` (`home-layout.css`); Settings shows the same card below **Your account**. No token changes; existing screens unchanged. |
 | 2026-12-12 | CREW-07 / CREW-01, docs only: the Venture card’s waves become the reusable **lit waves** (§9), with the approved C Waves geometry, tokens, light, glow and drift written out so any future view can include them. Storm’s glow stays capped at 36%. No CSS or token change. |
 | 2026-12-12 | CREW-01 / PRD v0.38, docs only: the invitation page shows the Venture card as live markup (taller, no wordmark, **[Planner] invited you to**, drifting waves under reduced-motion rules) under a page wordmark, with one text inset and a boxed name field at the card’s radius (§9). Built in M2/M3; no CSS yet. |

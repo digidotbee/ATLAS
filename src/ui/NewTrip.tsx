@@ -119,6 +119,7 @@ export function NewTrip() {
         ? [
             {
               label: d.name || d.destination,
+              fixedDates: true,
               start: d.date,
               end: d.singleDay ? d.date : d.endDate,
               startTime: d.startTime || undefined,
@@ -169,8 +170,8 @@ export function NewTrip() {
       setAskSignIn(true);
       return;
     }
-    // Fixed dates go straight to the itinerary; date-decision windows go to date planning.
-    const open = () => go({ page: 'trip', id: trip.id, tab: trip.availability ? 'dates' : 'plan' });
+    // Both schedule modes open the board after launch succeeds.
+    const open = () => go({ page: 'trip', id: trip.id, tab: 'plan' });
     if (cloud.mode !== 'on') {
       // No account in this build: the Venture is saved in this browser, as before M1 part 2.
       addTrip(trip);

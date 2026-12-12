@@ -69,14 +69,21 @@ export function travelLegs(trip: Trip, nights: number, people: number): TravelLe
     const move = stored[key] ?? blankMove();
     return { key, kind, from, to, day, move, cost: legCost(move, people) };
   };
-  const legs = [make('arrive', AIRPORT, placeName(stays[0]), 0)];
+  // A stay can be a campsite, a sleepover or a cabin within driving distance.
+  // Keep saved transfers, but only infer airport legs when there's a flight.
+  const flying = trip.candidates.some(c => c.category === 'flights' && c.status === 'selected')
+    || trip.dateOptions.some(d => d.id === trip.chosenDateId && d.flightPerPerson !== null && d.flightPerPerson > 0);
+  const legs: TravelLeg[] = [];
+  const arrival = make('arrive', AIRPORT, placeName(stays[0]), 0);
+  if (flying || stored[arrival.key]) legs.push(arrival);
   for (let i = 1; i < stays.length; i++) {
     const from = stays[i - 1];
     const to = stays[i];
     const sameBase = norm(placeName(from)) === norm(placeName(to));
     legs.push(make('move', sameBase ? from.name : placeName(from), sameBase ? to.name : placeName(to), to.day!));
   }
-  legs.push(make('depart', placeName(stays[stays.length - 1]), AIRPORT, nights));
+  const departure = make('depart', placeName(stays[stays.length - 1]), AIRPORT, nights);
+  if (flying || stored[departure.key]) legs.push(departure);
   return legs;
 }
 

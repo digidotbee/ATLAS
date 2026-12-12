@@ -1,6 +1,6 @@
 # ORIVOIR
 
-Start a Venture with a destination, spot, or vibe. Compare options, plan the itinerary, track costs, and print a one-page plan.
+Plan a dinner, a day out or a longer trip. A Planner can build the entire itinerary, ask a question when a choice is open, and keep one list of supplies for the Venture.
 
 Picking up the build? Start with the [handoff](docs/handoff.md).
 
@@ -8,35 +8,34 @@ The [living PRD](docs/prd.md) records the product decisions. The [user stories](
 
 For the agreed creation wizard and the four MVP roles, see [Venture launch](docs/venture-launch.md). Sharing invitations, joining, Date Lock-In and **RSVP by** are specified in [Crew invitations](docs/crew-invitations.md) and are not built yet. UI tokens and components are in [the WILDSTROM design system](docs/design-system.md).
 
-Live: https://digidotbee.github.io/ATLAS/
-
-The approved [planning flow](docs/prd.md#planning-together) covers drafting before date lock, comparing complete plans, child Ventures and inviting Past Crew. The features below describe the current app.
+[GitHub Pages](https://digidotbee.github.io/ATLAS/) serves the deployed build. The features below describe this branch.
 
 ## How it works
-- **Shape it** – follow-up questions (pace, bases, lodging style, must-dos…).
-- **When & how long** – for a Venture with flexible dates, ORIVOIR costs every possible window inside your availability and marks the best value.
-- **Explore** – add options by hand or use the **Research helper**: it writes a brief from your Venture + family profile to paste into
-  Claude (or any assistant), and imports the JSON reply straight into your shortlist. Choose, set aside, mark prices
-  *estimated* or *verified*. Only chosen items count.
-- **Itinerary** – place experiences on days, set check-in days for multiple bases, add day notes. Gaps, double bookings and base mismatches are flagged.
-- **Budget** – the pill under the Venture title shows the target as you entered it (*$150 per person* or *$600 total*), or **+Set budget**. It opens the Budget view, where you set the target, currency and cushion. A per-person target stays put while the group target follows the headcount.
-- **One-sheet** – printable single page (Print → Save as PDF).
-- **Family profile** – your interests feed every research brief and highlight options that fit.
+
+1. Start with a place or a vibe. Choose a fixed date or propose dates, set the planning headcount, then set or skip a budget and launch.
+2. Both schedules open the [Plan Board](docs/plan-board.md). Use **Review dates** while the schedule is open. Plan on a day or for the **Whole Venture**.
+3. Choose **+ Add to the Venture**. Type an answer and **Lock it in** to add it immediately. To leave the choice open, use **Ask Collaborators for ideas** or **Share as an idea**.
+4. For a potluck, pick **Food → Potluck**. Use **What to bring** for dishes, shared gear or things each person needs. **My list** keeps packed checkmarks on this device.
+5. **Edit Venture** opens details on the board. The budget pill opens costs and the target. Find **Print one-sheet** in the Venture actions menu.
+
+This increment gives the Planner a working board. The Planner can try questions, votes and claims privately. No invitation is sent. Real Crew access, simultaneous claims, plan comparison and child Ventures remain in the [implementation plan](docs/implementation-plan.md).
 
 ## Saving
-- Always saved in the browser.
-- **Sync** (Settings): a private GitHub Gist holds all data as `atlas-data.json`. Create a fine-grained token with only
-  *Gists: Read and write*. The token stays on the device. Edits on two devices at once ask you which version to keep.
-- **Backup file**: download/restore everything as JSON.
+
+- Browser-only builds save Ventures on this site in this browser. Settings offers a JSON backup and optional private Gist sync.
+- Account-enabled builds use email-code sign-in. The Planner can import browser Ventures into the account. Imported briefs stay private drafts, and a connected Gist is export-only in this mode. See the [handoff](docs/handoff.md#m1-part-3-as-built).
+- Packed checkmarks stay outside Venture backups, account saves and print. A duplicate keeps the supply requests and clears the commitments.
 
 ## Development
+
 ```
-npm install
+npm ci
+npm run check:design
 npm run dev      # http://localhost:5173/
 npm test
 npm run build
 ```
-The Planner browser test runs against the production build. Install Chromium once before the first run.
+The browser suite runs against the production build. Install Chromium once before the first run.
 
 ```sh
 npx playwright install --with-deps --only-shell chromium
@@ -52,11 +51,14 @@ npm run test:db
 npm run test:db:local   # or: a throwaway plain Postgres, no Docker
 ```
 
-Pull requests to `main` run the unit tests, production build, browser test and database tests. A push to `main` deploys the tested build to GitHub Pages after all checks pass.
+Pull requests to `main` run the design check, unit tests, build, browser suite, database checks and local Supabase flows. See the [handoff](docs/handoff.md) for deployment conditions and local verification.
 
-Code map: `src/domain` (types, budget math, itinerary, research brief/import, validation — all unit-tested),
-`src/storage` (browser + Gist), `src/state/store.tsx`, `src/ui`.
+## Code map
+
+- `src/domain` holds itinerary, board, gear, budget and validation rules.
+- `src/state/store.tsx` coordinates browser storage in `src/storage` and account persistence in `src/cloud`.
+- `src/ui` renders the app. [WILDSTROM](docs/design-system.md) describes the styles and design checks.
 
 ## Roadmap
-- Optional AI research through a small secure backend (API key server-side, per-day request caps, cached results reused across Ventures).
-- Destination knowledge base reused across Ventures; Venture history and learned preferences.
+
+See [Planning together](docs/prd.md#planning-together) and the [milestone plan](docs/implementation-plan.md) for Crew collaboration, sharing, calendar reminders, the shared budget and optional AI suggestions.

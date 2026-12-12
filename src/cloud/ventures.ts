@@ -3,14 +3,14 @@
  *
  * Implementation plan 5.3 and the handoff's *Next task*. The row's own columns hold what the
  * server needs to know: title, destination, region, time zone, schedule, the budget entry, basis,
- * currency and cushion, and the planning headcount. Everything else the existing planning tabs use
+ * currency and cushion, and the planning headcount. Everything else the Plan Board uses
  * goes into `planning_data`, a Planner-only JSON object that M5 replaces with plans, decisions and
  * options.
  *
  * The schedule and Date Decision columns (`schedule_*`, `window_*`, `opt_in_by`, `ideal_length`,
  * `schedule_mode`, `status`) mirror the browser's date options and availability, which stay in
  * `planning_data` until M2 reworks D5. Reading a row back therefore never depends on those
- * mirrors, so nothing the planning tabs saved is lost in the round trip.
+ * mirrors, so nothing the board saved is lost in the round trip.
  *
  * The group budget target is read from the `group_budget` computed column, never stored
  * (plan 5.3, budget rule on the server), and matches BUDGET-01's `withBudgetTotal`.
@@ -55,7 +55,7 @@ export interface VentureRow extends VentureWrite {
 
 /**
  * The columns `select` asks for. `group_budget` is a computed column, so it must be named.
- * `planner_id`, the brief and `legacy_local_id` aren't needed by the planning tabs yet.
+ * `planner_id`, the dedicated brief columns and `legacy_local_id` are outside the current board read.
  */
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
@@ -74,6 +74,7 @@ const COLUMN_FIELDS = [
   'budgetTotal',
   'budgetBasis',
   'budgetPerPerson',
+  'planningHeadcount',
   'contingencyPct',
   'createdAt',
   'updatedAt',
@@ -155,7 +156,7 @@ function numberOrNull(value: number | string | null): number | null {
 }
 
 /**
- * The browser Venture for a row. The planning tabs' data comes from `planning_data`; the
+ * The browser Venture for a row. Board data comes from `planning_data`; the
  * columns win for the fields they own. Throws when `planning_data` is missing what every
  * Venture has, so damaged data is noticed instead of repaired silently.
  */
@@ -176,6 +177,10 @@ export function rowToTrip(row: VentureRow): Trip {
     destination: row.destination,
     region: row.region,
     timeZone: row.time_zone,
+    // Older rows derive the same count from the original household. A Planner
+    // can now revise the estimate without guessing anyone's age or RSVP status.
+    planningHeadcount: row.planning_headcount === data.travelers.adults + data.travelers.children
+      ? undefined : row.planning_headcount,
     currency: row.currency,
     budgetTotal: numberOrNull(row.group_budget),
     budgetBasis: perPerson ? 'perPerson' : 'total',
@@ -237,6 +242,7 @@ export function briefFrom(trip: Pick<Trip, 'answers' | 'notes'>): VentureBrief {
  */
 export function importRow(input: Trip, plannerId: string, importedAt: string): VentureImport {
   const trip = dropChildDetails(migrateTrip(input));
-  const { id: _browserId, ...row } = tripToRow(trip);
+  // The board reads planning_data. Keep its draft visibility aligned with brief_shared on import.
+  const { id: _browserId, ...row } = tripToRow({ ...trip, briefShared: false });
   return { ...row, ...briefFrom(trip), planner_id: plannerId, legacy_local_id: input.id, launched_at: importedAt };
 }

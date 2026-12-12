@@ -22,9 +22,11 @@ async function launchBigBear(page: Page, adults: string, budget: (page: Page) =>
   await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
 }
 
-async function setAdults(page: Page, adults: string) {
-  await page.getByRole('link', { name: 'Change in Venture settings' }).click();
-  await page.getByLabel('Adults').fill(adults);
+async function setHeadcount(page: Page, count: string) {
+  await page.getByRole('link', { name: 'Change planning headcount' }).click();
+  await page.getByRole('button', { name: 'Edit planning headcount' }).click();
+  await page.getByLabel('Planning headcount').fill(count);
+  await page.getByRole('button', { name: 'Save changes' }).click();
 }
 
 // PRD v0.18 MVP acceptance check and BUDGET-01 / BUDGET-03.
@@ -45,7 +47,7 @@ test('a per-person target keeps its pill through a headcount change while the gr
   await expect(page.getByLabel('Budget per person')).toHaveValue('150');
   await expect(page.getByText('$600 for 4 people · follows the headcount')).toBeVisible();
 
-  await setAdults(page, '6');
+  await setHeadcount(page, '6');
   await expect(pill).toHaveText('$150 per person');
 
   await page.goto('./');
@@ -62,7 +64,7 @@ test('a per-person target keeps its pill through a headcount change while the gr
   await page.getByRole('button', { name: 'Total (Everything included)' }).click();
   await expect(page.getByLabel('Total budget')).toHaveValue('900');
   await expect(page.getByRole('link', { name: 'Budget: $900 total' })).toBeVisible();
-  await setAdults(page, '2');
+  await setHeadcount(page, '2');
   await expect(page.getByRole('link', { name: 'Budget: $900 total' })).toBeVisible();
 });
 
@@ -78,7 +80,7 @@ test('a skipped budget offers +Set budget, a total stays fixed, and a legacy tot
   await page.getByLabel('Total budget').fill('600');
   const totalPill = page.getByRole('link', { name: 'Budget: $600 total' });
   await expect(totalPill).toHaveText('$600 total');
-  await setAdults(page, '6');
+  await setHeadcount(page, '6');
   await expect(totalPill).toHaveText('$600 total');
 
   // A Venture saved before budget bases existed has only budgetTotal.

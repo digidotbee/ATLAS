@@ -29,6 +29,8 @@ A calendar invitation from Google or Outlook arrives by email to an address the 
 
 ## Rules
 
+Keep the [Venture supply list](user-stories.md#board-09), claims and packed checks out of feeds and downloads. Claiming or packing an item never schedules a reminder or changes the calendar event.
+
 - **Only card-safe fields** (PRD *The Venture card*): the title, the dates and set times, the deadlines and the Planner’s first name, plus the Venture’s group URL in the description. Never Crew names, a private response link, the brief, an address, a map or a paid link. No organizer or attendee email addresses: files are published, not sent as invitations (`METHOD:PUBLISH`).
 - **No location in this draft.** The event links to the Venture, where members see the place. Calendars sync to shared and work accounts, and leaving location out keeps home addresses and their coordinates out of them.
 - **Time zone:** the Venture time zone (D10), written into each event.

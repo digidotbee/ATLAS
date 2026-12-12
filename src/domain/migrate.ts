@@ -1,3 +1,4 @@
+import { migrateBoard } from './board';
 import { nightsBetween, withBudgetTotal } from './budget';
 import type { AtlasData, Trip } from './types';
 
@@ -7,13 +8,13 @@ export const LEGACY_AVAILABILITY_NIGHTS = 28;
 /**
  * v1.3 compatibility: separates availability from trip dates without deleting anything.
  * - v1.2 windowStart/windowEnd become the availability window.
- * - Date options longer than 28 nights are marked legacyAvailability, folded into the availability
+ * - Legacy date options longer than 28 nights are marked legacyAvailability, folded into the availability
  *   window, and un-chosen so no costs are projected over the whole range.
  * Idempotent; does not touch updatedAt (so it never causes a sync conflict).
  */
 export function migrateTrip(t: Trip): Trip {
   if (t.availability) return t;
-  const long = t.dateOptions.filter((d) => (nightsBetween(d.start, d.end) ?? 0) > LEGACY_AVAILABILITY_NIGHTS);
+  const long = t.dateOptions.filter((d) => !d.fixedDates && (nightsBetween(d.start, d.end) ?? 0) > LEGACY_AVAILABILITY_NIGHTS);
   let earliest = t.windowStart || '';
   let latest = t.windowEnd || '';
   for (const d of long) {
@@ -48,5 +49,5 @@ export function dropChildDetails(t: Trip): Trip {
 }
 
 export function migrateData(d: AtlasData): AtlasData {
-  return { ...d, trips: d.trips.map((t) => withBudgetTotal(dropChildDetails(migrateTrip(t)))) };
+  return { ...d, trips: d.trips.map((t) => withBudgetTotal(migrateBoard(dropChildDetails(migrateTrip(t))))) };
 }

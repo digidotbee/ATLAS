@@ -1,6 +1,7 @@
 import { budgetBasisOf, chosenDate, summarize, type BudgetSummary } from '../domain/budget';
 import { CATEGORIES, type Trip } from '../domain/types';
 import { formatDate, Money } from './common';
+import { href } from './router';
 
 /** Stacked bar: verified, estimated, contingency, remaining. */
 export function BudgetMeter({ summary: s, currency, compact }: { summary: BudgetSummary; currency: string; compact?: boolean }) {
@@ -46,6 +47,7 @@ export function BudgetMeter({ summary: s, currency, compact }: { summary: Budget
 }
 
 export function BudgetPanel({ trip }: { trip: Trip }) {
+  const s = summarize(trip);
   if (!chosenDate(trip)) {
     const av = trip.availability;
     return (
@@ -64,7 +66,7 @@ export function BudgetPanel({ trip }: { trip: Trip }) {
           )}
         </div>
         <p className="muted small">
-          {trip.travelers.adults + trip.travelers.children} travelers
+          {s.shape.people} {s.shape.people === 1 ? 'person' : 'people'}
           {trip.budgetTotal !== null && ` · ${trip.contingencyPct}% cushion`}
           {av && (
             <>
@@ -74,12 +76,12 @@ export function BudgetPanel({ trip }: { trip: Trip }) {
           )}
         </p>
         <p className="small">
-          No Venture dates yet, so nothing is projected. Find and lock a vacation window in <strong>When & how long</strong>.
+          {s.committed > 0 && <><Money amount={s.committed} currency={trip.currency} /> tracked so far. </>}
+          <a href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Review dates</a> to calculate any daily or nightly rates.
         </p>
       </aside>
     );
   }
-  const s = summarize(trip);
   const over = s.remaining !== null && s.remaining < 0;
   return (
     <aside className="budget-panel card" aria-label="Budget">
@@ -93,7 +95,7 @@ export function BudgetPanel({ trip }: { trip: Trip }) {
         {s.budget !== null && budgetBasisOf(trip) === 'perPerson' && trip.budgetPerPerson != null && (
           <> (<Money amount={trip.budgetPerPerson} currency={trip.currency} /> per person)</>
         )}{' '}
-        · {s.shape.people} people · {s.shape.nights} nights
+        · {s.shape.people} people{s.shape.nights > 0 && ` · ${s.shape.nights} nights`}
       </p>
       <BudgetMeter summary={s} currency={trip.currency} />
       <table className="budget-table">

@@ -8,7 +8,7 @@ export const CATEGORIES: { id: Category; label: string; icon: string }[] = [
   { id: 'flights', label: 'Flights', icon: '✈' },
   { id: 'lodging', label: 'Lodging', icon: '⌂' },
   { id: 'transport', label: 'Getting around', icon: '⇄' },
-  { id: 'food', label: 'Meals & food', icon: '◍' },
+  { id: 'food', label: 'Food', icon: '◍' },
   { id: 'activities', label: 'Experiences', icon: '✦' },
   { id: 'other', label: 'Other', icon: '•' },
 ];
@@ -29,7 +29,27 @@ export type PriceStatus = 'estimated' | 'verified';
 
 export type CandidateStatus = 'considering' | 'selected' | 'rejected';
 
+/** Day numbers are zero-based, relative to the chosen start. null means Whole Venture. */
+export type FoodStyle = 'potluck' | 'together' | 'order' | 'out';
+
+export interface PlanDecision {
+  id: string;
+  category: Category;
+  day: number | null;
+  title: string;
+  mode: 'direct' | 'question';
+  /** Opt-in for a new travel question. Never inferred from a legacy leg. */
+  boardQuestion?: true;
+  /** Optional prompt shortcut. Food always remains one category. */
+  foodStyle?: FoodStyle;
+}
+
 export interface Candidate {
+  /** Absent in pre-board backups. The local Planner has one vote per option. */
+  decisionId?: string;
+  plannerVote?: boolean;
+  time?: string;
+  booked?: boolean;
   id: string;
   category: Category;
   name: string;
@@ -72,6 +92,8 @@ export interface DateOption {
    * ATLAS separated availability from trip dates. Kept for reference, never used for costs.
    */
   legacyAvailability?: boolean;
+  /** Explicitly chosen, even if longer than the older availability heuristic. */
+  fixedDates?: boolean;
   /** The candidate window this trip-date option was locked from. */
   fromWindowId?: string;
 }
@@ -244,6 +266,8 @@ export interface Trip {
   budgetPerPerson?: number | null;
   /** Percent of the total budget held back for surprises. */
   contingencyPct: number;
+  /** One planning estimate, independent of RSVP capacity and the original household mix. */
+  planningHeadcount?: number;
   travelers: Travelers;
   /** Free-text description of how flexible dates are. */
   flexibility: string;
@@ -264,6 +288,11 @@ export interface Trip {
   moves?: Record<string, Move>;
   /** Follow-up question answers keyed by question id. */
   answers: Record<string, string>;
+  /** Legacy notes stay private unless the Planner explicitly shares the brief. */
+  briefShared?: boolean;
+  decisions?: PlanDecision[];
+  /** One packing list for this Venture. Never includes personal packed status. */
+  gear?: import('./gear').GearItem[];
   candidates: Candidate[];
   dayNotes: Record<string, string>;
   notes: string;

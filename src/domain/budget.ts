@@ -24,7 +24,7 @@ export function addDays(start: string, days: number): string {
 }
 
 export function travelerCount(trip: Trip): number {
-  return trip.travelers.adults + trip.travelers.children;
+  return trip.planningHeadcount ?? (trip.travelers.adults + trip.travelers.children);
 }
 
 export function chosenDate(trip: Trip): DateOption | null {
@@ -39,13 +39,13 @@ export interface TripShape {
 
 /** People/nights/days used for cost math, for a given date option (or the chosen one). */
 export function tripShape(trip: Trip, date: DateOption | null = chosenDate(trip)): TripShape {
-  const nights = date ? nightsBetween(date.start, date.end) ?? 0 : 0;
-  return { people: travelerCount(trip), nights, days: nights > 0 ? nights + 1 : 0 };
+  const nights = date ? nightsBetween(date.start, date.end) : null;
+  return { people: travelerCount(trip), nights: nights ?? 0, days: nights === null ? 0 : nights + 1 };
 }
 
-/** Multiplier applied to a candidate's price. `units` overrides the automatic value. */
+/** Units override a rate. A total is already the full amount, even for a multi-night stay. */
 export function multiplier(c: Candidate, shape: TripShape): number {
-  if (c.units !== null && c.units >= 0) {
+  if (c.basis !== 'total' && c.units !== null && c.units >= 0) {
     return c.basis === 'perPersonPerDay' ? c.units * shape.people : c.units;
   }
   switch (c.basis) {
@@ -134,13 +134,13 @@ export function summarize(trip: Trip, date: DateOption | null = chosenDate(trip)
   }
   const unpriced = legs.filter((l) => l.cost === null);
   if (unpriced.length > 0) {
-    warnings.push(`Travel-day costs not entered yet: ${unpriced.map(legLabel).join('; ')}. Add them on the Itinerary.`);
+    warnings.push(`Travel-day costs not entered yet: ${unpriced.map(legLabel).join('; ')}. Add them on the Plan Board.`);
   }
 
-  if (!date) warnings.push('Choose travel dates so nightly and daily costs can be calculated.');
-  else if (shape.nights === 0) warnings.push('The chosen dates have no nights — check start and end.');
-  if (shape.people === 0) warnings.push('Add at least one traveler.');
-  if (legs.length === 0 && selected.length > 0 && !selected.some((c) => c.category === 'transport')) {
+  if (!date) warnings.push('Choose dates so nightly and daily costs can be calculated.');
+  else if (shape.days === 0) warnings.push('Check the start and end dates.');
+  if (shape.people === 0) warnings.push('Add at least one person.');
+  if (shape.nights > 0 && (hasFlightSelection || (date?.flightPerPerson ?? 0) > 0) && legs.length === 0 && selected.length > 0 && !selected.some((c) => c.category === 'transport')) {
     const bases = new Set(selected.filter((c) => c.category === 'lodging').map((c) => c.id));
     warnings.push(
       bases.size > 1

@@ -203,7 +203,7 @@ describe('Venture creation wizard', () => {
       idealDuration: '1 weekend',
     });
     expect(trip.constraints.preferredNights).toBe(2);
-    expect(window.location.pathname).toBe(`/ventures/${trip.id}/dates`);
+    expect(window.location.pathname).toBe(`/ventures/${trip.id}/plan`);
   });
 
   it('keeps the per-person entry when the Planner edits Crew and navigates back', () => {

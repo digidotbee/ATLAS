@@ -1,0 +1,54 @@
+# Plan Board
+
+The [PRD](prd.md#plan-board) defines the full product. This guide describes what a Planner can do in this branch, how existing Ventures carry over and what still needs Crew access.
+
+## Start with the plan
+
+A Saturday dinner can be complete with one entry. Open **+ Add to the Venture → Food**, type “Pizza on the terrace” and choose **Lock it in**. The choice appears on the itinerary and print view. A price, if entered, counts once. No poll, stay or travel details are required.
+
+Both schedule modes land on the board. **Review dates** returns to Date Decision. While dates are open, use relative days. A shorter schedule flags entries outside the new dates so the Planner can move them. Use **Whole Venture** for items spanning days.
+
+**Edit Venture** opens the title, optional place and area, schedule, planning headcount and budget in the board header. The time zone opens on request. The single headcount preserves previous household counts and drives per-person totals. RSVP capacity is separate. **Done** returns to the board. **Print one-sheet** lives in the Venture actions menu.
+
+## Decide what to add
+
+| Choice | Starting question |
+| --- | --- |
+| Activity | What activities should we do? |
+| Food | What’s the plan for food? |
+| Stay, for overnight plans | Where should we stay? |
+| Flights | Which flights should we take? |
+| Transport | How should we get around? |
+| Other | What other adventures shall we have? |
+
+The title is editable. Opening a prompt saves nothing. **Ask Collaborators for ideas** starts an open question. A typed answer makes **Lock it in** primary and offers **Share as an idea** for a vote. A Planner can support several ideas or **Lock this option** with zero votes. Only the chosen option contributes to the itinerary and costs. See [BOARD-01](user-stories.md#board-01), [BOARD-04](user-stories.md#board-04) and [BOARD-05](user-stories.md#board-05).
+
+**Food** works on its own. **Potluck**, **Cook together**, **Order in** and **Eat out** change the prompt and keep the answer. **Add another dish** keeps the first dish in place. Use **What to bring** to divide supplies. A food choice and a claim are independent. The planned restaurant search belongs only to **Eat out**.
+
+## What to bring
+
+A potluck and a hike use the same list. Open it from any day or from **Potluck**. In **All gear**, add an item and quantity.
+
+| Example | Type | Result |
+| --- | --- | --- |
+| Six folding chairs | Shared gear | Claim two and four remain. Release one and five remain. |
+| One water bottle each | Bring your own | Everyone needs one. There is no shared quantity to claim. |
+
+**My list** combines personal items and claimed quantities. Packed checks stay in this browser, separate from the Venture. Print lists quantities without names or packing progress. A duplicate starts with the requested items and empty claims. A claim never changes the budget, a vote, a booking or an RSVP. See [BOARD-09](user-stories.md#board-09).
+
+## Persistence and older links
+
+- The board lives at `/ventures/:id/plan`. The `setup` route expands **Edit Venture**. Dates, budget and print keep their own paths. Old Explore and Itinerary paths load the board. Old hash links resolve under the current site base. An imported Venture has a new account ID, so reopen it from Ventures.
+- [Board rules](../src/domain/board.ts) give each earlier ungrouped option a stable decision ID. Two selected dinners stay separate. The selected candidate drives board, budget and print. Existing travel details stay Planner-only.
+- The [store](../src/state/store.tsx) saves through the existing browser or account path. The account row keeps decisions and gear in Planner-only `planning_data`. Browser import resets both brief visibility flags to private. Earlier answers remain available to the Planner. Only a shared brief’s feel line goes to print. See [BOARD-08](user-stories.md#board-08).
+- [Gear rules](../src/domain/gear.ts) reject stale revisions, duplicate items of the same kind, excessive claims and renaming a claimed item. The current screen uses only the Planner. The Planner can test personal votes and claims. The board sends no invitations.
+
+## Before enabling the Crew
+
+[Collaborators](user-stories.md#flow-03) can suggest ideas. All active Crew can vote on open choices and claim their own units, including Attendees using a private guest credential. A [Viewer](user-stories.md#view-03) has neither permission and receives no list or claim data.
+
+M5 needs server-authorized records. Keep the private Planner row out of Crew responses. Derive the actor from membership, recheck access, revision and available units in a single transaction, and return current quantities on conflict. Release a departing member’s claims. Test two sessions racing for the last unit, removal during an edit, and redaction for Viewers. Local reducer checks alone cannot enforce this across devices.
+
+## Verification
+
+Run `npm test`, `npm run check:design`, `npm run build` and `npm run test:e2e -- --forbid-only`. The [browser scenarios](../e2e/plan-board.spec.ts) cover a dinner, questions, Food, gear, old data, editing and print. [Route checks](../e2e/routes.spec.ts) exercise bookmarks. [Account mapping tests](../src/cloud/ventures.test.ts) check import privacy and retention. Use the [handoff](handoff.md) for database and local Supabase tests.

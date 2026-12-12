@@ -30,11 +30,7 @@ export function DatesTab({ trip, update }: TabProps) {
   return (
     <div className="stack">
       <div className="intro">
-        <h2>When &amp; how long</h2>
-        <p className="muted">
-          Tell ORIVOIR when you <em>could</em> travel. It finds the vacation windows — dates and length — that fit your budget. Nothing
-          is costed over your whole availability.
-        </p>
+        <h2>Review dates</h2>
       </div>
 
       {legacy.length > 0 && (
@@ -64,8 +60,8 @@ export function DatesTab({ trip, update }: TabProps) {
           </h3>
           <p className="muted small">{locked.notes}</p>
           <div className="actions">
-            <a className="btn btn-primary btn-small" href={href({ page: 'trip', id: trip.id, tab: 'explore' })}>
-              Plan stays &amp; experiences →
+            <a className="btn btn-primary btn-small" href={href({ page: 'trip', id: trip.id, tab: 'plan' })}>
+              Back to Plan Board
             </a>
             <button
               type="button"
@@ -82,15 +78,15 @@ export function DatesTab({ trip, update }: TabProps) {
         </div>
       )}
 
-      <AvailabilityCard av={av} cons={cons} setAv={setAv} setCons={setCons} span={span} timeZone={ventureTimeZone(trip)} />
-
-      <EstimatesCard trip={trip} update={update} />
-
-      <WindowsCard trip={trip} update={update} />
-
-      <details className="card">
-        <summary>Already know your exact dates? Enter them directly</summary>
+      {!locked && <div className="card stack-sm">
+        {span !== null && <p>Proposed dates · {formatDate(av.earliestDeparture)} – {formatDate(av.latestReturn)}</p>}
         <ManualDates trip={trip} update={update} />
+      </div>}
+      <details className="card stack">
+        <summary>Optional travel planning tools</summary>
+        <AvailabilityCard av={av} cons={cons} setAv={setAv} setCons={setCons} span={span} timeZone={ventureTimeZone(trip)} />
+        <EstimatesCard trip={trip} update={update} />
+        <WindowsCard trip={trip} update={update} />
       </details>
     </div>
   );

@@ -80,9 +80,8 @@ export function BudgetTab({ trip, update }: TabProps) {
       <div className="card stack-sm">
         <h3>Planning headcount</h3>
         <p>
-          <strong>{people(count)}</strong> from Who
-          {trip.travelers.children > 0 && ` (${trip.travelers.adults} adults, ${trip.travelers.children} children)`}.{' '}
-          <a href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Change in Venture settings</a>
+          <strong>{people(count)}</strong>{' '}
+          <a href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Change planning headcount</a>
         </p>
         <p className="muted small">
           {perPerson

@@ -6,7 +6,7 @@ import * as timeZone from '../domain/timeZone';
 import type { Trip } from '../domain/types';
 import { StoreProvider } from '../state/store';
 import { NewTrip } from './NewTrip';
-import { SetupTab } from './SetupTab';
+import { VentureDetails } from './VentureDetails';
 
 vi.mock('../domain/timeZone', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../domain/timeZone')>();
@@ -35,7 +35,7 @@ function SettingsHarness() {
       dateOptions: [],
     }),
   );
-  return <SetupTab trip={trip} update={(fn) => setTrip(fn)} />;
+  return <VentureDetails trip={trip} update={(fn) => setTrip(fn)} />;
 }
 
 afterEach(() => {
@@ -56,15 +56,21 @@ describe('D10 time-zone picker cost', () => {
     expect(optionsBuilt()).toBe(afterMount);
   });
 
-  it('D10 builds the zone list once while the Planner types in Venture settings', () => {
+  it('D10 defers the zone list until needed and caches it during edits', () => {
     render(
       <StoreProvider>
         <SettingsHarness />
       </StoreProvider>,
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Venture' }));
+    typeInto('Venture name', 'Dinner at eight');
+    expect(optionsBuilt()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Edit schedule · / }));
+    fireEvent.click(screen.getByRole('button', { name: /Change time zone/ }));
     const afterMount = optionsBuilt();
     expect(afterMount).toBeGreaterThan(0);
-    typeInto('Venture name', 'Dinner at eight');
+    expect(screen.getByRole('combobox', { name: /Time zone/ })).toBeTruthy();
     expect(optionsBuilt()).toBe(afterMount);
     fireEvent.change(screen.getByRole('combobox', { name: /Time zone/ }), { target: { value: 'Europe/Berlin' } });
     expect(optionsBuilt()).toBeGreaterThan(afterMount);
