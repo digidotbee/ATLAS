@@ -91,7 +91,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Opt in by** deadline when one applies.
 - While joining is open, I enter my name under **Enter your name or log in** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. I can tap **log in**, the link on that same line, instead. It opens the log in or sign up screen; signing up asks for my name and an optional photo. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
-- The invitation follows my phone’s light or dark setting and my date format, whatever theme the Planner uses. For a fixed or locked date, **Log in or sign up to save this Venture** sits under the RSVP actions.
+- The invitation follows my phone’s light or dark setting and my date format, whatever theme the Planner uses. It shows the ORIVOIR wordmark, then the Venture card in the Planner’s theme with **[Planner] invited you to** above the title, then the name field and the RSVP actions or calendar. The card’s waves drift unless I’ve asked my device to reduce motion. The label’s **log in** is the only log in link on the page.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 
 <a id="crew-02"></a>
