@@ -60,7 +60,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   3. **Merged (#81):** the browser import offer (D9), and Gist sync made export-only. See *M1 part 3, as built* below.
   4. **Merged (#82):** the Cloudflare host (D1), with path routes and redirects from the old hash links. See *M1 part 4, as built* below. M1 is done once `orivoir.com` is live and a hosted Supabase project is wired.
 - **Pull requests.** [#84](https://github.com/digidotbee/ATLAS/pull/84) merged first, then [#83](https://github.com/digidotbee/ATLAS/pull/83), which keeps the v0.39 board entry before v0.40 in the revision history. The log in or sign up screen (this PR) follows #83. Check [open PRs](https://github.com/digidotbee/ATLAS/pulls) and fetch `origin` before branching.
-- **Test baseline on the Plan Board branch.** 178 unit tests in 21 files and 49 browser checks, including 15 route cases, 8 WILDSTROM parity checks and 1 stylesheet scope check. CI also runs 3 local Supabase flows and 36 database checks. Check the PR for the result of each job.
+- **Test baseline with the log in or sign up screen.** 186 unit tests in 22 files and 49 browser checks, including 15 route cases, 8 WILDSTROM parity checks and 1 stylesheet scope check. CI also runs 3 local Supabase flows and 36 database checks. Check the PR for the result of each job.
 
 ## Active lanes
 
