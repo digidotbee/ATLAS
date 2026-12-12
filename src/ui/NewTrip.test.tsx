@@ -5,6 +5,8 @@ import { deviceTimeZone, timeZoneOptionLabel, zoneAbbreviation } from '../domain
 import { StoreProvider, useStore } from '../state/store';
 import { formatDateTimeLocal, formatLocalTime } from './common';
 import { NewTrip } from './NewTrip';
+import { useRoute } from './router';
+import { SignInScreen } from './SignIn';
 
 function TripState() {
   const { data } = useStore();
@@ -292,11 +294,18 @@ describe('Venture creation wizard', () => {
   });
 });
 
+/** The wizard and the log in screen, switched by the route as the app does. */
+function Routed() {
+  const route = useRoute();
+  return route.page === 'login' ? <SignInScreen next={route.next} /> : <NewTrip />;
+}
+
 describe('M1 sign-in at launch', () => {
   async function wizardWithAccount(repo: FakeRepo) {
+    window.history.replaceState(null, '', '/new');
     render(
       <StoreProvider repo={repo}>
-        <NewTrip />
+        <Routed />
         <TripState />
       </StoreProvider>,
     );
@@ -312,19 +321,23 @@ describe('M1 sign-in at launch', () => {
   it('M1 asks a signed-out Planner to sign in at launch, keeps the draft, and launches only on Launch Venture', async () => {
     const repo = fakeRepo();
     await wizardWithAccount(repo);
-    fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' }));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
+    // The draft is saved, then the log in screen opens on its own page (PRD v0.40).
+    expect(JSON.parse(localStorage.getItem('atlas:draft:v1')!)).toMatchObject({ step: 'budget', draft: { name: 'Ski weekend', budget: 900 } });
+    expect(window.location.pathname + window.location.search).toBe('/login?next=%2Fnew');
     expect(screen.getByRole('heading', { name: 'Log in or sign up' })).toBeTruthy();
+    expect(screen.getByText('Your draft is saved. Nothing is shared until you launch.')).toBeTruthy();
     expect(repo.calls.some((c) => c.startsWith('launchVenture'))).toBe(false);
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'dot@example.test' } });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Email me a code' })));
     expect(repo.sentCodes).toEqual(['dot@example.test']);
-    // Saved before the code was asked for.
-    expect(JSON.parse(localStorage.getItem('atlas:draft:v1')!)).toMatchObject({ step: 'budget', draft: { name: 'Ski weekend', budget: 900 } });
+    expect(screen.getByRole('heading', { name: 'Check your email' })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: FAKE_CODE } });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Log in' })));
-    // Signing in alone shares and launches nothing; the same draft and preview are waiting.
+    // Back at the wizard: signing in alone shares and launches nothing; the same draft is waiting.
+    expect(window.location.pathname).toBe('/new');
     expect(screen.queryByRole('heading', { name: 'Log in or sign up' })).toBeNull();
     expect(screen.getByText(/You’re signed in as/).textContent).toContain('dot@example.test');
     expect(preview().textContent).toContain('Ski weekend');
@@ -339,32 +352,27 @@ describe('M1 sign-in at launch', () => {
     expect(window.location.pathname).toBe(`/ventures/${row.id}/plan`);
   });
 
-  it('M1 restores the saved draft when the wizard reopens after a reload during sign-in', async () => {
+  it('M1 Back to your draft returns to the same draft, and a reload keeps it', async () => {
     const repo = fakeRepo();
     await wizardWithAccount(repo);
-    fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' }));
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'dot@example.test' } });
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Email me a code' })));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
     const savedId = JSON.parse(localStorage.getItem('atlas:draft:v1')!).launchId;
-    cleanup();
-
-    render(
-      <StoreProvider repo={repo}>
-        <NewTrip />
-      </StoreProvider>,
-    );
-    await act(async () => {});
+    await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Back to your draft' })));
+    expect(window.location.pathname).toBe('/new');
     expect(screen.getByRole('heading', { name: 'Budget & Launch' })).toBeTruthy();
     expect(preview().textContent).toContain('Ski weekend');
-    expect((screen.getByLabelText('Total budget') as HTMLInputElement).value).toBe('900');
-    await act(() => repo.verifyCode('dot@example.test', FAKE_CODE).then(() => undefined));
+    expect(screen.queryByText(/You’re signed in as/)).toBeNull();
     cleanup();
+
+    // Signed in elsewhere, then reopened: the wizard comes back at the same step and Venture ID.
+    await act(() => repo.verifyCode('dot@example.test', FAKE_CODE).then(() => undefined));
     render(
       <StoreProvider repo={repo}>
-        <NewTrip />
+        <Routed />
       </StoreProvider>,
     );
     await act(async () => {});
+    expect((screen.getByLabelText('Total budget') as HTMLInputElement).value).toBe('900');
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
     expect([...repo.rows.keys()]).toEqual([savedId]);
   });

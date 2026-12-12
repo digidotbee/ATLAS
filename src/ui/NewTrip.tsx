@@ -5,11 +5,10 @@ import { createTrip, newId } from '../domain/factory';
 import { budgetTotalForEntry, CURRENCY_CODE, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, preferredNightsForDuration, stepErrors, type BudgetMode, type NewTripDraft, type NewTripStep } from '../domain/newTrip';
 import { deviceTimeZone, timeZoneOptionLabel, timeZoneOptions, zoneAbbreviation } from '../domain/timeZone';
 import { useStore } from '../state/store';
-import { clearDraft, loadDraft, saveDraft } from '../storage/local';
+import { clearDraft, loadDraft, saveDraft, takeJustSignedIn } from '../storage/local';
 import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, NumberInput, todayISO } from './common';
 import { CalendarPicker } from './CalendarPicker';
 import { go, href } from './router';
-import { SignIn } from './SignIn';
 
 /** What the wizard keeps in this browser while the Planner signs in (M1 part 2). */
 interface SavedDraft {
@@ -62,9 +61,9 @@ export function NewTrip() {
   const today = todayISO();
   const [saved] = useState(() => loadDraft<SavedDraft>());
   const [launchId] = useState(() => saved?.launchId ?? newId());
-  const [askSignIn, setAskSignIn] = useState(false);
   const [launching, setLaunching] = useState(false);
-  const [signedInNote, setSignedInNote] = useState(false);
+  // Back from the log in screen: say once that they're signed in and nothing was shared.
+  const [signedInNote] = useState(() => takeJustSignedIn());
   const [d, setD] = useState<NewTripDraft>(() => saved?.draft ?? {
     destination: '',
     name: '',
@@ -166,8 +165,10 @@ export function NewTrip() {
       return;
     }
     if (cloud.mode === 'on' && !cloud.user) {
-      // Sign in at launch. The draft is saved first, so it's waiting after sign-in (M1 part 2).
-      setAskSignIn(true);
+      // Sign in at launch. The draft is saved first, so it's waiting after sign-in (M1 part 2),
+      // and the log in screen returns here (PRD v0.40).
+      saveDraft<SavedDraft>({ draft: d, step, budgetMode, launchId });
+      go({ page: 'login', next: '/new' });
       return;
     }
     // Both schedule modes open the board after launch succeeds.
@@ -488,19 +489,6 @@ export function NewTrip() {
           <Banner tone="info">
             You’re signed in as <strong>{cloud.user.email}</strong>. Your Venture is just as you left it. Nothing has been shared.
           </Banner>
-        </div>
-      )}
-      {step === 'budget' && askSignIn && cloud.mode === 'on' && !cloud.user && (
-        <div className="sign-in-slot">
-          <SignIn
-            autoFocus
-            intro="Sign in to launch your Venture. Your draft and invite preview stay just as they are."
-            beforeSend={() => saveDraft<SavedDraft>({ draft: d, step, budgetMode, launchId })}
-            onSignedIn={() => {
-              setAskSignIn(false);
-              setSignedInNote(true);
-            }}
-          />
         </div>
       )}
     </div>

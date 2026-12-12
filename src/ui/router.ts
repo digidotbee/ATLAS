@@ -14,6 +14,8 @@ export type Route =
   | { page: 'settings' }
   | { page: 'trip'; id: string; tab: TripTab }
   | { page: 'print'; id: string }
+  /** The log in or sign up screen (PRD v0.40). `next` is the app path to return to. */
+  | { page: 'login'; next: string }
   | { page: 'notFound'; path: string };
 
 export type TripTab = 'plan' | 'dates' | 'setup' | 'budget';
@@ -49,6 +51,8 @@ export function pathOf(r: Page): string {
       return `/ventures/${encodeURIComponent(r.id)}/${r.tab}`;
     case 'print':
       return `/ventures/${encodeURIComponent(r.id)}/print`;
+    case 'login':
+      return r.next === '/' ? '/login' : `/login?next=${encodeURIComponent(r.next)}`;
     default:
       return `/${r.page}`;
   }
@@ -62,6 +66,7 @@ export function parsePath(path: string): Route {
     if (a === 'new' && !b) return { page: 'new' };
     if (a === 'profile' && !b) return { page: 'profile' };
     if (a === 'settings' && !b) return { page: 'settings' };
+    if (a === 'login' && !b) return { page: 'login', next: '/' };
     if (a === 'ventures') {
       if (!b) return { page: 'all' };
       const id = decodeURIComponent(b);
@@ -91,6 +96,17 @@ export function legacyHashRoute(hash: string): Page | null {
   return null;
 }
 
+/**
+ * Where the log in screen may send someone back to: an app path that opens a page, never another
+ * site or the log in screen itself. Anything else returns Home.
+ */
+export function safeNext(raw: string | null | undefined): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return '/';
+  const path = raw.split(/[?#]/)[0];
+  const route = parsePath(path);
+  return route.page === 'notFound' || route.page === 'login' ? '/' : path;
+}
+
 export function href(r: Page): string {
   return `${BASE}${pathOf(r).slice(1)}`;
 }
@@ -103,8 +119,13 @@ function navigate(url: string, replace = false): void {
   window.dispatchEvent(new Event(NAVIGATE));
 }
 
-export function go(r: Page): void {
-  navigate(href(r));
+export function go(r: Page, replace = false): void {
+  navigate(href(r), replace);
+}
+
+/** Goes to an app path such as `/new`, relative to the base (the log in screen's way back). */
+export function goToPath(path: string, replace = false): void {
+  navigate(`${BASE}${safeNext(path).slice(1)}`, replace);
 }
 
 /** The current route. An old hash link is replaced by its path first. */
@@ -112,7 +133,10 @@ function currentRoute(): Route {
   const legacy = legacyHashRoute(window.location.hash);
   if (legacy) window.history.replaceState(null, '', `${href(legacy)}${window.location.search}`);
   const path = stripBase(window.location.pathname);
-  return path === null ? { page: 'notFound', path: window.location.pathname } : parsePath(path);
+  if (path === null) return { page: 'notFound', path: window.location.pathname };
+  const route = parsePath(path);
+  if (route.page === 'login') return { page: 'login', next: safeNext(new URLSearchParams(window.location.search).get('next')) };
+  return route;
 }
 
 /** Same-origin links inside the app change the route without reloading the page. */

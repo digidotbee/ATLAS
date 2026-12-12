@@ -6,6 +6,7 @@ import { PrintView } from './ui/PrintView';
 import { ProfilePage } from './ui/ProfilePage';
 import { href, useRoute } from './ui/router';
 import { SettingsPage } from './ui/SettingsPage';
+import { SignInScreen } from './ui/SignIn';
 import { AllTrips, TripList } from './ui/TripList';
 import { TripView } from './ui/TripView';
 import { useThemePref } from './ui/theme';
@@ -20,6 +21,9 @@ export function App() {
   const latest = [...store.data.trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   const current = route.page === 'trip' ? route.id : latest?.id;
   const plannerHref = current ? href({ page: 'trip', id: current, tab: 'plan' }) : href({ page: 'new' });
+
+  // The log in or sign up screen is a focused page of its own, without the app's header (PRD v0.40).
+  if (route.page === 'login') return <SignInScreen next={route.next} />;
 
   return (
     <>

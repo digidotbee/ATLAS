@@ -42,6 +42,8 @@ export type CloudStatus =
   | { mode: 'invalid'; message: string }
   | {
       mode: 'on';
+      /** This build offers **Continue with Google** (PRD v0.40). */
+      google: boolean;
       /** Still checking for a saved sign-in in this browser. */
       checking: boolean;
       user: CloudUser | null;
@@ -85,6 +87,8 @@ interface Store {
   launchTrip(trip: Trip): Promise<void>;
   sendCode(email: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<void>;
+  /** Leaves for Google's sign-in; it returns to `redirectTo`, a full URL of this site. */
+  signInWithGoogle(redirectTo: string): Promise<void>;
   signOut(): Promise<void>;
   /** Loads the account's Ventures again, and retries any save that failed. */
   refreshCloud(): Promise<void>;
@@ -123,7 +127,16 @@ function errorText(e: unknown): string {
   return e instanceof CloudError ? e.message : `Something went wrong talking to your account: ${(e as Error).message}`;
 }
 
-export function StoreProvider({ children, repo: repoProp }: { children: ReactNode; repo?: CloudRepo | null }) {
+export function StoreProvider({
+  children,
+  repo: repoProp,
+  google: googleProp,
+}: {
+  children: ReactNode;
+  repo?: CloudRepo | null;
+  /** Tests: offer **Continue with Google** without a build setting. */
+  google?: boolean;
+}) {
   const repo = useMemo(() => (repoProp === undefined ? getDefaultRepo() : repoProp), [repoProp]);
   const invalidConfig = repoProp === undefined && cloudConfig.state === 'invalid' ? cloudConfig.message : null;
   const initial = useMemo(() => loadLocal(), []);
@@ -355,6 +368,11 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     }
   }, [repo, loadCloud]);
 
+  const signInWithGoogle = useCallback(async (redirectTo: string) => {
+    if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
+    await repo.signInWithGoogle(redirectTo);
+  }, [repo]);
+
   const signOut = useCallback(async () => {
     if (!repo) return;
     await flushCloud();
@@ -539,8 +557,8 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
   const cloud = useMemo<CloudStatus>(() => {
     if (invalidConfig) return { mode: 'invalid', message: invalidConfig };
     if (!repo) return { mode: 'off' };
-    return { mode: 'on', checking: cloudChecking, user: cloudUser, loading: cloudLoading, saving: cloudSaving, error: cloudError };
-  }, [invalidConfig, repo, cloudChecking, cloudUser, cloudLoading, cloudSaving, cloudError]);
+    return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, loading: cloudLoading, saving: cloudSaving, error: cloudError };
+  }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, cloudLoading, cloudSaving, cloudError]);
 
   const store = useMemo<Store>(() => ({
     data: merged,
@@ -559,6 +577,7 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     launchTrip,
     sendCode,
     verifyCode,
+    signInWithGoogle,
     signOut,
     refreshCloud,
     updateTrip,
@@ -589,6 +608,7 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     launchTrip,
     sendCode,
     verifyCode,
+    signInWithGoogle,
     signOut,
     refreshCloud,
     updateTrip,

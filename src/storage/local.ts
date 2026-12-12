@@ -87,6 +87,23 @@ export function clearDraft(storage: Storage = localStorage): void {
   storage.removeItem(DRAFT_KEY);
 }
 
+const SIGNED_IN_KEY = 'atlas:signed-in-note:v1';
+
+/**
+ * The log in screen marks that someone just signed in, so the page they return to can say so once
+ * (the wizard's "You’re signed in as …" note). Kept for this tab only.
+ */
+export function markJustSignedIn(storage: Storage = sessionStorage): void {
+  storage.setItem(SIGNED_IN_KEY, '1');
+}
+
+/** True once after `markJustSignedIn`, then false. */
+export function takeJustSignedIn(storage: Storage = sessionStorage): boolean {
+  const was = storage.getItem(SIGNED_IN_KEY) === '1';
+  storage.removeItem(SIGNED_IN_KEY);
+  return was;
+}
+
 const IMPORT_OFFER_KEY = 'atlas:import-offer:v1';
 
 /**
