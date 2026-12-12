@@ -393,3 +393,12 @@
     background: var(--accent);
   }
 }
+
+/* ---------- M1 part 3: the import offer above the Venture lists ---------- */
+.home .import-offer {
+  margin-top: var(--space-6);
+}
+.import-list {
+  margin: 0;
+  padding-left: 1.25em;
+}

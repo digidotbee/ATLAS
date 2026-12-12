@@ -186,3 +186,57 @@ export function rowToTrip(row: VentureRow): Trip {
   };
   return withBudgetTotal(dropChildDetails(migrateTrip(trip)));
 }
+
+// ---- M1 part 3: importing Ventures saved in this browser (D9, plan 5.5) ----
+
+/** The Venture brief columns (BOARD-08). An imported brief is a Planner-only draft. */
+export interface VentureBrief {
+  brief_feel: string;
+  brief_avoid: string;
+  brief_notes: string;
+  brief_shared: false;
+}
+
+/** A browser Venture as a new, launched row in the Planner's account. */
+export interface VentureImport extends Omit<VentureWrite, 'id'>, VentureBrief {
+  planner_id: string;
+  legacy_local_id: string;
+  launched_at: string;
+}
+
+/**
+ * The Shape it answers that become labeled lines in the brief's notes, in this order (plan 5.5).
+ * `purpose` becomes the feel line and `avoid` the avoid line. `kids` is never imported.
+ */
+const BRIEF_NOTE_LINES: [answer: string, label: string][] = [
+  ['pace', 'Pace'],
+  ['bases', 'Bases'],
+  ['lodging', 'Where to stay'],
+  ['transport', 'Getting around'],
+  ['mustDo', 'Must-dos'],
+  ['food', 'Food'],
+  ['season', 'Weather and season'],
+];
+
+/** Shape it answers as a draft brief that only the Planner sees until **Share with crew**. */
+export function briefFrom(trip: Pick<Trip, 'answers' | 'notes'>): VentureBrief {
+  const answer = (id: string) => (trip.answers?.[id] ?? '').trim();
+  const lines: string[] = [];
+  if (trip.notes?.trim()) lines.push(`Notes: ${trip.notes.trim()}`);
+  for (const [id, label] of BRIEF_NOTE_LINES) {
+    if (answer(id)) lines.push(`${label}: ${answer(id)}`);
+  }
+  return { brief_feel: answer('purpose'), brief_avoid: answer('avoid'), brief_notes: lines.join('\n'), brief_shared: false };
+}
+
+/**
+ * The row an import writes. It gets a new server ID, because a browser's Venture IDs can't be
+ * trusted to be unused across accounts; the browser ID goes in `legacy_local_id`, which is unique
+ * per Planner, so importing the same Venture twice changes nothing. Children's details never
+ * leave the browser: the kids answer and any saved ages are dropped before mapping.
+ */
+export function importRow(input: Trip, plannerId: string, importedAt: string): VentureImport {
+  const trip = dropChildDetails(migrateTrip(input));
+  const { id: _browserId, ...row } = tripToRow(trip);
+  return { ...row, ...briefFrom(trip), planner_id: plannerId, legacy_local_id: input.id, launched_at: importedAt };
+}

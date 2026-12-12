@@ -3,6 +3,7 @@ import { chosenDate } from '../domain/budget';
 import { duplicateTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
 import { useStore } from '../state/store';
+import { ImportOffer } from './ImportOffer';
 import { Landscape } from './Landscape';
 import { VentureCard } from './VentureCard';
 import { go, href } from './router';
@@ -100,6 +101,8 @@ export function TripList() {
           </a>
         </div>
       </section>
+
+      <ImportOffer where="home" />
 
       {data.trips.length === 0 ? (
         <div className="empty home-empty">

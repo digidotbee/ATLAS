@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { withBudgetTotal } from '../domain/budget';
 import { emptyData, nowIso } from '../domain/factory';
 import { cloudConfig } from '../cloud/config';
-import { CloudError, repoFor, type CloudRepo, type CloudUser } from '../cloud/repo';
+import { CloudError, repoFor, type CloudRepo, type CloudUser, type ImportResult } from '../cloud/repo';
 import type { AtlasData, ClimateMonth, FamilyProfile, Trip } from '../domain/types';
 import {
   createAtlasGist,
@@ -15,6 +15,8 @@ import {
 } from '../storage/gist';
 import {
   clearLocal,
+  dismissImportOffer as storeImportDismissal,
+  loadImportDismissals,
   loadLocal,
   loadSyncSettings,
   saveLocal,
@@ -57,6 +59,22 @@ interface Store {
   saveError: string | null;
   sync: SyncStatus;
   syncSettings: SyncSettings | null;
+  /**
+   * D9: with account sign-in in this build, the Gist only receives a copy of what this browser
+   * can open; it's never read back. Browser-only builds keep two-way Gist sync.
+   */
+  gistExportOnly: boolean;
+  /** Ventures saved only in this browser that the signed-in Planner can import (M1 part 3). */
+  importable: Trip[];
+  /** The signed-in Planner answered **Not now** to the import offer in this browser. */
+  importOfferDismissed: boolean;
+  /**
+   * Imports every importable Venture into the account, then removes from this browser only the
+   * ones the account confirmed it holds. Rejects with a CloudError and changes nothing locally
+   * when the import fails.
+   */
+  importLocal(): Promise<ImportResult>;
+  dismissImportOffer(): void;
   addTrip(trip: Trip): void;
   /**
    * Launches a new Venture: into the signed-in account when this build has one, otherwise into
@@ -116,6 +134,8 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
   const [cloudLoading, setCloudLoading] = useState(false);
   const [cloudSaving, setCloudSaving] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
+  const [importDismissals, setImportDismissals] = useState<string[]>(() => loadImportDismissals());
+  const gistExportOnly = repo !== null;
   const cloudTripsRef = useRef(cloudTrips);
   cloudTripsRef.current = cloudTrips;
   const cloudUserRef = useRef(cloudUser);
@@ -157,6 +177,19 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
   const runSync = useCallback(async () => {
     const s = settingsRef.current;
     if (!s || skipPersist.current) return;
+    if (gistExportOnly) {
+      // D9: a copy for safekeeping. The account is the source of truth, so nothing is read back.
+      setSync({ state: 'working', label: 'Copying to your Gist…' });
+      try {
+        const copy = mergedRef.current;
+        await writeAtlasGist(fetch, s.token, s.gistId, copy);
+        storeSettings({ ...s, lastSyncedAt: copy.updatedAt });
+        setSync({ state: 'idle', at: nowIso() });
+      } catch (e) {
+        setSync({ state: 'error', message: e instanceof SyncError ? e.message : `Copy to your Gist failed: ${(e as Error).message}` });
+      }
+      return;
+    }
     setSync({ state: 'working', label: 'Syncing…' });
     try {
       const remote = await readAtlasGist(fetch, s.token, s.gistId);
@@ -178,9 +211,9 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     } catch (e) {
       setSync({ state: 'error', message: e instanceof SyncError ? e.message : `Sync failed: ${(e as Error).message}` });
     }
-  }, [storeSettings]);
+  }, [storeSettings, gistExportOnly]);
 
-  // Persist locally on every change, then schedule a Gist push.
+  // Persist locally on every change.
   useEffect(() => {
     if (skipPersist.current) return; // never overwrite unreadable saved data before the user decides
     try {
@@ -189,19 +222,25 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     } catch (e) {
       setSaveError(`Couldn't save in this browser: ${(e as Error).message}. Export a backup from Settings now.`);
     }
-    if (settingsRef.current) {
-      window.clearTimeout(pushTimer.current);
-      pushTimer.current = window.setTimeout(() => void runSync(), PUSH_DELAY_MS);
-    }
-  }, [data, runSync]);
+  }, [data]);
 
-  // Pull on open and when the tab regains focus.
+  // Schedule a Gist push after a change: to the browser's data, or with export-only, to anything
+  // this browser can open (account Ventures included).
+  const pushSource = gistExportOnly ? cloudTrips : null;
   useEffect(() => {
+    if (skipPersist.current || !settingsRef.current) return;
+    window.clearTimeout(pushTimer.current);
+    pushTimer.current = window.setTimeout(() => void runSync(), PUSH_DELAY_MS);
+  }, [data, pushSource, runSync]);
+
+  // Two-way sync only: pull on open and when the tab regains focus.
+  useEffect(() => {
+    if (gistExportOnly) return;
     void runSync();
     const onFocus = () => document.visibilityState === 'visible' && void runSync();
     document.addEventListener('visibilitychange', onFocus);
     return () => document.removeEventListener('visibilitychange', onFocus);
-  }, [runSync]);
+  }, [runSync, gistExportOnly]);
 
   // ---- Account and cloud Ventures (M1 part 2) ----
 
@@ -399,6 +438,15 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
       await verifyToken(fetch, token);
       setSync({ state: 'working', label: 'Looking for your ORIVOIR Gist…' });
       const existing = await findAtlasGist(fetch, token);
+      if (gistExportOnly) {
+        // Export-only (D9): the Gist gets a copy and is never read. GitHub keeps its earlier revisions.
+        const copy = mergedRef.current;
+        if (existing) await writeAtlasGist(fetch, token, existing.id, copy);
+        const gistId = existing ? existing.id : (await createAtlasGist(fetch, token, copy)).id;
+        storeSettings({ token, gistId, lastSyncedAt: copy.updatedAt });
+        setSync({ state: 'idle', at: nowIso() });
+        return;
+      }
       if (!existing) {
         const created = await createAtlasGist(fetch, token, dataRef.current);
         storeSettings({ token, gistId: created.id, lastSyncedAt: dataRef.current.updatedAt });
@@ -420,7 +468,7 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
       setSync({ state: 'error', message: e instanceof SyncError ? e.message : (e as Error).message });
       throw e;
     }
-  }, [storeSettings]);
+  }, [storeSettings, gistExportOnly]);
   const disconnectSync = useCallback(() => {
     window.clearTimeout(pushTimer.current);
     storeSettings(null);
@@ -448,10 +496,41 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     }
   }, [storeSettings]);
 
-  const merged = useMemo<AtlasData>(
-    () => (cloudTrips.length === 0 ? data : { ...data, trips: [...cloudTrips, ...data.trips] }),
-    [data, cloudTrips],
-  );
+  // A browser copy of a Venture the account already holds (from a restored backup) shows once.
+  const merged = useMemo<AtlasData>(() => {
+    if (cloudTrips.length === 0) return data;
+    const inAccount = new Set(cloudTrips.map((t) => t.id));
+    return { ...data, trips: [...cloudTrips, ...data.trips.filter((t) => !inAccount.has(t.id))] };
+  }, [data, cloudTrips]);
+  const mergedRef = useRef(merged);
+  mergedRef.current = merged;
+
+  const importable = useMemo<Trip[]>(() => {
+    if (!repo || !cloudUser) return [];
+    const inAccount = new Set(cloudTrips.map((t) => t.id));
+    return data.trips.filter((t) => !inAccount.has(t.id));
+  }, [repo, cloudUser, data, cloudTrips]);
+  const importableRef = useRef(importable);
+  importableRef.current = importable;
+
+  const importLocal = useCallback(async (): Promise<ImportResult> => {
+    if (!repo || !cloudUserRef.current) throw new CloudError('Sign in to import your Ventures.');
+    const trips = importableRef.current;
+    const result = await repo.importVentures(trips);
+    // The browser copy goes only once the account confirmed it holds the Venture (plan 5.5).
+    const confirmed = new Set(result.confirmedIds);
+    if (confirmed.size > 0) mutate((d) => ({ ...d, trips: d.trips.filter((t) => !confirmed.has(t.id)) }));
+    await loadCloud();
+    return result;
+  }, [repo, mutate, loadCloud]);
+
+  const dismissImportOffer = useCallback(() => {
+    const user = cloudUserRef.current;
+    if (!user) return;
+    storeImportDismissal(user.id);
+    setImportDismissals(loadImportDismissals());
+  }, []);
+  const importOfferDismissed = cloudUser !== null && importDismissals.includes(cloudUser.id);
   const cloud = useMemo<CloudStatus>(() => {
     if (invalidConfig) return { mode: 'invalid', message: invalidConfig };
     if (!repo) return { mode: 'off' };
@@ -466,6 +545,11 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     saveError,
     sync,
     syncSettings,
+    gistExportOnly,
+    importable,
+    importOfferDismissed,
+    importLocal,
+    dismissImportOffer,
     addTrip,
     launchTrip,
     sendCode,
@@ -490,6 +574,11 @@ export function StoreProvider({ children, repo: repoProp }: { children: ReactNod
     saveError,
     sync,
     syncSettings,
+    gistExportOnly,
+    importable,
+    importOfferDismissed,
+    importLocal,
+    dismissImportOffer,
     addTrip,
     launchTrip,
     sendCode,

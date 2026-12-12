@@ -3,12 +3,13 @@ import { parseAtlasData } from '../domain/validate';
 import { useStore } from '../state/store';
 import { downloadJson } from '../storage/local';
 import { Banner, Field } from './common';
+import { ImportOffer } from './ImportOffer';
 import { SignIn } from './SignIn';
 import { useThemePref, type ThemePref } from './theme';
 
 export function SettingsPage() {
   const store = useStore();
-  const { sync, syncSettings } = store;
+  const { sync, syncSettings, gistExportOnly } = store;
   const [token, setToken] = useState('');
   const [importMsg, setImportMsg] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -20,6 +21,7 @@ export function SettingsPage() {
       <h1>Saving & sync</h1>
 
       {store.cloud.mode === 'on' && <AccountSection />}
+      <ImportOffer where="settings" />
 
       <section className="card stack-sm">
         <h2>Appearance</h2>
@@ -34,11 +36,19 @@ export function SettingsPage() {
       </section>
 
       <section className="card stack-sm">
-        <h2>Sync across devices</h2>
-        <p className="muted small">
-          ORIVOIR always saves in this browser. To use it on your phone and laptop, connect a private GitHub Gist — ORIVOIR keeps all your Ventures
-          in one private file there. The token stays on this device and is never stored in the Gist.
-        </p>
+        <h2>{gistExportOnly ? 'Copy to a GitHub Gist' : 'Sync across devices'}</h2>
+        {gistExportOnly ? (
+          <p className="muted small">
+            Your account keeps your Ventures on every device where you sign in. A connected private GitHub Gist gets a copy of everything after each
+            change, for safekeeping; ORIVOIR never reads it back. To restore from it, download its file from GitHub and use Restore from backup below.
+            The token stays on this device and is never stored in the Gist.
+          </p>
+        ) : (
+          <p className="muted small">
+            ORIVOIR always saves in this browser. To use it on your phone and laptop, connect a private GitHub Gist — ORIVOIR keeps all your Ventures
+            in one private file there. The token stays on this device and is never stored in the Gist.
+          </p>
+        )}
         {syncSettings ? (
           <>
             <p>
@@ -49,7 +59,7 @@ export function SettingsPage() {
             </p>
             <div className="actions">
               <button type="button" className="btn" onClick={() => void store.syncNow()} disabled={sync.state === 'working'}>
-                Sync now
+                {gistExportOnly ? 'Copy now' : 'Sync now'}
               </button>
               <button
                 type="button"
@@ -88,7 +98,7 @@ export function SettingsPage() {
               <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder="github_pat_…" />
             </Field>
             <button className="btn btn-primary" type="submit" disabled={!token.trim() || sync.state === 'working'}>
-              Connect sync
+              {gistExportOnly ? 'Connect Gist' : 'Connect sync'}
             </button>
           </form>
         )}

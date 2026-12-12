@@ -587,6 +587,7 @@ All listed states receive strict computed-style and geometry comparisons, includ
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-12 | M1 part 3: the import offer (**Bring your Ventures into your account?**) reuses `.card`, `.stack-sm`, `.banner` and the primary and ghost buttons. On Home it sits between the hero and the Venture lists with `--space-6` above it, and its list of Venture names is `.import-list` (`home-layout.css`); Settings shows the same card below **Your account**. No token changes; existing screens unchanged. |
 | 2026-12-12 | CREW-07 / CREW-01, docs only: the Venture card’s waves become the reusable **lit waves** (§9), with the approved C Waves geometry, tokens, light, glow and drift written out so any future view can include them. Storm’s glow stays capped at 36%. No CSS or token change. |
 | 2026-12-12 | CREW-01 / PRD v0.38, docs only: the invitation page shows the Venture card as live markup (taller, no wordmark, **[Planner] invited you to**, drifting waves under reduced-motion rules) under a page wordmark, with one text inset and a boxed name field at the card’s radius (§9). Built in M2/M3; no CSS yet. |
 | 2026-12-12 | M1 part 2: the email-code sign-in card (**Log in or sign up**) reuses `.card`, `.field` and the primary and ghost buttons. In the wizard it sits below the actions in `.sign-in-slot`, with `--space-4` above it (`wizard.css`). No token changes; existing screens unchanged. |
