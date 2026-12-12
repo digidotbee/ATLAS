@@ -3,6 +3,7 @@ import { parseAtlasData } from '../domain/validate';
 import { useStore } from '../state/store';
 import { downloadJson } from '../storage/local';
 import { Banner, Field } from './common';
+import { SignIn } from './SignIn';
 import { useThemePref, type ThemePref } from './theme';
 
 export function SettingsPage() {
@@ -17,6 +18,8 @@ export function SettingsPage() {
     <div className="page narrow stack">
       <p className="eyebrow">Settings</p>
       <h1>Saving & sync</h1>
+
+      {store.cloud.mode === 'on' && <AccountSection />}
 
       <section className="card stack-sm">
         <h2>Appearance</h2>
@@ -126,5 +129,45 @@ export function SettingsPage() {
         {importMsg && <Banner tone={importMsg.tone}>{importMsg.text}</Banner>}
       </section>
     </div>
+  );
+}
+
+/** Sign in to open your Ventures on any device, or sign out of this one (M1 part 2). */
+function AccountSection() {
+  const { cloud, signOut } = useStore();
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (cloud.mode !== 'on' || cloud.checking) return null;
+  if (!cloud.user) {
+    return <SignIn intro="Sign in to open the Ventures you launched, on this device or any other." />;
+  }
+  return (
+    <section className="card stack-sm" aria-labelledby="account-heading">
+      <h2 id="account-heading">Your account</h2>
+      <p>
+        Signed in as <strong>{cloud.user.email}</strong>. Ventures you launch are saved to your account, so they open on any device where you sign in.
+      </p>
+      <div className="actions">
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setError(null);
+            try {
+              await signOut();
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Sign out
+        </button>
+      </div>
+      {error && <Banner tone="error">{error}</Banner>}
+    </section>
   );
 }

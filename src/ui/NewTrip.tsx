@@ -1,13 +1,24 @@
 import { ScheduleModeControl } from './ScheduleModeControl';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { formatMoney, nightsBetween } from '../domain/budget';
-import { createTrip } from '../domain/factory';
+import { createTrip, newId } from '../domain/factory';
 import { budgetTotalForEntry, CURRENCY_CODE, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, preferredNightsForDuration, stepErrors, type BudgetMode, type NewTripDraft, type NewTripStep } from '../domain/newTrip';
 import { deviceTimeZone, timeZoneOptionLabel, timeZoneOptions, zoneAbbreviation } from '../domain/timeZone';
 import { useStore } from '../state/store';
+import { clearDraft, loadDraft, saveDraft } from '../storage/local';
 import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, NumberInput, todayISO } from './common';
 import { CalendarPicker } from './CalendarPicker';
 import { go, href } from './router';
+import { SignIn } from './SignIn';
+
+/** What the wizard keeps in this browser while the Planner signs in (M1 part 2). */
+interface SavedDraft {
+  draft: NewTripDraft;
+  step: NewTripStep;
+  budgetMode: BudgetMode;
+  /** The new Venture's ID, so a retried launch returns the same Venture (LAUNCH-05). */
+  launchId: string;
+}
 
 const STEP_COPY: Record<NewTripStep, { title: string; hint: string }> = {
   where: {
@@ -45,11 +56,16 @@ function draftDates(draft: NewTripDraft) {
 }
 
 export function NewTrip() {
-  const { data, addTrip } = useStore();
+  const { data, addTrip, launchTrip, cloud } = useStore();
   const p = data.profile;
   const defaultCurrency = CURRENCY_CODE.test(p.defaultCurrency) ? p.defaultCurrency : 'USD';
   const today = todayISO();
-  const [d, setD] = useState<NewTripDraft>({
+  const [saved] = useState(() => loadDraft<SavedDraft>());
+  const [launchId] = useState(() => saved?.launchId ?? newId());
+  const [askSignIn, setAskSignIn] = useState(false);
+  const [launching, setLaunching] = useState(false);
+  const [signedInNote, setSignedInNote] = useState(false);
+  const [d, setD] = useState<NewTripDraft>(() => saved?.draft ?? {
     destination: '',
     name: '',
     region: '',
@@ -72,9 +88,9 @@ export function NewTrip() {
     adults: p.defaultAdults,
     children: p.defaultChildren,
   });
-  const [step, setStep] = useState<NewTripStep>(NEW_TRIP_STEPS[0]);
+  const [step, setStep] = useState<NewTripStep>(saved?.step ?? NEW_TRIP_STEPS[0]);
   const [errors, setErrors] = useState<string[]>([]);
-  const [budgetMode, setBudgetMode] = useState<BudgetMode>('total');
+  const [budgetMode, setBudgetMode] = useState<BudgetMode>(saved?.budgetMode ?? 'total');
   const stepIndex = NEW_TRIP_STEPS.indexOf(step);
   const completedSteps = NEW_TRIP_STEPS.slice(0, stepIndex);
   const set = (patch: Partial<NewTripDraft>) => {
@@ -143,9 +159,36 @@ export function NewTrip() {
       preferredNights: d.whenMode === 'decision' ? preferredNightsForDuration(d.idealDuration) : null,
       maxNights: null,
     };
-    addTrip(trip);
+    trip.id = launchId;
+    if (cloud.mode === 'on' && cloud.checking) {
+      setErrors(['Still checking whether you’re signed in. Try again in a moment.']);
+      return;
+    }
+    if (cloud.mode === 'on' && !cloud.user) {
+      // Sign in at launch. The draft is saved first, so it's waiting after sign-in (M1 part 2).
+      setAskSignIn(true);
+      return;
+    }
     // Fixed dates go straight to the itinerary; date-decision windows go to date planning.
-    go({ page: 'trip', id: trip.id, tab: trip.availability ? 'dates' : 'plan' });
+    const open = () => go({ page: 'trip', id: trip.id, tab: trip.availability ? 'dates' : 'plan' });
+    if (cloud.mode !== 'on') {
+      // No account in this build: the Venture is saved in this browser, as before M1 part 2.
+      addTrip(trip);
+      clearDraft();
+      open();
+      return;
+    }
+    setLaunching(true);
+    launchTrip(trip).then(
+      () => {
+        clearDraft();
+        open();
+      },
+      (e: Error) => {
+        setErrors([e.message]);
+        setLaunching(false);
+      },
+    );
   }
 
   function next(e: FormEvent) {
@@ -432,12 +475,33 @@ export function NewTrip() {
             <span />
           )}
           <div className="actions">
-            <button className={`btn btn-primary ${step === 'budget' ? '' : 'wizard-next'}`} type="submit">
-              {step === 'budget' ? 'Launch Venture' : 'Next →'}
+            <button className={`btn btn-primary ${step === 'budget' ? '' : 'wizard-next'}`} type="submit" disabled={launching}>
+              {step === 'budget' ? (launching ? 'Launching…' : 'Launch Venture') : 'Next →'}
             </button>
           </div>
         </div>
       </form>
+
+      {step === 'budget' && signedInNote && cloud.mode === 'on' && cloud.user && (
+        <div className="sign-in-slot">
+          <Banner tone="info">
+            You’re signed in as <strong>{cloud.user.email}</strong>. Your Venture is just as you left it. Nothing has been shared.
+          </Banner>
+        </div>
+      )}
+      {step === 'budget' && askSignIn && cloud.mode === 'on' && !cloud.user && (
+        <div className="sign-in-slot">
+          <SignIn
+            autoFocus
+            intro="Sign in to launch your Venture. Your draft and invite preview stay just as they are."
+            beforeSend={() => saveDraft<SavedDraft>({ draft: d, step, budgetMode, launchId })}
+            onSignedIn={() => {
+              setAskSignIn(false);
+              setSignedInNote(true);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

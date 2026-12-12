@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fakeRepo, FAKE_CODE, type FakeRepo } from '../cloud/fakeRepo';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deviceTimeZone, timeZoneOptionLabel, zoneAbbreviation } from '../domain/timeZone';
 import { StoreProvider, useStore } from '../state/store';
@@ -290,3 +291,95 @@ describe('Venture creation wizard', () => {
     expect(screen.getByText('Set an opt-in deadline.')).toBeTruthy();
   });
 });
+
+describe('M1 sign-in at launch', () => {
+  async function wizardWithAccount(repo: FakeRepo) {
+    render(
+      <StoreProvider repo={repo}>
+        <NewTrip />
+        <TripState />
+      </StoreProvider>,
+    );
+    await act(async () => {});
+    fireEvent.change(screen.getByLabelText('Destination'), { target: { value: 'Tahoe' } });
+    fireEvent.change(screen.getByLabelText('Name this Venture'), { target: { value: 'Ski weekend' } });
+    next();
+    selectCalendarDate(calendarDate(9));
+    continueToBudget();
+    fireEvent.change(screen.getByLabelText('Total budget'), { target: { value: '900' } });
+  }
+
+  it('M1 asks a signed-out Planner to sign in at launch, keeps the draft, and launches only on Launch Venture', async () => {
+    const repo = fakeRepo();
+    await wizardWithAccount(repo);
+    fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' }));
+    expect(screen.getByRole('heading', { name: 'Log in or sign up' })).toBeTruthy();
+    expect(repo.calls.some((c) => c.startsWith('launchVenture'))).toBe(false);
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'dot@example.test' } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Email me a code' })));
+    expect(repo.sentCodes).toEqual(['dot@example.test']);
+    // Saved before the code was asked for.
+    expect(JSON.parse(localStorage.getItem('atlas:draft:v1')!)).toMatchObject({ step: 'budget', draft: { name: 'Ski weekend', budget: 900 } });
+
+    fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: FAKE_CODE } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Log in' })));
+    // Signing in alone shares and launches nothing; the same draft and preview are waiting.
+    expect(screen.queryByRole('heading', { name: 'Log in or sign up' })).toBeNull();
+    expect(screen.getByText(/You’re signed in as/).textContent).toContain('dot@example.test');
+    expect(preview().textContent).toContain('Ski weekend');
+    expect((screen.getByLabelText('Total budget') as HTMLInputElement).value).toBe('900');
+    expect(repo.calls.some((c) => c.startsWith('launchVenture'))).toBe(false);
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
+    const [row] = [...repo.rows.values()];
+    expect(row).toMatchObject({ title: 'Ski weekend', destination: 'Tahoe', budget_amount: 900 });
+    expect(row.launched_at).not.toBeNull();
+    expect(localStorage.getItem('atlas:draft:v1')).toBeNull();
+    expect(window.location.hash).toBe(`#/trip/${row.id}/plan`);
+  });
+
+  it('M1 restores the saved draft when the wizard reopens after a reload during sign-in', async () => {
+    const repo = fakeRepo();
+    await wizardWithAccount(repo);
+    fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' }));
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'dot@example.test' } });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Email me a code' })));
+    const savedId = JSON.parse(localStorage.getItem('atlas:draft:v1')!).launchId;
+    cleanup();
+
+    render(
+      <StoreProvider repo={repo}>
+        <NewTrip />
+      </StoreProvider>,
+    );
+    await act(async () => {});
+    expect(screen.getByRole('heading', { name: 'Budget & Launch' })).toBeTruthy();
+    expect(preview().textContent).toContain('Ski weekend');
+    expect((screen.getByLabelText('Total budget') as HTMLInputElement).value).toBe('900');
+    await act(() => repo.verifyCode('dot@example.test', FAKE_CODE).then(() => undefined));
+    cleanup();
+    render(
+      <StoreProvider repo={repo}>
+        <NewTrip />
+      </StoreProvider>,
+    );
+    await act(async () => {});
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
+    expect([...repo.rows.keys()]).toEqual([savedId]);
+  });
+
+  it('M1 shows a failed launch and launches the same Venture on retry', async () => {
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await wizardWithAccount(repo);
+    repo.failNext = true;
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
+    expect(screen.getByRole('alert').textContent).toContain('Failed to fetch');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
+    const launches = repo.calls.filter((c) => c.startsWith('launchVenture'));
+    expect(launches).toHaveLength(2);
+    expect(launches[1]).toBe(launches[0]);
+    expect(repo.rows.size).toBe(1);
+  });
+});
+
