@@ -18,7 +18,7 @@ ORIVOIR helps people plan time together. This policy explains what ORIVOIR colle
 
 **If you sign in** (Planners, Collaborators, or anyone who logs in)
 
-- Your email address and name. We email you a one-time code to sign in; we don't use passwords.
+- Your email address and name. You sign in with Google, or with a one-time code we email you; we don't use passwords. If you use Google, we get only your email address, name and profile photo from it, and we keep the photo only if you choose to.
 
 **If you plan a Venture**
 
@@ -64,6 +64,7 @@ We don't sell or rent personal information, use it for advertising, or send mark
 | --- | --- | --- |
 | Supabase | Database, sign-in and server functions ([[REGION]]) | Everything in section 1 |
 | Resend | Sends sign-in codes | Your email address and the code |
+| Google | Sign-in with Google, if you choose it | That you're signing in to ORIVOIR; Google tells us your email address, name and profile photo |
 | Cloudflare | Hosts the website, previews and calendar feeds | IP address, browser details, the page requested |
 
 They handle information only to provide their service to us. We may also share information if the law requires it, to protect someone's safety, or in a sale or reorganization of the business, in which case this policy still applies to it.
