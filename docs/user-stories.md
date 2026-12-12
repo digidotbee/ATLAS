@@ -68,7 +68,7 @@ As a Planner, I want to distinguish how many people can opt in from how many I e
 As a Planner, I want to preview the invitation before signing in so I can decide whether the Venture is ready to share.
 
 - In **Budget & Launch**, I can enter an amount and currency with **Total (Everything included)** or **Per person**, or choose **Skip for now**. **Launch Venture** is the final action on this screen. For fixed dates, I also set **RSVP by** here ([CREW-08](#crew-08)).
-- I can preview the invite card while signed out. After entering the email one-time code, I return with the same draft and preview. Completing sign-in alone never shares anything.
+- I can preview the invite card while signed out. After signing in with **Continue with Google** or the email one-time code, I return with the same draft and preview. Completing sign-in alone never shares anything.
 - **Launch Venture** creates the Venture and offers **Invite your Crew**. Retrying a launch after a network interruption returns to the same Venture.
 
 <a id="launch-06"></a>
@@ -90,8 +90,8 @@ As a Planner, I want to invite people the way I start a group text so I can use 
 As an invitee, I want to respond from the link someone sent me so I can join without installing an app or creating an account.
 
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Opt in by** deadline when one applies.
-- While joining is open, I enter my name under **Enter your name or log in** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. I can tap **log in**, the link on that same line, instead. It opens the log in or sign up screen; signing up asks for my name and an optional photo. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
-- The invitation follows my phone’s light or dark setting and my date format, whatever theme the Planner uses. It shows the ORIVOIR wordmark, then the Venture card in the Planner’s theme with **[Planner] invited you to** above the title, then the name field and the RSVP actions or calendar. The card’s waves drift unless I’ve asked my device to reduce motion. The label’s **log in** is the only log in link on the page.
+- While joining is open, I enter my name under **Give [Planner] your name**, below **or just answer**, and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. Instead, I can tap **Continue with Google** or **Log in or sign up with email**, which sit above the name field; email opens the log in or sign up screen at the code; signing up asks for my name and an optional photo, filled in from Google when I used it, and I can change both. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
+- The invitation follows my phone’s light or dark setting and my date format, whatever theme the Planner uses. It shows the ORIVOIR wordmark, then the Venture card in the Planner’s theme with **[Planner] invited you to** above the title, then **Continue with Google**, **Log in or sign up with email**, **or just answer**, the name field and the RSVP actions or calendar. The card’s waves drift unless I’ve asked my device to reduce motion.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 
 <a id="crew-02"></a>
@@ -110,7 +110,7 @@ As an Attendee, I want to return to the response I submitted so I can update it 
 
 As an Attendee, I want to become a Collaborator so I can suggest ideas or organize a side plan and keep the responses I already gave.
 
-- I sign in or create an account by email one-time code, from **log in** on the invitation or later. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
+- I sign in or create an account with **Continue with Google** or an email one-time code, from the invitation or later. Google and the code reach the same account for the same email address. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
 - After I answer while logged in, I see **Send [Planner] a request to be a Collaborator?** One tap sends it and shows **Collaborator request sent**. I can send one request per Venture.
 - The Planner sees **[Name] wants to be a Collaborator** at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, and I see **You’re a Collaborator now.** the next time I open the Venture. **Not now** leaves the request on my row, where **Approve** stays available, and I’m not told. ORIVOIR sends no message either way.
 - I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
