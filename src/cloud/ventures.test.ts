@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest';
+import { createTrip } from '../domain/factory';
+import type { Trip } from '../domain/types';
+import { rowToTrip, tripToRow, type VentureRow } from './ventures';
+
+function fixedEvening(): Trip {
+  return createTrip({
+    name: 'Supper club',
+    destination: 'Oakland',
+    region: 'CA',
+    timeZone: 'America/Los_Angeles',
+    currency: 'USD',
+    budgetTotal: 600,
+    adults: 4,
+    children: 0,
+    flexibility: '',
+    dateOptions: [
+      { label: 'Supper club', start: '2027-03-06', end: '2027-03-06', startTime: '19:00', endTime: '23:30', flightPerPerson: null, flightStatus: 'estimated', notes: '' },
+    ],
+  });
+}
+
+function dateDecision(): Trip {
+  const trip = createTrip({
+    name: 'Coast weekend',
+    destination: 'Big Sur',
+    region: '',
+    timeZone: 'Asia/Tokyo',
+    currency: 'EUR',
+    budgetTotal: null,
+    budgetBasis: 'perPerson',
+    budgetPerPerson: 150.5,
+    adults: 3,
+    children: 1,
+    flexibility: 'Any weekend',
+    dateOptions: [],
+  });
+  trip.availability = {
+    earliestDeparture: '2027-05-01T09:00',
+    latestReturn: '2027-05-31',
+    preferredRanges: [],
+    excludedRanges: [],
+    optInBy: '2027-04-15T18:00',
+    idealDuration: '1 weekend',
+  };
+  return trip;
+}
+
+/** What the server would send back for a row this client wrote. */
+function asRead(trip: Trip): VentureRow {
+  const row = tripToRow(trip);
+  const group = row.budget_amount === null ? null : row.budget_basis === 'per_person' ? row.budget_amount * row.planning_headcount : row.budget_amount;
+  return {
+    ...JSON.parse(JSON.stringify(row)),
+    budget_amount: row.budget_amount === null ? null : row.budget_amount.toFixed(2),
+    cushion_pct: row.cushion_pct.toFixed(2),
+    group_budget: group === null ? null : group.toFixed(2),
+    launched_at: '2027-01-02T03:04:05Z',
+    created_at: trip.createdAt,
+    updated_at: trip.updatedAt,
+  } as VentureRow;
+}
+
+describe('M1 Ventures as server rows', () => {
+  it('M1 maps a fixed Venture to its columns', () => {
+    const row = tripToRow(fixedEvening());
+    expect(row).toMatchObject({
+      title: 'Supper club',
+      destination: 'Oakland',
+      region: 'CA',
+      time_zone: 'America/Los_Angeles',
+      schedule_mode: 'fixed',
+      status: 'planning',
+      schedule_start_date: '2027-03-06',
+      schedule_end_date: '2027-03-06',
+      schedule_start_time: '19:00',
+      schedule_end_time: '23:30',
+      opt_in_by: null,
+      window_earliest: null,
+      ideal_length: '',
+      planning_headcount: 4,
+      budget_amount: 600,
+      budget_basis: 'total',
+      currency: 'USD',
+      cushion_pct: 10,
+    });
+  });
+
+  it('M1 keeps the column fields out of planning_data and everything else in it', () => {
+    const trip = fixedEvening();
+    const data = tripToRow(trip).planning_data as unknown as Record<string, unknown>;
+    for (const key of ['id', 'name', 'destination', 'region', 'timeZone', 'currency', 'budgetTotal', 'budgetBasis', 'contingencyPct', 'createdAt', 'updatedAt']) {
+      expect(data).not.toHaveProperty(key);
+    }
+    expect(data.dateOptions).toEqual(trip.dateOptions);
+    expect(data.travelers).toEqual({ adults: 4, children: 0 });
+    expect(data.chosenDateId).toBe(trip.chosenDateId);
+  });
+
+  it('M1 maps a Date Decision: voting, the window as dates, Opt in by as an exact moment, ideal length as typed', () => {
+    const row = tripToRow(dateDecision());
+    expect(row).toMatchObject({
+      schedule_mode: 'decision',
+      status: 'voting',
+      schedule_start_date: null,
+      window_earliest: '2027-05-01',
+      window_latest: '2027-05-31',
+      // 6 PM in Tokyo (UTC+9) is 9 AM UTC (D10).
+      opt_in_by: '2027-04-15T09:00:00.000Z',
+      ideal_length: '1 weekend',
+      planning_headcount: 4,
+      budget_amount: 150.5,
+      budget_basis: 'per_person',
+    });
+  });
+
+  it('M1 BUDGET-01 reads the group target from group_budget and keeps the per-person entry', () => {
+    const back = rowToTrip(asRead(dateDecision()));
+    expect(back.budgetBasis).toBe('perPerson');
+    expect(back.budgetPerPerson).toBe(150.5);
+    expect(back.budgetTotal).toBe(602);
+    const total = rowToTrip(asRead(fixedEvening()));
+    expect(total.budgetTotal).toBe(600);
+    expect(total.budgetPerPerson).toBeUndefined();
+  });
+
+  it('M1 round-trips every field the planning tabs use', () => {
+    for (const trip of [fixedEvening(), dateDecision()]) {
+      expect(rowToTrip(asRead(trip))).toEqual({ ...trip, budgetTotal: trip.budgetBasis === 'perPerson' ? 602 : trip.budgetTotal });
+    }
+  });
+
+  it('M1 never sends values the row would refuse', () => {
+    const trip = { ...fixedEvening(), contingencyPct: 140, budgetTotal: 0, travelers: { adults: 0, children: 0 } };
+    trip.dateOptions = [{ ...trip.dateOptions[0], start: '2027-03-06', end: '2027-03-01', startTime: '7pm' }];
+    const row = tripToRow(trip);
+    expect(row.cushion_pct).toBe(100);
+    expect(row.budget_amount).toBeNull();
+    expect(row.planning_headcount).toBe(1);
+    expect(row.schedule_end_date).toBeNull();
+    expect(row.schedule_start_time).toBeNull();
+  });
+
+  it('M1 refuses a row whose planning data is damaged instead of repairing it', () => {
+    const row = asRead(fixedEvening());
+    expect(() => rowToTrip({ ...row, planning_data: {} as VentureRow['planning_data'] })).toThrow(/no dateOptions list/);
+  });
+});

@@ -360,6 +360,10 @@ details.more > summary {
   padding-top: 16px;
   border-top: 1px solid var(--hairline);
 }
+/* M1 part 2: sign-in at launch, and its signed-in note, sit below the wizard form. */
+.sign-in-slot {
+  margin-top: var(--space-4);
+}
 .wizard-actions .wizard-next,
 .wizard-actions .wizard-next:hover {
   background: var(--hero-button-orange, var(--accent));

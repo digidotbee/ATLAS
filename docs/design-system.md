@@ -578,6 +578,7 @@ All listed states receive strict computed-style and geometry comparisons, includ
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-12 | M1 part 2: the email-code sign-in card (**Log in or sign up**) reuses `.card`, `.field` and the primary and ghost buttons. In the wizard it sits below the actions in `.sign-in-slot`, with `--space-4` above it (`wizard.css`). No token changes; existing screens unchanged. |
 | 2026-12-04 | CREW-07 / PRD v0.32: Venture card long content. Titles shrink, use at most two lines and drop to one line with “…” when the dates need the room (Dot, December 10), at most two date chips plus **+N more**, short-form dates. Checked by rendering long cases from `tokens.json`. Docs only; no token changes. |
 | 2026-12-03 | CREW-07: Venture card review. Dot chose a faint glow on the Daylight title to match the approved mockup. Named the ridge token for each wave, made the glow the card's only text shadow with a 4.5:1 check at its strongest, and had the image renderer read `tokens.json`. Docs only; no token changes. |
 | 2026-12-03 | LAUNCH-01 / BUDGET-01 / D12, docs only: reconcile screen button and Venture status tables with canonical tokens and CSS; distinguish legacy examples and print compatibility; enumerate parity coverage and actual-font limitations before email design. No appearance, test or product behavior changes. |

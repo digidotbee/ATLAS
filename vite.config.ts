@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    exclude: [...configDefaults.exclude, 'e2e/**'],
+    exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-cloud/**'],
+    // Unit tests never reach a Supabase project, whatever a developer's .env files say;
+    // cloud behavior is tested with src/cloud/fakeRepo.ts and the e2e-cloud flows.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
   },
 });

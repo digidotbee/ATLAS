@@ -60,3 +60,29 @@ export function downloadJson(data: unknown, filename: string): void {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+const DRAFT_KEY = 'atlas:draft:v1';
+
+/**
+ * The wizard's unlaunched Venture, kept in this browser while the Planner signs in
+ * (M1 part 2: save it before asking for the code, restore it after). `T` is the wizard's shape.
+ */
+export function saveDraft<T>(draft: T, storage: Storage = localStorage): void {
+  storage.setItem(DRAFT_KEY, JSON.stringify(draft));
+}
+
+/** The saved draft, or null. An unreadable draft is removed so the wizard can start fresh. */
+export function loadDraft<T>(storage: Storage = localStorage): T | null {
+  const raw = storage.getItem(DRAFT_KEY);
+  if (raw === null) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    storage.removeItem(DRAFT_KEY);
+    return null;
+  }
+}
+
+export function clearDraft(storage: Storage = localStorage): void {
+  storage.removeItem(DRAFT_KEY);
+}

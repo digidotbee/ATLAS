@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated:** December 11, 2026: the terms of service drafted (D14, `docs/legal/terms.md`). Earlier the same day: attendance after lock and changing a locked date decided (D6 and D7, PRD v0.36): one RSVP covers the whole Venture, and **Change the date** joins DATE-03, so MVP stays at 50 stories and M4 has no blocking decisions left. Earlier the same day: the privacy policy's open questions answered and its draft added (D14, PRD v0.35, CREW-14 **Delete account** in M4). Earlier the same day: how a Planner cancels a Venture decided (D22, PRD v0.34, CREW-13 in M4). Earlier the same day: the privacy policy's effective date is the day it's published to production, now a step in the plan's R1 gate checklist (D14). December 10: calendar reminders and Planner nudges decided (D21, PRD v0.33, CREW-11 and CREW-12 in M4). Earlier the same day: the Venture card’s long-content rule (PRD v0.32). December 4: the privacy policy and terms (D14) now gate the R1 pilot, not M3’s build. December 3: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
+**Last updated:** December 12, 2026: M1 part 2 merged (#76: email-code sign-in at launch, the draft kept through sign-in, and launched Ventures saved to and loaded from Supabase; browser-only when a build has no Supabase settings). December 11: the terms of service drafted (D14, `docs/legal/terms.md`). Earlier the same day: attendance after lock and changing a locked date decided (D6 and D7, PRD v0.36): one RSVP covers the whole Venture, and **Change the date** joins DATE-03, so MVP stays at 50 stories and M4 has no blocking decisions left. Earlier the same day: the privacy policy's open questions answered and its draft added (D14, PRD v0.35, CREW-14 **Delete account** in M4). Earlier the same day: how a Planner cancels a Venture decided (D22, PRD v0.34, CREW-13 in M4). Earlier the same day: the privacy policy's effective date is the day it's published to production, now a step in the plan's R1 gate checklist (D14). December 10: calendar reminders and Planner nudges decided (D21, PRD v0.33, CREW-11 and CREW-12 in M4). Earlier the same day: the Venture card’s long-content rule (PRD v0.32). December 4: the privacy policy and terms (D14) now gate the R1 pilot, not M3’s build. December 3: ORIVOIR sends no Crew invitations (PRD v0.30). Guests meet a Collaborators-only screen before adding ideas or side plans, and the Venture card’s picture is waves lit by its title and dates (PRD v0.31). WILDSTROM screen tables and parity coverage reconciled; v0.31 behavior preserved.
 
 This page lets any agent or developer pick up the build where the last session stopped. It's public, like the rest of the repo, so it holds no secrets, contact details, costs or business matters. For those, ask Dot, the founder. **Update this file in the same PR whenever status changes** (see the last section).
 
@@ -47,11 +47,11 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 - **D6 and D7 decided (PRD v0.36):** one RSVP covers the whole Venture; responders can’t choose part of it (**Count me in for some days** is in the PRD *Icebox*). The Planner can **Change the date** until the Venture starts: memberships and availability stay, every RSVP resets with a new **RSVP by**, and **Let your Crew know** shares it. Built in M4 (DATE-03, DATE-04); no new story.
 - **M1, Foundation, in progress.** Goal: a signed-in Planner can launch and reopen Ventures from the cloud on any device, on the new domain. It's split into four pull requests:
   1. **Merged (#51):** `supabase/` with the `ventures` and `candidate_windows` migration, row-level security, 36 database checks, and a CI `database` job.
-  2. **Next:** email-code sign-in and Ventures saved to and loaded from Supabase.
-  3. The browser import offer (D9), and Gist sync made export-only.
+  2. **Merged (#76):** email-code sign-in and Ventures saved to and loaded from Supabase. See *M1 part 2, as built* below.
+  3. **Next:** the browser import offer (D9), and Gist sync made export-only.
   4. The Cloudflare host (D1), with path routes and redirects from the old hash links.
-- **Open pull requests:** #68 to #73 merged (through PRD v0.35 and the privacy policy draft). Only this docs PR (D6 and D7, PRD v0.36) was open when this was written. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
-- **Test baseline on `main`:** 119 unit tests in 16 files, 22 Playwright tests (14 flows and 8 WILDSTROM parity checks), 36 database checks.
+- **Open pull requests:** #68 to #75 merged (through PRD v0.36 and the terms draft). Then #76 (M1 part 2). None were open when this was written. Check before branching: `git fetch origin && gh api 'repos/digidotbee/atlas/pulls?state=open' --jq '.[].number'`. (`git ls-remote origin 'refs/pull/*/head'` lists merged PRs too.)
+- **Test baseline on `main`:** 140 unit tests in 19 files, 22 Playwright tests (14 flows and 8 WILDSTROM parity checks), 2 sign-in flows against a local Supabase (`npm run test:e2e:cloud`, CI `cloud` job), 36 database checks.
 
 ## Active lanes
 
@@ -59,41 +59,23 @@ Several Claude sessions can work at once, one per lane. Each lane has its own ch
 
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
-| **1 · Build** | The milestone chain, in order: M1 part 2, then part 3, then part 4 | `feat/` | M1 part 2 (see *Next task* below) | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
+| **1 · Build** | The milestone chain, in order: M1 part 2, then part 3, then part 4 | `feat/` | M1 part 3 (see *Next task* below); part 2 merged (#76) | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
 | **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | Documentation reconciliation complete for Dot’s requested email preparation; push and merge approved, subject to verification. R1 email scope is sign-in codes only (D3/D4); this correction adds no invitation-email templates. Actual-font inspection remains open. Reduced-motion cleanup and `.icon-tile` remain queued (*Known issues*). | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
 
 The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes).
 
-## Next task: M1 part 2, sign-in and Ventures in the cloud
+## M1 part 2, as built
 
-From the plan's M1 section. Read it and plan sections 5.3–5.5 first.
+- **Client:** `@supabase/supabase-js`, loaded only when a build has `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/cloud/config.ts`). A build without them, like today's GitHub Pages site, stays browser-only. The legacy anon key and secret keys are refused.
+- **Sign-in** (`src/ui/SignIn.tsx`): **Log in or sign up** with an email 6-digit code, at **Launch Venture** when signed out and in Settings. The wizard saves its draft (`atlas:draft:v1`) before the code is sent and restores it on reload; signing in launches and shares nothing. The code email is `supabase/templates/sign-in-code.html`, used for both the confirmation (first sign-in) and magic link (returning) templates.
+- **Saving and loading** (`src/cloud/ventures.ts`, `src/cloud/repo.ts`, `src/state/store.tsx`): a launched Venture is a `ventures` row with `launched_at` set at launch. Its columns hold the title, place, time zone, schedule, budget entry, basis, currency, cushion and headcount; everything else the planning tabs use is in `planning_data`. The schedule and Date Decision columns mirror the browser's date options and availability, which stay in `planning_data` until M2. The group target is read from `group_budget`. Edits save after a short pause; a failed save stays on screen with **Try again**. A retried launch returns the same Venture (the row ID is the browser's Venture ID).
+- **Local Ventures** stay in the browser and in the optional Gist until part 3 imports them. Signed in, the account's Ventures are listed first.
+- **Hosted projects are not wired yet.** Nothing in #76 touches `orivoir-dev` or `orivoir-staging`; see *Waiting on Dot*.
 
-- **Client:**
-  - Add `@supabase/supabase-js`.
-  - The browser gets only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, the project's publishable key (`sb_publishable_…`). Don't use the legacy anon key: Supabase is deprecating the anon and service_role keys in early 2027 ([API keys](https://supabase.com/docs/guides/api/api-keys)). Nothing else reaches the client, and secret keys never do.
-- **Sign-in:**
-  - An email one-time code at launch. There are no recipients: the Planner shares the group link after launch (M3).
-  - The draft Venture must survive sign-in: save it before asking for the code, and restore it after.
-  - Supabase sends a magic link unless the email template uses the code. Configure the template to send `{{ .Token }}`, and check Supabase's docs for the current method.
-  - Codes are 6 digits (`supabase/config.toml`).
-- **Saving and loading:**
-  - Map each browser Venture to a `public.ventures` row: title, destination, region, `time_zone`, schedule, budget entry, basis, currency and cushion, and the planning headcount.
-  - The rest of the planning tabs' data goes into `planning_data`, a Planner-only JSON object that M5 replaces with plans, decisions and options.
-  - Read the group target through the `group_budget` computed column. It matches BUDGET-01's `withBudgetTotal`.
-  - A new Venture is a draft until launch, when `launched_at` is set once (#50).
-  - Keep the D5 fields simple, because M2 reworks them. The wizard's free-text "Ideal length" goes into `ideal_length` as it is, and its date-decision range goes into `window_earliest` and `window_latest`. Don't write `candidate_windows` rows yet: M2 turns them into the Planner's proposed ranges, drops their time columns and adds `length_nights`.
-- **What keeps working:**
-  - The existing planning tabs run on cloud data.
-  - Ventures that haven't been imported stay local until part 3.
-- **Where it plugs in:** `src/state/store.tsx` (`StoreProvider`, `useStore`), `src/storage/local.ts`, `src/storage/gist.ts`.
-- **Verify** (plan M1):
-  - New browser flows for sign-in with the draft restored, and for launching then reopening a Venture in another browser session.
-  - Every existing test still passes.
-  - In CI, sign-in flows need a local Supabase with auth. `supabase start` runs Mailpit at port 54324, which captures the code emails.
-  - The current `database` job runs only `supabase db start`. The sign-in flows need a job that runs `supabase start` and builds the app with that stack's local URL and publishable key (check that the pinned CLI's `supabase status` prints one).
-  - Without Docker, the sign-in flows can't run locally: `npm run test:db:local` covers only the database. Run those flows in CI, and say so when you report.
-- **Hosted projects:** deploying migrations to `orivoir-dev` and `orivoir-staging` needs the GitHub secrets Dot adds when part 2 asks for them (below). Building and testing doesn't.
+## Next task: M1 part 3, the browser import offer
+
+From plan D9 and section 5.5: on first sign-in, offer to import the Ventures saved in this browser (nothing without the Planner's confirmation), keep each original ID in `legacy_local_id` so a second import changes nothing, mark imported Ventures launched, turn Shape it answers into a draft brief with `brief_shared` false, never import a kids answer, keep the browser copy until the import is confirmed, and make Gist sync export-only. Add the import-idempotency browser flow the plan's M1 *Verify* asks for. `src/cloud/ventures.ts` already maps a browser Venture to a row.
 
 ## Waiting on Dot
 
@@ -105,7 +87,10 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Parked:** `orivoir-staging` email. Its SMTP settings were entered by hand (`smtp.resend.com`, port 465, user `resend`, a sending-only key), but test invitations fail with *Error sending invite email* and nothing reaches Resend's logs, so the login is refused before Resend (December 10, during a Supabase maintenance notice). Nothing needs it until M1 part 2's hosted end-to-end runs. Next try: retry, then port 587, then Resend's Supabase integration for staging. Production gets the same setup when it's created.
 
-**Done:** two free Supabase projects, `orivoir-dev` and `orivoir-staging`, in a Free organization, with two-factor sign-in on Dot's Supabase account (Dot, December 2026). When part 2 needs them, the agent names the GitHub Actions secrets and variables for Dot to add, and the auth settings to enter (Site URL, redirect URLs, the code email template).
+**Done:** two free Supabase projects, `orivoir-dev` and `orivoir-staging`, in a Free organization, with two-factor sign-in on Dot's Supabase account (Dot, December 2026). M1 part 2 is built and tested against a local Supabase only. To try it on `orivoir-dev`, Dot does these in the Supabase dashboard (no keys in chat):
+   - **Authentication → Emails:** paste the body of `supabase/templates/sign-in-code.html` into both **Magic link** and **Confirm signup**, with the subject “Your ORIVOIR code”, so emails carry the 6-digit code instead of a link.
+   - **Migrations:** apply `supabase/migrations/` to the project. The agent can add a GitHub Actions workflow for this once Dot adds the project's access token and database password as GitHub secrets.
+   - Which build points at which project (GitHub Pages stays browser-only until part 4's Cloudflare host and staging) is part 4's call.
 
 1. **Before the first real invitation, create production on Pro (D2).** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
 2. **The registered business for D14**, which is in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are drafted in [`legal/terms.md`](legal/terms.md). Before publishing: the Supabase production region, what **Delete account** removes in final wording, self-hosted fonts (Lane 2), and whether pilot events are deleted when the pilot ends. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
@@ -171,11 +156,12 @@ npm run build
 npm run test:e2e             # Playwright; serves dist/, so build first
 npm run test:db              # database checks against a local Supabase (npx supabase db start)
 npm run test:db:local        # the same checks on a throwaway Postgres, no Docker
+npm run test:e2e:cloud       # sign-in flows; needs Docker and `npx supabase@2.122.1 start` first
 TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-related
 ```
 
 - **UI changes:** screenshot both themes at desktop and phone widths, and run `npm run check:design`. CI's WILDSTROM parity test must pass; a change meant to alter the look needs Dot's approval and a new baseline.
-- **CI:** runs unit tests, the build and e2e in the `build` job, and the database checks in the `database` job. A push to `main` deploys only after both pass.
+- **CI:** runs unit tests, the build and e2e in the `build` job, the database checks in the `database` job, and the sign-in flows against a full local Supabase (auth and Mailpit) in the `cloud` job. A push to `main` deploys only after all three pass.
 
 ## Environment notes
 
@@ -194,13 +180,15 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 
 ## Known issues and trade-offs
 
+- **M1 part 2 trade-offs:** cloud saves are last-write-wins per Venture, and other devices pick up changes when the tab comes back into view (Realtime arrives with the Crew in M2). Adult and child counts are saved in `planning_data` as the browser already kept them; no children's details are stored. The Supabase client is a separate 219 kB download (57 kB gzipped) fetched only by builds with Supabase settings. `supabase/config.toml`'s local `max_frequency` allows one code request per address a second; the hosted default is longer, so test there before the pilot.
+
 - **#49 trade-off:** 9 PM to 6 PM on a single evening saves as a 21-hour Venture ending the next day. The "Ends … the next day." line under the times is the only safeguard. A cutoff would need a PRD decision.
 - **Reduced motion:** `.budget-pill` and the sync pulse respect it. Bring the remaining transitions in line in M2.
 - **Unbuilt pieces:** `.icon-tile` is specified but not built, and the `Icon` component isn't used yet.
 - **Wording:** "Family profile" and the side panel's "travelers" conflict with the scale-agnostic principle. They go away with Shape it in M5 (D8).
 - **Geoapify:** its formal terms weren't read. Confirm them before M5 builds the geocoding fallback.
 - **Decision kinds:** the plan now has `general`, `stay` and `eat` (`eat` shows **Find a table**, PRD v0.28). Paid links on activities would still need an activity kind.
-- **Claude-drafted copy:** **Copy invite**, **More apps**, **Not shared yet**, **Shared**, **Share again**, **Invite to follow**, **[Name] wants to be a Collaborator**, **Approve**, **Not now** and **You’re a Collaborator now.** (PRD v0.30), **Only Collaborators can start side plans.** and the exact wording of **Only Collaborators can add ideas.** (PRD v0.31), **+N more** on the Venture card (PRD v0.32), **Get a reminder before [Opt in by]**, **Check in with your Crew**, **Send a reminder**, **Let your Crew know** and the nudge card’s messages (PRD v0.33), **Cancel Venture**, **Cancel this Venture?**, **Keep it**, **[Title] was cancelled.**, **[Side plan] was cancelled because [Venture] was.**, **Cancelled** and the cancel messages (PRD v0.34), **Change the date** and the date-change message (PRD v0.36), the early-lock departure message (**This Venture has departed.**), **Don't invite me from this person again**, and the D5 stretch summaries (**4 for all 3 days · 1 for Saturday only**, **N for part**) are Claude's wording, merged without changes. So is D5's 92-day limit on a proposal. Dot may revise them.
+- **Claude-drafted copy:** **Copy invite**, **More apps**, **Not shared yet**, **Shared**, **Share again**, **Invite to follow**, **[Name] wants to be a Collaborator**, **Approve**, **Not now** and **You’re a Collaborator now.** (PRD v0.30), **Only Collaborators can start side plans.** and the exact wording of **Only Collaborators can add ideas.** (PRD v0.31), **+N more** on the Venture card (PRD v0.32), **Get a reminder before [Opt in by]**, **Check in with your Crew**, **Send a reminder**, **Let your Crew know** and the nudge card’s messages (PRD v0.33), **Cancel Venture**, **Cancel this Venture?**, **Keep it**, **[Title] was cancelled.**, **[Side plan] was cancelled because [Venture] was.**, **Cancelled** and the cancel messages (PRD v0.34), **Change the date** and the date-change message (PRD v0.36), the early-lock departure message (**This Venture has departed.**), **Don't invite me from this person again**, the sign-in copy (**Email me a code**, **6-digit code**, **Log in**, **Use a different email**, **Your account**, **Sign out**, the code email and the signed-in note at launch; **Log in or sign up** is the PRD's), and the D5 stretch summaries (**4 for all 3 days · 1 for Saturday only**, **N for part**) are Claude's wording, merged without changes. So is D5's 92-day limit on a proposal. Dot may revise them.
 
 ## Keeping this file current
 

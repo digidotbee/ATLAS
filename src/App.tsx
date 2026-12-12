@@ -102,6 +102,17 @@ export function App() {
           </Banner>
         )}
         {store.saveError && <Banner tone="error">{store.saveError}</Banner>}
+        {store.cloud.mode === 'invalid' && <Banner tone="error">{store.cloud.message} Ventures are saved in this browser only.</Banner>}
+        {store.cloud.mode === 'on' && store.cloud.error && !isPrint && (
+          <Banner tone="error">
+            <p>{store.cloud.error}</p>
+            <div className="actions">
+              <button type="button" className="btn btn-small" onClick={() => void store.refreshCloud()}>
+                Try again
+              </button>
+            </div>
+          </Banner>
+        )}
         {sync.state === 'error' && route.page !== 'settings' && !isPrint && (
           <Banner tone="error">
             {sync.message} <a href={href({ page: 'settings' })}>Open settings</a>
@@ -110,8 +121,8 @@ export function App() {
         {sync.state === 'conflict' && (
           <Banner tone="warn">
             <p>
-              <strong>Your Ventures changed on another device and here.</strong> This device: {store.data.trips.length} Ventures, last edited{' '}
-              {new Date(store.data.updatedAt).toLocaleString()}. Gist: {sync.remote.trips.length} Ventures, last edited{' '}
+              <strong>Your Ventures changed on another device and here.</strong> This device: {store.localData.trips.length} Ventures, last edited{' '}
+              {new Date(store.localData.updatedAt).toLocaleString()}. Gist: {sync.remote.trips.length} Ventures, last edited{' '}
               {new Date(sync.remote.updatedAt).toLocaleString()}.
             </p>
             <div className="actions">
@@ -121,7 +132,7 @@ export function App() {
               <button type="button" className="btn btn-small" onClick={() => void store.resolveConflict('local')}>
                 Keep this device's version
               </button>
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => downloadJson(store.data, 'orivoir-this-device.json')}>
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => downloadJson(store.localData, 'orivoir-this-device.json')}>
                 Download this device's copy first
               </button>
             </div>
