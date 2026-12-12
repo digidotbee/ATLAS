@@ -4,7 +4,7 @@ import { useStore } from '../state/store';
 import { downloadJson } from '../storage/local';
 import { Banner, Field } from './common';
 import { ImportOffer } from './ImportOffer';
-import { SignIn } from './SignIn';
+import { href } from './router';
 import { useThemePref, type ThemePref } from './theme';
 
 export function SettingsPage() {
@@ -149,7 +149,17 @@ function AccountSection() {
   const [busy, setBusy] = useState(false);
   if (cloud.mode !== 'on' || cloud.checking) return null;
   if (!cloud.user) {
-    return <SignIn intro="Sign in to open the Ventures you launched, on this device or any other." />;
+    return (
+      <section className="card stack-sm" aria-labelledby="account-heading">
+        <h2 id="account-heading">Your account</h2>
+        <p>Log in to open the Ventures you launched, on this device or any other.</p>
+        <div className="actions">
+          <a className="btn btn-primary" href={href({ page: 'login', next: '/settings' })}>
+            Log in or sign up
+          </a>
+        </div>
+      </section>
+    );
   }
   return (
     <section className="card stack-sm" aria-labelledby="account-heading">

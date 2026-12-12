@@ -47,6 +47,9 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       user = { id: `user-${email}`, email };
       return user;
     },
+    async signInWithGoogle(redirectTo) {
+      repo.calls.push(`signInWithGoogle ${redirectTo}`);
+    },
     async signOut() {
       repo.calls.push('signOut');
       user = null;

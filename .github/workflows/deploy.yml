@@ -119,6 +119,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.ORIVOIR_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ORIVOIR_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_GOOGLE_SIGN_IN: ${{ vars.ORIVOIR_GOOGLE_SIGN_IN }}
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -28,6 +28,8 @@ export interface CloudRepo {
   /** Emails a one-time code. Creates the account on first use. */
   sendCode(email: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<CloudUser>;
+  /** Leaves for Google's sign-in, which returns to `redirectTo` signed in (PRD v0.40). */
+  signInWithGoogle(redirectTo: string): Promise<void>;
   signOut(): Promise<void>;
   /** The signed-in Planner's Ventures, newest change first. */
   listVentures(): Promise<Trip[]>;
@@ -103,6 +105,12 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       if (!user) fail("That code didn't work", null);
       return user;
     },
+    async signInWithGoogle(redirectTo) {
+      const client = await db();
+      // Supabase asks Google for openid, email and profile only: the email address, name and photo.
+      const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+      if (error) fail("Couldn't open Google sign-in", error);
+    },
     async signOut() {
       const client = await db();
       const { error } = await client.auth.signOut({ scope: 'local' });
@@ -174,6 +182,9 @@ export function repoFor(config: CloudConfig): CloudRepo | null {
   if (config.state !== 'on') return null;
   return supabaseRepo(async () => {
     const { createClient } = await import('@supabase/supabase-js');
-    return createClient(config.url, config.publishableKey, { auth: { persistSession: true, detectSessionInUrl: false } });
+    return createClient(config.url, config.publishableKey, {
+      // PKCE: Google's sign-in returns with a one-time code that the client exchanges on load.
+      auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' },
+    });
   });
 }

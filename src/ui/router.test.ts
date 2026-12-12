@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { legacyHashRoute, parsePath, pathOf, stripBase } from './router';
+import { legacyHashRoute, parsePath, pathOf, safeNext, stripBase } from './router';
 
 describe('Venture routes', () => {
   it.each(['', '/plan', '/explore', '/itinerary'])('opens the board from a Venture bookmark ending in %s', suffix => {
@@ -25,6 +25,17 @@ describe('Venture routes', () => {
     ] as const;
     for (const r of routes) expect(parsePath(pathOf(r))).toEqual(r);
     expect(parsePath('/ventures/v1')).toEqual({ page: 'trip', id: 'v1', tab: 'plan' });
+  });
+
+  it('M1 the log in screen returns only to an app page, never another site (PRD v0.40)', () => {
+    expect(pathOf({ page: 'login', next: '/new' })).toBe('/login?next=%2Fnew');
+    expect(pathOf({ page: 'login', next: '/' })).toBe('/login');
+    expect(parsePath('/login')).toEqual({ page: 'login', next: '/' });
+    expect(safeNext('/settings')).toBe('/settings');
+    expect(safeNext('/ventures/v1/budget?x=1')).toBe('/ventures/v1/budget');
+    for (const bad of [null, '', 'https://evil.example', '//evil.example', '/\\evil.example', '/login', '/nope/at/all']) {
+      expect(safeNext(bad)).toBe('/');
+    }
   });
 
   it('M1 redirects every old hash link to its path route', () => {

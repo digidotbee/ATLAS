@@ -12,7 +12,14 @@ describe('M1 cloud settings', () => {
       state: 'on',
       url: 'http://127.0.0.1:54321',
       publishableKey: 'sb_publishable_abc',
+      google: false,
     });
+  });
+
+  it('M2 offers Continue with Google only when the build turns it on (PRD v0.40)', () => {
+    const base = { VITE_SUPABASE_URL: 'https://x.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_abc' };
+    expect(readCloudConfig({ ...base, VITE_GOOGLE_SIGN_IN: 'on' })).toMatchObject({ state: 'on', google: true });
+    expect(readCloudConfig({ ...base, VITE_GOOGLE_SIGN_IN: 'yes' })).toMatchObject({ state: 'on', google: false });
   });
 
   it('M1 refuses the legacy anon key, secret keys and half-set builds', () => {

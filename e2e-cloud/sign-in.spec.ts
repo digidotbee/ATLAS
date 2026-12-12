@@ -37,6 +37,14 @@ async function signIn(page: Page, email: string) {
   await page.getByRole('button', { name: 'Log in' }).click();
 }
 
+/** Settings links to the log in screen, which returns there signed in. */
+async function signInFromSettings(page: Page, email: string) {
+  await page.getByRole('link', { name: 'Log in or sign up' }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fsettings$/);
+  await signIn(page, email);
+  await expect(page).toHaveURL(/\/settings$/);
+}
+
 async function draftToLaunch(page: Page) {
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./');
@@ -62,13 +70,18 @@ test('M1 sign-in at launch keeps the draft through a reload, then launches into 
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page.getByRole('heading', { name: 'Log in or sign up' })).toBeVisible();
 
-  // Ask for the code, then lose the page: the draft was saved before the code was sent.
+  await expect(page).toHaveURL(/\/login\?next=%2Fnew$/);
+  await expect(page.getByText('Your draft is saved. Nothing is shared until you launch.')).toBeVisible();
+
+  // Ask for the code, then lose the page: the draft was saved before the log in screen opened.
   const asked = Date.now() - 1000;
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.getByText(`We sent a code to ${email}.`)).toBeVisible();
   await codeFor(email, asked);
   await page.reload();
+  await expect(page.getByRole('heading', { name: 'Log in or sign up' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to your draft' }).click();
   await expect(page.getByRole('heading', { name: 'Budget & Launch' })).toBeVisible();
   const preview = page.getByRole('region', { name: 'Invite card preview' });
   await expect(preview).toContainText('Tide pools');
@@ -103,7 +116,7 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   const second = await other.newPage();
   await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await second.goto('./settings');
-  await signIn(second, email);
+  await signInFromSettings(second, email);
   await expect(second.getByText(`Signed in as ${email}.`, { exact: false })).toBeVisible();
   await second.goto(ventureUrl);
   await expect(second.getByRole('heading', { name: 'Tide pools' })).toBeVisible();
@@ -147,7 +160,7 @@ test('M1 importing Ventures saved in this browser is idempotent', async ({ page 
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await seed();
-  await signIn(page, email);
+  await signInFromSettings(page, email);
   await expect(page.getByText(`Signed in as ${email}.`, { exact: false })).toBeVisible();
 
   // Nothing is imported until the Planner taps the button.

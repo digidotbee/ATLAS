@@ -6,13 +6,15 @@
  * the client, and the legacy anon key isn't accepted (Supabase deprecates it in early 2027).
  *
  * A build without both values runs in browser-only mode, as every build before M1 part 2 did.
+ * `VITE_GOOGLE_SIGN_IN=on` adds **Continue with Google**, once the Supabase project's Google
+ * provider is set up (PRD v0.40).
  */
 export type CloudConfig =
   | { state: 'off' }
-  | { state: 'on'; url: string; publishableKey: string }
+  | { state: 'on'; url: string; publishableKey: string; google: boolean }
   | { state: 'invalid'; message: string };
 
-export function readCloudConfig(env: { VITE_SUPABASE_URL?: string; VITE_SUPABASE_PUBLISHABLE_KEY?: string }): CloudConfig {
+export function readCloudConfig(env: { VITE_SUPABASE_URL?: string; VITE_SUPABASE_PUBLISHABLE_KEY?: string; VITE_GOOGLE_SIGN_IN?: string }): CloudConfig {
   const url = env.VITE_SUPABASE_URL?.trim() ?? '';
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? '';
   if (!url && !key) return { state: 'off' };
@@ -27,7 +29,8 @@ export function readCloudConfig(env: { VITE_SUPABASE_URL?: string; VITE_SUPABASE
   } catch {
     return { state: 'invalid', message: `VITE_SUPABASE_URL isn't a URL: "${url}".` };
   }
-  return { state: 'on', url, publishableKey: key };
+  // Continue with Google (PRD v0.40) shows only once the project's Google provider is set up.
+  return { state: 'on', url, publishableKey: key, google: env.VITE_GOOGLE_SIGN_IN?.trim() === 'on' };
 }
 
 export const cloudConfig: CloudConfig = readCloudConfig(import.meta.env);
