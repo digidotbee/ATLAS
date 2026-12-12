@@ -83,7 +83,7 @@ test('M1 sign-in at launch keeps the draft through a reload, then launches into 
   await expect(page.getByText(`You’re signed in as ${email}.`, { exact: false })).toBeVisible();
   await expect(preview).toContainText('Tide pools');
   await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await expect(page).toHaveURL(/#\/trip\/[0-9a-f-]{36}\/plan$/);
+  await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
   await expect(page.getByRole('heading', { name: 'Tide pools' })).toBeVisible();
 });
 
@@ -94,7 +94,7 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   await signIn(page, email);
   await expect(page.getByText(`You’re signed in as ${email}.`, { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await expect(page).toHaveURL(/#\/trip\/[0-9a-f-]{36}\/plan$/);
+  await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
   const ventureUrl = page.url();
 
   // Another browser session: nothing in its storage, so the Venture can only come from the account.
@@ -102,7 +102,7 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   const other = await browser.newContext();
   const second = await other.newPage();
   await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
-  await second.goto('./#/settings');
+  await second.goto('./settings');
   await signIn(second, email);
   await expect(second.getByText(`Signed in as ${email}.`, { exact: false })).toBeVisible();
   await second.goto(ventureUrl);
@@ -145,7 +145,7 @@ test('M1 importing Ventures saved in this browser is idempotent', async ({ page 
   };
 
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
-  await page.goto('./#/settings');
+  await page.goto('./settings');
   await seed();
   await signIn(page, email);
   await expect(page.getByText(`Signed in as ${email}.`, { exact: false })).toBeVisible();

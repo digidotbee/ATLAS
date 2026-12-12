@@ -5,7 +5,7 @@ for (const width of [390, 1280]) {
   test(`Storm is the default and saved theme choices survive reload at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('./#/settings');
+    await page.goto('./settings');
     const root = page.locator('html');
     await expect(root).toHaveCSS('color-scheme', 'dark');
     await expect(page.getByRole('button', { name: 'Storm', exact: true })).toHaveAttribute('aria-pressed', 'true');

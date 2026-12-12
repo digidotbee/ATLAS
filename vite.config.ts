@@ -1,9 +1,12 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
-// Relative base: works at https://digidotbee.github.io/ATLAS/ regardless of path casing (hash routing).
+declare const process: { env: Record<string, string | undefined> };
+
+// M1 part 4 (D1): path routes need an absolute base. Cloudflare serves the app at `/`; the GitHub
+// Pages build, kept until the move, sets ORIVOIR_BASE=/ATLAS/ (the router matches it without case).
 export default defineConfig({
-  base: './',
+  base: process.env.ORIVOIR_BASE || '/',
   plugins: [react()],
   test: {
     environment: 'jsdom',

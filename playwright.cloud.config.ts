@@ -5,7 +5,7 @@ import { defineConfig } from '@playwright/test';
  * scripts/e2e-cloud.sh. The app is built into dist-cloud/ with that stack's URL and publishable
  * key, and the sign-in codes are read from the stack's Mailpit.
  */
-const baseURL = 'http://127.0.0.1:4174/ATLAS/';
+const baseURL = 'http://127.0.0.1:4174/';
 
 export default defineConfig({
   testDir: './e2e-cloud',
@@ -13,7 +13,7 @@ export default defineConfig({
   workers: 1,
   use: { baseURL, browserName: 'chromium', locale: 'en-US' },
   webServer: {
-    command: 'npx vite preview --outDir dist-cloud --host 127.0.0.1 --port 4174 --strictPort --base /ATLAS/',
+    command: 'npx vite preview --outDir dist-cloud --host 127.0.0.1 --port 4174 --strictPort --base /',
     url: baseURL,
   },
 });

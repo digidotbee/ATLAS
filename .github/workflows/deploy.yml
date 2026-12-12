@@ -1,4 +1,4 @@
-name: Test & deploy to GitHub Pages
+name: Test & deploy
 
 on:
   pull_request:
@@ -38,6 +38,10 @@ jobs:
           name: wildstrom-parity-screenshots
           path: test-results/**/*.png
           if-no-files-found: warn
+      # GitHub Pages serves the repo at /ATLAS/ until the move to Cloudflare (D1). Its 404.html is
+      # the app, so path routes open on a fresh load there too.
+      - if: github.ref == 'refs/heads/main'
+        run: ORIVOIR_BASE=/ATLAS/ npm run build && cp dist/index.html dist/404.html
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
@@ -92,3 +96,31 @@ jobs:
       - uses: actions/configure-pages@v6
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # M1 part 4 (D1): orivoir.com on Cloudflare. Runs once Dot adds the CLOUDFLARE_ACCOUNT_ID
+  # repository variable and the CLOUDFLARE_API_TOKEN secret; until then it shows as skipped.
+  # The build talks to the Supabase project named by the ORIVOIR_SUPABASE_URL and
+  # ORIVOIR_SUPABASE_PUBLISHABLE_KEY variables, and is browser-only while they're empty.
+  cloudflare:
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    needs: [build, database, cloud]
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare
+      url: https://orivoir.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.ORIVOIR_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ORIVOIR_SUPABASE_PUBLISHABLE_KEY }}
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.1'
