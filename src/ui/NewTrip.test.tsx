@@ -126,7 +126,7 @@ describe('Venture creation wizard', () => {
     expect(trip.dateOptions).toHaveLength(1);
     expect(trip.dateOptions[0]).toMatchObject({ start: date.iso, end: date.iso, startTime: '18:00', endTime: '21:00' });
     expect(trip.chosenDateId).toBe(trip.dateOptions[0].id);
-    expect(window.location.hash).toBe(`#/trip/${trip.id}/plan`);
+    expect(window.location.pathname).toBe(`/ventures/${trip.id}/plan`);
   });
 
   it('LAUNCH-02 previews and saves a single evening that runs past midnight', () => {
@@ -203,7 +203,7 @@ describe('Venture creation wizard', () => {
       idealDuration: '1 weekend',
     });
     expect(trip.constraints.preferredNights).toBe(2);
-    expect(window.location.hash).toBe(`#/trip/${trip.id}/dates`);
+    expect(window.location.pathname).toBe(`/ventures/${trip.id}/dates`);
   });
 
   it('keeps the per-person entry when the Planner edits Crew and navigates back', () => {
@@ -336,7 +336,7 @@ describe('M1 sign-in at launch', () => {
     expect(row).toMatchObject({ title: 'Ski weekend', destination: 'Tahoe', budget_amount: 900 });
     expect(row.launched_at).not.toBeNull();
     expect(localStorage.getItem('atlas:draft:v1')).toBeNull();
-    expect(window.location.hash).toBe(`#/trip/${row.id}/plan`);
+    expect(window.location.pathname).toBe(`/ventures/${row.id}/plan`);
   });
 
   it('M1 restores the saved draft when the wizard reopens after a reload during sign-in', async () => {

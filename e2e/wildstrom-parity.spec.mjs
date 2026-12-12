@@ -65,14 +65,14 @@ for(const width of [390,1280])for(const theme of ['storm','daylight','auto-light
     await expect(page.getByRole('menu')).toBeVisible();
     await compare(page,'card-menu',output);
     await page.keyboard.press('Escape');
-    await page.goto('./#/all');await page.reload();await expect(page.getByRole('heading',{name:'All Ventures',exact:true})).toBeVisible();await expect(page.locator('.trip-row')).toHaveCount(2);await compare(page,'all',output);
-    await page.goto('./#/settings');await page.reload();await expect(page.getByRole('button',{name:'Storm',exact:true})).toBeVisible();await compare(page,'settings',output);
-    await page.goto('./#/new');await page.reload();await page.getByRole('textbox',{name:'Destination'}).fill('Picnic');await compare(page,'wizard-scene',output);
+    await page.goto('./ventures');await page.reload();await expect(page.getByRole('heading',{name:'All Ventures',exact:true})).toBeVisible();await expect(page.locator('.trip-row')).toHaveCount(2);await compare(page,'all',output);
+    await page.goto('./settings');await page.reload();await expect(page.getByRole('button',{name:'Storm',exact:true})).toBeVisible();await compare(page,'settings',output);
+    await page.goto('./new');await page.reload();await page.getByRole('textbox',{name:'Destination'}).fill('Picnic');await compare(page,'wizard-scene',output);
     await page.getByRole('button',{name:'Next →',exact:true}).click();await expect(page.getByRole('group',{name:'Date planning mode'})).toBeVisible();await compare(page,'wizard-schedule',output);
     await page.getByRole('button',{name:/^set for date decision$/i}).click();await compare(page,'wizard-decision',output);
     for(const tab of ['plan','dates','explore','itinerary','setup','budget']){
-      await page.goto(`./#/trip/${fixture.trips[0].id}/${tab}`);await page.reload();await expect(page.getByRole('heading',{name:'Sunday Picnic',exact:true})).toBeVisible();await compare(page,`workspace-${tab}`,output);
+      await page.goto(`./ventures/${fixture.trips[0].id}/${tab}`);await page.reload();await expect(page.getByRole('heading',{name:'Sunday Picnic',exact:true})).toBeVisible();await compare(page,`workspace-${tab}`,output);
     }
-    await page.goto(`./#/trip/${fixture.trips[0].id}/print`);await page.reload();await expect(page.locator('.print-page')).toBeVisible();await page.emulateMedia({media:'print'});await compare(page,'print',output);
+    await page.goto(`./ventures/${fixture.trips[0].id}/print`);await page.reload();await expect(page.locator('.print-page')).toBeVisible();await page.emulateMedia({media:'print'});await compare(page,'print',output);
   });
 }

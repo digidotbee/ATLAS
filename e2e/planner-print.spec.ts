@@ -25,7 +25,7 @@ test('a Planner can create a fixed-date Venture, choose a cabin, and print the s
   await expect(preview).toContainText(/Jun 15, 2030.*Jun 16, 2030/);
   await expect(preview).not.toContainText('Opt in by');
   await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await expect(page).toHaveURL(/#\/trip\/[^/]+\/plan$/);
+  await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
   await expect(page.getByRole('heading', { name: destination, exact: true })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Venture planning steps' }).getByRole('link', { name: /Explore/ }).click();

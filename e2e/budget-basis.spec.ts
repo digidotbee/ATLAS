@@ -19,7 +19,7 @@ async function launchBigBear(page: Page, adults: string, budget: (page: Page) =>
   await next.click();
   await budget(page);
   await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await expect(page).toHaveURL(/#\/trip\/[^/]+\/plan$/);
+  await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
 }
 
 async function setAdults(page: Page, adults: string) {

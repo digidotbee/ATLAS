@@ -38,7 +38,7 @@ test('a Planner can revise the opt-in deadline, review the invite, and launch in
   await expect(preview).toContainText('5 people');
   await expect(preview).toContainText('$150 per person');
   await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await expect(page).toHaveURL(/#\/trip\/[^/]+\/dates$/);
+  await expect(page).toHaveURL(/\/ventures\/[^/]+\/dates$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lakeside picnic' })).toBeVisible();
   await expect(page.getByText(/Jun 13, 2030.*6:30 PM/)).toBeVisible();
