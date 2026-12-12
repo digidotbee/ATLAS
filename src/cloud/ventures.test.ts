@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
-import { rowToTrip, tripToRow, type VentureRow } from './ventures';
+import { briefFrom, importRow, rowToTrip, tripToRow, type VentureRow } from './ventures';
 
 function fixedEvening(): Trip {
   return createTrip({
@@ -144,5 +144,48 @@ describe('M1 Ventures as server rows', () => {
   it('M1 refuses a row whose planning data is damaged instead of repairing it', () => {
     const row = asRead(fixedEvening());
     expect(() => rowToTrip({ ...row, planning_data: {} as VentureRow['planning_data'] })).toThrow(/no dateOptions list/);
+  });
+});
+
+describe('M1 part 3: a browser Venture as an imported row (D9, plan 5.5)', () => {
+  function shaped(): Trip {
+    return {
+      ...fixedEvening(),
+      notes: 'Bring the good knives',
+      answers: {
+        purpose: 'Slow and warm',
+        avoid: 'Loud bars',
+        pace: 'Balanced',
+        mustDo: 'Oysters',
+        season: '',
+        kids: 'Nap at 2',
+      },
+    };
+  }
+
+  it('M1 turns Shape it answers into a draft brief that only the Planner sees', () => {
+    expect(briefFrom(shaped())).toEqual({
+      brief_feel: 'Slow and warm',
+      brief_avoid: 'Loud bars',
+      brief_notes: 'Notes: Bring the good knives\nPace: Balanced\nMust-dos: Oysters',
+      brief_shared: false,
+    });
+  });
+
+  it('M1 never imports a kids answer or saved ages', () => {
+    const trip = shaped();
+    (trip.travelers as Trip['travelers'] & { childAges?: number[] }).childAges = [4, 7];
+    const row = importRow(trip, 'planner-1', '2026-12-12T00:00:00.000Z');
+    const json = JSON.stringify(row);
+    expect(json).not.toContain('Nap at 2');
+    expect(json).not.toContain('childAges');
+    expect(row.planning_data.answers).not.toHaveProperty('kids');
+  });
+
+  it('M1 keeps the browser ID as legacy_local_id, lets the server pick the row ID, and arrives launched', () => {
+    const trip = shaped();
+    const row = importRow(trip, 'planner-1', '2026-12-12T00:00:00.000Z');
+    expect(row).not.toHaveProperty('id');
+    expect(row).toMatchObject({ legacy_local_id: trip.id, planner_id: 'planner-1', launched_at: '2026-12-12T00:00:00.000Z', title: 'Supper club' });
   });
 });

@@ -1,7 +1,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeRepo, FAKE_CODE, type FakeRepo } from '../cloud/fakeRepo';
-import { createTrip } from '../domain/factory';
+import { createTrip, emptyData } from '../domain/factory';
 import { loadLocal } from '../storage/local';
 import { StoreProvider, useStore } from './store';
 
@@ -147,5 +147,126 @@ describe('M1 store with an account', () => {
     await act(async () => store.deleteTrip(trip.id));
     expect(repo.rows.size).toBe(0);
     expect(store.data.trips).toEqual([]);
+  });
+});
+
+describe('M1 part 3: importing Ventures saved in this browser (D9)', () => {
+  function seedLocal(...trips: ReturnType<typeof venture>[]) {
+    localStorage.setItem(
+      'atlas:data:v1',
+      JSON.stringify({ schemaVersion: 1, profile: emptyData().profile, trips, updatedAt: '2026-01-01T00:00:00.000Z' }),
+    );
+  }
+
+  it('M1 offers only browser Ventures, and only while signed in', async () => {
+    seedLocal(venture('Picnic'));
+    const repo = fakeRepo();
+    await mount(repo);
+    expect(store.importable).toEqual([]);
+    await act(() => store.verifyCode('dot@example.test', FAKE_CODE));
+    expect(store.importable.map((t) => t.name)).toEqual(['Picnic']);
+    expect(repo.calls.some((c) => c.startsWith('importVentures'))).toBe(false); // nothing without the Planner's tap
+  });
+
+  it('M1 imports launched, removes the browser copy only once the account confirms it, and a second import changes nothing', async () => {
+    const picnic = venture('Picnic');
+    const lake = venture('Lake');
+    seedLocal(picnic, lake);
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await mount(repo);
+    let result!: Awaited<ReturnType<typeof store.importLocal>>;
+    await act(async () => {
+      result = await store.importLocal();
+    });
+    expect(result).toEqual({ confirmedIds: [picnic.id, lake.id], added: 2 });
+    expect(repo.rows.size).toBe(2);
+    expect([...repo.imports.values()].map((r) => r.legacy_local_id).sort()).toEqual([picnic.id, lake.id].sort());
+    expect([...repo.rows.values()].every((r) => r.launched_at !== null)).toBe(true);
+    expect(store.localData.trips).toEqual([]);
+    const saved = loadLocal();
+    expect(saved.ok && saved.data.trips).toEqual([]);
+    expect(store.data.trips.map((t) => t.name).sort()).toEqual(['Lake', 'Picnic']);
+    expect(store.importable).toEqual([]);
+
+    // The same browser data again (a Gist copy, another tab): the account keeps one of each.
+    cleanup();
+    seedLocal(picnic, lake);
+    await mount(repo);
+    await act(async () => {
+      result = await store.importLocal();
+    });
+    expect(result).toEqual({ confirmedIds: [picnic.id, lake.id], added: 0 });
+    expect(repo.rows.size).toBe(2);
+    expect(store.localData.trips).toEqual([]);
+  });
+
+  it('M1 keeps every browser Venture when the import fails', async () => {
+    const picnic = venture('Picnic');
+    seedLocal(picnic);
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await mount(repo);
+    repo.failNext = true;
+    await expect(store.importLocal()).rejects.toThrow('Failed to fetch');
+    expect(store.localData.trips.map((t) => t.id)).toEqual([picnic.id]);
+    expect(repo.rows.size).toBe(0);
+  });
+
+  it('M1 remembers Not now for this account only', async () => {
+    seedLocal(venture('Picnic'));
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await mount(repo);
+    expect(store.importOfferDismissed).toBe(false);
+    act(() => store.dismissImportOffer());
+    expect(store.importOfferDismissed).toBe(true);
+    expect(localStorage.getItem('atlas:import-offer:v1')).toBe('["u1"]');
+    expect(store.importable).toHaveLength(1); // still offered in Settings
+  });
+});
+
+describe('M1 part 3: Gist sync made export-only (D9)', () => {
+  function gistFetch() {
+    const calls: string[] = [];
+    const written: string[] = [];
+    const fn = vi.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      calls.push(`${method} ${url.replace('https://api.github.com', '')}`);
+      if (url.endsWith('/user')) return new Response(JSON.stringify({ login: 'dot' }));
+      if (url.includes('/gists?')) return new Response(JSON.stringify([{ id: 'g1', html_url: '', files: { 'atlas-data.json': {} } }]));
+      if (method === 'PATCH') {
+        written.push(String(init?.body));
+        return new Response('{}');
+      }
+      return new Response(JSON.stringify({ id: 'g1', files: { 'atlas-data.json': { content: '{}' } } }));
+    });
+    return { fn, calls, written };
+  }
+
+  it('M1 with account sign-in, the Gist only receives copies and is never read back', async () => {
+    vi.useFakeTimers();
+    const gist = gistFetch();
+    vi.stubGlobal('fetch', gist.fn);
+    try {
+      const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+      await mount(repo);
+      expect(store.gistExportOnly).toBe(true);
+      await act(() => store.launchTrip(venture('Cloud')));
+      await act(() => store.connectSync('github_pat_test'));
+      expect(gist.calls).toEqual(['GET /user', 'GET /gists?per_page=100&page=1', 'PATCH /gists/g1']);
+      expect(gist.written[0]).toContain('Cloud'); // account Ventures are in the copy too
+      act(() => store.addTrip(venture('Local')));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3000);
+      });
+      expect(gist.calls.filter((c) => c === 'GET /gists/g1')).toEqual([]);
+      expect(gist.written.at(-1)).toContain('Local');
+      expect(store.sync).toMatchObject({ state: 'idle' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('M1 a browser-only build keeps two-way Gist sync', async () => {
+    await mount(null);
+    expect(store.gistExportOnly).toBe(false);
   });
 });

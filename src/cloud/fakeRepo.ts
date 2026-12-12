@@ -1,10 +1,12 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
 import { CloudError, type CloudRepo, type CloudUser } from './repo';
-import { rowToTrip, tripToRow, type VentureRow } from './ventures';
+import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
 export interface FakeRepo extends CloudRepo {
   rows: Map<string, VentureRow>;
+  /** What each import wrote, by server ID, brief and legacy ID included. */
+  imports: Map<string, VentureImport>;
   sentCodes: string[];
   calls: string[];
   /** Makes the next save or launch fail, as a dropped connection would. */
@@ -24,6 +26,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
   };
   const repo: FakeRepo = {
     rows: new Map(),
+    imports: new Map(),
     sentCodes: [],
     calls: [],
     failNext: false,
@@ -77,6 +80,26 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async deleteVenture(id) {
       repo.calls.push(`deleteVenture ${id}`);
       repo.rows.delete(id);
+    },
+    async importVentures(trips) {
+      repo.calls.push(`importVentures ${trips.length}`);
+      if (!user) throw new CloudError('Sign in to import your Ventures.');
+      if (repo.failNext) {
+        repo.failNext = false;
+        throw new CloudError("Couldn't import your Ventures: Failed to fetch");
+      }
+      const held = () => new Set([...repo.imports.values()].map((r) => r.legacy_local_id));
+      const before = held();
+      const importedAt = new Date().toISOString();
+      for (const trip of trips) {
+        if (before.has(trip.id)) continue;
+        const row = importRow(trip, user.id, importedAt);
+        const id = crypto.randomUUID();
+        repo.imports.set(id, row);
+        repo.rows.set(id, { ...toRow({ ...trip, id }, importedAt, importedAt) });
+      }
+      const after = held();
+      return { confirmedIds: trips.map((t) => t.id).filter((id) => after.has(id)), added: after.size - before.size };
     },
   };
   return repo;

@@ -86,3 +86,24 @@ export function loadDraft<T>(storage: Storage = localStorage): T | null {
 export function clearDraft(storage: Storage = localStorage): void {
   storage.removeItem(DRAFT_KEY);
 }
+
+const IMPORT_OFFER_KEY = 'atlas:import-offer:v1';
+
+/**
+ * Accounts that answered **Not now** to the import offer in this browser (M1 part 3). The offer
+ * then stays in Settings only. Holds account IDs, never email addresses.
+ */
+export function loadImportDismissals(storage: Storage = localStorage): string[] {
+  try {
+    const parsed: unknown = JSON.parse(storage.getItem(IMPORT_OFFER_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    storage.removeItem(IMPORT_OFFER_KEY);
+    return [];
+  }
+}
+
+export function dismissImportOffer(userId: string, storage: Storage = localStorage): void {
+  const ids = loadImportDismissals(storage);
+  if (!ids.includes(userId)) storage.setItem(IMPORT_OFFER_KEY, JSON.stringify([...ids, userId]));
+}

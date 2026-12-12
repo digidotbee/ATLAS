@@ -5,11 +5,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
+import { importRow, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
   id: string;
   email: string;
+}
+
+/** What an import found in the account afterwards (M1 part 3). */
+export interface ImportResult {
+  /** Browser Venture IDs the account now holds, whether this import or an earlier one brought them. */
+  confirmedIds: string[];
+  /** How many of those this import added. */
+  added: number;
 }
 
 export interface CloudRepo {
@@ -30,6 +38,12 @@ export interface CloudRepo {
   launchVenture(trip: Trip): Promise<Trip>;
   saveVenture(trip: Trip): Promise<Trip>;
   deleteVenture(id: string): Promise<void>;
+  /**
+   * Copies Ventures saved in this browser into the account, launched (D9, plan 5.5). Idempotent:
+   * a Venture the account already imported is left as it is. Resolves with what the account
+   * holds afterwards, so the browser copy is removed only for Ventures the server confirmed.
+   */
+  importVentures(trips: Trip[]): Promise<ImportResult>;
 }
 
 /** Errors the Planner can act on, in their words. */
@@ -126,6 +140,32 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { error } = await client.from('ventures').delete().eq('id', id);
       if (error) fail("Couldn't delete the Venture", error);
+    },
+    async importVentures(trips) {
+      if (trips.length === 0) return { confirmedIds: [], added: 0 };
+      const client = await db();
+      const { data: session, error: sessionError } = await client.auth.getSession();
+      if (sessionError) fail("Couldn't check your sign-in", sessionError);
+      const plannerId = session.session?.user.id;
+      if (!plannerId) throw new CloudError('Sign in to import your Ventures.');
+      const browserIds = trips.map((t) => t.id);
+      const imported = async (): Promise<Set<string>> => {
+        const { data, error } = await client.from('ventures').select('legacy_local_id').in('legacy_local_id', browserIds);
+        if (error || !data) fail("Couldn't check which Ventures your account has", error);
+        return new Set((data as { legacy_local_id: string }[]).map((r) => r.legacy_local_id));
+      };
+      const before = await imported();
+      const importedAt = new Date().toISOString();
+      const rows = trips.filter((t) => !before.has(t.id)).map((t) => importRow(t, plannerId, importedAt));
+      if (rows.length > 0) {
+        // ignoreDuplicates: a Venture another tab or a retry already imported stays as it is.
+        const { error } = await client
+          .from('ventures')
+          .upsert(rows, { onConflict: 'planner_id,legacy_local_id', ignoreDuplicates: true });
+        if (error) fail("Couldn't import your Ventures", error);
+      }
+      const after = await imported();
+      return { confirmedIds: browserIds.filter((id) => after.has(id)), added: [...after].filter((id) => !before.has(id)).length };
     },
   };
 }

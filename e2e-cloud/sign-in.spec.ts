@@ -110,3 +110,61 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   expect(await second.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Tide pools');
   await other.close();
 });
+
+test('M1 importing Ventures saved in this browser is idempotent', async ({ page }) => {
+  const email = `planner-${Date.now()}@example.test`;
+  const browserVenture = {
+    id: '6f1c2b0e-8a4d-4c7e-9b1a-2d3e4f5a6b7c',
+    name: 'Harbor picnic',
+    destination: 'Sausalito',
+    region: 'CA',
+    timeZone: 'America/Los_Angeles',
+    currency: 'USD',
+    budgetTotal: 200,
+    contingencyPct: 10,
+    travelers: { adults: 2, children: 0 },
+    flexibility: '',
+    dateOptions: [],
+    chosenDateId: null,
+    answers: { purpose: 'Easy and sunny', kids: 'Bring the stroller' },
+    candidates: [],
+    dayNotes: {},
+    notes: '',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+  const saved = JSON.stringify({
+    schemaVersion: 1,
+    profile: { familyName: '', homeAirport: '', defaultCurrency: 'USD', defaultAdults: 2, defaultChildren: 0, interests: [], notes: '' },
+    trips: [browserVenture],
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  });
+  const seed = async () => {
+    await page.evaluate((data) => localStorage.setItem('atlas:data:v1', data), saved);
+    await page.reload();
+  };
+
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./#/settings');
+  await seed();
+  await signIn(page, email);
+  await expect(page.getByText(`Signed in as ${email}.`, { exact: false })).toBeVisible();
+
+  // Nothing is imported until the Planner taps the button.
+  await page.goto('./');
+  const offer = page.getByRole('region', { name: 'Bring your Ventures into your account?' });
+  await expect(offer).toContainText('Harbor picnic');
+  await offer.getByRole('button', { name: 'Import 1 Venture' }).click();
+  await expect(page.getByText('Imported 1 Venture into your account.')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Harbor picnic');
+  await expect(page.getByText('Harbor picnic')).toHaveCount(1);
+
+  // The same browser data again (another tab, a Gist copy): the account still holds one.
+  await seed();
+  await expect(offer).toContainText('Harbor picnic');
+  await offer.getByRole('button', { name: 'Import 1 Venture' }).click();
+  await expect(page.getByText('Your account already had 1 Venture from an earlier import, so nothing was copied twice.')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Harbor picnic');
+  await page.reload();
+  await expect(page.getByText('Harbor picnic')).toHaveCount(1);
+});
