@@ -39,7 +39,7 @@ As a Planner who has picked a date, I want to enter it directly so the crew can 
 
 - **Set a date** supports a single day or evening with optional start and end times, as well as a multi-day Venture.
 - On a single day or evening, an end time earlier than the start time means the Venture ends the next day. The schedule step, the invite card, the Venture list, the dates view and the print one-sheet all say "(next day)". A multi-day Venture whose end date is its start date still needs an end time at or after the start time.
-- Launching with fixed dates opens the Plan Board in **planning**. The **Set a date** invitation shows the Venture title, the date or range, and any set times in the Venture time zone. It asks the recipient to RSVP with **I’m in for [dates]** or **Sadly, I have to miss this one.**, with no dates to pick, before **RSVP by**.
+- Launching with fixed dates opens the Plan Board in **planning**. The **Set a date** invitation shows the Venture title, the date or range, and any set times in the Venture time zone. It asks the recipient to RSVP with **Count me in** or **Can’t make it**, with no dates to pick, before **RSVP by**.
 
 <a id="launch-03"></a>
 
@@ -165,7 +165,7 @@ As an invitee, I want the link in my group chat to show what the Venture is so I
 As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan.
 
 - **Lock this time**, or launching with fixed dates, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start.
-- The locked card and the invitation show the deadline. Until it passes, members can answer or change **I’m in for [dates]** or **Sadly, I have to miss this one.**.
+- The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
 - When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP.
 
 <a id="crew-09"></a>
@@ -267,7 +267,7 @@ As a Planner, I want one explicit action to lock the dates so everyone can move 
 
 As an opted-in Attendee or Collaborator, I want to see the time the Planner chose and confirm whether I can come so the crew has an accurate attendance count.
 
-- I can open the original link or the locked card. With my private response access restored, I see the locked schedule and the usual **I’m in for [dates]** or **Sadly, I have to miss this one.** actions. My RSVP updates my existing Crew entry.
+- I can open the original link or the locked card. With my private response access restored, I see the locked schedule and the usual **Count me in** or **Can’t make it** actions. My RSVP updates my existing Crew entry.
 - My RSVP covers the whole locked Venture; I can’t choose part of it (D6). The Planner still sees the days I offered while voting.
 - The Planner sees confirmed, declined, and pending attendance. My RSVP stays pending after I offer days, for all of the locked dates or part of them, until I answer for the locked date. Availability and attendance totals remain distinct.
 - I can change my answer until **RSVP by**. If it passes without an answer, I see the departure screen unless the Planner lets me back in ([CREW-08](#crew-08)).
