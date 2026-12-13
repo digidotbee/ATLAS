@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated December 12, 2026.** The log in or sign up screen is built as its own page (`/login`), with **Continue with Google** behind a build setting (PRD v0.40, from the mockup Dot approved); see *Log in or sign up screen, as built*. Before that, [Plan Board #83](https://github.com/digidotbee/ATLAS/pull/83) follows [#84](https://github.com/digidotbee/ATLAS/pull/84). The current PRD is v0.40. The board adds Food and **What to bring** ([BOARD-09](user-stories.md#board-09)), bringing the MVP to 51 stories. Google sign-in and the invitation flow are specified for M2. Shared Crew votes and claims still need M5.
+**Last updated December 13, 2026.** `orivoir.com` is live on Cloudflare with sign-in, using the hosted `orivoir-staging` project until production exists, so M1 is done (*M1 part 4, as built* and *Waiting on Dot*). Earlier, December 12: the log in or sign up screen is built as its own page (`/login`), with **Continue with Google** behind a build setting (PRD v0.40, from the mockup Dot approved); see *Log in or sign up screen, as built*. Before that, [Plan Board #83](https://github.com/digidotbee/ATLAS/pull/83) follows [#84](https://github.com/digidotbee/ATLAS/pull/84). The current PRD is v0.40. The board adds Food and **What to bring** ([BOARD-09](user-stories.md#board-09)), bringing the MVP to 51 stories. Google sign-in and the invitation flow are specified for M2. Shared Crew votes and claims still need M5.
 
 <details>
 <summary>Earlier handoff notes</summary>
@@ -35,9 +35,9 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 ## Where things stand
 
 - **CI maintenance (#59):** screenshot uploads use `actions/upload-artifact@v7` (Node 24). `main`'s CI at `9d8356d` passed (unit tests, build, all 22 browser tests, database checks) and deployed.
-- **Live today:** https://digidotbee.github.io/ATLAS/ on GitHub Pages, browser-only, with path routes from part 4 (old hash links redirect). `orivoir.com` goes live when Dot finishes part 4's setup (*Waiting on Dot*).
+- **Live today:** https://orivoir.com on Cloudflare (December 12, 2026), with email-code sign-in against `orivoir-staging` (December 13). https://digidotbee.github.io/ATLAS/ on GitHub Pages stays browser-only, with path routes from part 4 (old hash links redirect).
   - Ventures save to `localStorage` (`atlas:data:v1`), with optional private GitHub Gist sync and a JSON backup.
-  - The Supabase schema is in the repo. Dot's hosted `orivoir-dev` and `orivoir-staging` projects exist, but no migration has been deployed to them yet.
+  - The Supabase schema is in the repo. `orivoir-staging` has it, applied by hand in the SQL Editor (December 12); `orivoir-dev` has no migration and isn't used by any site.
 - **WILDSTROM (#56–#58, merged and deployed):**
   - #56: the home landscape is a reusable, theme-responsive inline SVG.
   - #57: Dot approved Meadow for Daylight, compact Fraunces 14/300 Venture cards, a static Horizon Edge on the Next Venture, and planning amber for scheduling method selection (PRD v0.29).
@@ -58,7 +58,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   1. **Merged (#51):** `supabase/` with the `ventures` and `candidate_windows` migration, row-level security, 36 database checks, and a CI `database` job.
   2. **Merged (#76):** email-code sign-in and Ventures saved to and loaded from Supabase. See *M1 part 2, as built* below.
   3. **Merged (#81):** the browser import offer (D9), and Gist sync made export-only. See *M1 part 3, as built* below.
-  4. **Merged (#82):** the Cloudflare host (D1), with path routes and redirects from the old hash links. See *M1 part 4, as built* below. M1 is done once `orivoir.com` is live and a hosted Supabase project is wired.
+  4. **Merged (#82):** the Cloudflare host (D1), with path routes and redirects from the old hash links. See *M1 part 4, as built* below. With `orivoir.com` live and wired to `orivoir-staging`, **M1 is done**.
 - **Pull requests.** [#84](https://github.com/digidotbee/ATLAS/pull/84) merged first, then [#83](https://github.com/digidotbee/ATLAS/pull/83), which keeps the v0.39 board entry before v0.40 in the revision history. The log in or sign up screen (this PR) follows #83. Check [open PRs](https://github.com/digidotbee/ATLAS/pulls) and fetch `origin` before branching.
 - **Test baseline with the log in or sign up screen.** 186 unit tests in 22 files and 49 browser checks, including 15 route cases, 8 WILDSTROM parity checks and 1 stylesheet scope check. CI also runs 3 local Supabase flows and 36 database checks. Check the PR for the result of each job.
 
@@ -117,7 +117,7 @@ The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes)
 
 ## Next task: M2, Crew and joining
 
-Once M1's setup steps are done (*Waiting on Dot*), M2 per the plan. The log in or sign up screen is built (*Log in or sign up screen, as built*); M2 adds its name and photo step with `profiles`, and the invitation's account-first choices (PRD v0.40). Before building the availability calendar, show Dot how a tap starts a range (plan M2).
+M1 is done, so M2 per the plan. The log in or sign up screen is built (*Log in or sign up screen, as built*); M2 adds its name and photo step with `profiles`, and the invitation's account-first choices (PRD v0.40). Before building the availability calendar, show Dot how a tap starts a range (plan M2).
 
 ## Waiting on Dot
 
@@ -136,7 +136,9 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **To turn on Continue with Google** (after the Google OAuth client below): in Supabase, add the site's `/login` address (for example `https://orivoir.com/login*`) under **Authentication → URL Configuration → Redirect URLs**, then set the repository variable `ORIVOIR_GOOGLE_SIGN_IN` to `on`. Until then the button stays hidden.
 
-**To put `orivoir.com` live (M1 part 4):** in Cloudflare, create an API token from the **Edit Cloudflare Workers** template, scoped to your account and the `orivoir.com` zone ([guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)). In GitHub, under **Settings → Secrets and variables → Actions**, add it as the secret `CLOUDFLARE_API_TOKEN`, and add your account ID as the variable `CLOUDFLARE_ACCOUNT_ID`. The next merge to `main` deploys. Whether that template's permissions cover attaching the custom domain is unconfirmed; if the deploy says it can't, attach `orivoir.com` to the `orivoir` Worker under **Settings → Domains & Routes** instead. The Email Routing MX records for `orivoir.com` aren't touched by a custom domain (unconfirmed until the first deploy; check `privacy@` still delivers). To turn sign-in on there, add `ORIVOIR_SUPABASE_URL` and `ORIVOIR_SUPABASE_PUBLISHABLE_KEY` as variables (the publishable key is meant for the browser, not a secret).
+**Done:** `orivoir.com` on Cloudflare (Dot, December 12, 2026). The `CLOUDFLARE_API_TOKEN` secret comes from the **Edit Cloudflare Workers** template, narrowed to the `orivoir.com` zone, with no DNS permissions; it expires in December 2027, and deploys fail until it's replaced. It attached the custom domain itself. Two leftover registrar parking **A** records on the bare domain had to be deleted first, because a custom domain can't attach over them. The Email Routing records were untouched and `privacy@` still delivers. `www.orivoir.com` isn't served yet; a redirect is a small follow-up. Never proxy the Resend records, which stay **DNS only**.
+
+**Done:** sign-in on `orivoir.com` uses `orivoir-staging` until production exists (Dot, December 13, 2026). The `ORIVOIR_SUPABASE_URL` (the project's base URL, ending in `.supabase.co`, with no `/rest/v1/`) and `ORIVOIR_SUPABASE_PUBLISHABLE_KEY` repository variables name it. In `orivoir-staging`: the migration was pasted into the SQL Editor, the code template is in **Magic link** and **Confirm signup**, **Email OTP Length** is 6 (it was 7, which sent codes the app's field can't take), and **Site URL** is `https://orivoir.com`. Because the migration was applied by hand, a CLI migration workflow must first run `supabase migration repair --status applied 20261124053000` against it. Accounts and Ventures made on staging won't move to production. Switching to production later means the same project steps on `orivoir-prod`, then replacing the two variables and running **Test & deploy** with **Run workflow**.
 
 1. **Google sign-in (PRD v0.40), before M2 tests it on a hosted project:** in Google Cloud, create an OAuth client (Web application) with the Supabase project's callback URL as an authorized redirect URI and the site's origins as JavaScript origins, then enter its client ID and secret in Supabase under **Authentication → Providers → Google** (never in chat) ([guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)). Before the pilot: set the app name and logo under Google's **Branding** and submit them for verification (it can take a few business days), and add Supabase's custom domain to production so Google shows an `orivoir.com` address (a paid add-on; price unconfirmed). Each project needs its own redirect URI.
 1. **Before the first real invitation, create production on Pro (D2).** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
@@ -228,7 +230,7 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 
 ## Known issues and trade-offs
 
-- **M1 part 2 trade-offs:** cloud saves are last-write-wins per Venture, and other devices pick up changes when the tab comes back into view (Realtime arrives with the Crew in M2). Adult and child counts are saved in `planning_data` as the browser already kept them; no children's details are stored. The Supabase client is a separate 219 kB download (57 kB gzipped) fetched only by builds with Supabase settings. `supabase/config.toml`'s local `max_frequency` allows one code request per address a second; the hosted default is longer, so test there before the pilot.
+- **M1 part 2 trade-offs:** cloud saves are last-write-wins per Venture, and other devices pick up changes when the tab comes back into view (Realtime arrives with the Crew in M2). Adult and child counts are saved in `planning_data` as the browser already kept them; no children's details are stored. The Supabase client is a separate 219 kB download (57 kB gzipped) fetched only by builds with Supabase settings. `supabase/config.toml`'s local `max_frequency` allows one code request per address a second; the hosted default is longer, so test there before the pilot. Pressing **Send a new code** too soon shows **Too many codes have been sent.**, and each new code cancels the last. The code field accepts 7 characters (to allow a space), so a 7th digit isn't caught before sending; a small follow-up can reject anything but 6 digits.
 
 - **#49 trade-off:** 9 PM to 6 PM on a single evening saves as a 21-hour Venture ending the next day. The "Ends … the next day." line under the times is the only safeguard. A cutoff would need a PRD decision.
 - **Reduced motion:** `.budget-pill` and the sync pulse respect it. Bring the remaining transitions in line in M2.
