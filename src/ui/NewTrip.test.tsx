@@ -100,8 +100,10 @@ describe('Venture creation wizard', () => {
     expect(document.querySelector('.calendar-month-nav-centered')).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Single day / evening' })).toHaveProperty('checked', true);
     expect(screen.queryByRole('button', { name: /End date/ })).toBeNull();
-    expect(screen.getByLabelText('Start time (optional)').closest('.when-time-row')).toBeTruthy();
-    expect(screen.getByLabelText('End time (optional)').closest('.when-time-row')).toBeTruthy();
+    expect(screen.queryByLabelText('Start time')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add times' }));
+    expect(screen.getByLabelText('Start time').closest('.when-time-row')).toBeTruthy();
+    expect(screen.getByLabelText('End time').closest('.when-time-row')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Decide dates later' })).toBeNull();
   });
 
@@ -109,8 +111,9 @@ describe('Venture creation wizard', () => {
     startAtSchedule('Mom’s House');
     const date = calendarDate(4);
     selectCalendarDate(date);
-    fireEvent.change(screen.getByLabelText('Start time (optional)'), { target: { value: '18:00' } });
-    fireEvent.change(screen.getByLabelText('End time (optional)'), { target: { value: '21:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add times' }));
+    fireEvent.change(screen.getByLabelText('Start time'), { target: { value: '18:00' } });
+    fireEvent.change(screen.getByLabelText('End time'), { target: { value: '21:00' } });
     continueToBudget();
     expect(preview().textContent).toContain(formatDateTimeLocal(date.iso));
     expect(preview().textContent).toContain(formatLocalTime('18:00'));
@@ -135,9 +138,10 @@ describe('Venture creation wizard', () => {
     startAtSchedule('Rooftop countdown');
     const date = calendarDate(4);
     selectCalendarDate(date);
-    fireEvent.change(screen.getByLabelText('Start time (optional)'), { target: { value: '21:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add times' }));
+    fireEvent.change(screen.getByLabelText('Start time'), { target: { value: '21:00' } });
     expect(screen.queryByText(/the next day/)).toBeNull();
-    fireEvent.change(screen.getByLabelText('End time (optional)'), { target: { value: '01:00' } });
+    fireEvent.change(screen.getByLabelText('End time'), { target: { value: '01:00' } });
     expect(screen.getByText(`Ends ${formatLocalTime('01:00')} the next day.`)).toBeTruthy();
     continueToBudget();
     expect(preview().textContent).toContain(`${formatLocalTime('01:00')}`);
@@ -244,7 +248,9 @@ describe('Venture creation wizard', () => {
     expect(screen.queryByText(/^Times are in/)).toBeNull();
     const date = calendarDate(4);
     selectCalendarDate(date);
-    fireEvent.change(screen.getByLabelText('Start time (optional)'), { target: { value: '18:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add times' }));
+    fireEvent.change(screen.getByLabelText('Start time'), { target: { value: '18:00' } });
+    fireEvent.change(screen.getByLabelText('End time'), { target: { value: '' } });
     next();
     const abbreviation = zoneAbbreviation(deviceTimeZone(), `${date.iso}T18:00`);
     expect(screen.getByRole('button', { name: 'Edit Schedule' }).textContent).not.toContain(abbreviation);

@@ -7,10 +7,12 @@ import { createTrip, emptyData } from '../src/domain/factory.ts';
 const baseline=readFileSync(new URL('../.wildstrom-parity/baseline.css', import.meta.url),'utf8');
 if (!baseline.trim()) throw new Error('Missing compiled WILDSTROM baseline. Run npm run test:e2e.');
 const boardCss=readFileSync(new URL('../.wildstrom-parity/plan-board.css', import.meta.url),'utf8');
+const timeRangeCss=readFileSync(new URL('../.wildstrom-parity/time-range.css', import.meta.url),'utf8');
 
-// Share only the new, isolated component between the two cascades. A global
-// rule here could mask a regression outside the board, so fail closed.
-test('the separately compiled Plan Board rules stay inside its root', async ({page})=>{
+// Share only the new, isolated components between the two cascades. A global
+// rule here could mask a regression outside them, so fail closed.
+const scoped=[['Plan Board',()=>boardCss,/^(?:\.page\.narrow)?\.plan-board(?:$|[\s.:])/],['time picker',()=>timeRangeCss,/^\.time-range(?:$|[\s.:])/]];
+for(const [name,css,root] of scoped)test(`the separately compiled ${name} rules stay inside its root`, async ({page})=>{
   const selectors=await page.evaluate(css=>{
     const sheet=new CSSStyleSheet();
     sheet.replaceSync(css);
@@ -23,9 +25,9 @@ test('the separately compiled Plan Board rules stay inside its root', async ({pa
       return selector.split(',').map(part=>part.trim());
     });
     return read(sheet.cssRules);
-  },boardCss);
+  },css());
   expect(selectors.length).toBeGreaterThan(0);
-  for(const selector of selectors) expect(selector).toMatch(/^(?:\.page\.narrow)?\.plan-board(?:$|[\s.:])/);
+  for(const selector of selectors) expect(selector).toMatch(root);
 });
 
 const fixture=emptyData();
@@ -58,7 +60,7 @@ async function compare(page, label, output) {
   if(capture)await page.screenshot({path:output(`${label}-refactored.png`),fullPage:true,animations:'disabled'});
   const isBoard=['workspace-plan','workspace-explore','workspace-itinerary','workspace-setup'].includes(label);
   await expect(page.locator('.plan-board')).toHaveCount(isBoard?1:0);
-  const style=await page.addStyleTag({content:isBoard?baseline+'\n'+boardCss:baseline});
+  const style=await page.addStyleTag({content:(isBoard?baseline+'\n'+boardCss:baseline)+'\n'+timeRangeCss});
   await links.evaluateAll((els,urls)=>els.forEach(el=>{if(urls.includes(el.href))el.disabled=true;}),appCss);
   try {
     const before=await snapshot(page);

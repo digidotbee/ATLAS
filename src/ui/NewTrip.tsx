@@ -8,6 +8,7 @@ import { useStore } from '../state/store';
 import { clearDraft, loadDraft, saveDraft, takeJustSignedIn } from '../storage/local';
 import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, NumberInput, todayISO } from './common';
 import { CalendarPicker } from './CalendarPicker';
+import { TimeRangePicker } from './TimeRangePicker';
 import { go, href } from './router';
 
 /** What the wizard keeps in this browser while the Planner signs in (M1 part 2). */
@@ -314,14 +315,7 @@ export function NewTrip() {
                   endLabel="End date"
                   onChange={(date, end = '') => set(d.singleDay ? { date } : { date, endDate: end })}
                 />
-                <div className="grid-2 when-time-row">
-                  <Field label="Start time (optional)">
-                    <input type="time" value={d.startTime} onChange={(e) => set({ startTime: e.target.value })} />
-                  </Field>
-                  <Field label="End time (optional)">
-                    <input type="time" value={d.endTime} onChange={(e) => set({ endTime: e.target.value })} />
-                  </Field>
-                </div>
+                <TimeRangePicker startTime={d.startTime} endTime={d.endTime} onChange={set} />
                 {endsNextDay(draftDates(d)) && (
                   <p className="muted small" role="status">
                     Ends {formatLocalTime(d.endTime)} the next day.
