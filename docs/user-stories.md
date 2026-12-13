@@ -19,7 +19,7 @@ The 51 MVP stories follow a Planner and their crew from a rough idea to a locked
 
 ## Launch a Venture
 
-The wizard follows **Set the Scene → Schedule → Crew → Budget & Launch**. The design target is under 90 seconds. Travel-only fields stay out of casual Ventures.
+The wizard follows **Set the Scene → Schedule**, then launches to the Plan Board (PRD v0.41). The design target is under 90 seconds. Travel-only fields stay out of casual Ventures.
 
 <a id="launch-01"></a>
 
@@ -58,19 +58,19 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 
 As a Planner, I want to distinguish how many people can opt in from how many I expect to attend so I can plan for people who will never fill out an invite.
 
-- **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. The limit is required, because the link can be forwarded beyond the people I meant.
-- I can separately enter a planning headcount that includes me and people attending without a response. A named roster is optional.
+- **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. The limit is required before the group link is first shared or copied, because the link can be forwarded beyond the people I meant. **Invite your Crew** asks for it the first time; launch doesn’t.
+- On the Plan Board, **Add adults and children**, collapsed under **Invite your Crew**, sets the optional planning headcount, which includes me and people attending without a response. Leaving it closed blocks nothing. A named roster is optional.
 - On the board, **Edit Venture** keeps the title, optional place and area, schedule, headcount and budget together. The time zone opens on request. I can change the headcount without losing stored household counts or changing capacity and RSVPs.
 
 <a id="launch-05"></a>
 
-### LAUNCH-05 · Preview, authenticate, and launch
+### LAUNCH-05 · Sign in and launch to the board
 
-As a Planner, I want to preview the invitation before signing in so I can decide whether the Venture is ready to share.
+As a Planner, I want to launch as soon as I know what and when, so I can invite my Crew to a Venture that already exists.
 
-- In **Budget & Launch**, I can enter an amount and currency with **Total (Everything included)** or **Per person**, or choose **Skip for now**. **Launch Venture** is the final action on this screen. For fixed dates, I also set **RSVP by** here ([CREW-08](#crew-08)).
-- I can preview the invite card while signed out. After signing in with **Continue with Google** or the email one-time code, I return with the same draft and preview. Completing sign-in alone never shares anything.
-- **Launch Venture** creates the Venture and offers **Invite your Crew**. Retrying a launch after a network interruption returns to the same Venture.
+- **Launch Venture** is the final action of **Schedule**; there are no Crew or Budget steps and no **Skip for now**. Signed out, it opens log in or sign up; after **Continue with Google** or the email one-time code, I return with the same draft. Completing sign-in alone never launches or shares anything. Signed out on the homepage, **Log in** sits beside **Start a Venture**.
+- **Launch Venture** creates the Venture and opens its Plan Board, led by **Invite your Crew**. Its panel previews the Venture card before the share menu opens, and the first time asks for **Max crew opt-ins** and, for fixed dates, **RSVP by** ([CREW-08](#crew-08)). The budget is optional on the board (**+Set budget**) and never blocks.
+- Retrying a launch after a network interruption returns to the same Venture.
 
 <a id="launch-06"></a>
 
@@ -166,7 +166,7 @@ As an invitee, I want the link in my group chat to show what the Venture is so I
 
 As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan.
 
-- **Lock this time**, or launching with fixed dates, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start.
+- **Lock this time**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start.
 - The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
 - When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP.
 
@@ -419,7 +419,7 @@ As a Crew member, I want to see what the group needs and claim my share so we ar
 As a Planner, I want the budget to remember the amount and basis I chose so the crew can still tell what I meant when the headcount changes.
 
 - A new or edited target preserves its amount, currency, and basis. The planning header shows, for example, **$150 per person** or **$600 total**. An older Venture with only a saved total displays that total and can be edited to use a per-person basis.
-- Skipping the target shows **+Set budget**. Every header state opens the Budget view, where I can set or edit the target. The Venture can select and confirm costs while the target is unset.
+- A Venture launches without a target and shows **+Set budget** until I set one. Every header state opens the Budget view, where I can set or edit the target. The Venture can select and confirm costs while the target is unset.
 
 <a id="budget-02"></a>
 
