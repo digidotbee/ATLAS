@@ -12,8 +12,9 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
   await next.click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
   await page.getByRole('button', { name: 'Select June 15, 2030' }).click();
-  await page.getByLabel('Start time (optional)').fill('21:00');
-  await page.getByLabel('End time (optional)').fill('01:00');
+  await page.getByRole('button', { name: 'Add times' }).click();
+  await page.getByLabel('Start time').selectOption('21:00');
+  await page.getByLabel('End time').selectOption('01:00');
   await expect(page.getByText(/Ends 1:00\s?AM the next day\./)).toBeVisible();
   await next.click();
   await next.click();
