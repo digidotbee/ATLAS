@@ -99,6 +99,10 @@ describe('The sign-up step, What should we call you? (M2, PRD v0.40)', () => {
     // The initial follows the name as it's typed.
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'linda' } });
     expect(document.querySelector('.profile-preview-avatar')?.textContent).toBe('L');
+    // With no name and no photo, the avatar shows the wave gradient and no letter.
+    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: '  ' } });
+    expect(document.querySelector('.profile-preview-avatar')?.textContent).toBe('');
+    expect(document.querySelector('.profile-preview-avatar')?.classList.contains('is-blank')).toBe(true);
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Dot' } });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save and continue' })));
     expect(repo.profiles.get('user-new@example.test')).toEqual({ displayName: 'Dot', photoUrl: null });

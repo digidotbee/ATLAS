@@ -103,7 +103,9 @@ export function AccountProfileForm({
     }
   }
 
-  const initial = (name.trim()[0] ?? user?.email[0] ?? '?').toUpperCase();
+  // No name and no photo yet: the avatar shows a wave gradient, never a letter the person didn't choose (Dot, December 14).
+  const initial = (name.trim()[0] ?? '').toUpperCase();
+  const avatarState = photo.kind !== 'none' ? ' has-photo' : initial ? '' : ' is-blank';
   const screen = variant === 'screen';
   const nameId = `profile-name-${variant}`;
   const photoInputId = `profile-photo-${variant}`;
@@ -127,7 +129,7 @@ export function AccountProfileForm({
             disabled={busy}
           />
           <button type="button" className="profile-preview-button" onClick={() => fileRef.current?.click()} disabled={busy}>
-            <span className={`profile-preview-avatar${photo.kind === 'none' ? '' : ' has-photo'}`} aria-hidden="true">
+            <span className={`profile-preview-avatar${avatarState}`} aria-hidden="true">
               {photo.kind === 'none' ? initial : <img src={photo.url} alt="" />}
               <span className="profile-preview-camera">
                 <Camera size={16} strokeWidth={1.75} />
@@ -190,7 +192,7 @@ export function AccountProfileForm({
   return (
     <form className="profile-form stack-sm" onSubmit={submit} noValidate>
       <div className="profile-photo">
-        <span className={`profile-avatar${photo.kind === 'none' ? '' : ' has-photo'}`} aria-hidden="true">
+        <span className={`profile-avatar${avatarState}`} aria-hidden="true">
           {photo.kind === 'none' ? initial : <img src={photo.url} alt="" />}
         </span>
         <div className="profile-photo-actions">

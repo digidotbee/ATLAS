@@ -393,6 +393,28 @@
     background: var(--selection-tint);
   }
 }
+/* No name and no photo yet (Dot, December 14): a wave gradient in the lit waves' landscape colors (design system §9), not a letter. */
+.profile-avatar.is-blank,
+.profile-preview-avatar.is-blank,
+:root[data-theme='daylight'] .profile-preview-avatar.is-blank {
+  border: 1px solid var(--hairline);
+  background:
+    radial-gradient(120% 52% at 22% 112%, var(--landscape-ridge-front-3) 0 66%, transparent 69%),
+    radial-gradient(110% 50% at 88% 100%, var(--landscape-ridge-middle-2) 0 66%, transparent 69%),
+    radial-gradient(130% 50% at 30% 84%, var(--landscape-ridge-top-2) 0 66%, transparent 69%),
+    radial-gradient(120% 46% at 85% 70%, var(--landscape-ridge-back-2) 0 66%, transparent 69%),
+    var(--paper);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='auto'] .profile-preview-avatar.is-blank {
+    background:
+      radial-gradient(120% 52% at 22% 112%, var(--landscape-ridge-front-3) 0 66%, transparent 69%),
+      radial-gradient(110% 50% at 88% 100%, var(--landscape-ridge-middle-2) 0 66%, transparent 69%),
+      radial-gradient(130% 50% at 30% 84%, var(--landscape-ridge-top-2) 0 66%, transparent 69%),
+      radial-gradient(120% 46% at 85% 70%, var(--landscape-ridge-back-2) 0 66%, transparent 69%),
+      var(--paper);
+  }
+}
 .profile-preview-avatar img {
   width: 100%;
   height: 100%;
