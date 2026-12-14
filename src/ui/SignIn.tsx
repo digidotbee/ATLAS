@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { markJustSignedIn } from '../storage/local';
 import { useStore } from '../state/store';
+import { AccountProfileForm } from './AccountProfileForm';
 import { LitWaves } from './LitWaves';
 import { BASE, goToPath, href } from './router';
 
@@ -8,19 +9,21 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE = /^\d{6}$/;
 
 /** What the box under the form says, and its way back, for where the person came from. */
-function contextFor(next: string): { lead?: string; back: string } {
-  if (next === '/new') return { lead: 'Your draft is saved. Nothing is shared until you launch.', back: 'Back to your draft' };
-  if (next === '/settings') return { lead: 'Log in to open the Ventures you launched, on this device or any other.', back: 'Back to Settings' };
-  return { back: 'Go back' };
+function contextFor(next: string): { lead?: string; back: string; done: string } {
+  if (next === '/new') return { lead: 'Your draft is saved. Nothing is shared until you launch.', back: 'Back to your draft', done: 'Return to my Venture' };
+  if (next.startsWith('/invite/')) return { back: 'Back to the invitation', done: 'Return to invitation' };
+  if (next === '/settings') return { lead: 'Log in to open the Ventures you launched, on this device or any other.', back: 'Back to Settings', done: 'Save and continue' };
+  return { back: 'Go back', done: 'Continue' };
 }
 
 /**
  * ORIVOIR's log in or sign up screen (PRD v0.40, M1 part 2's sign-in on its own page). An email
  * 6-digit code, with **Continue with Google** under it when the build offers it. Cancelling and
- * signing in both return to `next`. Signing in shares and launches nothing.
+ * signing in both return to `next`. Signing in shares and launches nothing. A new account first
+ * meets **Finish signing up**, its name and optional photo (M2), then returns.
  */
 export function SignInScreen({ next }: { next: string }) {
-  const { cloud, sendCode, verifyCode, signInWithGoogle } = useStore();
+  const { cloud, sendCode, verifyCode, signInWithGoogle, refreshCloud } = useStore();
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
@@ -33,14 +36,18 @@ export function SignInScreen({ next }: { next: string }) {
   const ctx = contextFor(next);
   const backHref = `${BASE}${next.slice(1)}`;
   const signedIn = cloud.mode === 'on' && !cloud.checking && cloud.user !== null;
+  const account = cloud.mode === 'on' ? cloud.account : undefined;
+  const accountError = cloud.mode === 'on' ? cloud.accountError : null;
+  // Signed in with no name yet: the sign-up step (M2). Signed in with one: back to `next`.
+  const needsProfile = signedIn && account === null;
 
-  // Already signed in, or back from Google signed in: return to where they came from.
+  // Already signed in, or back from Google or the code signed in: return to where they came from.
   useEffect(() => {
-    if (signedIn) {
+    if (signedIn && account) {
       markJustSignedIn();
       goToPath(next, true);
     }
-  }, [signedIn, next]);
+  }, [signedIn, account, next]);
 
   useEffect(() => {
     if (sentTo) codeRef.current?.focus();
@@ -96,9 +103,8 @@ export function SignInScreen({ next }: { next: string }) {
     setError(null);
     setCodeError(null);
     try {
+      // Then the account's name decides: the sign-up step, or straight back (the effect above).
       await verifyCode(sentTo!, typed);
-      markJustSignedIn();
-      goToPath(next, true);
     } catch {
       setCodeError('That code didn’t work. Check the newest email, or send a new code.');
       setBusy(false);
@@ -137,6 +143,37 @@ export function SignInScreen({ next }: { next: string }) {
             <div className="signin-box">
               <a href={backHref}>{ctx.back}</a>
             </div>
+          </div>
+        ) : needsProfile ? (
+          <AccountProfileForm
+            variant="screen"
+            submitLabel={ctx.done}
+            onOtherAccount={() => {
+              setSentTo(null);
+              setCode('');
+              setEmail('');
+            }}
+            onSaved={() => {
+              markJustSignedIn();
+              goToPath(next, true);
+            }}
+          />
+        ) : signedIn ? (
+          <div className="signin-form">
+            {accountError ? (
+              <>
+                <p className="signin-error" role="alert">
+                  {accountError}
+                </p>
+                <button type="button" className="signin-primary" onClick={() => void refreshCloud()}>
+                  Try again
+                </button>
+              </>
+            ) : (
+              <p className="signin-note" role="status">
+                Signing you in…
+              </p>
+            )}
           </div>
         ) : sentTo === null ? (
           <form className="signin-form" onSubmit={requestCode} noValidate>

@@ -10,7 +10,29 @@ import { importRow, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } fro
 export interface CloudUser {
   id: string;
   email: string;
+  /**
+   * Google's name and photo for this account, if it signed in with Google (PRD v0.40). Only
+   * suggestions for the sign-up step: nothing is kept unless the person keeps it.
+   */
+  suggestedName?: string;
+  suggestedPhotoUrl?: string;
 }
+
+/** The name and optional photo the person chose at sign up (M2, `profiles`). */
+export interface AccountProfile {
+  displayName: string;
+  /** A short-lived signed address of the photo in ORIVOIR's storage, never Google's. */
+  photoUrl: string | null;
+}
+
+/** What the sign-up step or Your account saves. `photo`: a new JPEG, none, or keep the current one. */
+export interface AccountProfileInput {
+  displayName: string;
+  photo: Blob | null | 'keep';
+}
+
+/** Profile names are 1 to 60 characters once trimmed, as the database checks. */
+export const PROFILE_NAME_MAX = 60;
 
 /** What an import found in the account afterwards (M1 part 3). */
 export interface ImportResult {
@@ -31,6 +53,10 @@ export interface CloudRepo {
   /** Leaves for Google's sign-in, which returns to `redirectTo` signed in (PRD v0.40). */
   signInWithGoogle(redirectTo: string): Promise<void>;
   signOut(): Promise<void>;
+  /** The signed-in account's profile, or null before the sign-up step has saved one. */
+  getAccountProfile(): Promise<AccountProfile | null>;
+  /** Creates or changes the signed-in account's profile. A replaced photo file is removed. */
+  saveAccountProfile(input: AccountProfileInput): Promise<AccountProfile>;
   /** The signed-in Planner's Ventures, newest change first. */
   listVentures(): Promise<Trip[]>;
   /**
@@ -55,8 +81,39 @@ function fail(action: string, error: { message: string } | null): never {
   throw new CloudError(`${action}: ${error?.message ?? 'no response from the server'}`);
 }
 
-function toUser(user: { id: string; email?: string } | null | undefined): CloudUser | null {
-  return user ? { id: user.id, email: user.email ?? '' } : null;
+interface AuthUser {
+  id: string;
+  email?: string;
+  app_metadata?: { provider?: string; providers?: string[] };
+  user_metadata?: Record<string, unknown>;
+}
+
+const text = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+
+export function toUser(user: AuthUser | null | undefined): CloudUser | null {
+  if (!user) return null;
+  const out: CloudUser = { id: user.id, email: user.email ?? '' };
+  const providers = user.app_metadata?.providers ?? (user.app_metadata?.provider ? [user.app_metadata.provider] : []);
+  if (providers.includes('google')) {
+    // Supabase copies Google's OpenID claims into user_metadata.
+    const meta = user.user_metadata ?? {};
+    const name = text(meta.full_name) ?? text(meta.name);
+    const photo = text(meta.avatar_url) ?? text(meta.picture);
+    if (name) out.suggestedName = name.slice(0, PROFILE_NAME_MAX);
+    if (photo && photo.startsWith('https://')) out.suggestedPhotoUrl = photo;
+  }
+  return out;
+}
+
+const PHOTO_BUCKET = 'profile-photos';
+/** Signed photo addresses last an hour; the profile is read again on each sign-in and page load. */
+const PHOTO_URL_SECONDS = 3600;
+
+async function signedPhoto(client: SupabaseClient, path: string | null): Promise<string | null> {
+  if (!path) return null;
+  const { data, error } = await client.storage.from(PHOTO_BUCKET).createSignedUrl(path, PHOTO_URL_SECONDS);
+  if (error || !data) fail("Couldn't load your photo", error);
+  return data.signedUrl;
 }
 
 /** `connect` loads supabase-js on first use, so it's a separate download that browser-only builds never fetch. */
@@ -115,6 +172,41 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) fail("Couldn't sign out", error);
+    },
+    async getAccountProfile() {
+      const client = await db();
+      const { data, error } = await client.from('profiles').select('display_name, photo_path').maybeSingle();
+      if (error) fail("Couldn't load your name and photo", error);
+      if (!data) return null;
+      const row = data as { display_name: string; photo_path: string | null };
+      return { displayName: row.display_name, photoUrl: await signedPhoto(client, row.photo_path) };
+    },
+    async saveAccountProfile({ displayName, photo }) {
+      const name = displayName.trim();
+      if (!name) throw new CloudError('Enter your name.');
+      if (name.length > PROFILE_NAME_MAX) throw new CloudError(`Your name can be at most ${PROFILE_NAME_MAX} characters.`);
+      const client = await db();
+      const { data: session, error: sessionError } = await client.auth.getSession();
+      if (sessionError) fail("Couldn't check your sign-in", sessionError);
+      const id = session.session?.user.id;
+      if (!id) throw new CloudError('Sign in to save your name and photo.');
+      const { data: current, error: readError } = await client.from('profiles').select('photo_path').maybeSingle();
+      if (readError) fail("Couldn't load your name and photo", readError);
+      const oldPath = (current as { photo_path: string | null } | null)?.photo_path ?? null;
+      let photoPath = oldPath;
+      if (photo === null) photoPath = null;
+      else if (photo !== 'keep') {
+        photoPath = `${id}/${crypto.randomUUID()}.jpg`;
+        const { error } = await client.storage.from(PHOTO_BUCKET).upload(photoPath, photo, { contentType: 'image/jpeg', upsert: false });
+        if (error) fail("Couldn't save your photo", error);
+      }
+      const { error } = await client.from('profiles').upsert({ id, display_name: name, photo_path: photoPath }, { onConflict: 'id' });
+      if (error) fail("Couldn't save your name and photo", error);
+      if (oldPath && oldPath !== photoPath) {
+        // The profile no longer points at it. If this fails the file stays private to its owner.
+        await client.storage.from(PHOTO_BUCKET).remove([oldPath]);
+      }
+      return { displayName: name, photoUrl: await signedPhoto(client, photoPath) };
     },
     async listVentures() {
       const client = await db();

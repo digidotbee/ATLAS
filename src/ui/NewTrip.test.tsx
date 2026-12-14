@@ -326,6 +326,7 @@ describe('M1 sign-in at launch', () => {
 
   it('M1 asks a signed-out Planner to sign in at launch, keeps the draft, and launches only on Launch Venture', async () => {
     const repo = fakeRepo();
+    repo.profiles.set('user-dot@example.test', { displayName: 'Dot', photoUrl: null });
     await wizardWithAccount(repo);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
     // The draft is saved, then the log in screen opens on its own page (PRD v0.40).

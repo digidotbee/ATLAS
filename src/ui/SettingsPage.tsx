@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { parseAtlasData } from '../domain/validate';
 import { useStore } from '../state/store';
 import { downloadJson } from '../storage/local';
+import { AccountProfileForm } from './AccountProfileForm';
 import { Banner, Field } from './common';
 import { ImportOffer } from './ImportOffer';
 import { href } from './router';
@@ -147,6 +148,7 @@ function AccountSection() {
   const { cloud, signOut } = useStore();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   if (cloud.mode !== 'on' || cloud.checking) return null;
   if (!cloud.user) {
     return (
@@ -161,12 +163,29 @@ function AccountSection() {
       </section>
     );
   }
+  const account = cloud.account;
   return (
     <section className="card stack-sm" aria-labelledby="account-heading">
       <h2 id="account-heading">Your account</h2>
       <p>
         Signed in as <strong>{cloud.user.email}</strong>. Ventures you launch are saved to your account, so they open on any device where you sign in.
       </p>
+      {cloud.accountError && <Banner tone="error">{cloud.accountError}</Banner>}
+      {editing ? (
+        <AccountProfileForm variant="card" submitLabel="Save" onSaved={() => setEditing(false)} onCancel={() => setEditing(false)} />
+      ) : account === undefined ? null : (
+        <div className="profile-photo">
+          <span className={`profile-avatar${account?.photoUrl ? ' has-photo' : ''}`} aria-hidden="true">
+            {account?.photoUrl ? <img src={account.photoUrl} alt="" /> : (account?.displayName[0] ?? cloud.user.email[0] ?? '?').toUpperCase()}
+          </span>
+          <div className="profile-photo-actions">
+            {account && <strong className="profile-name">{account.displayName}</strong>}
+            <button type="button" className="profile-link" onClick={() => setEditing(true)}>
+              {account ? 'Change name or photo' : 'Add your name and photo'}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="actions">
         <button
           type="button"

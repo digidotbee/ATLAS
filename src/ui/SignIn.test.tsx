@@ -57,6 +57,7 @@ describe('Log in or sign up screen (PRD v0.40)', () => {
 
   it('M1 the right code signs in and returns to where the person came from', async () => {
     const repo = fakeRepo();
+    repo.profiles.set('user-dot@example.test', { displayName: 'Dot', photoUrl: null });
     await open(repo, '/settings');
     await askForCode();
     fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: FAKE_CODE } });
@@ -66,7 +67,9 @@ describe('Log in or sign up screen (PRD v0.40)', () => {
   });
 
   it('M1 someone already signed in goes straight back', async () => {
-    await open(fakeRepo({ id: 'u1', email: 'dot@example.test' }), '/new');
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    repo.profiles.set('u1', { displayName: 'Dot', photoUrl: null });
+    await open(repo, '/new');
     expect(window.location.pathname).toBe('/new');
   });
 
