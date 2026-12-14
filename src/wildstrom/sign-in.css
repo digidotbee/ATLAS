@@ -245,3 +245,214 @@
     margin-top: 56px;
   }
 }
+
+/* The name and photo (M2): Finish signing up, and Your account in Settings
+   (src/ui/AccountProfileForm.tsx). A 56px circle shows the photo, or the name's first letter. */
+.profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--control-border);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: 300 24px/1 var(--serif);
+}
+.profile-avatar.has-photo {
+  border-style: solid;
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+.profile-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.profile-photo .profile-link {
+  box-shadow: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 500 15px/22px var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.profile-link:hover {
+  text-decoration: underline;
+}
+.profile-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.profile-name {
+  flex-basis: 100%;
+  font: 500 16px/22px var(--sans);
+  color: var(--ink);
+}
+.profile-optional {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+.profile-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--danger);
+}
+.profile-form .field input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* The sign-up step, What should we call you? (Dot, December 13): a Fraunces 300 heading, the one
+   exception to the sign-in screens' DM Sans; a 96px avatar preview with a camera badge, as one button;
+   guidance under the field; one primary; a quiet Use another account. */
+.profile-step {
+  gap: 28px;
+  padding-top: clamp(0px, 3vh, 24px);
+}
+.signin-screen .profile-step h1 {
+  text-align: center;
+  text-wrap: balance;
+}
+.signin-screen .profile-step .profile-step-heading {
+  font: 300 32px/40px var(--serif);
+}
+.profile-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.signin-screen .profile-preview-button {
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+  font: 500 15px/22px var(--sans);
+  cursor: pointer;
+}
+.signin-screen .profile-preview-button:focus-visible,
+.signin-screen .profile-preview-remove:focus-visible,
+.signin-screen .profile-other-account:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.profile-preview-avatar {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--ink);
+  font: 300 44px/1 var(--serif);
+}
+:root[data-theme='daylight'] .profile-preview-avatar {
+  background: var(--selection-tint);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='auto'] .profile-preview-avatar {
+    background: var(--selection-tint);
+  }
+}
+.profile-preview-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+.profile-preview-camera {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--control-border);
+  background: var(--bg);
+  color: var(--ink);
+}
+.profile-preview-label .profile-optional {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+.signin-screen .profile-preview-remove,
+.signin-screen .profile-other-account {
+  box-shadow: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 400 14px/20px var(--sans);
+  cursor: pointer;
+}
+.signin-screen .profile-preview-remove:hover,
+.signin-screen .profile-other-account:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.profile-guide {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.profile-step-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.profile-step-actions .profile-other-account {
+  align-self: center;
+}
+.signin-screen .profile-preview-button:hover:not(:disabled) {
+  color: var(--ink);
+  background: none;
+}
+.profile-preview-button:hover .profile-preview-label {
+  text-decoration: underline;
+}

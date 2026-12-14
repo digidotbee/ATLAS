@@ -1,6 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
-import { CloudError, type CloudRepo, type CloudUser } from './repo';
+import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
 export interface FakeRepo extends CloudRepo {
@@ -11,6 +11,10 @@ export interface FakeRepo extends CloudRepo {
   calls: string[];
   /** Makes the next save or launch fail, as a dropped connection would. */
   failNext: boolean;
+  /** Each account's profile; photos are stored as `blob:<size>` addresses. */
+  profiles: Map<string, AccountProfile>;
+  /** What the next code sign-in returns, to stand in for a Google account's suggestions. */
+  nextUser: Partial<CloudUser> | null;
 }
 
 export const FAKE_CODE = '123456';
@@ -30,6 +34,8 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     sentCodes: [],
     calls: [],
     failNext: false,
+    profiles: new Map(),
+    nextUser: null,
     async currentUser() {
       return user;
     },
@@ -44,7 +50,8 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async verifyCode(email, code) {
       repo.calls.push(`verifyCode ${email}`);
       if (code !== FAKE_CODE) throw new CloudError("That code didn't work: Token has expired or is invalid");
-      user = { id: `user-${email}`, email };
+      user = { id: `user-${email}`, email, ...repo.nextUser };
+      repo.nextUser = null;
       return user;
     },
     async signInWithGoogle(redirectTo) {
@@ -54,6 +61,26 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       repo.calls.push('signOut');
       user = null;
       listeners.forEach((fn) => fn(null));
+    },
+    async getAccountProfile() {
+      repo.calls.push('getAccountProfile');
+      if (!user) throw new CloudError('Not signed in');
+      return repo.profiles.get(user.id) ?? null;
+    },
+    async saveAccountProfile({ displayName, photo }) {
+      repo.calls.push(`saveAccountProfile ${displayName}`);
+      if (!user) throw new CloudError('Sign in to save your name and photo.');
+      if (repo.failNext) {
+        repo.failNext = false;
+        throw new CloudError("Couldn't save your name and photo: Failed to fetch");
+      }
+      const name = displayName.trim();
+      if (!name || name.length > PROFILE_NAME_MAX) throw new CloudError('Enter your name.');
+      const current = repo.profiles.get(user.id);
+      const photoUrl = photo === 'keep' ? (current?.photoUrl ?? null) : photo === null ? null : `blob:${photo.size}`;
+      const saved = { displayName: name, photoUrl };
+      repo.profiles.set(user.id, saved);
+      return saved;
     },
     async listVentures() {
       repo.calls.push('listVentures');

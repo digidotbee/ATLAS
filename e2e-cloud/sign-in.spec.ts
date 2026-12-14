@@ -28,20 +28,26 @@ async function codeFor(email: string, after: number): Promise<string> {
 /** supabase/config.toml allows one code request per address a second (`max_frequency`). */
 const CODE_GAP_MS = 1500;
 
-async function signIn(page: Page, email: string) {
+/** A new account meets the sign-up step, What should we call you? (M2), and gives its name; a returning one doesn't. */
+async function signIn(page: Page, email: string, newAccount = true) {
   const asked = Date.now() - 1000;
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.getByText(`We sent a code to ${email}.`)).toBeVisible();
   await page.getByLabel('6-digit code').fill(await codeFor(email, asked));
   await page.getByRole('button', { name: 'Log in' }).click();
+  if (newAccount) {
+    await expect(page.getByRole('heading', { name: 'What should we call you?' })).toBeVisible();
+    await page.getByLabel('Display name').fill('Dot');
+    await page.getByRole('button', { name: /^(Save and continue|Return to my Venture|Continue)$/ }).click();
+  }
 }
 
 /** Settings links to the log in screen, which returns there signed in. */
-async function signInFromSettings(page: Page, email: string) {
+async function signInFromSettings(page: Page, email: string, newAccount = true) {
   await page.getByRole('link', { name: 'Log in or sign up' }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fsettings$/);
-  await signIn(page, email);
+  await signIn(page, email, newAccount);
   await expect(page).toHaveURL(/\/settings$/);
 }
 
@@ -116,8 +122,10 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   const second = await other.newPage();
   await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await second.goto('./settings');
-  await signInFromSettings(second, email);
+  // The account already has its name, so no sign-up step this time.
+  await signInFromSettings(second, email, false);
   await expect(second.getByText(`Signed in as ${email}.`, { exact: false })).toBeVisible();
+  await expect(second.getByText('Dot', { exact: true })).toBeVisible();
   await second.goto(ventureUrl);
   await expect(second.getByRole('heading', { name: 'Tide pools' })).toBeVisible();
   expect(await second.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Tide pools');
@@ -180,4 +188,59 @@ test('M1 importing Ventures saved in this browser is idempotent', async ({ page 
   expect(await page.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Harbor picnic');
   await page.reload();
   await expect(page.getByText('Harbor picnic')).toHaveCount(1);
+});
+
+test('CREW-01 sign up saves a name and a photo to the account, private to it, and both can change', async ({ page, browser }) => {
+  const email = `person-${Date.now()}@example.test`;
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await page.getByRole('link', { name: 'Log in or sign up' }).click();
+  await signIn(page, email, false);
+
+  await expect(page.getByRole('heading', { name: 'What should we call you?' })).toBeVisible();
+  // A 600 × 400 PNG drawn in the page: the app crops it to a 256-pixel square JPEG before upload.
+  const png = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 400;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#3f8d79';
+    ctx.fillRect(0, 0, 600, 400);
+    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!), 'image/png'));
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await page.getByLabel('Choose a photo').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  await expect(page.locator('.profile-preview-avatar img')).toBeVisible();
+  await page.getByLabel('Display name').fill('Linda');
+  await page.getByRole('button', { name: 'Save and continue' }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+
+  // The photo comes back from ORIVOIR's storage, through a signed address, at 256 × 256.
+  await expect(page.getByText('Linda', { exact: true })).toBeVisible();
+  const avatar = page.locator('.profile-avatar img');
+  await expect(avatar).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/profile-photos\//);
+  await expect.poll(() => avatar.evaluate((img: HTMLImageElement) => `${img.naturalWidth}x${img.naturalHeight}`)).toBe('256x256');
+  const photoUrl = await avatar.getAttribute('src');
+
+  // The bucket is private: the file's public address serves nothing.
+  const publicUrl = photoUrl!.replace('/object/sign/', '/object/public/').replace(/\?.*$/, '');
+  expect((await fetch(publicUrl)).status).toBeGreaterThanOrEqual(400);
+
+  // Change the name and remove the photo.
+  await page.getByRole('button', { name: 'Change name or photo' }).click();
+  await page.getByLabel('Display name').fill('Linda K');
+  await page.getByRole('button', { name: 'Remove photo' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Linda K', { exact: true })).toBeVisible();
+  await expect(page.locator('.profile-avatar img')).toHaveCount(0);
+
+  // Another browser session sees the same account's name.
+  await page.waitForTimeout(CODE_GAP_MS);
+  const other = await browser.newContext();
+  const second = await other.newPage();
+  await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await second.goto('./settings');
+  await signInFromSettings(second, email, false);
+  await expect(second.getByText('Linda K', { exact: true })).toBeVisible();
+  await other.close();
 });

@@ -3,7 +3,7 @@ import { reduceBoard, type BoardAction } from '../domain/board';
 import { withBudgetTotal } from '../domain/budget';
 import { emptyData, nowIso } from '../domain/factory';
 import { cloudConfig } from '../cloud/config';
-import { CloudError, repoFor, type CloudRepo, type CloudUser, type ImportResult } from '../cloud/repo';
+import { CloudError, repoFor, type AccountProfile, type AccountProfileInput, type CloudRepo, type CloudUser, type ImportResult } from '../cloud/repo';
 import type { AtlasData, ClimateMonth, FamilyProfile, Trip } from '../domain/types';
 import {
   createAtlasGist,
@@ -47,6 +47,13 @@ export type CloudStatus =
       /** Still checking for a saved sign-in in this browser. */
       checking: boolean;
       user: CloudUser | null;
+      /**
+       * The signed-in account's name and photo (M2): undefined while loading, null until the
+       * sign-up step saves them.
+       */
+      account: AccountProfile | null | undefined;
+      /** Loading the name and photo failed; the message says why. */
+      accountError: string | null;
       loading: boolean;
       saving: boolean;
       error: string | null;
@@ -90,6 +97,8 @@ interface Store {
   /** Leaves for Google's sign-in; it returns to `redirectTo`, a full URL of this site. */
   signInWithGoogle(redirectTo: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Saves the signed-in account's name and photo (the sign-up step and Your account, M2). */
+  saveAccountProfile(input: AccountProfileInput): Promise<void>;
   /** Loads the account's Ventures again, and retries any save that failed. */
   refreshCloud(): Promise<void>;
   updateTrip(id: string, fn: (t: Trip) => Trip): void;
@@ -149,6 +158,8 @@ export function StoreProvider({
   const [cloudLoading, setCloudLoading] = useState(false);
   const [cloudSaving, setCloudSaving] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
+  const [account, setAccount] = useState<AccountProfile | null | undefined>(undefined);
+  const [accountError, setAccountError] = useState<string | null>(null);
   const [importDismissals, setImportDismissals] = useState<string[]>(() => loadImportDismissals());
   const gistExportOnly = repo !== null;
   const cloudTripsRef = useRef(cloudTrips);
@@ -277,6 +288,19 @@ export function StoreProvider({
     }
   }, [repo]);
 
+  const loadAccount = useCallback(async () => {
+    if (!repo || !cloudUserRef.current) return;
+    const forUser = cloudUserRef.current.id;
+    setAccount(undefined);
+    setAccountError(null);
+    try {
+      const profile = await repo.getAccountProfile();
+      if (cloudUserRef.current?.id === forUser) setAccount(profile);
+    } catch (e) {
+      if (cloudUserRef.current?.id === forUser) setAccountError(errorText(e));
+    }
+  }, [repo]);
+
   const flushCloud = useCallback(async () => {
     if (!repo) return;
     window.clearTimeout(cloudSaveTimer.current);
@@ -321,7 +345,12 @@ export function StoreProvider({
       dirtyIds.current.clear();
       setCloudTrips([]);
       setCloudError(null);
-      if (user) void loadCloud();
+      setAccount(undefined);
+      setAccountError(null);
+      if (user) {
+        void loadCloud();
+        void loadAccount();
+      }
     };
     repo
       .currentUser()
@@ -332,7 +361,7 @@ export function StoreProvider({
       live = false;
       unsubscribe();
     };
-  }, [repo, loadCloud]);
+  }, [repo, loadCloud, loadAccount]);
 
   // Pick up changes from the Planner's other devices when this tab comes back.
   useEffect(() => {
@@ -364,9 +393,9 @@ export function StoreProvider({
       setCloudUser(user);
       dirtyIds.current.clear();
       setCloudTrips([]);
-      await loadCloud();
+      await Promise.all([loadCloud(), loadAccount()]);
     }
-  }, [repo, loadCloud]);
+  }, [repo, loadCloud, loadAccount]);
 
   const signInWithGoogle = useCallback(async (redirectTo: string) => {
     if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
@@ -384,12 +413,21 @@ export function StoreProvider({
     setCloudUser(null);
     setCloudTrips([]);
     setCloudError(null);
+    setAccount(undefined);
+    setAccountError(null);
   }, [repo, flushCloud]);
+
+  const saveAccountProfile = useCallback(async (input: AccountProfileInput) => {
+    if (!repo || !cloudUserRef.current) throw new CloudError('Sign in to save your name and photo.');
+    const saved = await repo.saveAccountProfile(input);
+    setAccount(saved);
+    setAccountError(null);
+  }, [repo]);
 
   const refreshCloud = useCallback(async () => {
     await flushCloud();
-    if (dirtyIds.current.size === 0) await loadCloud();
-  }, [flushCloud, loadCloud]);
+    if (dirtyIds.current.size === 0) await Promise.all([loadCloud(), loadAccount()]);
+  }, [flushCloud, loadCloud, loadAccount]);
 
   const mutate = useCallback((fn: (d: AtlasData) => AtlasData) => {
     setData((d) => ({ ...fn(d), updatedAt: nowIso() }));
@@ -557,8 +595,8 @@ export function StoreProvider({
   const cloud = useMemo<CloudStatus>(() => {
     if (invalidConfig) return { mode: 'invalid', message: invalidConfig };
     if (!repo) return { mode: 'off' };
-    return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, loading: cloudLoading, saving: cloudSaving, error: cloudError };
-  }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, cloudLoading, cloudSaving, cloudError]);
+    return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, account, accountError, loading: cloudLoading, saving: cloudSaving, error: cloudError };
+  }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, account, accountError, cloudLoading, cloudSaving, cloudError]);
 
   const store = useMemo<Store>(() => ({
     data: merged,
@@ -579,6 +617,7 @@ export function StoreProvider({
     verifyCode,
     signInWithGoogle,
     signOut,
+    saveAccountProfile,
     refreshCloud,
     updateTrip,
     dispatchBoard,
@@ -610,6 +649,7 @@ export function StoreProvider({
     verifyCode,
     signInWithGoogle,
     signOut,
+    saveAccountProfile,
     refreshCloud,
     updateTrip,
     dispatchBoard,
