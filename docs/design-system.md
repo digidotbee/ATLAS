@@ -117,6 +117,7 @@ Spacing tokens: `--space-1` 4px, `--space-2` 8px, `--space-4` 16px, `--space-6` 
 |------------------|-------|
 | Page max width   | 1280px (Home, Ventures, Venture workspace) |
 | Narrow page      | 780px (wizard and other `.page.narrow` screens) |
+| Schedule, Set a date | Up to 390px of content, centered between 16px gutters. Opening or closing **Add times** keeps the calendar the same size. |
 | Page padding     | 40px left and right at desktop widths |
 | Header           | One 68px row (see §9) |
 | Card padding     | 24px (`.card`) |
@@ -578,7 +579,7 @@ Icons are sourced from the `lucide-react` npm package. The original landscape SV
 
 [`e2e/wildstrom-parity.spec.mjs`](../e2e/wildstrom-parity.spec.mjs) compares current production-compiled CSS with the compiled `700c320` baseline on the same current React DOM. It runs at 390px and 1280px in Storm, Daylight, Auto light and Auto dark with reduced motion enabled.
 
-On the board and inline editor, the reference pass loads the separately compiled, scoped [Plan Board CSS](../src/wildstrom/plan-board.css) alongside the compiled baseline. A separate test rejects rules outside `.plan-board`. Every pass also loads the separately compiled [time picker CSS](../src/wildstrom/time-range.css) (LAUNCH-02), and a separate test rejects its rules outside `.time-range`. Other screens use the pinned baseline alone. These checks detect cascade changes on the same DOM. They do not establish that the redesigned workspace looks like the old tabs. Verify the new interactions with [Plan Board scenarios](../e2e/plan-board.spec.ts).
+On the board and inline editor, the reference pass loads the separately compiled, scoped [Plan Board CSS](../src/wildstrom/plan-board.css) alongside the compiled baseline. A separate test rejects rules outside `.plan-board`. Every pass also loads the separately compiled [time picker CSS](../src/wildstrom/time-range.css) (LAUNCH-02), and a separate test rejects its rules outside `.time-range`. For the two Schedule states, the reference also loads the independently compiled [approved Schedule dimensions](../e2e/fixtures/schedule-layout.css). That fixture fixes the 422px outer limit, 16px gutters and phone label wrapping without importing the application’s wizard rules. These checks detect cascade changes on the same DOM. They do not establish that the redesigned workspace looks like the old tabs. Verify the new interactions with [Plan Board scenarios](../e2e/plan-board.spec.ts).
 
 | Covered route or state | Paired screenshots saved |
 | --- | --- |
@@ -592,12 +593,15 @@ On the board and inline editor, the reference pass loads the separately compiled
 | Plan Board, Edit Venture, dates, budget and the old Explore and Itinerary links to the board | No |
 | Print route with print media | Yes |
 
+Separate [Schedule tests](../e2e/appearance.spec.ts) open and remove times for a December 13–18 range in Storm and Daylight at 320px, 390px and 1280px. They check the calendar size and selection and save a screenshot with times open. The narrowest case also checks the Date Decision labels.
+
 All listed states receive strict computed-style and geometry comparisons, including selected pseudo-element properties. This is not pixel-diff testing of screenshots or a comparison of two independently rendered React versions. Google Fonts requests are deliberately blocked; actual-font appearance remains unconfirmed. Animation and transition properties and caret color are excluded. Profile, the Crew and Budget & Launch wizard screens, and other unvisited states are not covered by this parity gate. It does not verify email-client rendering. Screenshot upload runs on pull requests; a successful `main` deployment alone does not establish screenshot-artifact upload success.
 
 ## 13. Change Log
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-14 | [LAUNCH-02](user-stories.md#launch-02) · In Storm and Daylight the fixed-date Schedule column caps the desktop grid at seven 48px days. On small screens, date labels can wrap inside their buttons in both modes. Other calendar views keep their existing dimensions. |
 | 2026-12-14 | CREW-01: with no name and no photo yet, the sign-up step's avatar (and Settings' smaller one) shows a wave gradient instead of a letter (Dot, December 14): four soft-edged crests in the lit waves' landscape tokens (`--landscape-ridge-front-3`, `-middle-2`, `-top-2`, `-back-2`) over `--paper`, both themes. No new tokens. |
 | 2026-12-13 | LAUNCH-02: the schedule step's optional times sit behind **Add times**, in the Plan Board's **Add a brief** pattern (a 17px Lucide icon and DM Sans 700 14/20 accent text, 44px tall, no box). Open, they show four preset `.chip`s (label plus a sentence-case range) and two half-hour `<select>`s in the existing `.when-time-row`. Rules live in the scoped `time-range.css` (every selector under `.time-range`); the parity gate loads it in both passes, like the Plan Board's, and rejects any rule outside that root. No token changes. |
 | 2026-12-13 | M2 part 1, the sign-up step as Dot redesigned it on December 13 (`src/ui/AccountProfileForm.tsx`, rules in `sign-in.css`): **What should we call you?** centred in Fraunces 300 32/40 with balanced wrapping, the one exception to the sign-in screens' DM Sans 500 heading (Dot's choice). A 96px avatar preview (`--radius-pill`, 1px `--hairline`, `--paper` fill in Storm and `--selection-tint` in Daylight, Fraunces 300 44px initial in `--ink`) with a 32px camera badge (Lucide `Camera`, `--bg` fill, `--control-border` ring) sits above **Add a photo (optional)** in `--ink` with **(optional)** in `--ink-soft`; the avatar and label are one button. Guidance under the field is 13/20 `--ink-soft`, left-aligned. Gold is only on the primary and the field's focus ring. **Remove photo** and **Use another account** are 44px-tall quiet text in `--ink-soft`. Settings' **Your account** keeps the 56px circle with text actions in `--accent`. No token changes; the parity-tested screens are unchanged. |
