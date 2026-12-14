@@ -444,7 +444,7 @@ Browser-only builds save locally. In account-enabled builds, M1 keeps existing l
   - production Supabase is on the Pro plan (D2)
   - Cloudflare is on Workers Paid (D1)
   - Resend's sending domain is verified and set as Supabase's SMTP, so sign-in codes reach people other than the project team (D3)
-  - Google sign-in works on production: its OAuth client lists production's callback, Google has verified the app's name and logo, and Supabase's custom auth domain shows an `orivoir.com` address on Google's screen (PRD v0.40)
+  - Google sign-in works on production: its OAuth client lists production's callback, production's Supabase has the Google provider and the `https://orivoir.com/login*` redirect URL, Google has verified the app's name and logo, the app is published out of **Testing** so anyone can sign in, the consent screen's user support email is `customersupport@orivoir.com` instead of a personal address (Dot, December 13, 2026), the Google Cloud project has no billing account linked, and Supabase's custom auth domain shows an `orivoir.com` address on Google's screen (PRD v0.40)
   - the privacy policy and terms are published to production, and the policy's effective date is set to the day they go live (D14)
   - the D15 measures are in place. Test 11 filled spots out of 20 against the 55% threshold, then 10 of 20. Neither a headcount change nor a repeated response adds a spot.
 
