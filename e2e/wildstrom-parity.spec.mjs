@@ -8,6 +8,7 @@ const baseline=readFileSync(new URL('../.wildstrom-parity/baseline.css', import.
 if (!baseline.trim()) throw new Error('Missing compiled WILDSTROM baseline. Run npm run test:e2e.');
 const boardCss=readFileSync(new URL('../.wildstrom-parity/plan-board.css', import.meta.url),'utf8');
 const timeRangeCss=readFileSync(new URL('../.wildstrom-parity/time-range.css', import.meta.url),'utf8');
+const scheduleCss=readFileSync(new URL('../.wildstrom-parity/schedule-layout.css', import.meta.url),'utf8');
 
 // Share only the new, isolated components between the two cascades. A global
 // rule here could mask a regression outside them, so fail closed.
@@ -60,7 +61,10 @@ async function compare(page, label, output) {
   if(capture)await page.screenshot({path:output(`${label}-refactored.png`),fullPage:true,animations:'disabled'});
   const isBoard=['workspace-plan','workspace-explore','workspace-itinerary','workspace-setup'].includes(label);
   await expect(page.locator('.plan-board')).toHaveCount(isBoard?1:0);
-  const style=await page.addStyleTag({content:(isBoard?baseline+'\n'+boardCss:baseline)+'\n'+timeRangeCss});
+  const isSchedule=['wizard-schedule','wizard-decision'].includes(label);
+  const style=await page.addStyleTag({content:[
+    baseline, isBoard && boardCss, timeRangeCss, isSchedule && scheduleCss,
+  ].filter(Boolean).join('\n')});
   await links.evaluateAll((els,urls)=>els.forEach(el=>{if(urls.includes(el.href))el.disabled=true;}),appCss);
   try {
     const before=await snapshot(page);

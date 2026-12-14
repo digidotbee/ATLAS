@@ -1,6 +1,55 @@
 import { expect, test } from '@playwright/test';
 import { createTrip, emptyData } from '../src/domain/factory';
 
+for (const theme of ['storm', 'daylight']) {
+  for (const width of [320, 390, 1280]) {
+    test(`LAUNCH-02: Add times keeps the selected month steady in ${theme} at ${width}px`, async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.clock.setFixedTime(new Date('2026-12-13T12:00:00Z'));
+      await page.route('https://fonts.googleapis.com/**', route => route.abort());
+      await page.addInitScript(mode => localStorage.setItem('atlas:theme', mode), theme);
+      await page.goto('./new');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await page.getByRole('textbox', { name: 'Destination' }).fill('Fishing');
+      await page.getByRole('button', { name: 'Next →' }).click();
+      await page.getByRole('checkbox', { name: 'Single day / evening' }).uncheck();
+      await page.getByRole('button', { name: 'Select December 13, 2026' }).click();
+      await page.getByRole('button', { name: 'Select December 18, 2026' }).click();
+
+      const month = page.getByRole('group', { name: 'Venture dates' });
+      const size = () => month.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return [box.width, box.height];
+      });
+      const before = await size();
+      expect(before[0]).toBe(Math.min(390, width - 32));
+      await page.getByRole('button', { name: 'Add times' }).click();
+      await expect(page.getByRole('combobox', { name: 'Start time', exact: true })).toBeVisible();
+      expect(await size()).toEqual(before);
+      if (width === 1280) expect(before).toEqual([390, 400]);
+      await expect(month.locator('.calendar-day.selected')).toHaveCount(2);
+      await expect(month.locator('.calendar-day.in-range')).toHaveCount(4);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      // Keep the sticky header and phone navigation clear of the captured controls.
+      await page.mouse.move(0, 0);
+      await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+      await page.locator('.when-mode-content').screenshot({
+        path: info.outputPath(`schedule-times-${theme}-${width}.png`), animations: 'disabled',
+      });
+      await page.setViewportSize({ width, height: 844 });
+      await page.getByRole('button', { name: 'Remove times' }).click();
+      expect(await size()).toEqual(before);
+
+      if (width === 320) {
+        await page.getByRole('button', { name: /^set for date decision$/i }).click();
+        const parts = page.locator('.calendar-selection-part');
+        await expect(parts).toHaveCount(2);
+        expect(await parts.evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth))).toBe(true);
+      }
+    });
+  }
+}
+
 for (const width of [390, 1280]) {
   test(`Storm is the default and saved theme choices survive reload at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

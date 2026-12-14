@@ -12,6 +12,7 @@ const out = join(root, '.wildstrom-parity');
 const target = join(out, 'baseline.css');
 const board = join(out, 'plan-board.css');
 const timeRange = join(out, 'time-range.css');
+const schedule = join(out, 'schedule-layout.css');
 const temporary = mkdtempSync(join(tmpdir(), 'wildstrom-parity-'));
 const worktree = join(temporary, 'baseline');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -20,6 +21,7 @@ const git = (args) => execFileSync('git', args, { cwd: root, stdio: 'inherit' })
 mkdirSync(out, { recursive: true });
 rmSync(board, { force: true });
 rmSync(timeRange, { force: true });
+rmSync(schedule, { force: true });
 rmSync(target, { force: true }); // Never allow an old build to hide a failed preparation.
 try {
   git(['worktree', 'add', '--detach', '--quiet', worktree, BASE]);
@@ -57,19 +59,23 @@ try {
   }
 }
 
-// The new board and the schedule step's time picker have no counterpart in the
-// Meadow deployment. Compile only their scoped rules, separately from both app
-// bundles. Never rewrite baseline.css.
-for (const [name, output] of [['plan-board', board], ['time-range', timeRange]]) {
+// The board and time picker were added after Meadow. Schedule already existed,
+// so compile its approved layout from a fixed test fixture, never from wizard.css.
+// Keep the deployed baseline.css intact.
+for (const [input, output] of [
+  ['src/wildstrom/plan-board.css', board],
+  ['src/wildstrom/time-range.css', timeRange],
+  ['e2e/fixtures/schedule-layout.css', schedule],
+]) {
   const result = await build({
     root, configFile: false, logLevel: 'error',
     build: {
       write: false,
-      rolldownOptions: { input: join(root, `src/wildstrom/${name}.css`) },
+      rolldownOptions: { input: join(root, input) },
     },
   });
   const assets = (Array.isArray(result) ? result : [result]).flatMap(chunk => chunk.output);
   const sheet = assets.find(asset => asset.type === 'asset' && asset.fileName.endsWith('.css'));
-  if (!sheet?.source?.length) throw new Error(`No compiled ${name} stylesheet`);
+  if (!sheet?.source?.length) throw new Error(`No compiled stylesheet for ${input}`);
   writeFileSync(output, sheet.source);
 }

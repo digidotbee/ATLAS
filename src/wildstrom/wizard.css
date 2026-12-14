@@ -90,6 +90,12 @@
 .when-toggle button {
   white-space: normal;
 }
+/* Keep the month steady when Add times reveals the preset buttons.
+   A 390px calendar fits seven 48px days, six gaps and the desktop frame. */
+.wizard:has(> .when-wizard-step .time-range) {
+  width: min(100%, calc(390px + 2 * var(--space-4)));
+  padding-inline: var(--space-4);
+}
 .wizard-step.when-wizard-step {
   gap: 22px;
 }
@@ -389,6 +395,11 @@ details.more > summary {
     gap: 3px;
     padding: 3px 4px;
     font-size: clamp(10px, 2.7vw, 11px);
+  }
+  .when-wizard-step .calendar-selection-part {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
   }
   .calendar-days,
   .calendar-weekdays {
