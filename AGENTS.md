@@ -10,7 +10,7 @@ You don't have to know everything to start. The docs below will catch you up, an
 
 Start with the [handoff](docs/handoff.md): where the build stands, the next task, what's waiting on Dot, and how to verify work. Update it in the same pull request whenever status changes, and keep it public-safe.
 
-Read the [living PRD](docs/prd.md) for agreed product behavior and the [user stories](docs/user-stories.md) for acceptance criteria by ID. When an agreed decision changes, update the PRD, the affected stories, and any guide that uses them in the same change. Link to each story by its stable ID.
+Use the [context map](docs/context-map.md) to select task-specific sections after startup. For product work, read the relevant sections of the [living PRD](docs/prd.md) for agreed product behavior and the [user stories](docs/user-stories.md) for acceptance criteria by ID. When an agreed decision changes, update the PRD, the affected stories, and any guide that uses them in the same change. Link to each story by its stable ID.
 
 For build order, milestone scope, open decisions and the definition of done, follow the [implementation plan](docs/implementation-plan.md). Keep its story traceability table current when a story's milestone or status changes.
 
