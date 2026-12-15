@@ -24,3 +24,7 @@ A checkpoint is a short note. It cannot transfer files or give another agent acc
 Compare git branch --show-current, git rev-parse HEAD, git status --short and staged and unstaged diffs with the note. Check untracked files separately. Never reset or overwrite unexpected edits. If work exists only in another sandbox, use that workspace or arrange a reviewed transfer with Dot before continuing. A matching commit alone cannot prove the edits are present.
 
 If the first assistant stopped abruptly, inspect the same checkout and reconstruct the note from the changes. Mark uncertain results unconfirmed. Run outstanding checks. Keep the handoff and decision records current under the repo rules. A note never grants approval.
+
+## When to pause
+
+Keep the handoff's earlier trigger at about 80% context or first summarization. Separately, when a provider reports 85% of a usage allowance consumed, stop starting work, record the checkpoint and pause. Identify the allowance and reset time if shown. Never infer subscription usage from context size. If usage is unavailable, checkpoint after each meaningful step. These instructions alone do not monitor usage.
