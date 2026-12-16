@@ -2,7 +2,8 @@ import { boardEntries, createDecision, reduceBoard } from '../domain/board';
 import { describe, expect, it } from 'vitest';
 import { createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
-import { briefFrom, importRow, rowToTrip, tripToRow, type VentureRow } from './ventures';
+import { proposalAvailability } from '../domain/proposal';
+import { briefFrom, importRow, proposedRunsOf, rowToTrip, tripToRow, type VentureRow } from './ventures';
 
 function fixedEvening(): Trip {
   return createTrip({
@@ -133,6 +134,20 @@ describe('M1 Ventures as server rows', () => {
       budget_amount: 150.5,
       budget_basis: 'per_person',
     });
+  });
+
+  it('LAUNCH-03 saves the length as length_nights and the proposed dates as unbroken runs', () => {
+    const trip = dateDecision();
+    trip.availability = proposalAvailability(
+      { ranges: [{ start: '2027-06-04', end: '2027-06-14' }], struck: ['2027-06-09'] }, 0, '2027-05-01T18:00');
+    const row = tripToRow(trip);
+    expect(row).toMatchObject({ length_nights: 0, ideal_length: '', window_earliest: '2027-06-04', window_latest: '2027-06-14' });
+    expect(proposedRunsOf(trip)).toEqual([{ start: '2027-06-04', end: '2027-06-08' }, { start: '2027-06-10', end: '2027-06-14' }]);
+    expect(rowToTrip(asRead(trip)).availability).toEqual(trip.availability);
+    // A Venture saved before M2 keeps its free-text length and no length_nights.
+    expect(tripToRow(dateDecision())).toMatchObject({ length_nights: null, ideal_length: '1 weekend' });
+    // A fixed date asks the Crew about no proposed dates.
+    expect(proposedRunsOf(fixedEvening())).toEqual([]);
   });
 
   it('M1 BUDGET-01 reads the group target from group_budget and keeps the per-person entry', () => {

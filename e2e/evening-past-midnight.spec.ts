@@ -16,10 +16,6 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
   await page.getByLabel('Start time').selectOption('21:00');
   await page.getByLabel('End time').selectOption('01:00');
   await expect(page.getByText(/Ends 1:00\s?AM the next day\./)).toBeVisible();
-  await next.click();
-  await next.click();
-  await page.getByRole('button', { name: 'Skip for now' }).click();
-  await expect(page.getByRole('region', { name: 'Invite card preview' })).toContainText(/\(next\sday\)/);
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page.getByRole('heading', { name: destination, exact: true })).toBeVisible();
 

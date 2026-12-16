@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.use({ timezoneId: 'America/Los_Angeles' });
 
-test('a Planner can revise the opt-in deadline, review the invite, and plan while the Date Decision is open', async ({ page }) => {
+test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plans while the Date Decision is open', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
@@ -11,37 +11,33 @@ test('a Planner can revise the opt-in deadline, review the invite, and plan whil
   const next = page.getByRole('button', { name: 'Next →', exact: true });
   await next.click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
-  await page.getByRole('button', { name: /Earliest start/ }).click();
-  await page.getByRole('button', { name: 'Select June 15, 2030' }).click();
-  await page.getByRole('button', { name: 'Select June 22, 2030' }).click();
+  // LAUNCH-03: an optional length, then proposed dates with a struck day.
+  await page.getByRole('button', { name: 'Nights', exact: true }).click();
+  await page.getByRole('spinbutton', { name: 'Number of nights' }).fill('2');
+  await page.getByRole('button', { name: /^Saturday, June 15, 2030,/ }).click();
+  await page.getByRole('button', { name: /^Saturday, June 22, 2030,/ }).click();
+  await page.getByRole('button', { name: /^Tuesday, June 18, 2030,/ }).click();
+  await expect(page.getByRole('button', { name: 'Tuesday, June 18, 2030, struck out' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Proposed date ranges' }).getByRole('listitem')).toHaveCount(2);
   await page.getByRole('button', { name: 'In 24 hours' }).click();
-  const cutoff = page.getByLabel('Opt in by', { exact: true });
+  const cutoff = page.getByLabel(/^Opt in by/);
   await expect(cutoff).toHaveValue('2030-06-11T05:00');
-  await next.click();
-  await page.getByRole('spinbutton', { name: 'Adults', exact: true }).fill('3');
-  await next.click();
-  await page.getByRole('button', { name: 'Per person', exact: true }).click();
-  await page.getByRole('spinbutton', { name: 'Budget per person' }).fill('150');
-  const preview = page.getByRole('region', { name: 'Invite card preview' });
-  await expect(preview).toContainText('Jun 11, 2030');
-
-  await page.getByRole('button', { name: 'Edit Schedule' }).click();
   await page.getByRole('button', { name: 'In 3 days' }).click();
   await expect(cutoff).toHaveValue('2030-06-13T05:00');
   await cutoff.fill('2030-06-13T18:30');
-  await next.click();
-  await expect(page.getByRole('spinbutton', { name: 'Adults', exact: true })).toHaveValue('3');
-  await next.click();
-  await expect(preview).toContainText(/Jun 15, 2030.*Jun 22, 2030/);
-  await expect(preview).toContainText(/Opt in by.*Jun 13, 2030.*6:30 PM/);
-  await expect(preview).not.toContainText('Jun 11, 2030');
-  await expect(preview).toContainText('5 people');
-  await expect(preview).toContainText('$150 per person');
+  await expect(page.getByText('Step 2 of 2')).toBeVisible();
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lakeside picnic' })).toBeVisible();
   await expect(page.getByText(/Jun 13, 2030.*6:30 PM/)).toBeVisible();
+  // Duration first (FLOW-02), then the proposed runs.
+  await expect(page.locator('.board-cover')).toContainText(/2 nights · \d+ people/);
+  await expect(page.locator('.board-cover')).toContainText(/Jun 15, 2030 – Jun 17, 2030 · Jun 19, 2030 – Jun 22, 2030/);
+  // LAUNCH-04: the headcount is optional and collapsed on the board.
+  await page.getByRole('button', { name: 'Add adults and children' }).click();
+  await page.getByRole('spinbutton', { name: 'Adults', exact: true }).fill('3');
+  await expect(page.locator('.board-cover')).toContainText('5 people');
   await page.getByRole('button', { name: 'Something to do' }).click();
   await page.getByLabel('Your answer').fill('Frisbee');
   await page.getByRole('button', { name: 'Lock it in' }).click();

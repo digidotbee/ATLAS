@@ -8,11 +8,12 @@ const baseline=readFileSync(new URL('../.wildstrom-parity/baseline.css', import.
 if (!baseline.trim()) throw new Error('Missing compiled WILDSTROM baseline. Run npm run test:e2e.');
 const boardCss=readFileSync(new URL('../.wildstrom-parity/plan-board.css', import.meta.url),'utf8');
 const timeRangeCss=readFileSync(new URL('../.wildstrom-parity/time-range.css', import.meta.url),'utf8');
+const proposedDatesCss=readFileSync(new URL('../.wildstrom-parity/proposed-dates.css', import.meta.url),'utf8');
 const scheduleCss=readFileSync(new URL('../.wildstrom-parity/schedule-layout.css', import.meta.url),'utf8');
 
 // Share only the new, isolated components between the two cascades. A global
 // rule here could mask a regression outside them, so fail closed.
-const scoped=[['Plan Board',()=>boardCss,/^(?:\.page\.narrow)?\.plan-board(?:$|[\s.:])/],['time picker',()=>timeRangeCss,/^\.time-range(?:$|[\s.:])/]];
+const scoped=[['Plan Board',()=>boardCss,/^(?:\.page\.narrow)?\.plan-board(?:$|[\s.:])/],['time picker',()=>timeRangeCss,/^\.time-range(?:$|[\s.:])/],['proposed dates',()=>proposedDatesCss,/^\.proposed-dates(?:$|[\s.:])/]];
 for(const [name,css,root] of scoped)test(`the separately compiled ${name} rules stay inside its root`, async ({page})=>{
   const selectors=await page.evaluate(css=>{
     const sheet=new CSSStyleSheet();
@@ -63,7 +64,7 @@ async function compare(page, label, output) {
   await expect(page.locator('.plan-board')).toHaveCount(isBoard?1:0);
   const isSchedule=['wizard-schedule','wizard-decision'].includes(label);
   const style=await page.addStyleTag({content:[
-    baseline, isBoard && boardCss, timeRangeCss, isSchedule && scheduleCss,
+    baseline, isBoard && boardCss, timeRangeCss, proposedDatesCss, isSchedule && scheduleCss,
   ].filter(Boolean).join('\n')});
   await links.evaluateAll((els,urls)=>els.forEach(el=>{if(urls.includes(el.href))el.disabled=true;}),appCss);
   try {

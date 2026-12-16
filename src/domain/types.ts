@@ -113,8 +113,14 @@ export interface Availability {
   excludedRanges: DateRange[];
   /** Optional local datetime by which collaborators should opt in. */
   optInBy?: string;
-  /** Free-text ideal duration, e.g. "3 hours", "1 weekend", or "5 days". */
+  /** Free-text ideal duration, e.g. "3 hours", "1 weekend", or "5 days". Ventures saved before M2 only; a Planner-only note. */
   idealDuration?: string;
+  /** M2 (D5, LAUNCH-03): the ranges the Planner proposed, as drawn. */
+  proposedRanges?: DateRange[];
+  /** M2: single days struck out of `proposedRanges`. */
+  struckDays?: string[];
+  /** M2: the optional length. 0 is **One day or evening**; N is **N nights**; null is not set. */
+  lengthNights?: number | null;
 }
 
 export interface TripConstraints {

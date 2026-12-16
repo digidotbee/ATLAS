@@ -42,9 +42,11 @@ for (const theme of ['storm', 'daylight']) {
 
       if (width === 320) {
         await page.getByRole('button', { name: /^set for date decision$/i }).click();
-        const parts = page.locator('.calendar-selection-part');
-        await expect(parts).toHaveCount(2);
-        expect(await parts.evaluateAll(buttons => buttons.every(b => b.scrollWidth <= b.clientWidth))).toBe(true);
+        // LAUNCH-03: the proposed-dates calendar and its hint fit a 320px phone.
+        await expect(page.getByRole('group', { name: 'Proposed dates' })).toBeVisible();
+        const hint = page.locator('.proposal-hint');
+        expect(await hint.evaluate(p => p.scrollWidth <= p.clientWidth)).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       }
     });
   }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { chosenDate, nightsBetween, summarize } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
+import { proposedRuns } from '../domain/proposal';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
 import type { Trip } from '../domain/types';
 import { BudgetMeter } from './BudgetPanel';
@@ -53,7 +54,12 @@ export function whenText(t: Trip, placement: 'card' | 'board' = 'card'): string 
     const optInBy = t.availability.optInBy;
     const day = (iso: string) => formatDate(iso, placement === 'board' ? { month: 'short', day: 'numeric', year: 'numeric' } : undefined);
     const optInZone = optInBy?.includes('T') ? plannerZoneSuffix(ventureTimeZone(t), optInBy) : '';
-    return `Available ${day(t.availability.earliestDeparture)} – ${day(t.availability.latestReturn)}${
+    // Proposed dates (D5): each unbroken run, or an older Venture's whole window.
+    const runs = proposedRuns(t.availability)
+      .map((r) => (r.start === r.end ? day(r.start) : `${day(r.start)} – ${day(r.end)}`))
+      .join(' · ');
+    const prefix = t.availability.proposedRanges ? '' : 'Available ';
+    return `${prefix}${runs}${
       optInBy ? ` · Opt in by ${day(optInBy.split('T')[0])}${optInBy.includes('T') ? ` at ${formatLocalTime(optInBy.split('T')[1])}${optInZone}` : ''}` : ''
     }`;
   }

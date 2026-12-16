@@ -1,5 +1,5 @@
-import { nightsBetween } from './budget';
 import { wallTimeAt } from './timeZone';
+import { proposalErrors, type Proposal } from './proposal';
 import type { BudgetBasis } from './types';
 
 /** Answers collected by the step-by-step new-trip flow. */
@@ -18,12 +18,14 @@ export interface NewTripDraft {
   startTime: string;
   endTime: string;
   singleDay: boolean;
-  earliest: string;
-  latest: string;
+  /** Ventures drafted before M2 part 2 only; the two-step wizard proposes dates instead. */
+  earliest?: string;
+  latest?: string;
+  /** The proposed dates (D5, LAUNCH-03). */
+  proposal: Proposal;
+  /** The optional length: 0 is **One day or evening**, N is **N nights**, null is not set. */
+  lengthNights: number | null;
   optInBy: string;
-  idealDuration: string;
-  airport: string;
-  flexibility: string;
   adults: number | null;
   children: number | null;
 }
@@ -52,7 +54,8 @@ export function optInDeadlineAfter(hours: number, timeZone: string, now = Date.n
   return wallTimeAt(now + hours * 3_600_000, timeZone);
 }
 
-export const NEW_TRIP_STEPS = ['where', 'when', 'who', 'budget'] as const;
+/** Two steps for R1 (PRD v0.41): **Set the Scene**, then **Schedule**, which ends with **Launch Venture**. */
+export const NEW_TRIP_STEPS = ['where', 'when'] as const;
 export type NewTripStep = (typeof NEW_TRIP_STEPS)[number];
 
 /**
@@ -67,10 +70,6 @@ export function endsNextDay(dates: { start: string; end: string; startTime?: str
 export function stepErrors(step: NewTripStep, d: NewTripDraft): string[] {
   const e: string[] = [];
   if (step === 'where' && !d.destination.trim()) e.push('Add a destination, region or idea.');
-  if (step === 'budget') {
-    if (!d.budgetSkipped && (d.budget === null || !Number.isFinite(d.budget) || d.budget <= 0)) e.push('Enter a budget greater than zero, or skip for now.');
-    if (!CURRENCY_CODE.test(d.currency)) e.push('Currency must be a 3-letter code such as USD or EUR.');
-  }
   if (step === 'when') {
     if (d.whenMode === 'date') {
       if (!d.date) e.push('Choose a date.');
@@ -82,17 +81,9 @@ export function stepErrors(step: NewTripStep, d: NewTripDraft): string[] {
         e.push('The end time must be at or after the start time on the same day.');
       }
     } else {
-      if (!d.earliest || !d.latest) e.push('Add both possible window dates.');
-      else {
-        const span = nightsBetween(d.earliest, d.latest);
-        if (span === null || span < 1) e.push('Latest wrap-up must be after earliest start.');
-      }
-      if (!d.optInBy) e.push('Set an opt-in deadline.');
+      e.push(...proposalErrors(d.proposal, d.lengthNights));
+      if (!d.optInBy) e.push('Set an Opt in by deadline.');
     }
-  }
-  if (step === 'who') {
-    if (!Number.isInteger(d.adults) || (d.adults ?? 0) < 1) e.push('Enter at least one adult using a whole number.');
-    if (!Number.isInteger(d.children ?? 0) || (d.children ?? 0) < 0) e.push('Enter zero or a whole number of children.');
   }
   return e;
 }

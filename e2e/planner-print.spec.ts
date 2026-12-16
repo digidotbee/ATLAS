@@ -17,13 +17,7 @@ test('a Planner can create a fixed-date Venture, choose a cabin, and print the s
   await page.getByRole('button', { name: /Start date/ }).click();
   await page.getByRole('button', { name: 'Select June 15, 2030' }).click();
   await page.getByRole('button', { name: 'Select June 16, 2030' }).click();
-  await next.click();
-  await expect(page.getByRole('heading', { name: 'Crew', exact: true })).toBeVisible();
-  await next.click();
-  await page.getByRole('button', { name: 'Skip for now' }).click();
-  const preview = page.getByRole('region', { name: 'Invite card preview' });
-  await expect(preview).toContainText(/Jun 15, 2030.*Jun 16, 2030/);
-  await expect(preview).not.toContainText('Opt in by');
+  await expect(page.getByText('Step 2 of 2')).toBeVisible();
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
   await expect(page.getByRole('heading', { name: destination, exact: true })).toBeVisible();

@@ -18,6 +18,7 @@
 import { budgetBasisOf, chosenDate, enteredBudget, travelerCount, withBudgetTotal } from '../domain/budget';
 import { migrateTrip, dropChildDetails } from '../domain/migrate';
 import { instantOf, ventureTimeZone } from '../domain/timeZone';
+import { proposedRuns } from '../domain/proposal';
 import type { Trip } from '../domain/types';
 
 /** The columns this client writes. `planner_id` comes from the session (`auth.uid()`). */
@@ -37,6 +38,8 @@ export interface VentureWrite {
   window_earliest: string | null;
   window_latest: string | null;
   ideal_length: string;
+  /** M2: the optional length; null when not set, 0 for **One day or evening** (D5). */
+  length_nights: number | null;
   planning_headcount: number;
   budget_amount: number | null;
   budget_basis: 'total' | 'per_person';
@@ -59,7 +62,7 @@ export interface VentureRow extends VentureWrite {
  */
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
-  'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,' +
+  'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,length_nights,' +
   'planning_headcount,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,' +
   'launched_at,created_at,updated_at';
 
@@ -107,6 +110,15 @@ function optInInstant(wallTime: string | undefined, zone: string): string | null
   return instant === null ? null : new Date(instant).toISOString();
 }
 
+function lengthNightsOf(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 91 ? value : null;
+}
+
+/** The unbroken runs of proposed days a Venture asks about, for `set_proposed_dates` (D5). */
+export function proposedRunsOf(trip: Trip): { start: string; end: string }[] {
+  return trip.availability && !chosenDate(trip) ? proposedRuns(trip.availability) : [];
+}
+
 export function tripToRow(input: Trip): VentureWrite {
   const trip = withBudgetTotal(input);
   const zone = ventureTimeZone(trip);
@@ -139,6 +151,7 @@ export function tripToRow(input: Trip): VentureWrite {
     window_latest: windowLatest,
     // The wizard's free text, as typed (handoff: M2 adds length_nights).
     ideal_length: availability?.idealDuration ?? '',
+    length_nights: lengthNightsOf(availability?.lengthNights),
     planning_headcount: Math.max(1, travelerCount(trip)),
     budget_amount: amount !== null && amount > 0 ? amount : null,
     budget_basis: budgetBasisOf(trip) === 'perPerson' ? 'per_person' : 'total',
