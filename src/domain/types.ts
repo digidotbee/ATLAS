@@ -276,6 +276,8 @@ export interface Trip {
   planningHeadcount?: number;
   /** **Max crew opt-ins** (LAUNCH-04): how many people can join through the group link. */
   maxCrewOptIns?: number;
+  /** The group link's token, from the server once launched with an account (M2 part 4). Read only. */
+  groupToken?: string;
   travelers: Travelers;
   /** Free-text description of how flexible dates are. */
   flexibility: string;

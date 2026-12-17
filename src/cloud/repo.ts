@@ -5,6 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
+import { invitationFrom, joinResultFrom, type CrewApi } from './crew';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
@@ -42,7 +43,7 @@ export interface ImportResult {
   added: number;
 }
 
-export interface CloudRepo {
+export interface CloudRepo extends CrewApi {
   /** The signed-in account restored from this browser, if any. */
   currentUser(): Promise<CloudUser | null>;
   /** Calls back on sign-in and sign-out, including from another tab. Returns an unsubscribe. */
@@ -248,6 +249,36 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { error } = await client.from('ventures').delete().eq('id', id);
       if (error) fail("Couldn't delete the Venture", error);
+    },
+    async invitation(groupToken) {
+      const client = await db();
+      const { data, error } = await client.rpc('invitation', { group_token: groupToken });
+      if (error) fail("Couldn't open the invitation", error);
+      return invitationFrom(data as Record<string, unknown> | null);
+    },
+    async nameInUse(groupToken, name) {
+      const client = await db();
+      const { data, error } = await client.rpc('name_in_use', { group_token: groupToken, display_name: name });
+      if (error) fail("Couldn't check the name", error);
+      return data === true;
+    },
+    async joinVenture({ groupToken, name, days, requestKey }) {
+      const client = await db();
+      const { data, error } = await client.rpc('join_venture', { group_token: groupToken, display_name: name, days, request_key: requestKey });
+      if (error) fail("Couldn't send your answer", error);
+      return joinResultFrom(data as Record<string, unknown>);
+    },
+    async submitAvailability(token, days) {
+      const client = await db();
+      const { data, error } = await client.rpc('submit_availability', { token, days });
+      if (error) fail("Couldn't save your answer", error);
+      return data as { outcome: 'updated' | 'closed' | 'removed' };
+    },
+    async myResponse(token) {
+      const client = await db();
+      const { data, error } = await client.rpc('my_response', { token });
+      if (error) fail("Couldn't open your answer", error);
+      return (data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[] } | null) ?? null;
     },
     async importVentures(trips) {
       if (trips.length === 0) return { confirmedIds: [], added: 0 };
