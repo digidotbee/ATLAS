@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, NotebookPen, Plus } from 'lucide-react';
+import { ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardEntries, type BoardAction } from '../domain/board';
 import { chosenDate, travelerCount } from '../domain/budget';
 import { buildItinerary } from '../domain/itinerary';
@@ -11,7 +11,8 @@ import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
-import { Field, formatDate } from './common';
+import { Field, formatDate, NumberInput } from './common';
+import { lengthLabel } from '../domain/proposal';
 import { href } from './router';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
@@ -21,7 +22,8 @@ import { whenText } from './VentureCard';
 
 function duration(trip: Trip, days: number) {
   const date = chosenDate(trip);
-  if (!date) return trip.availability?.idealDuration || 'Dates to decide';
+  // Duration first (FLOW-02): the proposal's length, or an older Venture's free-text note.
+  if (!date) return lengthLabel(trip.availability?.lengthNights) || trip.availability?.idealDuration || 'Dates to decide';
   if (days > 1) return days === 2 ? '1 night' : (days - 1) + ' nights';
   if (date.startTime && date.endTime) {
     const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
@@ -30,6 +32,32 @@ function duration(trip: Trip, days: number) {
     if (total) return [hours && (hours === 1 ? '1 hour' : hours + ' hours'), total % 60 && (total % 60) + ' min'].filter(Boolean).join(' ');
   }
   return 'One day';
+}
+
+/**
+ * **Add adults and children** (LAUNCH-04, PRD v0.41): the optional planning headcount, collapsed.
+ * It includes the Planner and people attending without a response. Leaving it closed blocks
+ * nothing, and it never changes **Max crew opt-ins** or RSVPs.
+ */
+function Headcount({ trip, update }: TabProps) {
+  const [expanded, setExpanded] = useState(false);
+  const { adults, children } = trip.travelers;
+  const set = (patch: { adults?: number; children?: number }) =>
+    update(t => ({ ...t, planningHeadcount: undefined, travelers: { ...t.travelers, ...patch } }));
+  return (
+    <div className="board-brief board-headcount">
+      <button type="button" className="board-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <UsersRound size={17} aria-hidden />{expanded ? 'Close adults and children' : 'Add adults and children'}
+      </button>
+      {expanded && <div className="stack-sm">
+        <p className="muted small">Optional. Include yourself and anyone coming who won’t answer the invitation. This helps with the budget and doesn’t change who can join.</p>
+        <div className="detail-pair">
+          <Field label="Adults"><NumberInput value={adults} min={1} onChange={v => set({ adults: v !== null && v >= 1 ? Math.round(v) : 1 })} aria-label="Adults" /></Field>
+          <Field label="Children"><NumberInput value={children} min={0} onChange={v => set({ children: v !== null && v >= 0 ? Math.round(v) : 0 })} aria-label="Children" /></Field>
+        </div>
+      </div>}
+    </div>
+  );
 }
 
 function Brief({ trip, update }: TabProps) {
@@ -97,7 +125,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
     card?.scrollIntoView({ block: 'nearest' });
     setRevealId(undefined);
   }, [revealId]);
-  const preferred = /^1\s*day$/i.test(trip.availability?.idealDuration?.trim() ?? '') ? 0 : trip.constraints?.preferredNights;
+  const preferred = trip.availability?.lengthNights ?? (/^1\s*day$/i.test(trip.availability?.idealDuration?.trim() ?? '') ? 0 : trip.constraints?.preferredNights);
   const relativeDays = Math.max(1, (preferred ?? 0) + 1,
     ...entries.map(d => (d.day ?? -1) + 1), ...Object.keys(trip.dayNotes).map(key => Number(key) + 1).filter(Number.isSafeInteger));
   const [extraDays, setExtraDays] = useState(0);
@@ -185,6 +213,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         </div>
         </>}
       </header>
+      {!editing && <Headcount trip={trip} update={update} />}
       <Brief trip={trip} update={update} />
       {(gearOpen || !!trip.gear?.length) && <VentureGear trip={trip} update={update}
         expanded={gearOpen} toggle={() => setGearOpen(!gearOpen)} />}

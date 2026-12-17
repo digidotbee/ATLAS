@@ -16,27 +16,21 @@ const base: NewTripDraft = {
   startTime: '',
   endTime: '',
   singleDay: true,
-  earliest: '',
-  latest: '',
+  proposal: { ranges: [], struck: [] },
+  lengthNights: null,
   optInBy: '',
-  idealDuration: '',
-  airport: 'LAS',
-  flexibility: '',
   adults: 2,
   children: 2,
 };
 
 describe('new trip steps', () => {
-  it('collects Schedule and Crew before Budget & Launch', () => {
-    expect(NEW_TRIP_STEPS).toEqual(['where', 'when', 'who', 'budget']);
+  it('LAUNCH-03 has two steps for R1: Set the Scene, then Schedule (PRD v0.41)', () => {
+    expect(NEW_TRIP_STEPS).toEqual(['where', 'when']);
   });
-  it('requires a destination and a budget', () => {
+  it('requires a destination', () => {
     expect(stepErrors('where', { ...base, destination: '  ' })).toHaveLength(1);
-    expect(stepErrors('budget', { ...base, budget: null })).toHaveLength(1);
-    expect(stepErrors('budget', { ...base, currency: 'us' })).toHaveLength(1);
   });
-  it('allows skipping the budget step and converts per-person spend using the final group size', () => {
-    expect(stepErrors('budget', { ...base, budget: null, budgetSkipped: true })).toEqual([]);
+  it('converts per-person spend using the final group size', () => {
     expect(budgetTotalForEntry(1000, 'perPerson', 2, 1)).toBe(3000);
     expect(budgetTotalForEntry(1000, 'total', 2, 1)).toBe(1000);
     expect(budgetTotalForEntry(null, 'perPerson', 2, 1)).toBeNull();
@@ -73,12 +67,14 @@ describe('new trip steps', () => {
   ])('LAUNCH-02 accepts optional same-day times [%s, %s]', (startTime, endTime) => {
     expect(stepErrors('when', { ...base, date: '2027-05-21', startTime, endTime })).toEqual([]);
   });
-  it('requires a valid date-decision window and opt-in deadline', () => {
+  it('LAUNCH-03 requires a proposed day and Opt in by, and checks the length', () => {
     const decision: NewTripDraft = { ...base, whenMode: 'decision' };
-    expect(stepErrors('when', decision)).toHaveLength(2);
-    expect(stepErrors('when', { ...decision, earliest: '2027-05-21' })[0]).toMatch(/both possible window dates/);
-    expect(stepErrors('when', { ...decision, earliest: '2027-07-30', latest: '2027-05-21', optInBy: '2027-05-01T18:00' })[0]).toMatch(/after earliest start/);
-    expect(stepErrors('when', { ...decision, earliest: '2027-05-21', latest: '2027-07-30', optInBy: '2027-05-01T18:00' })).toEqual([]);
+    expect(stepErrors('when', decision)).toEqual(['Propose at least one day.', 'Set an Opt in by deadline.']);
+    const proposal = { ranges: [{ start: '2027-06-04', end: '2027-06-14' }], struck: ['2027-06-09'] };
+    expect(stepErrors('when', { ...decision, proposal, optInBy: '2027-05-01T18:00' })).toEqual([]);
+    expect(stepErrors('when', { ...decision, proposal, lengthNights: 4, optInBy: '2027-05-01T18:00' })).toEqual([]);
+    expect(stepErrors('when', { ...decision, proposal, lengthNights: 5, optInBy: '2027-05-01T18:00' }))
+      .toEqual(['For 5 nights, propose at least 6 days in a row.']);
   });
   it('maps familiar day and weekend duration text to trip-length preferences', () => {
     expect(preferredNightsForDuration('1 weekend')).toBe(2);
@@ -100,11 +96,5 @@ describe('new trip steps', () => {
   it('D10 keeps 24 hours exact across a daylight-saving change', () => {
     const now = Date.UTC(2027, 2, 13, 12, 0); // Mar 13, 2027, 7:00 a.m. EST in New York
     expect(optInDeadlineAfter(24, 'America/New_York', now)).toBe('2027-03-14T08:00');
-  });
-  it('uses whole-person counts with at least one adult', () => {
-    expect(stepErrors('who', { ...base, adults: 0 })).toHaveLength(1);
-    expect(stepErrors('who', { ...base, adults: 1.5 })).toHaveLength(1);
-    expect(stepErrors('who', { ...base, children: -1 })).toHaveLength(1);
-    expect(stepErrors('who', { ...base, children: null })).toEqual([]);
   });
 });

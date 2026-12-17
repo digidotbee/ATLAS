@@ -1,12 +1,13 @@
 import { ScheduleModeControl } from './ScheduleModeControl';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { formatMoney, nightsBetween } from '../domain/budget';
 import { createTrip, newId } from '../domain/factory';
-import { budgetTotalForEntry, CURRENCY_CODE, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, preferredNightsForDuration, stepErrors, type BudgetMode, type NewTripDraft, type NewTripStep } from '../domain/newTrip';
+import { CURRENCY_CODE, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, stepErrors, type BudgetMode, type NewTripDraft, type NewTripStep } from '../domain/newTrip';
+import { lengthLabel, proposalAvailability, proposedDays, runsOf } from '../domain/proposal';
 import { deviceTimeZone, timeZoneOptionLabel, timeZoneOptions, zoneAbbreviation } from '../domain/timeZone';
 import { useStore } from '../state/store';
 import { clearDraft, loadDraft, saveDraft, takeJustSignedIn } from '../storage/local';
-import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, NumberInput, todayISO } from './common';
+import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, todayISO } from './common';
+import { LengthPicker, ProposedDates, runText } from './ProposedDates';
 import { CalendarPicker } from './CalendarPicker';
 import { TimeRangePicker } from './TimeRangePicker';
 import { go, href } from './router';
@@ -14,8 +15,9 @@ import { go, href } from './router';
 /** What the wizard keeps in this browser while the Planner signs in (M1 part 2). */
 interface SavedDraft {
   draft: NewTripDraft;
-  step: NewTripStep;
-  budgetMode: BudgetMode;
+  /** Drafts saved before PRD v0.41 may name the retired Crew or Budget & Launch step. */
+  step: NewTripStep | 'who' | 'budget';
+  budgetMode?: BudgetMode;
   /** The new Venture's ID, so a retried launch returns the same Venture (LAUNCH-05). */
   launchId: string;
 }
@@ -26,11 +28,6 @@ const STEP_COPY: Record<NewTripStep, { title: string; hint: string }> = {
     hint: 'Where does this Venture begin? Enter a destination, a spot, or a vibe.',
   },
   when: { title: 'Schedule', hint: 'Set a date or give your Crew a window to choose from.' },
-  who: { title: 'Crew', hint: 'Include yourself and everyone you expect in the planning headcount.' },
-  budget: {
-    title: 'Budget & Launch',
-    hint: 'Set a spending target or skip it, then review your invite.',
-  },
 };
 
 /**
@@ -39,7 +36,10 @@ const STEP_COPY: Record<NewTripStep, { title: string; hint: string }> = {
  */
 function scheduleSummary(draft: NewTripDraft, nameZone: boolean): string {
   if (draft.whenMode === 'decision') {
-    return `${formatDateTimeLocal(draft.earliest)} – ${formatDateTimeLocal(draft.latest)}`;
+    // Duration first (FLOW-02), then the proposed dates.
+    const runs = runsOf(proposedDays(draft.proposal));
+    const dates = runs.length ? runs.map(runText).join(' · ') : 'No dates proposed yet';
+    return [lengthLabel(draft.lengthNights), dates].filter(Boolean).join(' · ');
   }
   const firstTime = draft.startTime || draft.endTime;
   const zone = nameZone && draft.date && firstTime ? ` ${zoneAbbreviation(draft.timeZone, `${draft.date}T${firstTime}`)}` : '';
@@ -65,7 +65,12 @@ export function NewTrip() {
   const [launching, setLaunching] = useState(false);
   // Back from the log in screen: say once that they're signed in and nothing was shared.
   const [signedInNote] = useState(() => takeJustSignedIn());
-  const [d, setD] = useState<NewTripDraft>(() => saved?.draft ?? {
+  const [d, setD] = useState<NewTripDraft>(() => saved?.draft ? {
+    // A draft saved before the two-step wizard has no proposal yet.
+    ...saved.draft,
+    proposal: saved.draft.proposal ?? { ranges: [], struck: [] },
+    lengthNights: saved.draft.lengthNights ?? null,
+  } : {
     destination: '',
     name: '',
     region: '',
@@ -79,25 +84,21 @@ export function NewTrip() {
     startTime: '',
     endTime: '',
     singleDay: true,
-    earliest: today,
-    latest: '',
+    proposal: { ranges: [], struck: [] },
+    lengthNights: null,
     optInBy: '',
-    idealDuration: '',
-    airport: p.homeAirport,
-    flexibility: '',
     adults: p.defaultAdults,
     children: p.defaultChildren,
   });
-  const [step, setStep] = useState<NewTripStep>(saved?.step ?? NEW_TRIP_STEPS[0]);
+  const [step, setStep] = useState<NewTripStep>(() =>
+    saved?.step === 'where' ? 'where' : saved ? 'when' : NEW_TRIP_STEPS[0]);
   const [errors, setErrors] = useState<string[]>([]);
-  const [budgetMode, setBudgetMode] = useState<BudgetMode>(saved?.budgetMode ?? 'total');
   const stepIndex = NEW_TRIP_STEPS.indexOf(step);
   const completedSteps = NEW_TRIP_STEPS.slice(0, stepIndex);
   const set = (patch: Partial<NewTripDraft>) => {
     setD((x) => ({ ...x, ...patch }));
     setErrors([]); // a correction clears the old message
   };
-  const span = nightsBetween(d.earliest, d.latest);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const device = useMemo(deviceTimeZone, []);
   const zoneOptions = useMemo(() => timeZoneOptions(d.timeZone), [d.timeZone]);
@@ -130,34 +131,30 @@ export function NewTrip() {
             },
           ]
         : [];
+    // The budget and headcount are optional on the board (PRD v0.41): **+Set budget** and
+    // **Add adults and children**. The headcount starts from the Planner's household defaults.
+    const adults = d.adults && d.adults > 0 ? d.adults : 1;
+    const children = d.children ?? 0;
     const trip = createTrip({
       name: d.name,
       destination: d.destination,
       region: d.region,
       timeZone: d.timeZone,
-      currency: d.currency,
-      budgetTotal: budgetTotalForEntry(d.budget, budgetMode, d.adults!, d.children ?? 0),
-      budgetBasis: budgetMode,
-      budgetPerPerson: budgetMode === 'perPerson' ? d.budget : undefined,
-      adults: d.adults!,
-      children: d.children ?? 0,
-      flexibility: d.whenMode === 'decision' ? d.flexibility : '',
+      currency: CURRENCY_CODE.test(d.currency) ? d.currency : defaultCurrency,
+      budgetTotal: null,
+      budgetBasis: 'total',
+      adults,
+      children,
+      flexibility: '',
       dateOptions,
     });
-    if (d.whenMode === 'decision' && d.earliest && d.latest) {
-      trip.availability = {
-        earliestDeparture: d.earliest,
-        latestReturn: d.latest,
-        preferredRanges: [],
-        excludedRanges: [],
-        optInBy: d.optInBy,
-        idealDuration: d.idealDuration.trim() || undefined,
-      };
+    if (d.whenMode === 'decision') {
+      trip.availability = proposalAvailability(d.proposal, d.lengthNights, d.optInBy);
     }
     trip.constraints = {
-      departureAirport: d.whenMode === 'decision' ? d.airport.trim().toUpperCase() : '',
+      departureAirport: '',
       minNights: null,
-      preferredNights: d.whenMode === 'decision' ? preferredNightsForDuration(d.idealDuration) : null,
+      preferredNights: d.whenMode === 'decision' ? d.lengthNights : null,
       maxNights: null,
     };
     trip.id = launchId;
@@ -168,7 +165,7 @@ export function NewTrip() {
     if (cloud.mode === 'on' && !cloud.user) {
       // Sign in at launch. The draft is saved first, so it's waiting after sign-in (M1 part 2),
       // and the log in screen returns here (PRD v0.40).
-      saveDraft<SavedDraft>({ draft: d, step, budgetMode, launchId });
+      saveDraft<SavedDraft>({ draft: d, step, launchId });
       go({ page: 'login', next: '/new' });
       return;
     }
@@ -201,26 +198,13 @@ export function NewTrip() {
       setErrors(errs);
       return;
     }
-    if (step === 'budget') create();
+    if (step === 'when') create();
     else visit(NEW_TRIP_STEPS[stepIndex + 1]);
   }
 
-  function skipBudget() {
-    set({
-      budget: null,
-      budgetSkipped: true,
-      currency: CURRENCY_CODE.test(d.currency) ? d.currency : defaultCurrency,
-    });
-  }
-
-  const people = (d.adults ?? 0) + (d.children ?? 0);
   const summaries: Record<NewTripStep, string> = {
     where: d.destination.trim(),
     when: scheduleSummary(d, otherZone),
-    who: `${people} ${people === 1 ? 'person' : 'people'}`,
-    budget: d.budget === null
-      ? 'No target set'
-      : `${formatMoney(d.budget, d.currency, 20)} ${budgetMode === 'perPerson' ? 'per person' : 'total'}`,
   };
 
   return (
@@ -246,11 +230,11 @@ export function NewTrip() {
               <button
                 type="button"
                 aria-label={`Edit ${STEP_COPY[completed].title}`}
-                aria-description={step === 'budget' ? undefined : summaries[completed]}
+                aria-description={summaries[completed]}
                 onClick={() => visit(completed)}
               >
-                <span>{step === 'budget' ? 'Edit ' : ''}{STEP_COPY[completed].title}</span>
-                {step !== 'budget' && summaries[completed]}
+                <span>{STEP_COPY[completed].title}</span>
+                {summaries[completed]}
               </button>
             </li>
           ))}
@@ -325,122 +309,23 @@ export function NewTrip() {
               </div>
             ) : (
               <div className="stack when-mode-content">
-                <h2>What’s the possible window?</h2>
-                <CalendarPicker
-                  label="Possible date window"
-                  showLabel={false}
-                  mode="range"
-                  start={d.earliest}
-                  end={d.latest}
-                  startLabel="Earliest start"
-                  endLabel="Latest wrap-up"
-                  onChange={(earliest, latest = '') => set({ earliest, latest })}
-                />
-                {span !== null && span > 0 && <p className="availability-pill">{span} nights to choose from</p>}
-                <Field label="Ideal length (optional)" hint="For example, 3 hours, a weekend, or 5 days.">
-                  <input value={d.idealDuration} onChange={(e) => set({ idealDuration: e.target.value })} placeholder="How long would feel right?" />
-                </Field>
-                <Field label="Opt in by">
+                <div className="stack-sm">
+                  <h2>How long? (optional)</h2>
+                  <LengthPicker value={d.lengthNights} onChange={(lengthNights) => set({ lengthNights })} />
+                </div>
+                <div className="stack-sm">
+                  <h2>Which dates could work?</h2>
+                  <ProposedDates proposal={d.proposal} onChange={(proposal) => set({ proposal })} />
+                </div>
+                <Field label="Opt in by" hint="Your Crew answers by this time.">
                   <input type="datetime-local" value={d.optInBy} onChange={(e) => set({ optInBy: e.target.value })} />
                 </Field>
                 <div className="chips" role="group" aria-label="Deadline shortcuts">
                   <button type="button" className="chip" onClick={() => set({ optInBy: optInDeadlineAfter(24, d.timeZone) })}>In 24 hours</button>
                   <button type="button" className="chip" onClick={() => set({ optInBy: optInDeadlineAfter(72, d.timeZone) })}>In 3 days</button>
                 </div>
-                <Field label="Any timing notes? (optional)" hint="e.g., “Evenings work best” or “Must include Sunday brunch”">
-                  <input value={d.flexibility} onChange={(e) => set({ flexibility: e.target.value })} />
-                </Field>
-                <details className="more">
-                  <summary>+ Add departure city / flight info (optional)</summary>
-                  <Field label="Departing from">
-                    <input value={d.airport} onChange={(e) => set({ airport: e.target.value.toUpperCase() })} placeholder="City or airport (e.g., LAS)" />
-                  </Field>
-                </details>
               </div>
             )}
-          </div>
-        )}
-
-        {step === 'who' && (
-          <div className="stack">
-            <p className="budget-helper">Planning headcount · {summaries.who}</p>
-            {(p.defaultAdults !== d.adults || p.defaultChildren !== d.children) && (
-              <button type="button" className="chip" onClick={() => set({ adults: p.defaultAdults, children: p.defaultChildren })}>
-                Our usual {p.defaultAdults + p.defaultChildren}: {p.defaultAdults} adults, {p.defaultChildren} children
-              </button>
-            )}
-            <div className="grid-2">
-              <Field label="Adults">
-                <NumberInput value={d.adults} min={1} onChange={(v) => set({ adults: v })} aria-label="Adults" />
-              </Field>
-              <Field label="Children">
-                <NumberInput value={d.children} onChange={(v) => set({ children: v })} aria-label="Children" />
-              </Field>
-            </div>
-          </div>
-        )}
-
-        {step === 'budget' && (
-          <div className="stack">
-            <div className="segmented budget-toggle" role="group" aria-label="Budget type">
-              <button
-                type="button"
-                className={budgetMode === 'total' ? 'on' : ''}
-                aria-pressed={budgetMode === 'total'}
-                onClick={() => {
-                  setBudgetMode('total');
-                  set({ budgetSkipped: false });
-                }}
-              >
-                Total (Everything included)
-              </button>
-              <button
-                type="button"
-                className={budgetMode === 'perPerson' ? 'on' : ''}
-                aria-pressed={budgetMode === 'perPerson'}
-                onClick={() => {
-                  setBudgetMode('perPerson');
-                  set({ budgetSkipped: false });
-                }}
-              >
-                Per person
-              </button>
-            </div>
-            <div className="budget-entry">
-              <NumberInput
-                value={d.budget}
-                onChange={(v) => set({ budget: v, budgetSkipped: false })}
-                step={100}
-                placeholder="$ 0"
-                aria-label={budgetMode === 'total' ? 'Total budget' : 'Budget per person'}
-              />
-              <input className="currency" value={d.currency} onChange={(e) => set({ currency: e.target.value.toUpperCase(), budgetSkipped: false })} maxLength={3} aria-label="Currency" />
-            </div>
-            <p className="budget-helper">
-              {budgetMode === 'total'
-                ? 'Covers the whole Venture.'
-                : 'Target spend for each person in the Crew.'}
-            </p>
-            <button type="button" className="wizard-skip" aria-pressed={d.budgetSkipped} onClick={skipBudget}>
-              Skip for now
-            </button>
-            <section className="card invite-preview" aria-label="Invite card preview">
-              <p className="eyebrow">Invite card preview</p>
-              <h2>{d.name.trim() || 'Let’s have an adventure…'}</h2>
-              <p>{[summaries.where, d.region.trim()].filter(Boolean).join(' · ')}</p>
-              <p>{scheduleSummary(d, true)}</p>
-              {d.whenMode === 'decision' && (
-                <>
-                  {d.idealDuration.trim() && <p>Ideal length · {d.idealDuration.trim()}</p>}
-                  <p>
-                    <strong>Opt in by</strong> {formatDateTimeLocal(d.optInBy)}
-                    {d.optInBy && ` ${zoneAbbreviation(d.timeZone, d.optInBy)}`}
-                  </p>
-                </>
-              )}
-              <p>Planning headcount · {summaries.who}</p>
-              <p>Budget · {summaries.budget}</p>
-            </section>
           </div>
         )}
 
@@ -471,14 +356,14 @@ export function NewTrip() {
             <span />
           )}
           <div className="actions">
-            <button className={`btn btn-primary ${step === 'budget' ? '' : 'wizard-next'}`} type="submit" disabled={launching}>
-              {step === 'budget' ? (launching ? 'Launching…' : 'Launch Venture') : 'Next →'}
+            <button className={`btn btn-primary ${step === 'when' ? '' : 'wizard-next'}`} type="submit" disabled={launching}>
+              {step === 'when' ? (launching ? 'Launching…' : 'Launch Venture') : 'Next →'}
             </button>
           </div>
         </div>
       </form>
 
-      {step === 'budget' && signedInNote && cloud.mode === 'on' && cloud.user && (
+      {step === 'when' && signedInNote && cloud.mode === 'on' && cloud.user && (
         <div className="sign-in-slot">
           <Banner tone="info">
             You’re signed in as <strong>{cloud.user.email}</strong>. Your Venture is just as you left it. Nothing has been shared.

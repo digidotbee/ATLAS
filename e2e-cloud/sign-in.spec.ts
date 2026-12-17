@@ -63,11 +63,6 @@ async function draftToLaunch(page: Page) {
   await page.getByRole('button', { name: /^set a date$/i }).click();
   await page.getByRole('button', { name: 'Next month' }).click();
   await page.locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
-  await next.click();
-  await page.getByLabel('Adults').fill('3');
-  await next.click();
-  await page.getByRole('button', { name: 'Per person' }).click();
-  await page.getByLabel('Budget per person').fill('120');
 }
 
 test('M1 sign-in at launch keeps the draft through a reload, then launches into the account', async ({ page }) => {
@@ -88,19 +83,18 @@ test('M1 sign-in at launch keeps the draft through a reload, then launches into 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Log in or sign up' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to your draft' }).click();
-  await expect(page.getByRole('heading', { name: 'Budget & Launch' })).toBeVisible();
-  const preview = page.getByRole('region', { name: 'Invite card preview' });
-  await expect(preview).toContainText('Tide pools');
-  await expect(page.getByLabel('Budget per person')).toHaveValue('120');
+  await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible();
+  await expect(page.getByText('Step 2 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit Set the Scene' })).toContainText('Point Reyes');
 
   // After the reload, sign in again with a fresh code.
   await page.waitForTimeout(CODE_GAP_MS);
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await signIn(page, email);
 
-  // Signing in shares and launches nothing: the same draft and preview are waiting.
+  // Signing in shares and launches nothing: the same draft is waiting.
   await expect(page.getByText(`You’re signed in as ${email}.`, { exact: false })).toBeVisible();
-  await expect(preview).toContainText('Tide pools');
+  await expect(page.getByRole('button', { name: 'Edit Set the Scene' })).toContainText('Point Reyes');
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
   await expect(page.getByRole('heading', { name: 'Tide pools' })).toBeVisible();
@@ -129,6 +123,43 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   await second.goto(ventureUrl);
   await expect(second.getByRole('heading', { name: 'Tide pools' })).toBeVisible();
   expect(await second.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Tide pools');
+  await other.close();
+});
+
+test('LAUNCH-03 proposed dates save to the account as one window per run and reopen in another session', async ({ page, browser }) => {
+  const email = `planner-${Date.now()}@example.test`;
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await signInFromSettings(page, email);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination' }).fill('Marin Headlands');
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
+  await page.getByRole('button', { name: /^set for date decision$/i }).click();
+  await page.getByRole('button', { name: 'One day or evening' }).click();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  const days = page.locator('.proposal-calendar .calendar-day:not([disabled])');
+  await days.nth(3).click();
+  await days.nth(9).click();
+  await days.nth(6).click();
+  const runs = page.getByRole('list', { name: 'Proposed date ranges' }).getByRole('listitem');
+  await expect(runs).toHaveCount(2);
+  await page.getByRole('button', { name: 'In 3 days' }).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
+  const ventureUrl = page.url();
+  const cover = await page.locator('.board-cover').innerText();
+  expect(cover).toContain('One day or evening');
+
+  await page.waitForTimeout(CODE_GAP_MS);
+  const other = await browser.newContext();
+  const second = await other.newPage();
+  await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await second.goto('./settings');
+  await signInFromSettings(second, email, false);
+  await second.goto(ventureUrl);
+  await expect(second.getByRole('heading', { name: 'Marin Headlands' })).toBeVisible();
+  // Both runs, split by the struck day, come back from the account.
+  await expect(second.locator('.board-cover')).toContainText(/\d{4} – .+ · .+\d{4}/);
   await other.close();
 });
 

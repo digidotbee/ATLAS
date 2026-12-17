@@ -1,0 +1,59 @@
+/* Proposed dates (LAUNCH-03, M2 part 2). Scoped: every selector starts at .proposed-dates, so the
+   parity gate can load this file in both passes, like time-range.css. Existing tokens only.
+   Proposed days use the calendar's range tint; a struck day keeps its place in the range,
+   crossed out in --danger, so the Planner sees where the run splits. */
+.proposed-dates .calendar-day.struck {
+  border: 1px dashed var(--hairline);
+  border-radius: 8px;
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 2px;
+}
+.proposed-dates .proposal-hint {
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+.proposed-dates .proposal-link {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font: 700 14px/20px var(--sans);
+  cursor: pointer;
+}
+.proposed-dates .proposal-runs {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proposed-dates .proposal-runs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+.proposed-dates .proposal-runs small {
+  margin-left: 8px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.proposed-dates .proposal-nights {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+.proposed-dates .proposal-nights input {
+  width: 88px;
+}

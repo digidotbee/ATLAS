@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function launchBigBear(page: Page, adults: string, budget: (page: Page) => Promise<void>) {
+async function launchBigBear(page: Page, adults: string) {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
@@ -13,13 +13,12 @@ async function launchBigBear(page: Page, adults: string, budget: (page: Page) =>
   await page.getByRole('button', { name: /Start date/ }).click();
   await page.getByRole('button', { name: 'Select June 15, 2030' }).click();
   await page.getByRole('button', { name: 'Select June 16, 2030' }).click();
-  await next.click();
-  await page.getByLabel('Adults').fill(adults);
-  await page.getByLabel('Children', { exact: true }).fill('0');
-  await next.click();
-  await budget(page);
+  // PRD v0.41: no budget or headcount in the wizard; both are optional on the board.
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
+  await page.getByRole('button', { name: 'Add adults and children' }).click();
+  await page.getByRole('spinbutton', { name: 'Adults', exact: true }).fill(adults);
+  await page.getByRole('spinbutton', { name: 'Children', exact: true }).fill('0');
 }
 
 async function setHeadcount(page: Page, count: string) {
@@ -31,12 +30,12 @@ async function setHeadcount(page: Page, count: string) {
 
 // PRD v0.18 MVP acceptance check and BUDGET-01 / BUDGET-03.
 test('a per-person target keeps its pill through a headcount change while the group target follows it', async ({ page }) => {
-  await launchBigBear(page, '4', async (p) => {
-    await p.getByRole('button', { name: 'Per person' }).click();
-    await p.getByLabel('Budget per person').fill('150');
-    await expect(p.getByRole('region', { name: 'Invite card preview' })).toContainText('$150 per person');
-  });
+  await launchBigBear(page, '4');
   const ventureUrl = page.url();
+  await page.getByRole('link', { name: 'Set budget' }).click();
+  await page.getByRole('button', { name: 'Per person' }).click();
+  await page.getByLabel('Budget per person').fill('150');
+  await page.goto(ventureUrl);
 
   const pill = page.getByRole('link', { name: 'Budget: $150 per person' });
   await expect(pill).toHaveText('$150 per person');
@@ -68,10 +67,8 @@ test('a per-person target keeps its pill through a headcount change while the gr
   await expect(page.getByRole('link', { name: 'Budget: $900 total' })).toBeVisible();
 });
 
-test('a skipped budget offers +Set budget, a total stays fixed, and a legacy total reads as a total', async ({ page }) => {
-  await launchBigBear(page, '4', async (p) => {
-    await p.getByRole('button', { name: 'Skip for now' }).click();
-  });
+test('LAUNCH-04 a Venture launched without a budget offers +Set budget, a total stays fixed, and a legacy total reads as a total', async ({ page }) => {
+  await launchBigBear(page, '4');
 
   const setBudget = page.getByRole('link', { name: 'Set budget' });
   await expect(setBudget).toHaveText('+Set budget');

@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { importRow, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
+import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
   id: string;
@@ -114,6 +114,12 @@ async function signedPhoto(client: SupabaseClient, path: string | null): Promise
   const { data, error } = await client.storage.from(PHOTO_BUCKET).createSignedUrl(path, PHOTO_URL_SECONDS);
   if (error || !data) fail("Couldn't load your photo", error);
   return data.signedUrl;
+}
+
+/** The proposed dates as `candidate_windows`, one row per unbroken run (M2 part 2, D5). */
+async function saveWindows(client: SupabaseClient, trip: Trip): Promise<void> {
+  const { error } = await client.rpc('set_proposed_dates', { venture: trip.id, runs: proposedRunsOf(trip) });
+  if (error) fail("Couldn't save the proposed dates", error);
 }
 
 /** `connect` loads supabase-js on first use, so it's a separate download that browser-only builds never fetch. */
@@ -225,6 +231,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
         .from('ventures')
         .upsert({ ...tripToRow(trip), launched_at: new Date().toISOString() }, { onConflict: 'id', ignoreDuplicates: true });
       if (error) fail("Couldn't launch the Venture", error);
+      await saveWindows(client, trip);
       return one(trip.id);
     },
     async saveVenture(trip) {
@@ -234,6 +241,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const { data, error } = await client.from('ventures').update(changes).eq('id', id).select(VENTURE_COLUMNS);
       if (error || !data) fail("Couldn't save the Venture", error);
       if (data.length === 0) throw new CloudError('Couldn’t save the Venture: it isn’t in your account any more.');
+      await saveWindows(client, trip);
       return rowToTrip(data[0] as unknown as VentureRow);
     },
     async deleteVenture(id) {
