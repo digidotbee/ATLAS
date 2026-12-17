@@ -11,6 +11,7 @@ import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
+import { LitWaves } from './LitWaves';
 import { Field, formatDate, NumberInput } from './common';
 import { lengthLabel, proposedRuns } from '../domain/proposal';
 import { compactRuns, timeRemaining } from '../domain/coverText';
@@ -63,9 +64,9 @@ function OpenDates({ trip, oneDay }: { trip: Trip; oneDay: boolean }) {
   const left = instant === null ? null : timeRemaining(instant - now);
   return <>
     {oneDay
-      ? <a className="budget-pill unset" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Decide which day and time · {runs}</a>
+      ? <a className="budget-pill unset board-decide" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Decide which day and time · {runs}</a>
       : runs && <p>{runs}</p>}
-    {instant !== null && <p>{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>}
+    {instant !== null && <p className="board-optin">{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>}
   </>;
 }
 
@@ -246,6 +247,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
           {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
         </div>
         </>}
+        <LitWaves className="board-waves" lightX={360} />
       </header>
       {!editing && <Headcount trip={trip} update={update} />}
       <Brief trip={trip} update={update} />
