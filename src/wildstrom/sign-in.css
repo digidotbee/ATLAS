@@ -478,3 +478,44 @@
 .profile-preview-button:hover .profile-preview-label {
   text-decoration: underline;
 }
+
+/* The invitation page (M2 part 4, PRD *The invitation page*, CREW-01): the sign-in screen's
+   column with the Venture card on top. The card keeps the lit waves in their own band at its foot
+   (they drift under reduced-motion rules), so no wave touches text. Existing tokens only. */
+.invite-screen { padding-bottom: 48px; }
+.invite-main { display: flex; flex-direction: column; gap: 24px; max-width: 480px; }
+.invite-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 20px 20px 104px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--thicket) 12%, var(--paper));
+}
+.invite-card h1 {
+  margin: 4px 0 8px;
+  font: 300 30px/36px var(--serif);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.invite-card p { margin: 4px 0 0; color: var(--ink-soft); }
+.invite-card .invite-from { margin: 0; font: 700 10px/16px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; }
+.invite-card .invite-dates { color: var(--ink); font-weight: 600; }
+.invite-card .invite-waves { position: absolute; inset: auto 0 0; height: 80px; z-index: -1; }
+.invite-screen .signin-secondary { text-decoration: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.invite-screen .invite-responding { margin: 0; color: var(--ink-soft); }
+.invite-screen .invite-responding strong { color: var(--ink); }
+.invite-screen .invite-departed h2 { margin: 0; font: 500 22px/28px var(--sans); }
+.invite-screen .invite-departed p { margin: 0; color: var(--ink-soft); }
+.invite-screen .invite-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font: 700 14px/20px var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
