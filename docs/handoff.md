@@ -98,7 +98,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** Dot confirmed that the staging profiles migration (20261212210000_m2_profiles.sql) was applied. Part 1 merged in #90.
 
-**Before part 3 merges:** Dot pastes the contents of `supabase/migrations/20261217180000_m2_memberships.sql` into `orivoir-staging`'s SQL Editor.
+**Done:** Dot ran the M2 part 3 migration (`20261217180000_m2_memberships.sql`) on `orivoir-staging` (December 17).
 
 **Done:** Dot ran the M2 part 2 migration (`20261216170000_m2_proposed_dates.sql`) on `orivoir-staging` (December 17). Part 2 merged in #93.
 
