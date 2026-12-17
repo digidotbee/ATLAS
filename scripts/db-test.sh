@@ -16,6 +16,11 @@ for file in supabase/tests/sql/*.sql; do
   fi
 done
 
+echo "== scripts/db-race-test.sh"
+if ! DATABASE_URL="$url" bash scripts/db-race-test.sh; then
+  status=1
+fi
+
 if [ "$status" -ne 0 ]; then
   echo "Database tests failed."
 else

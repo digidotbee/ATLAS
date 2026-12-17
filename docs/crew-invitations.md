@@ -48,6 +48,7 @@ The following names describe responsibilities. Match existing models where equiv
 | Record | Fields and constraints |
 | --- | --- |
 | Venture | Adds **RSVP by** for a fixed or locked date, and the card theme and date format saved when the Planner shares. |
+| Group link | One token per Venture on `ventures.group_token`, stored as it is and readable only by the Planner, because the link is meant to be forwarded and only lets a visitor answer (Dot, December 17, 2026). |
 | Private access | Digests of high-entropy tokens scoped to a Venture, a purpose (member, Past Crew invitation, Viewer follow) and a membership or invitation, with revocation and an expiry where applicable. The server validates the scope before reading or changing private data. |
 | Membership and responses | One active membership per person who joined through the group link or claimed a Past Crew invitation. Status is active, removed or lapsed. Availability and final attendance each reference that membership. Keep the earlier availability when an RSVP arrives. Keep response credentials out of public projections. Leaving or removal from a main Crew also ends that person’s child-Venture memberships. |
 | Supply claims | Validate membership, item revision and remaining units atomically. Revoke and release claims on removal or lapse. Exclude supply data from cards, messages, previews, calendar feeds and analytics. Keep packed checks on the member’s device. See [BOARD-09](user-stories.md#board-09). |
