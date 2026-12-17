@@ -3,6 +3,7 @@ import { reduceBoard, type BoardAction } from '../domain/board';
 import { withBudgetTotal } from '../domain/budget';
 import { emptyData, nowIso } from '../domain/factory';
 import { cloudConfig } from '../cloud/config';
+import type { CrewApi } from '../cloud/crew';
 import { CloudError, repoFor, type AccountProfile, type AccountProfileInput, type CloudRepo, type CloudUser, type ImportResult } from '../cloud/repo';
 import type { AtlasData, ClimateMonth, FamilyProfile, Trip } from '../domain/types';
 import {
@@ -65,6 +66,8 @@ interface Store {
   /** Only what is saved in this browser (and the optional Gist). */
   localData: AtlasData;
   cloud: CloudStatus;
+  /** The group link's database functions (M2 part 4), or null in browser-only builds. */
+  crew: CrewApi | null;
   loadError: { error: string; raw: string } | null;
   saveError: string | null;
   sync: SyncStatus;
@@ -602,6 +605,7 @@ export function StoreProvider({
     data: merged,
     localData: data,
     cloud,
+    crew: repo,
     loadError,
     saveError,
     sync,
@@ -634,6 +638,7 @@ export function StoreProvider({
     merged,
     data,
     cloud,
+    repo,
     loadError,
     saveError,
     sync,

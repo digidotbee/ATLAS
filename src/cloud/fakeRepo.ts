@@ -1,5 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
+import type { Invitation } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
@@ -15,6 +16,8 @@ export interface FakeRepo extends CloudRepo {
   profiles: Map<string, AccountProfile>;
   /** What the next code sign-in returns, to stand in for a Google account's suggestions. */
   nextUser: Partial<CloudUser> | null;
+  /** Invitations by group token, with the members who joined through them. */
+  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string }[] }>;
 }
 
 export const FAKE_CODE = '123456';
@@ -36,6 +39,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     failNext: false,
     profiles: new Map(),
     nextUser: null,
+    crew: new Map(),
     async currentUser() {
       return user;
     },
@@ -110,6 +114,43 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async deleteVenture(id) {
       repo.calls.push(`deleteVenture ${id}`);
       repo.rows.delete(id);
+    },
+    // The Crew side, enough for page tests: one Venture per group token in `crew`.
+    async invitation(groupToken) {
+      return repo.crew.get(groupToken)?.invitation ?? null;
+    },
+    async nameInUse(groupToken, name) {
+      const v = repo.crew.get(groupToken);
+      return !!v && v.members.some((m) => m.name.toLowerCase() === name.trim().toLowerCase());
+    },
+    async joinVenture({ groupToken, name, days, requestKey }) {
+      repo.calls.push(`joinVenture ${name.trim()} ${days.join(',')}`);
+      const v = repo.crew.get(groupToken);
+      if (!v) throw new CloudError("Couldn't send your answer: Invitation not found");
+      const again = v.members.find((m) => m.requestKey === requestKey);
+      if (again) return { outcome: 'joined', membershipId: again.id, token: again.token };
+      if (v.invitation.state !== 'open') return v.invitation.state === 'full'
+        ? { outcome: 'full', limit: v.invitation.limit ?? 0 } : { outcome: v.invitation.state };
+      if (!name.trim()) throw new CloudError("Couldn't send your answer: A name is required");
+      const member = { id: `m${v.members.length + 1}`, token: `t${v.members.length + 1}`, name: name.trim(), days, requestKey };
+      v.members.push(member);
+      if (v.invitation.limit !== null && v.members.length >= v.invitation.limit) v.invitation.state = 'full';
+      return { outcome: 'joined', membershipId: member.id, token: member.token };
+    },
+    async submitAvailability(token, days) {
+      repo.calls.push(`submitAvailability ${days.join(',')}`);
+      for (const v of repo.crew.values()) {
+        const m = v.members.find((x) => x.token === token);
+        if (m) { m.days = days; return { outcome: 'updated' }; }
+      }
+      throw new CloudError("Couldn't save your answer: Response link not found");
+    },
+    async myResponse(token) {
+      for (const v of repo.crew.values()) {
+        const m = v.members.find((x) => x.token === token);
+        if (m) return { name: m.name, status: 'active', days: m.days };
+      }
+      return null;
     },
     async importVentures(trips) {
       repo.calls.push(`importVentures ${trips.length}`);

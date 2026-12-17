@@ -7,6 +7,7 @@ import { ProfilePage } from './ui/ProfilePage';
 import { href, useRoute } from './ui/router';
 import { SettingsPage } from './ui/SettingsPage';
 import { SignInScreen } from './ui/SignIn';
+import { InvitePage } from './ui/InvitePage';
 import { AllTrips, TripList } from './ui/TripList';
 import { TripView } from './ui/TripView';
 import { useThemePref } from './ui/theme';
@@ -24,6 +25,7 @@ export function App() {
 
   // The log in or sign up screen is a focused page of its own, without the app's header (PRD v0.40).
   if (route.page === 'login') return <SignInScreen next={route.next} />;
+  if (route.page === 'invite') return <InvitePage token={route.token} />;
 
   return (
     <>

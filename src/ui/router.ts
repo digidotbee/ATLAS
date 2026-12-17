@@ -16,6 +16,8 @@ export type Route =
   | { page: 'print'; id: string }
   /** The log in or sign up screen (PRD v0.40). `next` is the app path to return to. */
   | { page: 'login'; next: string }
+  /** The invitation the group link opens (M2 part 4, CREW-01). */
+  | { page: 'invite'; token: string }
   | { page: 'notFound'; path: string };
 
 export type TripTab = 'plan' | 'dates' | 'setup' | 'budget';
@@ -51,6 +53,8 @@ export function pathOf(r: Page): string {
       return `/ventures/${encodeURIComponent(r.id)}/${r.tab}`;
     case 'print':
       return `/ventures/${encodeURIComponent(r.id)}/print`;
+    case 'invite':
+      return `/invite/${encodeURIComponent(r.token)}`;
     case 'login':
       return r.next === '/' ? '/login' : `/login?next=${encodeURIComponent(r.next)}`;
     default:
@@ -67,6 +71,7 @@ export function parsePath(path: string): Route {
     if (a === 'profile' && !b) return { page: 'profile' };
     if (a === 'settings' && !b) return { page: 'settings' };
     if (a === 'login' && !b) return { page: 'login', next: '/' };
+    if (a === 'invite' && b && !c) return { page: 'invite', token: decodeURIComponent(b) };
     if (a === 'ventures') {
       if (!b) return { page: 'all' };
       const id = decodeURIComponent(b);

@@ -275,3 +275,51 @@ test('CREW-01 sign up saves a name and a photo to the account, private to it, an
   await expect(second.getByText('Linda K', { exact: true })).toBeVisible();
   await other.close();
 });
+
+test('CREW-01 / CREW-04 a guest answers from the copied invite without an account, and the link restores their entry', async ({ page, browser, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const email = `planner-${Date.now()}@example.test`;
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await signInFromSettings(page, email);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination' }).fill('Cabin weekend');
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
+  await page.getByRole('button', { name: /^set for date decision$/i }).click();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  const days = page.locator('.proposal-calendar .calendar-day:not([disabled])');
+  await days.nth(3).click();
+  await days.nth(7).click();
+  await page.getByRole('button', { name: 'In 3 days' }).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  // LAUNCH-04: Max crew opt-ins first, then Copy invite.
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('6');
+  await expect(page.getByText('Saving to your account…')).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Saving to your account…')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Copy invite' }).click();
+  await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
+  const invite = await page.evaluate(() => navigator.clipboard.readText());
+  const link = invite.match(/https?:\/\/\S+\/invite\/[0-9a-f]{64}/)?.[0];
+  expect(invite).toMatch(/^Cabin weekend\? Pick the dates that work for you by /);
+  expect(link).toBeTruthy();
+
+  const guestContext = await browser.newContext();
+  const guest = await guestContext.newPage();
+  await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await guest.goto(link!);
+  await expect(guest.getByRole('heading', { name: 'Cabin weekend' })).toBeVisible();
+  await guest.getByLabel(/^Give .* your name$/).fill('Linda');
+  const open = guest.locator('.crew-calendar button.calendar-day');
+  await open.nth(0).click();
+  await open.nth(2).click();
+  await guest.getByRole('button', { name: 'Send my answer' }).click();
+  await expect(guest.getByText('Responding as')).toBeVisible();
+  // CREW-02: reopening the link in the same browser restores the entry.
+  await guest.reload();
+  await expect(guest.getByText('Responding as')).toBeVisible();
+  await expect(guest.getByText('Linda', { exact: true })).toBeVisible();
+  await guestContext.close();
+});
