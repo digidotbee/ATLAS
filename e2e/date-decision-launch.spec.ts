@@ -44,7 +44,10 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await expect(page.getByRole('region', { name: 'Day 1' })).toContainText('Frisbee');
   await page.getByRole('link', { name: 'Review dates' }).click();
   await expect(page).toHaveURL(/\/dates$/);
+  // A 2-night proposal opens the date picker on a range (Single day / evening unchecked).
+  await expect(page.getByRole('checkbox', { name: 'Single day / evening' })).not.toBeChecked();
   await page.getByRole('button', { name: 'Select June 15, 2030' }).click();
+  await page.getByRole('button', { name: 'Select June 17, 2030' }).click();
   await page.getByRole('button', { name: 'Use these dates' }).click();
   await page.getByRole('link', { name: 'Back to Plan Board', exact: true }).click();
   await page.reload();
