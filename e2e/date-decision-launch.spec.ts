@@ -34,7 +34,8 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in: 3 days, 13 hours');
   // Duration first (FLOW-02), then the proposed runs.
   await expect(page.locator('.board-cover')).toContainText(/2 nights · \d+ people/);
-  await expect(page.locator('.board-cover')).toContainText('Jun 15 – 17 · Jun 19 – 22');
+  // PRD v0.43: open dates of any length sit in the dashed pill.
+  await expect(page.getByRole('link', { name: 'Decide which dates · Jun 15 – 17 · Jun 19 – 22' })).toHaveClass(/budget-pill unset/);
   // LAUNCH-04: the headcount is optional and collapsed on the board.
   await page.getByRole('button', { name: 'Add adults and children' }).click();
   await page.getByRole('spinbutton', { name: 'Adults', exact: true }).fill('3');

@@ -54,7 +54,8 @@ function useMinuteClock(): number {
 
 /**
  * While the date is open (PRD v0.42): the proposed dates without the launch year, a dashed
- * **Decide which day and time** pill for a Venture of one day or evening, and the time left to opt in.
+ * pill that opens Review dates (**Decide which day and time** for a Venture of one day or evening,
+ * **Decide which dates** otherwise; PRD v0.43), and the time left to opt in.
  */
 function OpenDates({ trip, oneDay }: { trip: Trip; oneDay: boolean }) {
   const now = useMinuteClock();
@@ -63,9 +64,9 @@ function OpenDates({ trip, oneDay }: { trip: Trip; oneDay: boolean }) {
   const instant = optInBy?.includes('T') ? instantOf(optInBy, ventureTimeZone(trip)) : null;
   const left = instant === null ? null : timeRemaining(instant - now);
   return <>
-    {oneDay
-      ? <a className="budget-pill unset board-decide" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Decide which day and time · {runs}</a>
-      : runs && <p>{runs}</p>}
+    <a className="budget-pill unset board-decide" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>
+      {oneDay ? 'Decide which day and time' : 'Decide which dates'}{runs ? ` · ${runs}` : ''}
+    </a>
     {instant !== null && <p className="board-optin">{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>}
   </>;
 }
