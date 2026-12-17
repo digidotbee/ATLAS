@@ -81,3 +81,20 @@
 }
 .proposed-dates .crew-legend { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 20px; }
 .proposed-dates .crew-x { color: var(--danger); font-weight: 700; }
+
+/* Review dates' counts per day (M2 part 5). The same grid, read-only: each proposed day shows its
+   date and, beneath it, how many people can make it. Days someone can make take the in-range tint. */
+.proposed-dates .calendar-day.day-count {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 2px;
+  cursor: default;
+}
+.proposed-dates .calendar-day.day-count:hover { border-color: transparent; }
+.proposed-dates .calendar-day.day-count.has-count {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.proposed-dates .day-count-n { font: 700 11px/1 var(--sans); color: var(--ink-soft); }
+.proposed-dates .has-count .day-count-n { color: var(--ink); }
+.proposed-dates.day-counts .calendar-picker { max-width: 360px; }

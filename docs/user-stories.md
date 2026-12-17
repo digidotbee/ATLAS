@@ -132,7 +132,7 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 
 As a Planner, I want to see the active Crew and manage capacity so the roster and date results reflect the people taking part.
 
-- **Who** shows joined members and capacity, such as **5 of 6 spots filled**. I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
+- **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
 - The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.

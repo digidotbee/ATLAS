@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { travelerCount } from '../domain/budget';
+import { answerLabel, daysOfRuns } from '../domain/crewAnswer';
+import { proposedRuns } from '../domain/proposal';
+import { Field, NumberInput } from './common';
+import type { TabProps } from './TripView';
+import { useCrewRoster } from './useCrewRoster';
+
+/**
+ * **Who** (CREW-05, CREW-09): the people who opted in, each name beside their latest answer, with
+ * members who logged in first and their account photo. Capacity reads **N of M spots filled**;
+ * the Planner can raise **Max crew opt-ins** or **Remove from Crew**, which frees the spot and
+ * revokes that member's private response access. ORIVOIR can't list people who got the link but
+ * haven't answered.
+ */
+export function WhoTab({ trip, update }: TabProps) {
+  const { inAccount, members, error, remove } = useCrewRoster(trip);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const limit = trip.maxCrewOptIns;
+  const proposed = daysOfRuns(proposedRuns(trip.availability));
+  const filled = members?.length ?? 0;
+  const headcount = travelerCount(trip);
+  const setLimit = (v: number | null) =>
+    update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= Math.max(1, filled) ? Math.round(v) : t.maxCrewOptIns }));
+
+  return (
+    <div className="stack who">
+      <div className="intro">
+        <h2>Who</h2>
+      </div>
+      {!inAccount && <p className="muted">Log in to see who has answered.</p>}
+      {inAccount && <>
+        <div className="card stack-sm">
+          <p className="who-spots">{limit ? `${filled} of ${limit} spots filled` : `${filled} ${filled === 1 ? 'person has' : 'people have'} opted in`}</p>
+          <p className="muted small">Your planning headcount is {headcount}.</p>
+          <Field label="Max crew opt-ins" hint="Raise it to make room for more people. It can't go below the spots already filled.">
+            <NumberInput value={limit ?? null} min={Math.max(1, filled)} onChange={setLimit} aria-label="Max crew opt-ins" />
+          </Field>
+        </div>
+        {error && <p className="muted" role="alert">{error}</p>}
+        {members === null && !error && <p className="muted" role="status">Loading your Crew…</p>}
+        {members?.length === 0 && <p className="muted">No one has answered yet. People appear here once they answer.</p>}
+        {members && members.length > 0 && (
+          <ul className="who-list">
+            {members.map((m) => (
+              <li key={m.id} className="who-row">
+                <span className={`profile-avatar who-avatar${m.photoUrl ? ' has-photo' : ''}`} aria-hidden="true">
+                  {m.photoUrl ? <img src={m.photoUrl} alt="" /> : m.name.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="who-answer">
+                  <strong>{m.name}</strong> · {m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
+                </span>
+                {confirming === m.id ? (
+                  <span className="who-confirm" role="group" aria-label={`Remove ${m.name}?`}>
+                    <span className="small">Remove {m.name} from the Crew? Their answer stops counting and their spot opens up.</span>
+                    <button type="button" className="btn btn-small danger" onClick={() => { setConfirming(null); void remove(m.id); }}>Remove</button>
+                    <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirming(null)}>Keep</button>
+                  </span>
+                ) : (
+                  <button type="button" className="btn btn-small btn-ghost who-remove" onClick={() => setConfirming(m.id)}>Remove from Crew</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="muted small">Only people who answered appear here. ORIVOIR never sees who you sent the link to.</p>
+      </>}
+    </div>
+  );
+}

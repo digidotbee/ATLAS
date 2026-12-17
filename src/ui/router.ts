@@ -20,8 +20,8 @@ export type Route =
   | { page: 'invite'; token: string }
   | { page: 'notFound'; path: string };
 
-export type TripTab = 'plan' | 'dates' | 'setup' | 'budget';
-const TABS: TripTab[] = ['plan', 'dates', 'setup', 'budget'];
+export type TripTab = 'plan' | 'dates' | 'setup' | 'budget' | 'who';
+const TABS: TripTab[] = ['plan', 'dates', 'setup', 'budget', 'who'];
 
 type Page = Exclude<Route, { page: 'notFound' }>;
 

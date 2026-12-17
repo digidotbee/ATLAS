@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { chosenDate, nightsBetween, summarize } from '../domain/budget';
+import { chosenDate, nightsBetween, peopleLine, summarize } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
 import { proposedRuns } from '../domain/proposal';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
@@ -67,7 +67,8 @@ export function whenText(t: Trip, placement: 'card' | 'board' = 'card'): string 
 }
 
 /** Shared presentational Venture card. Parent owns navigation, storage and actions. */
-export function VentureCard({ t, featured, upcoming, link, actions }: { t: Trip; featured?: boolean; upcoming?: boolean; link: string; actions?: ReactNode }) {
+export function VentureCard({ t, featured, upcoming, link, actions, spots = null }: { t: Trip; featured?: boolean; upcoming?: boolean; link: string; actions?: ReactNode; spots?: number | null }) {
+  const who = peopleLine(t, spots);
   const status = tripStatus(t);
   const d = chosenDate(t);
   const s = summarize(t);
@@ -100,8 +101,8 @@ export function VentureCard({ t, featured, upcoming, link, actions }: { t: Trip;
           </div>
         ) : (
           <span className="trip-row-budget muted">
-            {t.budgetTotal === null ? 'No budget target · ' : <><Money amount={t.budgetTotal} currency={t.currency} /> · </>}
-            {s.shape.people} {s.shape.people === 1 ? 'person' : 'people'}
+            {t.budgetTotal === null ? 'No budget target' : <Money amount={t.budgetTotal} currency={t.currency} />}
+            {who && ` · ${who}`}
           </span>
         )}
       </div>

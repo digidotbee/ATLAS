@@ -34,12 +34,31 @@ export interface MyResponse {
   days: string[];
 }
 
+/** One active member as the Planner sees them on **Who** (CREW-05, CREW-09). */
+export interface CrewMember {
+  id: string;
+  /** The account's own name for members who logged in, otherwise the name they entered. */
+  name: string;
+  loggedIn: boolean;
+  /** A short-lived signed address of the account's photo, or null. */
+  photoUrl: string | null;
+  /** False only before a first answer is saved; an answer with no days is None of these work. */
+  answered: boolean;
+  days: string[];
+}
+
 export interface CrewApi {
   invitation(groupToken: string): Promise<Invitation | null>;
   nameInUse(groupToken: string, name: string): Promise<boolean>;
   joinVenture(input: { groupToken: string; name: string; days: string[]; requestKey: string }): Promise<JoinResult>;
   submitAvailability(token: string, days: string[]): Promise<{ outcome: 'updated' | 'closed' | 'removed' }>;
   myResponse(token: string): Promise<MyResponse | null>;
+  /** The Planner's Crew list: members who logged in first, then everyone else, by when they joined. */
+  crewRoster(ventureId: string): Promise<CrewMember[]>;
+  /** Frees the member's spot and revokes their private response access (CREW-05). */
+  removeFromCrew(memberId: string): Promise<void>;
+  /** Spots filled on each of the signed-in Planner's Ventures, by Venture ID. */
+  crewCounts(): Promise<Record<string, number>>;
 }
 
 /** The private response token for a group link, kept only in this browser (CREW-02). */

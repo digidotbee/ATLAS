@@ -96,12 +96,19 @@ export function InvitePage({ token }: { token: string }) {
     if (phase.kind === 'answered') {
       setBusy(true);
       try {
-        if (phase.token) await crew.submitAvailability(phase.token, answer);
-        else await crew.joinVenture({ groupToken: token, name: phase.name, days: answer, requestKey });
+        const result = phase.token ? await crew.submitAvailability(phase.token, answer) : null;
+        if (!phase.token) await crew.joinVenture({ groupToken: token, name: phase.name, days: answer, requestKey });
+        if (result?.outcome === 'removed') throw new Error('Response link not found');
         setDays(answer);
         setPhase({ ...phase });
       } catch (err) {
-        setError((err as Error).message);
+        const message = (err as Error).message;
+        if (phase.token && message.includes('Response link not found')) {
+          // The Planner removed this entry (CREW-05): the old answer no longer counts, so start fresh.
+          setName(phase.name);
+          setPhase({ kind: 'ready', invite: phase.invite });
+          setError(`${phase.invite.planner || 'The Planner'} removed your earlier answer. You can answer again while there’s room.`);
+        } else setError(message);
       } finally {
         setBusy(false);
       }

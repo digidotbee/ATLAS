@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
+import { fakeRepo } from '../cloud/fakeRepo';
+import { StoreProvider } from '../state/store';
 import { InviteCrew } from './InviteCrew';
 
 let saved: Trip | null = null;
@@ -20,7 +22,7 @@ afterEach(() => {
 describe('Invite your Crew', () => {
   it('LAUNCH-04 asks for Max crew opt-ins, separate from the planning headcount', () => {
     const trip = createTrip({ name: 'Cabin weekend', destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 4, children: 0, flexibility: '', dateOptions: [] });
-    render(<Harness start={trip} />);
+    render(<StoreProvider repo={fakeRepo()}><Harness start={trip} /></StoreProvider>);
     expect(screen.queryByText(/can opt in/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Invite your Crew' }));
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Max crew opt-ins' }), { target: { value: '6' } });

@@ -55,7 +55,7 @@ function Editor({ trip, update, part, close }: TabProps & { part: Part; close: (
       const count = Number(people);
       if (!Number.isSafeInteger(count) || count < 1 || count > 2147483647)
         return setError('Enter a whole number of people, including yourself.');
-      update(t => ({ ...t, planningHeadcount: count }));
+      update(t => ({ ...t, planningHeadcount: count, headcountSet: true }));
     } else {
       if (fixed && nightsBetween(times.start, times.end) === null) return setError('Check the start and end dates.');
       if (fixed && multi && endsNextDay(times)) return setError('Choose a later end date or switch to a single evening.');

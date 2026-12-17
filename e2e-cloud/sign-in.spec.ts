@@ -276,7 +276,7 @@ test('CREW-01 sign up saves a name and a photo to the account, private to it, an
   await other.close();
 });
 
-test('CREW-01 / CREW-04 a guest answers from the copied invite without an account, and the link restores their entry', async ({ page, browser, context }) => {
+test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invite without an account, the Planner sees them on Who and can remove them', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const email = `planner-${Date.now()}@example.test`;
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
@@ -321,5 +321,20 @@ test('CREW-01 / CREW-04 a guest answers from the copied invite without an accoun
   await guest.reload();
   await expect(guest.getByText('Responding as')).toBeVisible();
   await expect(guest.getByText('Linda', { exact: true })).toBeVisible();
+
+  // CREW-05 / CREW-09: the Planner sees Linda beside her answer, and the spots filled.
+  await page.reload();
+  await expect(page.locator('.board-cover')).toContainText('1 of 6 spots filled');
+  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await expect(page).toHaveURL(/\/who$/);
+  await expect(page.getByText('1 of 6 spots filled')).toBeVisible();
+  await expect(page.getByRole('listitem')).toContainText(/Linda · .+ work/);
+  await page.getByRole('button', { name: 'Remove from Crew' }).click();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByText('0 of 6 spots filled')).toBeVisible();
+  // Her private link no longer reopens the entry; she can answer again with the shared link.
+  await guest.reload();
+  await expect(guest.getByRole('button', { name: 'Send my answer' })).toBeVisible();
+  await expect(guest.getByText('Responding as')).toHaveCount(0);
   await guestContext.close();
 });

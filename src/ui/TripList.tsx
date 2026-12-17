@@ -1,3 +1,4 @@
+import { useCrewCounts } from './useCrewRoster';
 import { useEffect, useRef, useState } from 'react';
 import { chosenDate } from '../domain/budget';
 import { duplicateTrip } from '../domain/factory';
@@ -76,8 +77,8 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
   );
 }
 
-function TripCard({ t, featured, upcoming }: { t: Trip; featured?: boolean; upcoming?: boolean }) {
-  return <VentureCard t={t} featured={featured} upcoming={upcoming} link={href({ page: 'trip', id: t.id, tab: 'plan' })} actions={<TripMenu t={t} />} />;
+function TripCard({ t, featured, upcoming, counts }: { t: Trip; featured?: boolean; upcoming?: boolean; counts: Record<string, number> }) {
+  return <VentureCard t={t} featured={featured} upcoming={upcoming} spots={counts[t.id] ?? null} link={href({ page: 'trip', id: t.id, tab: 'plan' })} actions={<TripMenu t={t} />} />;
 }
 
 function split(trips: Trip[]) {
@@ -87,6 +88,7 @@ function split(trips: Trip[]) {
 }
 
 export function TripList() {
+  const counts = useCrewCounts();
   const { data } = useStore();
   const { upcoming, planning } = split(data.trips);
   const [next, ...laterTrips] = upcoming;
@@ -123,11 +125,11 @@ export function TripList() {
                   View all <span aria-hidden="true">→</span>
                 </a>
               </div>
-              <TripCard t={next} featured upcoming />
+              <TripCard t={next} counts={counts} featured upcoming />
               {laterTrips.length > 0 && (
                 <div className="trip-stack">
                   {laterTrips.map((t) => (
-                    <TripCard key={t.id} t={t} upcoming />
+                    <TripCard key={t.id} t={t} counts={counts} upcoming />
                   ))}
                 </div>
               )}
@@ -145,7 +147,7 @@ export function TripList() {
               </div>
               <div className="trip-stack">
                 {planning.map((t) => (
-                  <TripCard key={t.id} t={t} />
+                  <TripCard key={t.id} t={t} counts={counts} />
                 ))}
               </div>
             </section>
@@ -157,6 +159,7 @@ export function TripList() {
 }
 
 export function AllTrips() {
+  const counts = useCrewCounts();
   const { data } = useStore();
   const { upcoming, planning } = split(data.trips);
   return (
@@ -174,10 +177,10 @@ export function AllTrips() {
       ) : (
         <div className="trip-list">
           {upcoming.map((t) => (
-            <TripCard key={t.id} t={t} upcoming />
+            <TripCard key={t.id} t={t} counts={counts} upcoming />
           ))}
           {planning.map((t) => (
-            <TripCard key={t.id} t={t} />
+            <TripCard key={t.id} t={t} counts={counts} />
           ))}
         </div>
       )}

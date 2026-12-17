@@ -12,6 +12,10 @@ import { EstimatesCard } from './EstimatesCard';
 import { WindowsCard } from './WindowsCard';
 import { ManualDates } from './ManualDates';
 import { ProposalEditor } from './ProposalEditor';
+import { DayCounts } from './CrewCalendar';
+import { countsByDay, daysOfRuns } from '../domain/crewAnswer';
+import { proposedRuns } from '../domain/proposal';
+import { useCrewRoster } from './useCrewRoster';
 
 const emptyAvailability = (): Availability => ({ earliestDeparture: '', latestReturn: '', preferredRanges: [], excludedRanges: [] });
 
@@ -27,6 +31,8 @@ export function DatesTab({ trip, update }: TabProps) {
   const locked = chosenDate(trip);
   const lockedNights = locked ? nightsBetween(locked.start, locked.end) : null;
   const legacy = trip.dateOptions.filter((d) => d.legacyAvailability);
+  const { inAccount, members } = useCrewRoster(trip);
+  const runs = proposedRuns(trip.availability);
 
   return (
     <div className="stack">
@@ -76,6 +82,18 @@ export function DatesTab({ trip, update }: TabProps) {
               Unlock these dates
             </button>
           </div>
+        </div>
+      )}
+
+      {!locked && inAccount && runs.length > 0 && members && (
+        <div className="card stack-sm">
+          <h3>Who can make each day</h3>
+          <p className="muted small">
+            {members.length === 0 ? 'No answers yet.' : `${members.length} ${members.length === 1 ? 'answer' : 'answers'} so far.`}{' '}
+            <a href={href({ page: 'trip', id: trip.id, tab: 'who' })}>See who</a>
+          </p>
+          <DayCounts runs={runs} total={members.length}
+            counts={countsByDay(members.map((m) => m.days), daysOfRuns(runs))} />
         </div>
       )}
 
