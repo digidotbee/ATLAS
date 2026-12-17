@@ -144,7 +144,7 @@ As a Planner, I want to see the active Crew and manage capacity so the roster an
 As an invitee, I want to tell the Planner which days I can come so they can include me when I can join for only part of a Venture.
 
 - The proposed dates appear as calendars, one month grid for each month with proposed days, showing only the weeks that contain them. Days in those weeks that aren't proposed show a red X, named "Not proposed" for screen readers, and can't be selected. A legend explains the X.
-- I can tap single days, select a range by tapping its first and last day, or tap **Available every day** and then tap the days I can't make. A day I can't make looks empty, not crossed out.
+- I can select a range by tapping its first and last day (a single day is two taps on it), tap a selected day to clear only that day, tap outside my selections to add more ranges or days, or tap **Available every day** and then tap the days I can't make (PRD v0.44). A day I can't make looks empty, not crossed out.
 - However I answer, it saves as the proposed days I can make, in the Venture time zone. One answer covers every proposed range, with one Crew entry and one spot. **None of these work** clears my selections.
 - While voting is open, I can use my private response access to change the days I offered. The Planner sees my latest answer.
 

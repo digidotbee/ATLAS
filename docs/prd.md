@@ -1,6 +1,6 @@
 # ORIVOIR Living PRD
 
-**Version 0.43 · December 17, 2026 · MVP v1.0**
+**Version 0.44 · December 17, 2026 · MVP v1.0**
 
 [User stories and acceptance criteria](user-stories.md)
 
@@ -125,9 +125,9 @@ The Crew answers on calendars of the Planner's proposed dates: one month grid fo
 
 An invitee answers in any of three ways:
 
-- tap single days
-- select a range by tapping its first and last day, which selects every proposed day between them
-- tap **Available every day**, which selects every proposed day and switches taps to clearing the days they can't make
+- select a range by tapping its first and last day, which selects every proposed day between them; a single day is two taps on the same day
+- tap a selected day to clear only that day, and tap outside a selection to start another range or day
+- tap **Available every day**, which selects every proposed day, then tap the days they can't make to clear them
 
 A cleared day looks empty, never crossed out: the red X means only that the Planner didn't propose the day. Whichever way someone answers, it saves as the set of proposed days they can make, in the Venture time zone. One answer covers every proposed range, with one Crew entry and one spot. **None of these work** clears all selections and records an explicit empty response on submission. Edits replace the person's previous answer while voting is open. For a Venture of one day or evening, the answer is yes or no for each day; partial availability within a day isn't in MVP.
 
@@ -467,5 +467,6 @@ The Planner signed off on this journey on November 18, 2026.
 | 0.39 | December 12, 2026 | D8 and [BOARD-01](user-stories.md#board-01) through [BOARD-09](user-stories.md#board-09). Both schedules open one board. The Planner can lock an itinerary without a vote, ask for ideas, edit details inline and organize Food and gear. Defined shared claims, personal packing and privacy. Aligned the R1 target with filled Crew spots. |
 | 0.40 | December 12, 2026 | Dot added Google sign-in to R1 (over keeping only the email code until after R1, Claude’s recommendation). The log in or sign up screen offers the email code, with **Continue with Google** under it; both reach the same account for the same email address. ORIVOIR asks Google only for the email address, name and profile photo, and the name and photo are suggestions on the sign-up step that the person can change. Other providers (Apple, X, Facebook) are not planned; Instagram can’t be offered because Meta doesn’t allow it as a sign-in. Dot also put log in and sign up on the invitation itself, account first (see *The invitation page*): **Continue with Google** and **Log in or sign up with email** under the card, then **or just answer** and the name field, now labeled **Give [Planner] your name** (Dot’s wording), replacing **Enter your name or log in** and its inline **log in** link. Claude recommended answer first. (Numbered after v0.39, the Plan Board, which was open when this was drafted.) |
 | 0.41 | December 13, 2026 | Dot shortened the wizard to two steps for R1, from testing the launch flow on `orivoir.com`: **Set the Scene → Schedule**, with **Launch Venture** at the end of Schedule and sign-in before launch, then straight to the Plan Board. The Crew and **Budget & Launch** steps and **Skip for now** are gone, because the Crew is invited to a Venture that already exists. **Invite your Crew** leads the board and opens a panel with the card preview, **Max crew opt-ins** (still required, now before the first share) and, for a fixed date, **RSVP by**; **Add adults and children** sits under it, collapsed; the budget stays **+Set budget** on the board and never blocks. The homepage offers **Log in** when signed out. The card preview moves from before sign-in to the share panel. Activity sections with paid suggestions stay after R1. Claude recommended this R1 version over keeping four steps with two collapsed, or waiting until after R1; Dot made it an exception to the pause on new product decisions. |
+| 0.44 | December 17, 2026 | Dot set how the Crew's calendar taps work (decision card, over Claude's one-day-per-tap recommendation): a tap starts a range and the next tap ends it, so a single day is two taps on it; a tap on a selected day clears only that day; taps outside a selection add more ranges and days. Built in M2 part 4. |
 | 0.43 | December 17, 2026 | Dot: a multi-night Venture with open dates shows its proposed dates the same way as a one-day Venture, in the dashed pill that opens **Review dates**, reading **Decide which dates · [dates]** (Claude's wording). An exception to the pause on new product decisions. |
 | 0.42 | December 17, 2026 | After testing a one-evening Venture on `orivoir.com`, Dot chose to drop the day structure from one-day boards: a Venture of one day or evening plans on one list, without a day heading, **Add a day** or **Whole Venture** (shown only if an entry is already there). While its date is open, the board reads "Your ideas will follow the date you choose." (Claude's wording). A Venture with no length set keeps its days. Dot also set the open cover: the year only outside the launch year, **Remaining time to opt in: [time left]** in place of the deadline, and, for one day or evening, a dashed **Decide which day and time · [dates]** pill. **Opting in has closed.** is Claude's wording. An exception to the pause on new product decisions. |
