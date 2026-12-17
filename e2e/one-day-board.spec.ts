@@ -25,10 +25,16 @@ test('LAUNCH-03 a one day or evening Venture plans on one list, with no days to 
   await expect(page.getByRole('button', { name: 'Add a day' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Whole Venture' })).toHaveCount(0);
   await expect(page.getByText('Your ideas will follow the date you choose.')).toBeVisible();
+  // PRD v0.42: a dashed pill to decide the day and time, and the time left to opt in.
+  const decide = page.getByRole('link', { name: 'Decide which day and time · Jun 18 – 22' });
+  await expect(decide).toHaveClass(/budget-pill unset/);
+  await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in: 3 days');
   await page.getByRole('button', { name: 'Something to do' }).click();
   await page.getByLabel('Your answer').fill('Carols');
   await page.getByRole('button', { name: 'Lock it in' }).click();
   await expect(page.getByRole('region', { name: 'One day or evening' })).toContainText('Carols');
+  await decide.click();
+  await expect(page).toHaveURL(/\/dates$/);
 });
 
 test('LAUNCH-03 without a length the board keeps its days', async ({ page }) => {

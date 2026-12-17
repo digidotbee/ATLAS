@@ -12,7 +12,9 @@ import { DecisionCard } from './DecisionCard';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
 import { Field, formatDate, NumberInput } from './common';
-import { lengthLabel } from '../domain/proposal';
+import { lengthLabel, proposedRuns } from '../domain/proposal';
+import { compactRuns, timeRemaining } from '../domain/coverText';
+import { instantOf, ventureTimeZone } from '../domain/timeZone';
 import { href } from './router';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
@@ -39,6 +41,34 @@ function duration(trip: Trip, days: number) {
  * It includes the Planner and people attending without a response. Leaving it closed blocks
  * nothing, and it never changes **Max crew opt-ins** or RSVPs.
  */
+/** The clock, once a minute, for the time left to opt in. */
+function useMinuteClock(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
+/**
+ * While the date is open (PRD v0.42): the proposed dates without the launch year, a dashed
+ * **Decide which day and time** pill for a Venture of one day or evening, and the time left to opt in.
+ */
+function OpenDates({ trip, oneDay }: { trip: Trip; oneDay: boolean }) {
+  const now = useMinuteClock();
+  const runs = compactRuns(proposedRuns(trip.availability), Number(trip.createdAt.slice(0, 4)));
+  const optInBy = trip.availability?.optInBy;
+  const instant = optInBy?.includes('T') ? instantOf(optInBy, ventureTimeZone(trip)) : null;
+  const left = instant === null ? null : timeRemaining(instant - now);
+  return <>
+    {oneDay
+      ? <a className="budget-pill unset" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Decide which day and time · {runs}</a>
+      : runs && <p>{runs}</p>}
+    {instant !== null && <p>{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>}
+  </>;
+}
+
 function Headcount({ trip, update }: TabProps) {
   const [expanded, setExpanded] = useState(false);
   const { adults, children } = trip.travelers;
@@ -165,7 +195,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
     const info = day === null ? undefined : itinerary?.days[day];
     const note = trip.dayNotes[key];
     return (
-      <section className="board-day" key={key} aria-label={flat && !fixed ? 'One day or evening' : description}>
+      <section className={flat ? 'board-day flat' : 'board-day'} key={key} aria-label={flat && !fixed ? 'One day or evening' : description}>
         {!flat && <h2>
           <button type="button" className="board-toggle" aria-expanded={expanded}
             onClick={() => setOpen(s => ({ ...s, [key]: !expanded }))}>
@@ -209,7 +239,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <h1>{trip.name}</h1>
         {place && <p>{place}</p>}
         <strong>{duration(trip, days.length)} · {people} {people === 1 ? 'person' : 'people'}</strong>
-        <p>{whenText(trip, 'board')}</p>
+        {fixed || !trip.availability ? <p>{whenText(trip, 'board')}</p> : <OpenDates trip={trip} oneDay={oneDay} />}
         <div className="board-actions">
           <BudgetPill trip={trip} active={false} />
           <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>

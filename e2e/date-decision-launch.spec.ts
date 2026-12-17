@@ -30,10 +30,11 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lakeside picnic' })).toBeVisible();
-  await expect(page.getByText(/Jun 13, 2030.*6:30 PM/)).toBeVisible();
+  // PRD v0.42: the cover counts down to Opt in by (Jun 13, 6:30 PM in Los Angeles).
+  await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in: 3 days, 13 hours');
   // Duration first (FLOW-02), then the proposed runs.
   await expect(page.locator('.board-cover')).toContainText(/2 nights · \d+ people/);
-  await expect(page.locator('.board-cover')).toContainText(/Jun 15, 2030 – Jun 17, 2030 · Jun 19, 2030 – Jun 22, 2030/);
+  await expect(page.locator('.board-cover')).toContainText('Jun 15 – 17 · Jun 19 – 22');
   // LAUNCH-04: the headcount is optional and collapsed on the board.
   await page.getByRole('button', { name: 'Add adults and children' }).click();
   await page.getByRole('spinbutton', { name: 'Adults', exact: true }).fill('3');

@@ -159,7 +159,7 @@ test('LAUNCH-03 proposed dates save to the account as one window per run and reo
   await second.goto(ventureUrl);
   await expect(second.getByRole('heading', { name: 'Marin Headlands' })).toBeVisible();
   // Both runs, split by the struck day, come back from the account.
-  await expect(second.locator('.board-cover')).toContainText(/\d{4} – .+ · .+\d{4}/);
+  await expect(second.locator('.board-cover')).toContainText(/Decide which day and time · \w{3} \d+ – .+ · \w{3} \d+/);
   await other.close();
 });
 
