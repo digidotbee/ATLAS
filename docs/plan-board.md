@@ -6,7 +6,7 @@ The [PRD](prd.md#plan-board) defines the full product. This guide describes what
 
 A Saturday dinner can be complete with one entry. Open **+ Add to the Venture → Food**, type “Pizza on the terrace” and choose **Lock it in**. The choice appears on the itinerary and print view. A price, if entered, counts once. No poll, stay or travel details are required.
 
-Both schedule modes land on the board. **Review dates** returns to Date Decision. While dates are open, use relative days. A shorter schedule flags entries outside the new dates so the Planner can move them. Use **Whole Venture** for items spanning days.
+Both schedule modes land on the board. **Review dates** returns to Date Decision. While dates are open, use relative days. A shorter schedule flags entries outside the new dates so the Planner can move them. Use **Whole Venture** for items spanning days. A Venture of one day or evening plans on one list, with no day heading, **Add a day** or **Whole Venture** (PRD v0.42).
 
 **Edit Venture** opens the title, optional place and area, schedule, planning headcount and budget in the board header. The time zone opens on request. The single headcount preserves previous household counts and drives per-person totals. RSVP capacity is separate. **Done** returns to the board. **Print one-sheet** lives in the Venture actions menu.
 
