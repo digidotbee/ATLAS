@@ -1,6 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
-import type { Invitation } from './crew';
+import type { CrewMember, Invitation } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
@@ -18,6 +18,8 @@ export interface FakeRepo extends CloudRepo {
   nextUser: Partial<CloudUser> | null;
   /** Invitations by group token, with the members who joined through them. */
   crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string }[] }>;
+  /** The Planner's Crew list by Venture ID. */
+  rosters: Map<string, CrewMember[]>;
 }
 
 export const FAKE_CODE = '123456';
@@ -40,6 +42,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     profiles: new Map(),
     nextUser: null,
     crew: new Map(),
+    rosters: new Map(),
     async currentUser() {
       return user;
     },
@@ -151,6 +154,17 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
         if (m) return { name: m.name, status: 'active', days: m.days };
       }
       return null;
+    },
+    async crewRoster(ventureId) {
+      repo.calls.push(`crewRoster ${ventureId}`);
+      return [...(repo.rosters.get(ventureId) ?? [])];
+    },
+    async crewCounts() {
+      return Object.fromEntries([...repo.rosters].map(([id, list]) => [id, list.length]));
+    },
+    async removeFromCrew(memberId) {
+      repo.calls.push(`removeFromCrew ${memberId}`);
+      for (const [id, list] of repo.rosters) repo.rosters.set(id, list.filter((m) => m.id !== memberId));
     },
     async importVentures(trips) {
       repo.calls.push(`importVentures ${trips.length}`);

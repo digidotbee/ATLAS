@@ -280,6 +280,34 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       if (error) fail("Couldn't open your answer", error);
       return (data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[] } | null) ?? null;
     },
+    async crewRoster(ventureId) {
+      const client = await db();
+      const { data, error } = await client.rpc('crew_roster', { venture: ventureId });
+      if (error) fail("Couldn't load your Crew", error);
+      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[] }[]) ?? [];
+      const paths = rows.map((r) => r.photo_path).filter((p): p is string => !!p);
+      const urls = new Map<string, string>();
+      if (paths.length) {
+        const { data: signed } = await client.storage.from(PHOTO_BUCKET).createSignedUrls(paths, PHOTO_URL_SECONDS);
+        // A photo that can't be signed falls back to the member's initial.
+        for (const s of signed ?? []) if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl);
+      }
+      return rows.map((r) => ({
+        id: r.id, name: r.name, loggedIn: r.logged_in, answered: r.answered, days: r.days ?? [],
+        photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
+      }));
+    },
+    async crewCounts() {
+      const client = await db();
+      const { data, error } = await client.rpc('crew_counts');
+      if (error) fail("Couldn't count your Crews", error);
+      return (data as Record<string, number> | null) ?? {};
+    },
+    async removeFromCrew(memberId) {
+      const client = await db();
+      const { error } = await client.rpc('remove_from_crew', { membership: memberId });
+      if (error) fail("Couldn't remove them from the Crew", error);
+    },
     async importVentures(trips) {
       if (trips.length === 0) return { confirmedIds: [], added: 0 };
       const client = await db();

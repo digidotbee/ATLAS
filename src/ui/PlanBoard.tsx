@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardEntries, type BoardAction } from '../domain/board';
-import { chosenDate, travelerCount } from '../domain/budget';
+import { chosenDate, peopleLine, travelerCount } from '../domain/budget';
 import { buildItinerary } from '../domain/itinerary';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import type { Trip } from '../domain/types';
@@ -10,6 +10,7 @@ import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
 import { InviteCrew } from './InviteCrew';
+import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
 import { LitWaves } from './LitWaves';
@@ -76,7 +77,7 @@ function Headcount({ trip, update }: TabProps) {
   const [expanded, setExpanded] = useState(false);
   const { adults, children } = trip.travelers;
   const set = (patch: { adults?: number; children?: number }) =>
-    update(t => ({ ...t, planningHeadcount: undefined, travelers: { ...t.travelers, ...patch } }));
+    update(t => ({ ...t, planningHeadcount: undefined, headcountSet: true, travelers: { ...t.travelers, ...patch } }));
   return (
     <div className="board-brief board-headcount">
       <button type="button" className="board-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -133,7 +134,9 @@ function Brief({ trip, update }: TabProps) {
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
   const { dispatchBoard } = useStore();
   const entries = boardEntries(trip);
-  const people = travelerCount(trip);
+  const { inAccount, members } = useCrewRoster(trip);
+  const filled = inAccount && members ? members.length : null;
+  const who = peopleLine(trip, filled);
   const place = [trip.destination !== trip.name && trip.destination, trip.region].filter(Boolean).join(' · ');
   const itinerary = buildItinerary(trip);
   const fixed = chosenDate(trip);
@@ -241,7 +244,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         </div>
         <h1>{trip.name}</h1>
         {place && <p>{place}</p>}
-        <strong>{duration(trip, days.length)} · {people} {people === 1 ? 'person' : 'people'}</strong>
+        <strong>{duration(trip, days.length)}{who && ` · ${who}`}</strong>
         {fixed || !trip.availability ? <p>{whenText(trip, 'board')}</p> : <OpenDates trip={trip} oneDay={oneDay} />}
         <div className="board-actions">
           <BudgetPill trip={trip} active={false} />

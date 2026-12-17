@@ -7,6 +7,7 @@ import { PlanBoard } from './PlanBoard';
 import { href, type TripTab } from './router';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
+import { WhoTab } from './WhoTab';
 
 export interface TabProps {
   trip: Trip;
@@ -40,6 +41,7 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
         <main className="trip-main">
           {tab === 'dates' && <DatesTab {...props} />}
           {tab === 'budget' && <BudgetTab {...props} />}
+          {tab === 'who' && <WhoTab {...props} />}
         </main>
         <BudgetPanel trip={trip} />
       </div>

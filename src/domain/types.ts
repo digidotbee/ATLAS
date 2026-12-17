@@ -274,6 +274,8 @@ export interface Trip {
   contingencyPct: number;
   /** One planning estimate, independent of RSVP capacity and the original household mix. */
   planningHeadcount?: number;
+  /** True once the Planner sets the headcount (Add adults and children or Edit Venture); until then cards don't show it (Dot, December 17, 2026). */
+  headcountSet?: boolean;
   /** **Max crew opt-ins** (LAUNCH-04): how many people can join through the group link. */
   maxCrewOptIns?: number;
   /** The group link's token, from the server once launched with an account (M2 part 4). Read only. */

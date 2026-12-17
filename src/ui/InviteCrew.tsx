@@ -39,6 +39,11 @@ export function InviteCrew({ trip, update }: TabProps) {
         <Send size={17} aria-hidden />Invite your Crew
       </button>
       {!expanded && limit && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
+      {limit && trip.groupToken && (
+        <a className="board-link who-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })}>
+          Who
+        </a>
+      )}
       {expanded && <div className="stack-sm">
         <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
           <NumberInput value={limit ?? null} min={1} onChange={set} aria-label="Max crew opt-ins" />

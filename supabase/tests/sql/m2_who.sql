@@ -67,6 +67,7 @@ begin
   perform public.join_venture((select value from tests.saved where name = 'group'), 'Coco', '{}', gen_random_uuid());
   perform tests.fails('select public.crew_roster(''50000000-0000-4000-8000-00000000000a'')', '42501',
     'CREW-05 a member can''t read the Crew list');
+  perform tests.ok(public.crew_counts() = '{}'::jsonb, 'CREW-05 a member gets no spot counts for Ventures they don''t plan');
 end;
 $$;
 
@@ -85,6 +86,8 @@ begin
     'CREW-09 each name has its latest answer; None of these work is an answer with no days');
   perform tests.ok(not (roster::text ~ 'example.test|token|digest'), 'CREW-09 the Crew list carries no email address or token');
   insert into tests.saved values ('linda_id', roster -> 1 ->> 'id');
+  perform tests.ok((public.crew_counts() ->> '50000000-0000-4000-8000-00000000000a')::int = 2,
+    'CREW-05 Venture cards get the spots filled on each of the Planner''s Ventures');
 end;
 $$;
 

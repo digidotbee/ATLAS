@@ -5,6 +5,7 @@
 -- entered. remove_from_crew() frees the member's spot and revokes their private response access,
 -- so their answer leaves every count; with the shared link they can opt in again while joining is
 -- open. Planners may read the profile photos of their active members, through signed URLs.
+-- crew_counts() gives the spots filled on each of the Planner's Ventures for the Venture cards.
 -- No contact details are stored or returned.
 
 create function public.crew_roster(venture uuid)
@@ -63,8 +64,21 @@ begin
 end;
 $$;
 
-revoke all on function public.crew_roster(uuid), public.remove_from_crew(uuid) from public, anon;
-grant execute on function public.crew_roster(uuid), public.remove_from_crew(uuid) to authenticated;
+-- Spots filled for each of the Planner's Ventures, for the Venture cards (Dot, December 17, 2026).
+create function public.crew_counts()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_object_agg(v.id, (select count(*) from public.memberships m
+      where m.venture_id = v.id and m.status = 'active')), '{}'::jsonb)
+  from public.ventures v where v.planner_id = auth.uid();
+$$;
+
+revoke all on function public.crew_roster(uuid), public.remove_from_crew(uuid), public.crew_counts() from public, anon;
+grant execute on function public.crew_roster(uuid), public.remove_from_crew(uuid), public.crew_counts() to authenticated;
 
 create policy "Planners read their Crew's profile photos" on storage.objects
   for select to authenticated

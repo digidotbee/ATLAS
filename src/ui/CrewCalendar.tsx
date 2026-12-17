@@ -62,3 +62,41 @@ export function CrewCalendar({ runs, selected, onChange }: { runs: Run[]; select
     </div>
   );
 }
+
+/**
+ * Review dates' counts per day (M2 part 5, PRD *Date Lock-In*): the same month grids, read-only,
+ * each proposed day showing how many people can make it. Ranked stretches arrive in M4.
+ */
+export function DayCounts({ runs, counts, total }: { runs: Run[]; counts: Map<string, number>; total: number }) {
+  const proposed = daysOfRuns(runs);
+  const isProposed = new Set(proposed);
+  return (
+    <div className="proposed-dates crew-calendar day-counts stack-sm">
+      {weeksToShow(proposed).map(({ month, weeks }) => (
+        <div key={month} className="calendar-picker" role="group" aria-label={monthTitle(month)}>
+          <div className="calendar-picker-head"><span className="crew-month">{monthTitle(month)}</span></div>
+          <div className="calendar-weekdays" aria-hidden="true">
+            {WEEKDAYS.map((d, i) => <span key={`${d}-${i}`}>{d}</span>)}
+          </div>
+          <div className="calendar-days">
+            {weeks.flat().map((day, i) => {
+              if (!day) return <span key={`${month}-e${i}`} aria-hidden="true" />;
+              const n = Number(day.slice(8));
+              if (!isProposed.has(day)) {
+                return <span key={day} className="calendar-day not-proposed" role="img" aria-label={`${longDate(day)}, Not proposed`}>{n}</span>;
+              }
+              const c = counts.get(day) ?? 0;
+              return (
+                <span key={day} className={`calendar-day day-count${c > 0 ? ' has-count' : ''}`} role="img"
+                  aria-label={`${longDate(day)}, ${c} of ${total} can make it`}>
+                  {n}<span className="day-count-n" aria-hidden="true">{c}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <p className="crew-legend"><span className="crew-x" aria-hidden="true">✕</span> Not proposed · the small number is how many people can make that day</p>
+    </div>
+  );
+}

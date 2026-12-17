@@ -32,8 +32,9 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await expect(page.getByRole('heading', { name: 'Lakeside picnic' })).toBeVisible();
   // PRD v0.42: the cover counts down to Opt in by (Jun 13, 6:30 PM in Los Angeles).
   await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in: 3 days, 13 hours');
-  // Duration first (FLOW-02), then the proposed runs.
-  await expect(page.locator('.board-cover')).toContainText(/2 nights · \d+ people/);
+  // Duration first (FLOW-02). A headcount the Planner hasn't set isn't shown (Dot, December 17, 2026).
+  await expect(page.locator('.board-cover')).toContainText('2 nights');
+  await expect(page.locator('.board-cover')).not.toContainText('people');
   // PRD v0.43: open dates of any length sit in the dashed pill.
   await expect(page.getByRole('link', { name: 'Decide which dates · Jun 15 – 17 · Jun 19 – 22' })).toHaveClass(/budget-pill unset/);
   // LAUNCH-04: the headcount is optional and collapsed on the board.

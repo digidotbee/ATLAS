@@ -23,6 +23,21 @@ export function addDays(start: string, days: number): string {
   return new Date(s + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * Who a Venture card or the board cover counts (Dot, December 17, 2026): **N of M spots filled**
+ * once the group link has a limit, and the planning headcount only after the Planner sets it.
+ * `spots` is null when the count isn't known (a browser-only Venture, or still loading).
+ */
+export function peopleLine(trip: Trip, spots: number | null): string {
+  const parts: string[] = [];
+  if (trip.maxCrewOptIns && spots !== null) parts.push(`${spots} of ${trip.maxCrewOptIns} spots filled`);
+  if (trip.headcountSet || trip.planningHeadcount !== undefined) {
+    const n = travelerCount(trip);
+    parts.push(`${n} ${n === 1 ? 'person' : 'people'}`);
+  }
+  return parts.join(' · ');
+}
+
 export function travelerCount(trip: Trip): number {
   return trip.planningHeadcount ?? (trip.travelers.adults + trip.travelers.children);
 }

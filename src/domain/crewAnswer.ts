@@ -58,3 +58,43 @@ export function weeksToShow(proposed: string[]): { month: string; weeks: (string
     return { month, weeks };
   });
 }
+
+const dayName = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { ...opts, timeZone: 'UTC' });
+
+/** The unbroken runs of consecutive days in a sorted list of days. */
+export function runsOfDays(days: string[]): Run[] {
+  const runs: Run[] = [];
+  for (const d of [...days].sort()) {
+    const last = runs[runs.length - 1];
+    if (last && addDays(last.end, 1) === d) last.end = d;
+    else runs.push({ start: d, end: d });
+  }
+  return runs;
+}
+
+/**
+ * A member's latest answer in a few words for **Who** (CREW-09), such as **Saturday works**.
+ * Weekday names when every proposed day falls within one week, short dates otherwise.
+ */
+export function answerLabel(days: string[], proposed: string[]): string {
+  if (days.length === 0) return 'None of these work';
+  if (proposed.length > 1 && proposed.every((d) => days.includes(d))) return 'Every day works';
+  const sorted = [...proposed].sort();
+  const oneWeek = sorted.length > 0 && sorted[sorted.length - 1] <= addDays(sorted[0], 6);
+  const name = (iso: string) => oneWeek ? dayName(iso, { weekday: 'long' }) : dayName(iso, { month: 'short', day: 'numeric' });
+  const runs = runsOfDays(days).map(({ start, end }) => {
+    if (start === end) return name(start);
+    if (!oneWeek && start.slice(0, 7) === end.slice(0, 7)) return `${name(start)}–${Number(end.slice(8))}`;
+    return `${name(start)}–${name(end)}`;
+  });
+  const shown = runs.length > 3 ? `${runs.slice(0, 3).join(', ')} +${runs.length - 3} more` : runs.join(', ');
+  return `${shown} ${days.length === 1 ? 'works' : 'work'}`;
+}
+
+/** How many members can make each proposed day (Review dates' counts per day). */
+export function countsByDay(answers: string[][], proposed: string[]): Map<string, number> {
+  const counts = new Map(proposed.map((d) => [d, 0]));
+  for (const days of answers) for (const d of days) if (counts.has(d)) counts.set(d, (counts.get(d) ?? 0) + 1);
+  return counts;
+}

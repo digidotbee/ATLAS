@@ -130,3 +130,51 @@ ol.how > li > * + * {
 .summary + .weather-list {
   margin-top: 4px;
 }
+
+/* ---------- Who (M2 part 5, CREW-05, CREW-09) ---------- */
+.who-spots {
+  margin: 0;
+  font: 600 18px/24px var(--sans);
+  color: var(--ink);
+}
+.who-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--hairline);
+}
+.who-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.who-avatar.profile-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+.who-answer {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--ink-soft);
+}
+.who-answer strong {
+  color: var(--ink);
+}
+.who-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+@media (max-width: 560px) {
+  .who-confirm {
+    margin-left: 52px;
+  }
+}
