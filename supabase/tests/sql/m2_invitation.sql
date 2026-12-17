@@ -87,7 +87,7 @@ $$;
 reset role;
 do $$
 begin
-  perform tests.ok((select count(*) from public.memberships) = 2, 'CREW-01 opening the invitation takes no spot; only the two answers did');
+  perform tests.ok((select count(*) from public.memberships where venture_id = '40000000-0000-4000-8000-00000000000a') = 2, 'CREW-01 opening the invitation takes no spot; only the two answers did');
 end;
 $$;
 
