@@ -13,6 +13,7 @@ const target = join(out, 'baseline.css');
 const board = join(out, 'plan-board.css');
 const timeRange = join(out, 'time-range.css');
 const proposedDates = join(out, 'proposed-dates.css');
+const litWaves = join(out, 'lit-waves.css');
 const schedule = join(out, 'schedule-layout.css');
 const temporary = mkdtempSync(join(tmpdir(), 'wildstrom-parity-'));
 const worktree = join(temporary, 'baseline');
@@ -61,13 +62,14 @@ try {
   }
 }
 
-// The board, time picker and proposed dates were added after Meadow. Schedule already existed,
+// The board, time picker, proposed dates and lit waves were added after Meadow. Schedule already existed,
 // so compile its approved layout from a fixed test fixture, never from wizard.css.
 // Keep the deployed baseline.css intact.
 for (const [input, output] of [
   ['src/wildstrom/plan-board.css', board],
   ['src/wildstrom/time-range.css', timeRange],
   ['src/wildstrom/proposed-dates.css', proposedDates],
+  ['src/wildstrom/lit-waves.css', litWaves],
   ['e2e/fixtures/schedule-layout.css', schedule],
 ]) {
   const result = await build({

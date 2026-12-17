@@ -25,32 +25,37 @@
 .plan-board .board-cover {
   position: relative;
   isolation: isolate;
-  padding: 8px 24px 20px;
+  /* The bottom 72px is the lit waves' band (design system §9), with 24px of clear space above
+     it, so no crest reaches the text or links. */
+  padding: 12px 24px 96px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: color-mix(in srgb, var(--thicket) 12%, var(--paper));
 }
-.plan-board .board-cover::before {
-  content: "";
+.plan-board .board-waves {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  inset: auto 0 0;
+  height: 72px;
+  border-radius: 0 0 15px 15px;
+  overflow: hidden;
   z-index: -1;
-  background:
-    radial-gradient(ellipse 65% 65% at 104% 133%, var(--landscape-ridge-front-3) 0 84%, transparent 85%),
-    radial-gradient(ellipse 41% 82% at 110% 116%, var(--landscape-ridge-middle-3) 0 77%, transparent 78%),
-    radial-gradient(ellipse 70% 48% at 76% 134%, var(--landscape-ridge-sage-2) 0 95%, transparent 96%);
-  mask-image: linear-gradient(90deg, transparent 28%, black 100%);
-  opacity: 0.48;
 }
 .plan-board .board-cover:has(.more-btn[aria-expanded=true]) { z-index: 4; }
 .plan-board .board-cover h1 {
-  margin: 0 0 6px;
+  margin: 4px 0 10px;
   font: 600 clamp(26px, 4vw, 34px)/1.18 var(--serif);
   letter-spacing: -.02em;
 }
-.plan-board .board-cover p { margin: 2px 0; color: var(--ink-soft); }
-.plan-board .board-cover .board-actions { margin-top: 10px; gap: 14px; }
+.plan-board .board-cover > strong { display: block; margin-bottom: 4px; }
+.plan-board .board-cover p { margin: 4px 0; color: var(--ink-soft); }
+.plan-board .board-cover .board-decide { margin-top: 8px; }
+.plan-board .board-cover .board-optin { margin-top: 8px; }
+.plan-board .board-cover .board-actions { margin-top: 16px; gap: 16px; }
+.plan-board .board-cover .board-actions .budget-pill { margin-top: 0; }
+.plan-board .board-cover + .board-headcount { margin-top: 16px; }
+.plan-board .board-headcount + .board-brief { margin-top: -4px; }
+.plan-board .board-day.flat { border-top: 0; margin-top: 12px; }
+.plan-board > .board-local { margin-top: 20px; }
 .plan-board .board-label {
   font: 500 12px/18px var(--mono);
   letter-spacing: .09em;
@@ -204,7 +209,8 @@
 .plan-board > .board-meta { border-top: 1px solid var(--line); padding-top: 14px; }
 @media (max-width: 640px) {
   .page.narrow.plan-board { padding: 0 14px 20px; }
-  .plan-board .board-cover { padding: 4px 16px 16px; }
+  .plan-board .board-cover { padding: 8px 16px 84px; }
+  .plan-board .board-waves { height: 60px; }
   .plan-board :is(.board-card,.board-compose) { padding-inline: 14px; }
   .plan-board .board-pair { display: flex; }
   .plan-board .board-option:not(:only-child) { flex-basis: 90%; }
