@@ -11,6 +11,7 @@ import { AvailabilityCard } from './AvailabilityCard';
 import { EstimatesCard } from './EstimatesCard';
 import { WindowsCard } from './WindowsCard';
 import { ManualDates } from './ManualDates';
+import { ProposalEditor } from './ProposalEditor';
 
 const emptyAvailability = (): Availability => ({ earliestDeparture: '', latestReturn: '', preferredRanges: [], excludedRanges: [] });
 
@@ -79,8 +80,13 @@ export function DatesTab({ trip, update }: TabProps) {
       )}
 
       {!locked && <div className="card stack-sm">
-        {span !== null && <p>Proposed dates · {formatDate(av.earliestDeparture)} – {formatDate(av.latestReturn)}</p>}
-        <ManualDates trip={trip} update={update} />
+        {trip.availability ? (
+          <ProposalEditor trip={trip} update={update}>
+            <ManualDates key={String(trip.availability.lengthNights ?? null)} trip={trip} update={update} />
+          </ProposalEditor>
+        ) : (
+          <ManualDates trip={trip} update={update} />
+        )}
       </div>}
       <details className="card stack">
         <summary>Optional travel planning tools</summary>

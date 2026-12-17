@@ -5,16 +5,17 @@ import { Field, NumberInput } from './common';
 import { CalendarPicker } from './CalendarPicker';
 import type { TabProps } from './TripView';
 
-export function ManualDates({ update }: TabProps) {
-  const [single, setSingle] = useState(true);
+export function ManualDates({ trip, update }: TabProps) {
+  // A Venture proposed for some nights starts on a range; one day or evening, or no length, on a single day.
+  const [single, setSingle] = useState(() => !(trip.availability?.lengthNights ?? 0));
   const [d, setD] = useState(blankDateOption);
   const n = nightsBetween(d.start, d.end);
   return (
     <div className="stack-sm">
-      <label><input type="checkbox" checked={single} onChange={() => {
+      <label className="single-day-checkbox"><input type="checkbox" checked={single} onChange={() => {
         setSingle(!single);
         setD({ ...d, end: single ? '' : d.start, flightPerPerson: null });
-      }} /> Single day / evening</label>
+      }} /><span>Single day / evening</span></label>
       <div className="grid-2">
         <CalendarPicker
           label="Venture dates"
