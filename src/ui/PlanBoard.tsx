@@ -9,6 +9,7 @@ import { useStore } from '../state/store';
 import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
+import { InviteCrew } from './InviteCrew';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
 import { LitWaves } from './LitWaves';
@@ -250,6 +251,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         </>}
         <LitWaves className="board-waves" lightX={360} />
       </header>
+      {!editing && <InviteCrew trip={trip} update={update} />}
       {!editing && <Headcount trip={trip} update={update} />}
       <Brief trip={trip} update={update} />
       {(gearOpen || !!trip.gear?.length) && <VentureGear trip={trip} update={update}

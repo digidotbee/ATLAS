@@ -274,6 +274,8 @@ export interface Trip {
   contingencyPct: number;
   /** One planning estimate, independent of RSVP capacity and the original household mix. */
   planningHeadcount?: number;
+  /** **Max crew opt-ins** (LAUNCH-04): how many people can join through the group link. */
+  maxCrewOptIns?: number;
   travelers: Travelers;
   /** Free-text description of how flexible dates are. */
   flexibility: string;

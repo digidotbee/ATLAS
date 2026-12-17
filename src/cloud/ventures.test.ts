@@ -136,6 +136,15 @@ describe('M1 Ventures as server rows', () => {
     });
   });
 
+  it('LAUNCH-04 saves Max crew opt-ins in its own column and reads it back', () => {
+    const trip = { ...dateDecision(), maxCrewOptIns: 6 };
+    const row = tripToRow(trip);
+    expect(row.max_opt_ins).toBe(6);
+    expect(row.planning_data).not.toHaveProperty('maxCrewOptIns');
+    expect(rowToTrip(asRead(trip)).maxCrewOptIns).toBe(6);
+    expect(tripToRow(dateDecision()).max_opt_ins).toBeNull();
+  });
+
   it('LAUNCH-03 saves the length as length_nights and the proposed dates as unbroken runs', () => {
     const trip = dateDecision();
     trip.availability = proposalAvailability(

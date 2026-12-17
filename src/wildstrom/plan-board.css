@@ -52,7 +52,8 @@
 .plan-board .board-cover .board-optin { margin-top: 8px; }
 .plan-board .board-cover .board-actions { margin-top: 16px; gap: 16px; }
 .plan-board .board-cover .board-actions .budget-pill { margin-top: 0; }
-.plan-board .board-cover + .board-headcount { margin-top: 16px; }
+.plan-board .board-cover + :is(.board-invite, .board-headcount) { margin-top: 16px; }
+.plan-board .board-invite + .board-headcount { margin-top: -4px; }
 .plan-board .board-headcount + .board-brief { margin-top: -4px; }
 .plan-board .board-day.flat { border-top: 0; margin-top: 12px; }
 .plan-board > .board-local { margin-top: 20px; }

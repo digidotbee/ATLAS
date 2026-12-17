@@ -41,6 +41,8 @@ export interface VentureWrite {
   /** M2: the optional length; null when not set, 0 for **One day or evening** (D5). */
   length_nights: number | null;
   planning_headcount: number;
+  /** **Max crew opt-ins** (LAUNCH-04); empty until the Planner sets it in **Invite your Crew**. */
+  max_opt_ins: number | null;
   budget_amount: number | null;
   budget_basis: 'total' | 'per_person';
   currency: string;
@@ -63,7 +65,7 @@ export interface VentureRow extends VentureWrite {
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
   'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,length_nights,' +
-  'planning_headcount,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,' +
+  'planning_headcount,max_opt_ins,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,' +
   'launched_at,created_at,updated_at';
 
 /** Trip fields that live in their own columns, so `planning_data` leaves them out. */
@@ -78,6 +80,7 @@ const COLUMN_FIELDS = [
   'budgetBasis',
   'budgetPerPerson',
   'planningHeadcount',
+  'maxCrewOptIns',
   'contingencyPct',
   'createdAt',
   'updatedAt',
@@ -153,6 +156,7 @@ export function tripToRow(input: Trip): VentureWrite {
     ideal_length: availability?.idealDuration ?? '',
     length_nights: lengthNightsOf(availability?.lengthNights),
     planning_headcount: Math.max(1, travelerCount(trip)),
+    max_opt_ins: trip.maxCrewOptIns && trip.maxCrewOptIns >= 1 ? Math.round(trip.maxCrewOptIns) : null,
     budget_amount: amount !== null && amount > 0 ? amount : null,
     budget_basis: budgetBasisOf(trip) === 'perPerson' ? 'per_person' : 'total',
     currency: trip.currency,
@@ -194,6 +198,7 @@ export function rowToTrip(row: VentureRow): Trip {
     // can now revise the estimate without guessing anyone's age or RSVP status.
     planningHeadcount: row.planning_headcount === data.travelers.adults + data.travelers.children
       ? undefined : row.planning_headcount,
+    ...(row.max_opt_ins ? { maxCrewOptIns: row.max_opt_ins } : {}),
     currency: row.currency,
     budgetTotal: numberOrNull(row.group_budget),
     budgetBasis: perPerson ? 'perPerson' : 'total',
