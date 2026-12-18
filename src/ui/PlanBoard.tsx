@@ -14,29 +14,13 @@ import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
 import { Field, formatDate, NumberInput } from './common';
-import { lengthLabel, proposedRuns } from '../domain/proposal';
-import { compactRuns, timeRemaining } from '../domain/coverText';
+import { timeRemaining } from '../domain/coverText';
 import { instantOf, ventureTimeZone } from '../domain/timeZone';
 import { href } from './router';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
 import type { TabProps } from './TripView';
 import { VentureDetails } from './VentureDetails';
-import { whenText } from './VentureCard';
-
-function duration(trip: Trip, days: number) {
-  const date = chosenDate(trip);
-  // Duration first (FLOW-02): the proposal's length, or an older Venture's free-text note.
-  if (!date) return lengthLabel(trip.availability?.lengthNights) || trip.availability?.idealDuration || 'Dates to decide';
-  if (days > 1) return days === 2 ? '1 night' : (days - 1) + ' nights';
-  if (date.startTime && date.endTime) {
-    const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-    const total = (toMinutes(date.endTime) - toMinutes(date.startTime) + 1440) % 1440;
-    const hours = Math.floor(total / 60);
-    if (total) return [hours && (hours === 1 ? '1 hour' : hours + ' hours'), total % 60 && (total % 60) + ' min'].filter(Boolean).join(' ');
-  }
-  return 'One day';
-}
 
 /**
  * **Add adults and children** (LAUNCH-04, PRD v0.41): the optional planning headcount, collapsed.
@@ -58,18 +42,14 @@ function useMinuteClock(): number {
  * pill that opens Review dates (**Decide which day and time** for a Venture of one day or evening,
  * **Decide which dates** otherwise; PRD v0.43), and the time left to opt in.
  */
-function OpenDates({ trip, oneDay }: { trip: Trip; oneDay: boolean }) {
+/** While dates are open, the time left to opt in (PRD v0.42); the card shows the deadline itself. */
+function OptInCountdown({ trip }: { trip: Trip }) {
   const now = useMinuteClock();
-  const runs = compactRuns(proposedRuns(trip.availability), Number(trip.createdAt.slice(0, 4)));
   const optInBy = trip.availability?.optInBy;
   const instant = optInBy?.includes('T') ? instantOf(optInBy, ventureTimeZone(trip)) : null;
-  const left = instant === null ? null : timeRemaining(instant - now);
-  return <>
-    <a className="budget-pill unset board-decide" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>
-      {oneDay ? 'Decide which day and time' : 'Decide which dates'}{runs ? ` · ${runs}` : ''}
-    </a>
-    {instant !== null && <p className="board-optin">{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>}
-  </>;
+  if (instant === null) return null;
+  const left = timeRemaining(instant - now);
+  return <p className="board-optin">{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>;
 }
 
 function Headcount({ trip, update }: TabProps) {
@@ -245,9 +225,10 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         {editing ? <VentureDetails {...{ trip, update }} /> : <>
         <h1 className="board-title">{trip.name}</h1>
         <InviteCrew trip={trip} update={update}>
+          {/* The card shows the title and dates, so the cover adds only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
-          <strong>{duration(trip, days.length)}{who && ` · ${who}`}</strong>
-          {fixed || !trip.availability ? <p>{whenText(trip, 'board')}</p> : <OpenDates trip={trip} oneDay={oneDay} />}
+          {who && <strong>{who}</strong>}
+          {!fixed && trip.availability && <OptInCountdown trip={trip} />}
           <div className="board-actions">
             <BudgetPill trip={trip} active={false} />
             <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>

@@ -19,15 +19,15 @@ async function launch(page: import('@playwright/test').Page, length: 'One day or
 
 test('LAUNCH-03 a one day or evening Venture plans on one list, with no days to add', async ({ page }) => {
   await launch(page, 'One day or evening');
-  await expect(page.locator('.board-cover')).toContainText('One day or evening');
+  await expect(page.locator('.board-cover')).not.toContainText('One day or evening');
   await expect(page.getByRole('region', { name: 'One day or evening' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Day 1/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Add a day' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Whole Venture' })).toHaveCount(0);
   await expect(page.getByText('Your ideas will follow the date you choose.')).toBeVisible();
-  // PRD v0.42: a dashed pill to decide the day and time, and the time left to opt in.
-  const decide = page.getByRole('link', { name: 'Decide which day and time · Jun 18 – 22' });
-  await expect(decide).toHaveClass(/budget-pill unset/);
+  // PRD v0.48: the card shows the proposed dates; the cover keeps the time left to opt in (PRD v0.42).
+  await expect(page.getByRole('img', { name: /^Venture card preview/ })).toHaveAccessibleName(/Tue, Jun 18 – Sat, Jun 22\. Pick your dates by/);
+  const decide = page.getByRole('link', { name: 'Review dates', exact: true });
   await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in: 3 days');
   await page.getByRole('button', { name: 'Something to do' }).click();
   await page.getByLabel('Your answer').fill('Carols');

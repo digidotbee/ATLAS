@@ -194,7 +194,6 @@ test('Edit Venture keeps the dinner board visible, saves one change at a time an
   await save.click();
   await done.click();
   await expect(page).toHaveURL(/\/plan$/);
-  await expect(page.locator('.board-cover')).toContainText('3 hours');
   await page.reload();
   await showDetails.click();
   await expect(details).toContainText('Arts District');
