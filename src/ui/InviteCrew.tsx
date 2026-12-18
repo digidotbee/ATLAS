@@ -1,57 +1,140 @@
-import { useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Send } from 'lucide-react';
-import { chosenDate } from '../domain/budget';
-import { instantOf, ventureTimeZone } from '../domain/timeZone';
+import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
+import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
 import { href } from './router';
+import { useThemePref } from './theme';
 import type { TabProps } from './TripView';
 
+/** A phone shares through its own menu; a computer gets ORIVOIR's (LAUNCH-06). */
+function sharesNatively(): boolean {
+  return typeof navigator.share === 'function' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+}
+
 /**
- * **Invite your Crew** at the top of the Plan Board (PRD v0.41, LAUNCH-04). The first time it asks
- * for **Max crew opt-ins**: how many people can join through the group link, separate from the
- * planning headcount. Then **Copy invite** copies the message and the group link (Dot asked for it
- * in M2 part 4, ahead of M3's share menu and card).
+ * **Invite your Crew** (LAUNCH-04, LAUNCH-06, PRD *Crew opt-in and sharing*), at the top of the
+ * Plan Board and on **Who**. The panel asks, the first time, for **Max crew opt-ins** and, for a
+ * fixed date, **RSVP by**; later shares show them filled in. **Share** opens the phone's share menu,
+ * or on a computer ORIVOIR's own: **Copy invite**, **More apps** where the computer has a share
+ * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
+ * Planner's theme and date order, which the Venture card is drawn in (CREW-07).
  */
-export function InviteCrew({ trip, update }: TabProps) {
+export function InviteCrew({ trip, update, onWho = false }: TabProps & { onWho?: boolean }) {
   const [expanded, setExpanded] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [manual, setManual] = useState<string | null>(null);
+  const manualRef = useRef<HTMLTextAreaElement>(null);
+  const [, , theme] = useThemePref();
   const limit = trip.maxCrewOptIns;
-  const [copied, setCopied] = useState<string | null>(null);
-  const open = !!trip.availability && !chosenDate(trip);
-  const optInBy = trip.availability?.optInBy;
-  const instant = optInBy?.includes('T') ? instantOf(optInBy, ventureTimeZone(trip)) : null;
-  const by = instant === null ? '' : ` by ${new Date(instant).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  const asksRsvp = needsRsvpBy(trip);
+  const choice = rsvpByChoice(trip);
+  const [rsvpDay, setRsvpDay] = useState(() => trip.rsvpBy?.slice(0, 10) ?? choice?.suggested ?? '');
+  const pendingRsvp = asksRsvp && !trip.rsvpBy ? rsvpByFor(trip, rsvpDay) : null;
+  // The Venture as it will be once Share saves what the panel shows.
+  const shared: Trip = pendingRsvp ? { ...trip, rsvpBy: pendingRsvp } : trip;
+  const rsvpReady = !asksRsvp || rsvpBySettled(shared);
   const url = trip.groupToken ? `${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}` : '';
-  const message = `${trip.name}? Pick the dates that work for you${by}. ${url}`;
+  const message = inviteMessage(shared);
+  const ready = !!limit && rsvpReady && !!url;
+
+  useEffect(() => {
+    if (manual) manualRef.current?.select();
+  }, [manual]);
+
+  const setLimit = (v: number | null) =>
+    update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= 1 ? Math.round(v) : undefined }));
+  const setRsvp = (day: string) => {
+    setRsvpDay(day);
+    const value = rsvpByFor(trip, day);
+    if (value) update((t) => ({ ...t, rsvpBy: value }));
+  };
+  /** What sharing saves: the RSVP by on show, and the card's theme and date order. */
+  const saveShare = () =>
+    update((t) => ({ ...t, ...(pendingRsvp ? { rsvpBy: pendingRsvp } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() }));
+
+  async function share() {
+    if (!ready) return;
+    saveShare();
+    setStatus(null);
+    setManual(null);
+    if (sharesNatively()) {
+      try {
+        await navigator.share({ title: trip.name, text: message, url });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+        // The phone refused the share: offer ORIVOIR's own menu instead.
+      }
+    }
+    setMenu(true);
+  }
   async function copy() {
+    const text = `${message} ${url}`;
     try {
-      await navigator.clipboard.writeText(message);
-      setCopied(null);
-      setCopied('Invite copied. Paste it into your group chat.');
+      await navigator.clipboard.writeText(text);
+      setManual(null);
+      setStatus('Invite copied. Paste it into your group chat.');
     } catch {
-      setCopied(message);
+      setStatus(null);
+      setManual(text);
     }
   }
-  const set = (v: number | null) =>
-    update(t => ({ ...t, maxCrewOptIns: v !== null && v >= 1 ? Math.round(v) : undefined }));
+  async function moreApps() {
+    try {
+      await navigator.share({ title: trip.name, text: message, url });
+    } catch {
+      // Closing the computer's share menu changes nothing.
+    }
+  }
+  const mail = `mailto:?subject=${encodeURIComponent(trip.name)}&body=${encodeURIComponent(`${message}\n\n${url}`)}`;
+  const toggle = onWho ? 'btn btn-small' : 'board-link';
+
   return (
-    <div className="board-brief board-invite">
-      <button type="button" className="board-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        <Send size={17} aria-hidden />Invite your Crew
-      </button>
-      {!expanded && limit && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
-      {limit && trip.groupToken && (
-        <a className="board-link who-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })}>
-          Who
-        </a>
-      )}
+    <div className={onWho ? 'card stack-sm invite-crew' : 'board-brief board-invite invite-crew'}>
+      <div className="invite-head">
+        <button type="button" className={toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          <Send size={17} aria-hidden />Invite your Crew
+        </button>
+        {!onWho && limit && trip.groupToken && (
+          <a className="board-link who-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })}>
+            Who
+          </a>
+        )}
+      </div>
+      {!expanded && !onWho && limit && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
       {expanded && <div className="stack-sm">
-        <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
-          <NumberInput value={limit ?? null} min={1} onChange={set} aria-label="Max crew opt-ins" />
-        </Field>
-        {limit && open && (trip.groupToken
-          ? <button type="button" className="board-link" onClick={() => void copy()}>Copy invite</button>
-          : <p className="board-local">Log in to share a group link.</p>)}
-        {copied && <p className="board-local" role="status">{copied}</p>}
+        {/* On **Who** the limit has its own field above, once it's set. */}
+        {!(onWho && limit) && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
+          <NumberInput value={limit ?? null} min={1} onChange={setLimit} aria-label="Max crew opt-ins" />
+        </Field>}
+        {asksRsvp && choice && (choice.atStart
+          ? <p className="board-local">Your Crew can respond until it starts, {shortDate(choice.suggested)}.</p>
+          : <Field label="RSVP by" hint="Seven days from today unless you change it, and no later than three days before the Venture starts.">
+            <input type="date" value={rsvpDay} min={choice.today} max={choice.latest} onChange={(e) => setRsvp(e.target.value)} />
+          </Field>)}
+        {asksRsvp && choice && !choice.atStart && !rsvpReady && rsvpDay && (
+          <p className="board-local" role="alert">Pick a day from {shortDate(choice.today)} to {shortDate(choice.latest)}.</p>
+        )}
+        {!trip.groupToken
+          ? <p className="board-local">Log in to share a group link.</p>
+          : <button type="button" className="btn btn-primary btn-small" disabled={!ready} onClick={() => void share()}>Share</button>}
+        {menu && ready && (
+          <div className="actions invite-menu" role="group" aria-label="Share your invite">
+            <button type="button" className="btn btn-small" onClick={() => void copy()}>Copy invite</button>
+            {typeof navigator.share === 'function' && (
+              <button type="button" className="btn btn-small btn-ghost" onClick={() => void moreApps()}>More apps</button>
+            )}
+            <a className="btn btn-small btn-ghost" href={mail}>Email</a>
+          </div>
+        )}
+        {status && <p className="board-local" role="status">{status}</p>}
+        {manual && (
+          <Field label="Copy this invite" hint="Your browser blocked copying. Copy the text yourself and paste it into your group chat.">
+            <textarea ref={manualRef} readOnly rows={3} value={manual} onFocus={(e) => e.currentTarget.select()} />
+          </Field>
+        )}
       </div>}
     </div>
   );

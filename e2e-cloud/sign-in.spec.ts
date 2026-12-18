@@ -293,12 +293,13 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   await page.getByRole('button', { name: 'In 3 days' }).click();
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/plan$/);
-  // LAUNCH-04: Max crew opt-ins first, then Copy invite.
+  // LAUNCH-04, LAUNCH-06: Max crew opt-ins first, then Share opens the computer's menu, led by Copy invite.
   await page.getByRole('button', { name: 'Invite your Crew' }).click();
   await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('6');
   await expect(page.getByText('Saving to your account…')).toHaveCount(0);
   await page.waitForTimeout(1500);
   await expect(page.getByText('Saving to your account…')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
   await page.getByRole('button', { name: 'Copy invite' }).click();
   await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
   const invite = await page.evaluate(() => navigator.clipboard.readText());

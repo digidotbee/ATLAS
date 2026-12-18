@@ -280,6 +280,11 @@ export interface Trip {
   maxCrewOptIns?: number;
   /** The group link's token, from the server once launched with an account (M2 part 4). Read only. */
   groupToken?: string;
+  /** **RSVP by** for a fixed or locked date (CREW-08), as a wall time in the Venture time zone. */
+  rsvpBy?: string;
+  /** The theme and date order the Venture card is drawn in, saved when the Planner shares (CREW-07). */
+  cardTheme?: 'storm' | 'daylight';
+  cardDateFormat?: 'month_first' | 'day_first';
   travelers: Travelers;
   /** Free-text description of how flexible dates are. */
   flexibility: string;
