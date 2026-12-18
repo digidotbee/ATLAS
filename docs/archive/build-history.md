@@ -131,6 +131,7 @@ December 12, 2026: Google sign-in joins R1 (PRD v0.40): the log in or sign up sc
 - **Claude's calls, unconfirmed:** the header reads **FROM [FIRST NAME]** for every card (the December mockups showed **DATE LOCKED** on locked cards, but CREW-07 asks for the Planner's first name); a browser-only Venture has no name, so no label. Text widths are estimated, on the generous side, because the image can't measure the real fonts here; part 3 renders with the fonts and checks again. The glow is a blurred copy of the text, the SVG's text-shadow.
 - **For part 3:** the server stores proposed dates as chronological runs (`candidate_windows`), so the Worker's preview read must also return `proposedRanges` and `struckDays` to keep the Planner's order.
 - **Tests:** `src/domain/ventureCard.test.ts` (fields, wording, dates, chips, title fitting, text clear of the waves, token-only colours, escaping) and the preview case in `src/ui/InviteCrew.test.tsx`.
+- **The card is the cover (PRD v0.47).** Dot found the panel's preview repeated the board cover above it, so the card became the cover: **Invite your Crew** at its top, the card, then the duration, spots, dates, budget and links; the **Plan Board** label and the actions menu sit above. The cover's own waves went. `.venture-card-preview` moved to `venture-card.css`, added to the parity test's scoped list and baseline script.
 
 ## M3 part 1, as built
 

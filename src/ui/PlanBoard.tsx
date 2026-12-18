@@ -13,7 +13,6 @@ import { InviteCrew } from './InviteCrew';
 import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
-import { LitWaves } from './LitWaves';
 import { Field, formatDate, NumberInput } from './common';
 import { lengthLabel, proposedRuns } from '../domain/proposal';
 import { compactRuns, timeRemaining } from '../domain/coverText';
@@ -236,25 +235,27 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
   return (
     <main ref={board} className="page narrow plan-board">
       <a className="board-link" href={href({ page: 'all' })}><ChevronLeft size={16} aria-hidden />All Ventures</a>
+      {/* The view is the Plan Board, so its label sits above the cover, beside the Venture's menu. */}
+      <div className="board-meta board-heading">
+        <span className="board-label">Plan Board</span>
+        {!editing && <TripMenu t={trip} workspace />}
+      </div>
+      {/* The cover is the Venture card the Crew receives, with Invite your Crew at its top (CREW-07). */}
       <header className="board-cover">
         {editing ? <VentureDetails {...{ trip, update }} /> : <>
-        <div className="board-meta">
-          <span className="board-label">Plan Board</span>
-          <TripMenu t={trip} workspace />
-        </div>
-        <h1>{trip.name}</h1>
-        {place && <p>{place}</p>}
-        <strong>{duration(trip, days.length)}{who && ` · ${who}`}</strong>
-        {fixed || !trip.availability ? <p>{whenText(trip, 'board')}</p> : <OpenDates trip={trip} oneDay={oneDay} />}
-        <div className="board-actions">
-          <BudgetPill trip={trip} active={false} />
-          <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
-          {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
-        </div>
+        <h1 className="board-title">{trip.name}</h1>
+        <InviteCrew trip={trip} update={update}>
+          {place && <p>{place}</p>}
+          <strong>{duration(trip, days.length)}{who && ` · ${who}`}</strong>
+          {fixed || !trip.availability ? <p>{whenText(trip, 'board')}</p> : <OpenDates trip={trip} oneDay={oneDay} />}
+          <div className="board-actions">
+            <BudgetPill trip={trip} active={false} />
+            <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
+            {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
+          </div>
+        </InviteCrew>
         </>}
-        <LitWaves className="board-waves" lightX={360} />
       </header>
-      {!editing && <InviteCrew trip={trip} update={update} />}
       {!editing && <Headcount trip={trip} update={update} />}
       <Brief trip={trip} update={update} />
       {(gearOpen || !!trip.gear?.length) && <VentureGear trip={trip} update={update}

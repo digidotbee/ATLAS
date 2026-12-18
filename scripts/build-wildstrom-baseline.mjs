@@ -15,6 +15,7 @@ const timeRange = join(out, 'time-range.css');
 const proposedDates = join(out, 'proposed-dates.css');
 const litWaves = join(out, 'lit-waves.css');
 const schedule = join(out, 'schedule-layout.css');
+const ventureCard = join(out, 'venture-card.css');
 const temporary = mkdtempSync(join(tmpdir(), 'wildstrom-parity-'));
 const worktree = join(temporary, 'baseline');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -25,6 +26,7 @@ rmSync(board, { force: true });
 rmSync(timeRange, { force: true });
 rmSync(proposedDates, { force: true });
 rmSync(schedule, { force: true });
+rmSync(ventureCard, { force: true });
 rmSync(target, { force: true }); // Never allow an old build to hide a failed preparation.
 try {
   git(['worktree', 'add', '--detach', '--quiet', worktree, BASE]);
@@ -62,7 +64,7 @@ try {
   }
 }
 
-// The board, time picker, proposed dates and lit waves were added after Meadow. Schedule already existed,
+// The board, time picker, proposed dates, lit waves and Venture card were added after Meadow. Schedule already existed,
 // so compile its approved layout from a fixed test fixture, never from wizard.css.
 // Keep the deployed baseline.css intact.
 for (const [input, output] of [
@@ -70,6 +72,7 @@ for (const [input, output] of [
   ['src/wildstrom/time-range.css', timeRange],
   ['src/wildstrom/proposed-dates.css', proposedDates],
   ['src/wildstrom/lit-waves.css', litWaves],
+  ['src/wildstrom/venture-card.css', ventureCard],
   ['e2e/fixtures/schedule-layout.css', schedule],
 ]) {
   const result = await build({

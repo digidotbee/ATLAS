@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
 import { useStore } from '../state/store';
@@ -22,7 +22,7 @@ function sharesNatively(): boolean {
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
  * Planner's theme and date order, which the Venture card is drawn in (CREW-07).
  */
-export function InviteCrew({ trip, update, onWho = false }: TabProps & { onWho?: boolean }) {
+export function InviteCrew({ trip, update, onWho = false, children }: TabProps & { onWho?: boolean; children?: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const [menu, setMenu] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -96,7 +96,7 @@ export function InviteCrew({ trip, update, onWho = false }: TabProps & { onWho?:
   const toggle = onWho ? 'btn btn-small' : 'board-link';
 
   return (
-    <div className={onWho ? 'card stack-sm invite-crew' : 'board-brief board-invite invite-crew'}>
+    <div className={onWho ? 'card stack-sm invite-crew' : 'invite-crew'}>
       <div className="invite-head">
         <button type="button" className={toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           <Send size={17} aria-hidden />Invite your Crew
@@ -107,9 +107,12 @@ export function InviteCrew({ trip, update, onWho = false }: TabProps & { onWho?:
           </a>
         )}
       </div>
+      {/* On the Plan Board the card is the cover, always in view; on **Who** it opens with the panel. */}
+      {!onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
+      {children}
       {!expanded && !onWho && limit && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
-      {expanded && <div className="stack-sm">
-        <VentureCardPreview trip={shared} planner={planner} theme={theme} />
+      {expanded && <div className="stack-sm invite-panel">
+        {onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
         {/* On **Who** the limit has its own field above, once it's set. */}
         {!(onWho && limit) && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
           <NumberInput value={limit ?? null} min={1} onChange={setLimit} aria-label="Max crew opt-ins" />
