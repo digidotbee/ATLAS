@@ -64,6 +64,7 @@
   color: var(--ink-soft);
 }
 .plan-board .board-brief { padding: 4px 0; }
+.plan-board .invite-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
 .plan-board .board-brief .stack-sm { padding-bottom: var(--space-4); }
 .plan-board .board-day { border-top: 1px solid var(--line); }
 .plan-board .board-day h2 { margin: 0; }

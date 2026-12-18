@@ -43,6 +43,11 @@ export interface VentureWrite {
   planning_headcount: number;
   /** **Max crew opt-ins** (LAUNCH-04); empty until the Planner sets it in **Invite your Crew**. */
   max_opt_ins: number | null;
+  /** M3: **RSVP by** for a fixed or locked date (CREW-08); mirrors `planning_data`, like `opt_in_by`. */
+  rsvp_by: string | null;
+  /** M3: the card's theme and date order, saved when the Planner shares (CREW-07). */
+  card_theme: 'storm' | 'daylight' | null;
+  card_date_format: 'month_first' | 'day_first' | null;
   budget_amount: number | null;
   budget_basis: 'total' | 'per_person';
   currency: string;
@@ -67,7 +72,7 @@ export interface VentureRow extends VentureWrite {
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
   'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,length_nights,' +
-  'planning_headcount,max_opt_ins,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,group_token,' +
+  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,group_token,' +
   'launched_at,created_at,updated_at';
 
 /** Trip fields that live in their own columns, so `planning_data` leaves them out. */
@@ -116,6 +121,17 @@ function optInInstant(wallTime: string | undefined, zone: string): string | null
   return instant === null ? null : new Date(instant).toISOString();
 }
 
+/**
+ * **RSVP by** as an exact moment, kept no later than the start, so an earlier start saved in
+ * **Edit Venture** can't break the row's check (the start is then the deadline).
+ */
+function rsvpInstant(wallTime: string | undefined, startDay: string, startTime: string | undefined, zone: string): string | null {
+  const deadline = optInInstant(wallTime, zone);
+  const start = optInInstant(`${startDay.slice(0, 10)}T${startTime || '00:00'}`, zone);
+  if (deadline === null || start === null) return null;
+  return deadline > start ? start : deadline;
+}
+
 function lengthNightsOf(value: number | null | undefined): number | null {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 91 ? value : null;
 }
@@ -160,6 +176,9 @@ export function tripToRow(input: Trip): VentureWrite {
     length_nights: lengthNightsOf(availability?.lengthNights),
     planning_headcount: Math.max(1, travelerCount(trip)),
     max_opt_ins: trip.maxCrewOptIns && trip.maxCrewOptIns >= 1 ? Math.round(trip.maxCrewOptIns) : null,
+    rsvp_by: chosen ? rsvpInstant(trip.rsvpBy, chosen.start, chosen.startTime, zone) : null,
+    card_theme: trip.cardTheme ?? null,
+    card_date_format: trip.cardDateFormat ?? null,
     budget_amount: amount !== null && amount > 0 ? amount : null,
     budget_basis: budgetBasisOf(trip) === 'perPerson' ? 'per_person' : 'total',
     currency: trip.currency,

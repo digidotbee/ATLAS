@@ -89,8 +89,13 @@ function split(trips: Trip[]) {
 
 export function TripList() {
   const counts = useCrewCounts();
-  const { data } = useStore();
+  const { data, cloud } = useStore();
   const { upcoming, planning } = split(data.trips);
+  const start = (
+    <a className="btn btn-primary btn-lg" href={href({ page: 'new' })}>
+      Start a Venture <span aria-hidden="true">→</span>
+    </a>
+  );
   const [next, ...laterTrips] = upcoming;
   return (
     <div className="page home">
@@ -103,9 +108,10 @@ export function TripList() {
           <p className="hero-subtitle">
             Gather your people. Pick a date. Plan something worth looking forward to together.
           </p>
-          <a className="btn btn-primary btn-lg" href={href({ page: 'new' })}>
-            Start a Venture <span aria-hidden="true">→</span>
-          </a>
+          {/* LAUNCH-05: signed out, a Planner who already has an account logs in beside Start a Venture. */}
+          {cloud.mode === 'on' && !cloud.checking && !cloud.user
+            ? <div className="hero-actions">{start}<a className="btn btn-lg hero-login" href={href({ page: 'login', next: '/' })}>Log in</a></div>
+            : start}
         </div>
       </section>
 

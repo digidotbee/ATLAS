@@ -1,11 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
 import { fakeRepo } from '../cloud/fakeRepo';
 import { StoreProvider } from '../state/store';
 import { InviteCrew } from './InviteCrew';
+import { proposalAvailability } from '../domain/proposal';
 
 let saved: Trip | null = null;
 function Harness({ start }: { start: Trip }) {
@@ -17,7 +18,30 @@ function Harness({ start }: { start: Trip }) {
 afterEach(() => {
   cleanup();
   saved = null;
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, 'share');
+  Reflect.deleteProperty(navigator, 'clipboard');
+  Reflect.deleteProperty(window, 'matchMedia');
 });
+
+function launched(extra: Partial<Trip> = {}): Trip {
+  const trip = createTrip({ name: 'Cabin weekend', destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 4, children: 0, flexibility: '', dateOptions: [] });
+  trip.availability = proposalAvailability({ ranges: [{ start: '2030-06-04', end: '2030-06-14' }], struck: [] }, 2, '2030-05-31T18:00');
+  return { ...trip, groupToken: 'g-token', ...extra };
+}
+function fixedDate(extra: Partial<Trip> = {}): Trip {
+  const trip = createTrip({ name: 'Supper club', destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 4, children: 0, flexibility: '',
+    dateOptions: [{ label: '', start: '2030-03-06', end: '2030-03-06', startTime: '19:00', flightPerPerson: null, flightStatus: 'estimated', notes: '' }] });
+  return { ...trip, groupToken: 'g-token', ...extra };
+}
+function phone(share: (data: ShareData) => Promise<void>) {
+  Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+  Object.defineProperty(window, 'matchMedia', { configurable: true, value: (q: string) => ({ matches: q === '(pointer: coarse)', addEventListener() {}, removeEventListener() {} }) });
+}
+function renderPanel(trip: Trip) {
+  render(<StoreProvider repo={fakeRepo()}><Harness start={trip} /></StoreProvider>);
+  fireEvent.click(screen.getByRole('button', { name: 'Invite your Crew' }));
+}
 
 describe('Invite your Crew', () => {
   it('LAUNCH-04 asks for Max crew opt-ins, separate from the planning headcount', () => {
@@ -30,5 +54,87 @@ describe('Invite your Crew', () => {
     expect(saved?.travelers).toEqual({ adults: 4, children: 0 });
     fireEvent.click(screen.getByRole('button', { name: 'Invite your Crew' }));
     expect(screen.getByText('Up to 6 people can opt in.')).toBeTruthy();
+  });
+
+  it('LAUNCH-04 blocks Share until Max crew opt-ins is set', () => {
+    renderPanel(launched());
+    expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Max crew opt-ins' }), { target: { value: '8' } });
+    expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('LAUNCH-06 on a phone, Share opens the share menu with the message and the group link', async () => {
+    const share = vi.fn(async () => {});
+    phone(share);
+    renderPanel(launched({ maxCrewOptIns: 6 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(share).toHaveBeenCalledOnce());
+    expect(share).toHaveBeenCalledWith({
+      title: 'Cabin weekend',
+      text: expect.stringMatching(/^Cabin weekend\? Pick the dates that work for you by .+\.$/),
+      url: `${window.location.origin}/invite/g-token`,
+    });
+    expect(screen.queryByRole('button', { name: 'Copy invite' })).toBeNull();
+    // Sharing saves the card's theme and date order, and nothing about who it went to.
+    expect(saved?.cardTheme).toBe('storm');
+    expect(saved?.cardDateFormat).toMatch(/^(month|day)_first$/);
+  });
+
+  it('LAUNCH-06 on a computer, the menu leads with Copy invite, then More apps only where there is a share menu, then Email', async () => {
+    renderPanel(launched({ maxCrewOptIns: 6 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    const menu = await screen.findByRole('group', { name: 'Share your invite' });
+    expect(Array.from(menu.children).map((el) => el.textContent)).toEqual(['Copy invite', 'Email']);
+    const mail = within(menu).getByRole('link', { name: 'Email' }).getAttribute('href') ?? '';
+    expect(decodeURIComponent(mail)).toContain('Pick the dates that work for you');
+    expect(decodeURIComponent(mail)).toContain('/invite/g-token');
+    cleanup();
+    Object.defineProperty(navigator, 'share', { configurable: true, value: vi.fn(async () => {}) });
+    renderPanel(launched({ maxCrewOptIns: 6 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    const withApps = await screen.findByRole('group', { name: 'Share your invite' });
+    expect(Array.from(withApps.children).map((el) => el.textContent)).toEqual(['Copy invite', 'More apps', 'Email']);
+  });
+
+  it('LAUNCH-06 Copy invite copies the message and link and confirms', async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    renderPanel(launched({ maxCrewOptIns: 6 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy invite' }));
+    await screen.findByText('Invite copied. Paste it into your group chat.');
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/you by .+\. http.+\/invite\/g-token$/));
+  });
+
+  it('LAUNCH-06 a blocked clipboard shows the invite selected to copy by hand', async () => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('blocked'); } } });
+    renderPanel(launched({ maxCrewOptIns: 6 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy invite' }));
+    const box = (await screen.findByRole('textbox', { name: /Copy this invite/ })) as HTMLTextAreaElement;
+    expect(box.value).toMatch(/\/invite\/g-token$/);
+    expect(box.selectionStart).toBe(0);
+    expect(box.selectionEnd).toBe(box.value.length);
+  });
+
+  it('CREW-08 a fixed date asks for RSVP by the first time and saves it on Share', async () => {
+    renderPanel(fixedDate({ maxCrewOptIns: 6 }));
+    const field = screen.getByLabelText(/RSVP by/) as HTMLInputElement;
+    expect(field.max).toBe('2030-03-03');
+    fireEvent.change(field, { target: { value: '2030-03-05' } });
+    expect(screen.getByRole('alert').textContent).toMatch(/^Pick a day from/);
+    expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(field, { target: { value: '2030-03-02' } });
+    expect(saved?.rsvpBy).toBe('2030-03-02T23:59');
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    const menu = await screen.findByRole('group', { name: 'Share your invite' });
+    expect(decodeURIComponent(within(menu).getByRole('link', { name: 'Email' }).getAttribute('href') ?? ''))
+      .toContain('Supper club is on: Wed, Mar 6. Count you in? Respond by Sat, Mar 2.');
+  });
+
+  it('LAUNCH-06 without an account there is no group link to share', () => {
+    renderPanel(launched({ maxCrewOptIns: 6, groupToken: undefined }));
+    expect(screen.getByText('Log in to share a group link.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
   });
 });

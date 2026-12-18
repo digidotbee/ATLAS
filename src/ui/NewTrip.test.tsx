@@ -283,7 +283,7 @@ describe('M1 sign-in at launch', () => {
     selectCalendarDate(calendarDate(9));
   }
 
-  it('M1 asks a signed-out Planner to sign in at launch, keeps the draft, and launches only on Launch Venture', async () => {
+  it('LAUNCH-05 asks a signed-out Planner to sign in at launch, keeps the draft, and launches only on Launch Venture', async () => {
     const repo = fakeRepo();
     repo.profiles.set('user-dot@example.test', { displayName: 'Dot', photoUrl: null });
     await wizardWithAccount(repo);
@@ -318,7 +318,7 @@ describe('M1 sign-in at launch', () => {
     expect(window.location.pathname).toBe(`/ventures/${row.id}/plan`);
   });
 
-  it('M1 Back to your draft returns to the same draft, and a reload keeps it', async () => {
+  it('LAUNCH-05 Back to your draft returns to the same draft, and a reload keeps it', async () => {
     const repo = fakeRepo();
     await wizardWithAccount(repo);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Launch Venture' })));
@@ -343,7 +343,7 @@ describe('M1 sign-in at launch', () => {
     expect([...repo.rows.keys()]).toEqual([savedId]);
   });
 
-  it('M1 shows a failed launch and launches the same Venture on retry', async () => {
+  it('LAUNCH-05 shows a failed launch and launches the same Venture on retry', async () => {
     const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
     await wizardWithAccount(repo);
     repo.failNext = true;
@@ -355,5 +355,16 @@ describe('M1 sign-in at launch', () => {
     expect(launches[1]).toBe(launches[0]);
     expect(repo.rows.size).toBe(1);
   });
-});
 
+  it('LAUNCH-05 a double-tapped Launch Venture creates one Venture', async () => {
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await wizardWithAccount(repo);
+    const button = screen.getByRole('button', { name: 'Launch Venture' });
+    await act(async () => {
+      fireEvent.click(button);
+      fireEvent.click(button);
+    });
+    expect(repo.rows.size).toBe(1);
+    expect(new Set(repo.calls.filter((c) => c.startsWith('launchVenture'))).size).toBe(1);
+  });
+});

@@ -34,6 +34,12 @@
   max-width: 52ch;
   font: 500 15px/1.6 var(--sans);
 }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
 .hero-card .btn-primary {
   flex-shrink: 0;
   background: var(--hero-button-orange, var(--sunlit));
