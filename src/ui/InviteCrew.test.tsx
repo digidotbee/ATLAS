@@ -137,4 +137,11 @@ describe('Invite your Crew', () => {
     expect(screen.getByText('Log in to share a group link.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
   });
+
+  it('CREW-07 the panel previews the Venture card as the Crew will see it', () => {
+    renderPanel(launched({ maxCrewOptIns: 6 }));
+    const card = screen.getByRole('img', { name: /^Venture card preview: Cabin weekend\. .*Pick your dates by / });
+    expect(card.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1200 628');
+    expect(card.innerHTML).not.toContain('g-token');
+  });
 });

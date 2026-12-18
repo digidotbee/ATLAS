@@ -1,5 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { Send } from 'lucide-react';
+import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
+import { useStore } from '../state/store';
 import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
@@ -27,6 +29,8 @@ export function InviteCrew({ trip, update, onWho = false }: TabProps & { onWho?:
   const [manual, setManual] = useState<string | null>(null);
   const manualRef = useRef<HTMLTextAreaElement>(null);
   const [, , theme] = useThemePref();
+  const { cloud } = useStore();
+  const planner = cloud.mode === 'on' ? cloud.account?.displayName ?? '' : '';
   const limit = trip.maxCrewOptIns;
   const asksRsvp = needsRsvpBy(trip);
   const choice = rsvpByChoice(trip);
@@ -105,6 +109,7 @@ export function InviteCrew({ trip, update, onWho = false }: TabProps & { onWho?:
       </div>
       {!expanded && !onWho && limit && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
       {expanded && <div className="stack-sm">
+        <VentureCardPreview trip={shared} planner={planner} theme={theme} />
         {/* On **Who** the limit has its own field above, once it's set. */}
         {!(onWho && limit) && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
           <NumberInput value={limit ?? null} min={1} onChange={setLimit} aria-label="Max crew opt-ins" />
@@ -137,5 +142,21 @@ export function InviteCrew({ trip, update, onWho = false }: TabProps & { onWho?:
         )}
       </div>}
     </div>
+  );
+}
+
+/**
+ * The Venture card as the Crew will see it (CREW-07): drawn in the theme and date order sharing
+ * will save, from preview-safe fields only. The same drawing becomes the link-preview image.
+ */
+function VentureCardPreview({ trip, planner, theme }: { trip: Trip; planner: string; theme: 'storm' | 'daylight' }) {
+  const fields = cardFieldsOf(trip, planner, theme, dateOrderOf());
+  return (
+    <figure
+      className="venture-card-preview"
+      role="img"
+      aria-label={`Venture card preview: ${cardDescription(fields)}`}
+      dangerouslySetInnerHTML={{ __html: ventureCardSvg(fields, `vc-${trip.id.replace(/[^a-zA-Z0-9-]/g, '')}`) }}
+    />
   );
 }
