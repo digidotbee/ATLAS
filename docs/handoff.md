@@ -119,7 +119,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** Dot confirmed that the staging profiles migration (20261212210000_m2_profiles.sql) was applied. Part 1 merged in #90.
 
-**Before M3 part 3 merges:** paste the contents of `supabase/migrations/20261219020000_m3_link_previews.sql` into `orivoir-staging`'s SQL Editor. It adds the read-only `invite_preview` function the Worker calls.
+**Done:** Dot ran the M3 part 3 migration (`20261219020000_m3_link_previews.sql`) on `orivoir-staging` (December 19). It adds the read-only `invite_preview` function the Worker calls.
 
 **Before the first real invitation: move Cloudflare to Workers Paid ($5 a month, D1).** The card picture needs more CPU than Workers Free allows (10 ms a request), so on Free the previews show words only and nothing else breaks. Paid includes 30 million CPU milliseconds and 10 million requests a month ([pricing](https://developers.cloudflare.com/workers/platform/pricing/)); at the measured speed that covers tens of thousands of pictures a month (estimate, unconfirmed on Cloudflare).
 
