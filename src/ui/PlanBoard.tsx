@@ -13,31 +13,14 @@ import { InviteCrew } from './InviteCrew';
 import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
-import { LitWaves } from './LitWaves';
 import { Field, formatDate, NumberInput } from './common';
-import { lengthLabel, proposedRuns } from '../domain/proposal';
-import { compactRuns, timeRemaining } from '../domain/coverText';
+import { timeRemaining } from '../domain/coverText';
 import { instantOf, ventureTimeZone } from '../domain/timeZone';
 import { href } from './router';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
 import type { TabProps } from './TripView';
 import { VentureDetails } from './VentureDetails';
-import { whenText } from './VentureCard';
-
-function duration(trip: Trip, days: number) {
-  const date = chosenDate(trip);
-  // Duration first (FLOW-02): the proposal's length, or an older Venture's free-text note.
-  if (!date) return lengthLabel(trip.availability?.lengthNights) || trip.availability?.idealDuration || 'Dates to decide';
-  if (days > 1) return days === 2 ? '1 night' : (days - 1) + ' nights';
-  if (date.startTime && date.endTime) {
-    const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-    const total = (toMinutes(date.endTime) - toMinutes(date.startTime) + 1440) % 1440;
-    const hours = Math.floor(total / 60);
-    if (total) return [hours && (hours === 1 ? '1 hour' : hours + ' hours'), total % 60 && (total % 60) + ' min'].filter(Boolean).join(' ');
-  }
-  return 'One day';
-}
 
 /**
  * **Add adults and children** (LAUNCH-04, PRD v0.41): the optional planning headcount, collapsed.
@@ -59,18 +42,14 @@ function useMinuteClock(): number {
  * pill that opens Review dates (**Decide which day and time** for a Venture of one day or evening,
  * **Decide which dates** otherwise; PRD v0.43), and the time left to opt in.
  */
-function OpenDates({ trip, oneDay }: { trip: Trip; oneDay: boolean }) {
+/** While dates are open, the time left to opt in (PRD v0.42); the card shows the deadline itself. */
+function OptInCountdown({ trip }: { trip: Trip }) {
   const now = useMinuteClock();
-  const runs = compactRuns(proposedRuns(trip.availability), Number(trip.createdAt.slice(0, 4)));
   const optInBy = trip.availability?.optInBy;
   const instant = optInBy?.includes('T') ? instantOf(optInBy, ventureTimeZone(trip)) : null;
-  const left = instant === null ? null : timeRemaining(instant - now);
-  return <>
-    <a className="budget-pill unset board-decide" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>
-      {oneDay ? 'Decide which day and time' : 'Decide which dates'}{runs ? ` · ${runs}` : ''}
-    </a>
-    {instant !== null && <p className="board-optin">{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>}
-  </>;
+  if (instant === null) return null;
+  const left = timeRemaining(instant - now);
+  return <p className="board-optin">{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>;
 }
 
 function Headcount({ trip, update }: TabProps) {
@@ -102,7 +81,7 @@ function Brief({ trip, update }: TabProps) {
   return (
     <div className="board-brief">
       <button type="button" className="board-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        <NotebookPen size={17} aria-hidden />{expanded ? 'Close brief' : hasBrief ? 'Venture brief' : 'Add a brief'}
+        <NotebookPen size={17} aria-hidden />{expanded ? 'Close note' : hasBrief ? 'Venture note' : 'Add a note'}
       </button>
       {hasBrief && !trip.briefShared && <p className="board-local">Private draft · Only you can see these notes.</p>}
       {!expanded && <>
@@ -236,27 +215,35 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
   return (
     <main ref={board} className="page narrow plan-board">
       <a className="board-link" href={href({ page: 'all' })}><ChevronLeft size={16} aria-hidden />All Ventures</a>
+      {/* The view is the Plan Board, so its label sits above the cover, beside the Venture's menu. */}
+      <div className="board-meta board-heading">
+        <span className="board-label">Plan Board</span>
+        {!editing && <TripMenu t={trip} workspace />}
+      </div>
+      {/* One card holds the invite and the Venture's setup: Invite your Crew, the Venture card the Crew
+          receives (CREW-07), then the budget, details, dates, headcount and brief (PRD v0.49). */}
       <header className="board-cover">
         {editing ? <VentureDetails {...{ trip, update }} /> : <>
-        <div className="board-meta">
-          <span className="board-label">Plan Board</span>
-          <TripMenu t={trip} workspace />
-        </div>
-        <h1>{trip.name}</h1>
-        {place && <p>{place}</p>}
-        <strong>{duration(trip, days.length)}{who && ` · ${who}`}</strong>
-        {fixed || !trip.availability ? <p>{whenText(trip, 'board')}</p> : <OpenDates trip={trip} oneDay={oneDay} />}
-        <div className="board-actions">
-          <BudgetPill trip={trip} active={false} />
-          <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
-          {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
-        </div>
+        <h1 className="board-title">{trip.name}</h1>
+        {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card,
+            above the panel's fields; then the note, then the budget and details last. */}
+        <InviteCrew trip={trip} update={update} afterCard={<>
+          {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
+          {place && <p>{place}</p>}
+          {who && <strong>{who}</strong>}
+          {!fixed && trip.availability && <OptInCountdown trip={trip} />}
+          <Headcount trip={trip} update={update} />
+        </>}>
+          <Brief trip={trip} update={update} />
+          <div className="board-actions">
+            <BudgetPill trip={trip} active={false} />
+            <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
+            {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
+          </div>
+        </InviteCrew>
         </>}
-        <LitWaves className="board-waves" lightX={360} />
       </header>
-      {!editing && <InviteCrew trip={trip} update={update} />}
-      {!editing && <Headcount trip={trip} update={update} />}
-      <Brief trip={trip} update={update} />
+      {editing && <Brief trip={trip} update={update} />}
       {(gearOpen || !!trip.gear?.length) && <VentureGear trip={trip} update={update}
         expanded={gearOpen} toggle={() => setGearOpen(!gearOpen)} />}
       {!fixed && <p className="board-local">{oneDay ? 'Your ideas will follow the date you choose.' : 'Plan by day while dates are open. Your ideas will follow the dates you choose.'}</p>}

@@ -1,0 +1,12 @@
+/* The Venture card preview (CREW-07, design system §9): the same SVG the Crew's link preview
+   shows. It is the Plan Board's cover and opens with Invite your Crew on Who. */
+.venture-card-preview {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.venture-card-preview > svg { display: block; width: 100%; height: auto; }

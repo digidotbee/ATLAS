@@ -147,8 +147,7 @@ test('LAUNCH-03 proposed dates save to the account as one window per run and reo
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
   const ventureUrl = page.url();
-  const cover = await page.locator('.board-cover').innerText();
-  expect(cover).toContain('One day or evening');
+  await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in');
 
   await page.waitForTimeout(CODE_GAP_MS);
   const other = await browser.newContext();
@@ -159,7 +158,7 @@ test('LAUNCH-03 proposed dates save to the account as one window per run and reo
   await second.goto(ventureUrl);
   await expect(second.getByRole('heading', { name: 'Marin Headlands' })).toBeVisible();
   // Both runs, split by the struck day, come back from the account.
-  await expect(second.locator('.board-cover')).toContainText(/Decide which day and time · \w{3} \d+ – .+ · \w{3} \d+/);
+  await expect(second.getByRole('img', { name: /^Venture card preview/ })).toHaveAccessibleName(/\w{3}, \w{3} \d+ – \w{3}, \w{3} \d+, (\w{3}, \w{3} \d+|\+1 more)/);
   await other.close();
 });
 

@@ -1,4 +1,7 @@
 import { useId } from 'react';
+import { LIT_WAVE_PATHS } from '../domain/litWaves';
+
+export { wavePath } from '../domain/litWaves';
 
 /**
  * WILDSTROM's lit waves (design system §9): five layered waves with no sun, lit from a point above
@@ -7,29 +10,7 @@ import { useId } from 'react';
  * `src/wildstrom/lit-waves.css`; each wave drifts only with `prefers-reduced-motion: no-preference`.
  * Decorative, so hidden from assistive technology.
  */
-const WAVES: [baseline: number, amplitude: number, period: number][] = [
-  [78, -42, 720],
-  [130, 36, 720],
-  [180, -32, 1440],
-  [228, 28, 1440],
-  [272, -20, 1440],
-];
-
-/** One wave: a sine of cubic curves, 2880 wide (two periods) so a drift of 1440 loops without a seam. */
-export function wavePath(baseline: number, amplitude: number, period: number): { crest: string; fill: string } {
-  let d = `M0 ${baseline}`;
-  let x = 0;
-  let sign = 1;
-  while (x < 2880) {
-    const y = baseline - sign * amplitude;
-    d += ` C${x + period / 6} ${y} ${x + period / 3} ${y} ${x + period / 2} ${baseline}`;
-    x += period / 2;
-    sign = -sign;
-  }
-  return { crest: d, fill: `${d} L2880 340 L0 340 Z` };
-}
-
-const PATHS = WAVES.map(([b, a, p]) => wavePath(b, a, p));
+const PATHS = LIT_WAVE_PATHS;
 
 export function LitWaves({ className, lightX = 480 }: { className?: string; /** The light's x in the 1440-wide space. */ lightX?: number }) {
   const id = useId().replace(/:/g, '');

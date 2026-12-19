@@ -19,8 +19,8 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page.getByRole('heading', { name: destination, exact: true })).toBeVisible();
 
-  await expect(page.locator('.board-cover')).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
-  await expect(page.locator('.board-cover')).toContainText('4 hours');
+  // PRD v0.48: the board's cover is the card, which shows the day; the times are in Review dates and print.
+  await expect(page.locator('.board-cover')).not.toContainText('4 hours');
   await expect(page.getByRole('button', { name: 'A place to stay' })).toHaveCount(0);
   const actions = page.getByRole('button', { name: 'Actions for ' + destination });
   await actions.click();

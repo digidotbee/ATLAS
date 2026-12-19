@@ -25,35 +25,38 @@
 .plan-board .board-cover {
   position: relative;
   isolation: isolate;
-  /* The bottom 72px is the lit waves' band (design system §9), with 24px of clear space above
-     it, so no crest reaches the text or links. */
-  padding: 12px 24px 96px;
+  /* The cover holds the Venture card, which carries the lit waves (design system §9). */
+  padding: 12px 24px 20px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: color-mix(in srgb, var(--thicket) 12%, var(--paper));
 }
-.plan-board .board-waves {
-  position: absolute;
-  inset: auto 0 0;
-  height: 72px;
-  border-radius: 0 0 15px 15px;
-  overflow: hidden;
-  z-index: -1;
-}
 .plan-board .board-cover:has(.more-btn[aria-expanded=true]) { z-index: 4; }
-.plan-board .board-cover h1 {
-  margin: 4px 0 10px;
-  font: 600 clamp(26px, 4vw, 34px)/1.18 var(--serif);
-  letter-spacing: -.02em;
+.plan-board .board-heading { margin-top: 8px; align-items: center; }
+/* The card shows the title; the heading stays for screen readers and the document outline. */
+.plan-board .board-cover .board-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.plan-board .board-cover > strong { display: block; margin-bottom: 4px; }
+/* Invite your Crew sits right on the card; its 44px tap target already gives about 12px of space. */
+.plan-board .board-cover .venture-card-preview { max-width: none; margin: 0 0 14px; }
+.plan-board .board-cover .invite-panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .plan-board .board-cover p { margin: 4px 0; color: var(--ink-soft); }
-.plan-board .board-cover .board-decide { margin-top: 8px; }
-.plan-board .board-cover .board-optin { margin-top: 8px; }
-.plan-board .board-cover .board-actions { margin-top: 16px; gap: 16px; }
-.plan-board .board-cover .board-actions .budget-pill { margin-top: 0; }
-.plan-board .board-cover + :is(.board-invite, .board-headcount) { margin-top: 16px; }
-.plan-board .board-invite + .board-headcount { margin-top: -4px; }
+/* PRD v0.49: inside the cover, under the card, everything that sets the Venture up. */
+.plan-board .board-setup { margin-top: 16px; }
+.plan-board .invite-panel + .board-setup { padding-top: 16px; border-top: 1px solid var(--line); }
+.plan-board .board-setup.board-setup-invite { margin-top: 0; }
+.plan-board .board-setup-invite + .board-setup { margin-top: -4px; }
+.plan-board .board-setup > strong { display: block; margin-bottom: 4px; }
+.plan-board .board-setup > p { margin: 4px 0; color: var(--ink-soft); }
+.plan-board .board-setup .board-optin { margin-top: 4px; }
+.plan-board .board-setup .board-actions { margin: 8px 0 4px; gap: 16px; }
+.plan-board .board-setup .board-actions:first-child { margin-top: 0; }
+.plan-board .board-setup .board-actions .budget-pill { margin-top: 0; }
 .plan-board .board-headcount + .board-brief { margin-top: -4px; }
 .plan-board .board-day.flat { border-top: 0; margin-top: 12px; }
 .plan-board > .board-local { margin-top: 20px; }
@@ -209,10 +212,10 @@
 .plan-board .board-tools[open], .plan-board .board-notes[open] { padding-bottom: 14px; }
 .plan-board :is(.board-tools, .board-notes) summary { font: 500 13px/20px var(--sans); padding: 12px 0; color: var(--ink-soft); }
 .plan-board > .board-meta { border-top: 1px solid var(--line); padding-top: 14px; }
+.plan-board > .board-meta.board-heading { border-top: 0; padding-top: 0; }
 @media (max-width: 640px) {
   .page.narrow.plan-board { padding: 0 14px 20px; }
-  .plan-board .board-cover { padding: 8px 16px 84px; }
-  .plan-board .board-waves { height: 60px; }
+  .plan-board .board-cover { padding: 8px 16px 16px; }
   .plan-board :is(.board-card,.board-compose) { padding-inline: 14px; }
   .plan-board .board-pair { display: flex; }
   .plan-board .board-option:not(:only-child) { flex-basis: 90%; }
