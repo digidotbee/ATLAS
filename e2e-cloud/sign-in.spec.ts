@@ -303,7 +303,7 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
   const invite = await page.evaluate(() => navigator.clipboard.readText());
   const link = invite.match(/https?:\/\/\S+\/invite\/[A-Za-z0-9]{16}(?=\s|$)/)?.[0];
-  expect(invite).toMatch(/^Cabin weekend\? Pick the dates that work for you by /);
+  expect(invite).toMatch(/^Cabin weekend: which dates work for you\? http/);
   expect(link).toBeTruthy();
 
   const guestContext = await browser.newContext();

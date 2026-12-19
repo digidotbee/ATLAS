@@ -71,7 +71,7 @@ describe('Invite your Crew', () => {
     await waitFor(() => expect(share).toHaveBeenCalledOnce());
     expect(share).toHaveBeenCalledWith({
       title: 'Cabin weekend',
-      text: expect.stringMatching(/^Cabin weekend\? Pick the dates that work for you by .+\.$/),
+      text: 'Cabin weekend: which dates work for you?',
       url: `${window.location.origin}/invite/g-token`,
     });
     expect(screen.queryByRole('button', { name: 'Copy invite' })).toBeNull();
@@ -103,7 +103,7 @@ describe('Invite your Crew', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Copy invite' }));
     await screen.findByText('Invite copied. Paste it into your group chat.');
-    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/you by .+\. http.+\/invite\/g-token$/));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^Cabin weekend: which dates work for you\? http.+\/invite\/g-token$/));
   });
 
   it('LAUNCH-06 a blocked clipboard shows the invite selected to copy by hand', async () => {

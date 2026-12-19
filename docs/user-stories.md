@@ -80,7 +80,7 @@ As a Planner, I want to invite people the way I start a group text so I can use 
 
 - **Invite your Crew** opens my phone's share menu with a short message and the Venture's group link. I pick any app I have, such as Messages, WhatsApp, Discord, Slack or Messenger, choose a group chat or people from my own contacts, and send it myself.
 - On a computer, ORIVOIR's own menu leads with **Copy invite**, which copies the message and link so I can paste them into any app. **More apps** opens my computer's share menu where it has one, and **Email** opens my own email app. ORIVOIR sends nothing and keeps no record of who I sent it to.
-- The message reads well where no preview appears, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11." followed by the link. I can share again at any time, and sharing uses no spot.
+- The message is short, because the Venture card beside the link shows the dates and the deadline: "Cabin weekend: which dates work for you?" while dates are open, or "Cabin weekend: count you in?" for a fixed date, followed by the link. **Email** keeps the dates and the deadline, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11.", because mail shows no card (PRD v0.51). I can share again at any time, and sharing uses no spot.
 
 ## Join and manage the Crew
 
@@ -256,7 +256,7 @@ As a Planner, I want to review the results or give the crew another chance to re
 As a Planner, I want one explicit action to lock the dates so everyone can move on to planning around the same date.
 
 - **Lock this time** saves the chosen stretch or day with its **RSVP by** date ([CREW-08](#crew-08)) and moves the Venture to **planning** together. The existing board maps its outline onto the locked dates.
-- Only after the lock is saved do I see the locked card and one main button, **Share the date**. It opens the share menu with that card and a message such as "Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Sat, Dec 19." I type nothing, so the dates can't disagree. It uses the original group URL, so I can send it to the same chat.
+- Only after the lock is saved do I see the locked card and one main button, **Share the date**. It opens the share menu with that card and the short message "Cabin weekend: count you in?"; **Email** also carries the dates, such as "Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Sat, Dec 19." (PRD v0.51). I type nothing, so the dates can't disagree. It uses the original group URL, so I can send it to the same chat.
 - A double tap locks once, and a failed save changes nothing and asks me to try again. Until I've shared once, **Who** shows **Not shared yet** with **Share the date**; closing the share menu keeps that reminder, and the date stays locked. After a share it reads **Shared**, with **Share again**.
 - Members who answered reach their own entry from it, including from the first invitation in the chat, and a new visitor sees the departure screen. The locked card uses a new image address, so a chat doesn't reuse the old card's picture.
 - An early lock immediately closes availability and new opt-ins. Submitting from a stale tab shows the current phase. Reopening the invite also loads the current state.

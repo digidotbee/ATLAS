@@ -2,8 +2,9 @@
  * M3 part 1: what **Invite your Crew** shares (LAUNCH-06) and the fixed-date **RSVP by** it asks
  * for the first time (CREW-08's rule, PRD *Date Lock-In*).
  *
- * The message reads well where no card appears: the title, the deadline and, beside it, the group
- * link. Dates are written in the Planner's own locale, as wall dates in the Venture time zone.
+ * Chats show the Venture card beside the link, so the shared message is short: the title and one
+ * question (PRD v0.51). Email shows no card, so it keeps the dates and the deadline. Dates are
+ * written in the Planner's own locale, as wall dates in the Venture time zone.
  */
 import { addDays, chosenDate } from './budget';
 import { instantOf, ventureTimeZone, wallTimeAt } from './timeZone';
@@ -76,7 +77,18 @@ export function rsvpBySettled(trip: Trip, now = Date.now()): boolean {
   return deadline !== null && start !== null && deadline > now && deadline <= start;
 }
 
-/** The share message, without the link: the link travels beside it (LAUNCH-06). */
+/**
+ * The short message the share menu and **Copy invite** send, without the link (LAUNCH-06, PRD
+ * v0.51): the card beside the link carries the dates and the deadline. A title that already ends
+ * in punctuation is followed by the question as its own sentence.
+ */
+export function shareMessage(trip: Trip): string {
+  const ask = datedSchedule(trip) ? 'count you in?' : 'which dates work for you?';
+  const title = trip.name.trim();
+  return /[.!?:]$/.test(title) ? `${title} ${ask[0].toUpperCase()}${ask.slice(1)}` : `${title}: ${ask}`;
+}
+
+/** The email's message, without the link: mail shows no card, so it keeps the dates and deadline. */
 export function inviteMessage(trip: Trip, locale?: string): string {
   const dated = datedSchedule(trip);
   if (dated) {
