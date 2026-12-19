@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated December 19, 2026.** M2 is complete: part 5, [**Who** and **Review dates**](#m2-part-5-as-built), merged in [#99](https://github.com/digidotbee/ATLAS/pull/99). M3, Sharing and the Venture card, is under way: part 1, [**Invite your Crew** and the share menu](#m3-part-1-as-built), merged in [#100](https://github.com/digidotbee/ATLAS/pull/100); part 2, [the Venture card](#m3-part-2-as-built), merged in [#101](https://github.com/digidotbee/ATLAS/pull/101); part 3, [link previews and the card picture](#m3-part-3-as-built), merged in [#102](https://github.com/digidotbee/ATLAS/pull/102); M3's real-phone checks are next. Use the [context map](context-map.md) for task reading and agent switches.
+**Last updated December 19, 2026.** M2 is complete: part 5, [**Who** and **Review dates**](#m2-part-5-as-built), merged in [#99](https://github.com/digidotbee/ATLAS/pull/99). M3, Sharing and the Venture card, is under way: part 1, [**Invite your Crew** and the share menu](#m3-part-1-as-built), merged in [#100](https://github.com/digidotbee/ATLAS/pull/100); part 2, [the Venture card](#m3-part-2-as-built), merged in [#101](https://github.com/digidotbee/ATLAS/pull/101); part 3, [link previews and the card picture](#m3-part-3-as-built), merged in [#102](https://github.com/digidotbee/ATLAS/pull/102); M3's real-phone checks are under way, and the first one shortened group links ([*Shorter group links*](#shorter-group-links-as-built)). Use the [context map](context-map.md) for task reading and agent switches.
 
 ## Start here
 
@@ -31,7 +31,7 @@ Several agent sessions can work at once, one per lane. Each lane has its own cha
 
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
-| **1 · Build** | The milestone chain, in order: M1, then M2's five parts | `feat/` | M3 part 3, link previews and the card picture, merged in #102. Next are M3's real-phone checks, then M4 | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
+| **1 · Build** | The milestone chain, in order: M1, then M2's five parts | `feat/` | M3's real-phone checks; shorter group links in review. Then M4 | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
 | **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | Compact [Schedule calendar](#schedule-times-as-built) complete in both themes. Email documentation reconciliation complete. R1 email scope is sign-in codes only (D3/D4). Actual-font inspection remains open. Self-hosting the three fonts before R1 (D14) is queued; the design system records it. Reduced-motion cleanup and `.icon-tile` remain queued (*Known issues*). | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
 | **Plan Board · approved parallel work** | Board UI, store, tests and related guides | `feat/plan-board-food-gear` | Planner increment reconciled with #81, #82 and #84. [BOARD-09](user-stories.md#board-09) and shared M5 acceptance remain open. | Migrations, dependencies, workflows, hosted setup and the Build lane’s next milestone |
@@ -94,9 +94,13 @@ The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes)
 
 [Build notes](archive/build-history.md#m3-part-3-as-built)
 
+## Shorter group links, as built
+
+[Build notes](archive/build-history.md#shorter-group-links-as-built)
+
 ## Next task: M3, Sharing and the Venture card
 
-M3 per the plan, in three parts. Parts 1 and 2 merged (*M3 part 1, as built*; *M3 part 2, as built*). Part 3 (merged in #102) adds the Worker that serves `/invite/*` with preview tags and draws the card picture from part 2's `ventureCardSvg` on request, cached by a version made from the card's fields (D1, *M3 part 3, as built*). The picture needs Workers Paid (*Waiting on Dot*). After it merges, the real-device checks the plan lists close M3: Messages, WhatsApp, Mail, Slack or Discord, and an Android phone receiving a text from an iPhone. Check whether each app keeps an old preview for the same link, which matters for **Share the date** in M4, and whether the title reads twice in Messages (the picture and `og:title`). Then M4.
+M3 per the plan, in three parts. Parts 1 and 2 merged (*M3 part 1, as built*; *M3 part 2, as built*). Part 3 (merged in #102) adds the Worker that serves `/invite/*` with preview tags and draws the card picture from part 2's `ventureCardSvg` on request, cached by a version made from the card's fields (D1, *M3 part 3, as built*). Cloudflare is on Workers Paid, so the picture shows. The real-device checks the plan lists close M3. Done so far: Android Messages shows the card picture (December 19), which led to shorter group links. Still to check: Messages, WhatsApp, Mail, Slack or Discord, and an Android phone receiving a text from an iPhone. Check whether each app keeps an old preview for the same link, which matters for **Share the date** in M4, and whether the title reads twice in Messages (the picture and `og:title`). Then M4.
 
 ## Waiting on Dot
 
@@ -121,7 +125,9 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** Dot ran the M3 part 3 migration (`20261219020000_m3_link_previews.sql`) on `orivoir-staging` (December 19). It adds the read-only `invite_preview` function the Worker calls. Part 3 merged in #102.
 
-**Before the first real invitation: move Cloudflare to Workers Paid ($5 a month, D1).** The card picture needs more CPU than Workers Free allows (10 ms a request), so on Free the previews show words only and nothing else breaks. Paid includes 30 million CPU milliseconds and 10 million requests a month ([pricing](https://developers.cloudflare.com/workers/platform/pricing/)); at the measured speed that covers tens of thousands of pictures a month (estimate, unconfirmed on Cloudflare).
+**Before the shorter group links merge:** paste the contents of `supabase/migrations/20261219180000_m3_short_group_links.sql` into `orivoir-staging`'s SQL Editor.
+
+**Done (December 19): Cloudflare on Workers Paid (D1).** Android Messages shows the card picture. Paid includes 30 million CPU milliseconds and 10 million requests a month ([pricing](https://developers.cloudflare.com/workers/platform/pricing/)); at the measured speed that covers tens of thousands of pictures a month (estimate).
 
 **Done:** Dot ran the M3 part 1 migration (`20261218170000_m3_sharing.sql`) on `orivoir-staging` (December 18). Part 1 merged in #100. Part 2 has no migration.
 
@@ -225,7 +231,7 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 - **M1 part 2 trade-offs:** cloud saves are last-write-wins per Venture, and other devices pick up changes when the tab comes back into view (Realtime arrives with the Crew in M2). Adult and child counts are saved in `planning_data` as the browser already kept them; no children's details are stored. The Supabase client is a separate 219 kB download (57 kB gzipped) fetched only by builds with Supabase settings. `supabase/config.toml`'s local `max_frequency` allows one code request per address a second; the hosted default is longer, so test there before the pilot. Pressing **Send a new code** too soon shows **Too many codes have been sent.**, and each new code cancels the last. The code field accepts 7 characters (to allow a space), so a 7th digit isn't caught before sending; a small follow-up can reject anything but 6 digits.
 
 - **#49 trade-off:** 9 PM to 6 PM on a single evening saves as a 21-hour Venture ending the next day. The "Ends … the next day." line under the times is the only safeguard. A cutoff would need a PRD decision.
-- **Card picture on Workers Free:** previews show only the words until Cloudflare is on Workers Paid. Each picture is cached per Cloudflare data center (Cache API), so a card can be drawn a few times; R2 storage would make it once worldwide if pictures pass about 60,000 a month.
+- **Card picture caching:** each picture is cached per Cloudflare data center (Cache API), so a card can be drawn a few times; R2 storage would make it once worldwide if pictures pass about 60,000 a month.
 - **Fixed-date links before M4:** **Invite your Crew** shares a fixed-date Venture, but its invitation shows as closed until M4 builds the RSVP (**Count me in**, **Can’t make it**).
 - **Reduced motion:** `.budget-pill` and the sync pulse respect it. Bring the remaining transitions in line in M2.
 - **Unbuilt pieces:** `.icon-tile` is specified but not built, and the `Icon` component isn't used yet.
