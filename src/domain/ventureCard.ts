@@ -338,8 +338,10 @@ export function ventureCardSvg(f: CardFields, id = 'vc'): string {
 export function cardDescription(f: CardFields): string {
   const L = cardLayout(f);
   const dates = L.datesLine ?? L.chips.join(', ');
-  return [f.planner.trim() ? `From ${f.planner.trim().split(/\s+/)[0]}` : '', f.title.trim(), dates, ...L.deadlineLines]
-    .filter(Boolean).join('. ');
+  const parts = [f.planner.trim() ? `From ${f.planner.trim().split(/\s+/)[0]}` : '', f.title.trim(), dates, ...L.deadlineLines]
+    .filter(Boolean);
+  // Sentences that already end in punctuation, such as "Count you in?", take no extra period.
+  return parts.reduce((out, part, i) => (i === 0 ? part : `${out}${/[.?!]$/.test(out) ? ' ' : '. '}${part}`), '');
 }
 
 /** The card's fields for a Venture, as the Planner will share it (CREW-07). */
