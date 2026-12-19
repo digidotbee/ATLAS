@@ -6,6 +6,9 @@
 
 export type JoinState = 'open' | 'full' | 'closed' | 'not_open';
 
+/** Count me in (`in`) or Can't make it (`out`), for the whole fixed or locked date (DATE-04, D6). */
+export type Rsvp = 'in' | 'out';
+
 export interface Invitation {
   title: string;
   /** The Planner's first name, or empty before they've added one. */
@@ -17,8 +20,14 @@ export interface Invitation {
   limit: number | null;
   /** The proposed dates, one unbroken run each, in order. */
   runs: { start: string; end: string }[];
+  /** A fixed or locked date, answered with an RSVP instead of the calendar (DATE-04). */
+  dated: { start: string; end: string } | null;
+  /** When RSVPs close: RSVP by, or the start when it was never set. */
+  rsvpBy: string | null;
+  /** Whether the dated Venture still takes RSVPs. */
+  rsvpOpen: boolean;
   /** The signed-in account's own entry, if it has one. */
-  mine: { name: string; days: string[] } | null;
+  mine: { name: string; days: string[]; rsvp: Rsvp | null } | null;
 }
 
 export type JoinResult =
@@ -32,6 +41,7 @@ export interface MyResponse {
   name: string;
   status: 'active' | 'removed' | 'lapsed';
   days: string[];
+  rsvp: Rsvp | null;
 }
 
 /** One active member as the Planner sees them on **Who** (CREW-05, CREW-09). */
@@ -45,6 +55,8 @@ export interface CrewMember {
   /** False only before a first answer is saved; an answer with no days is None of these work. */
   answered: boolean;
   days: string[];
+  /** The member's RSVP to a fixed or locked date, or null while pending. */
+  rsvp: Rsvp | null;
 }
 
 export interface CrewApi {
@@ -52,6 +64,10 @@ export interface CrewApi {
   nameInUse(groupToken: string, name: string): Promise<boolean>;
   joinVenture(input: { groupToken: string; name: string; days: string[]; requestKey: string }): Promise<JoinResult>;
   submitAvailability(token: string, days: string[]): Promise<{ outcome: 'updated' | 'closed' | 'removed' }>;
+  /** A first RSVP from the group link joins, as a first answer does (DATE-04, CREW-04). */
+  rsvpVenture(input: { groupToken: string; name: string; answer: Rsvp; requestKey: string }): Promise<JoinResult>;
+  /** A later RSVP with the private response token. */
+  submitRsvp(token: string, answer: Rsvp): Promise<{ outcome: 'updated' | 'closed' | 'removed' }>;
   myResponse(token: string): Promise<MyResponse | null>;
   /** The Planner's Crew list: members who logged in first, then everyone else, by when they joined. */
   crewRoster(ventureId: string): Promise<CrewMember[]>;
@@ -78,9 +94,12 @@ export const saveResponseToken = (groupToken: string, token: string): void => {
   }
 };
 
+export const rsvpFrom = (value: unknown): Rsvp | null => (value === 'in' || value === 'out' ? value : null);
+
 export function invitationFrom(raw: Record<string, unknown> | null): Invitation | null {
   if (!raw) return null;
-  const mine = raw.mine as { name: string; days: string[] } | null;
+  const mine = raw.mine as { name: string; days: string[]; rsvp?: unknown } | null;
+  const dated = raw.dated as { start: string; end: string } | null | undefined;
   return {
     title: String(raw.title ?? ''),
     planner: String(raw.planner ?? ''),
@@ -90,7 +109,10 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     state: raw.state as JoinState,
     limit: typeof raw.limit === 'number' ? raw.limit : null,
     runs: (raw.runs as { start: string; end: string }[]) ?? [],
-    mine: mine ? { name: mine.name, days: mine.days ?? [] } : null,
+    dated: dated ? { start: dated.start, end: dated.end ?? dated.start } : null,
+    rsvpBy: typeof raw.rsvp_by === 'string' ? raw.rsvp_by : null,
+    rsvpOpen: raw.rsvp_open === true,
+    mine: mine ? { name: mine.name, days: mine.days ?? [], rsvp: rsvpFrom(mine.rsvp) } : null,
   };
 }
 

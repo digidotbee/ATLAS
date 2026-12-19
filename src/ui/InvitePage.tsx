@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { saveResponseToken, savedResponseToken, type Invitation } from '../cloud/crew';
+import { saveResponseToken, savedResponseToken, type Invitation, type JoinResult, type Rsvp } from '../cloud/crew';
 import { useStore } from '../state/store';
 import { CrewCalendar } from './CrewCalendar';
 import { LitWaves } from './LitWaves';
@@ -14,6 +14,12 @@ type Phase =
 
 const deadline = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** RSVP by as a day in the Venture's time zone, the way the card shows it (DATE-04). */
+const rsvpDay = (iso: string, timeZone: string) =>
+  new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone });
+
+/** An availability answer (days, or none for **None of these work**) or an RSVP to a fixed or locked date. */
+type Answer = { days: string[] } | { rsvp: Rsvp };
 
 /** The Venture card on the page (PRD *The invitation page*); the share image arrives in M3. */
 function InviteCard({ invite }: { invite: Invitation }) {
@@ -21,11 +27,34 @@ function InviteCard({ invite }: { invite: Invitation }) {
     <section className="invite-card" aria-label="Invitation">
       <p className="invite-from">{invite.planner ? `${invite.planner} invited you to` : 'You’re invited to'}</p>
       <h1>{invite.title}</h1>
-      {invite.runs.length > 0 && <p className="invite-dates">{invite.runs.map(runText).join(' · ')}</p>}
-      {invite.optInBy && <p className="invite-deadline">Pick your dates by {deadline(invite.optInBy)}</p>}
+      {invite.dated ? <>
+        <p className="invite-dates">{runText(invite.dated)}</p>
+        {invite.rsvpBy && <p className="invite-deadline">Count you in? Respond by: {rsvpDay(invite.rsvpBy, invite.timeZone)}</p>}
+      </> : <>
+        {invite.runs.length > 0 && <p className="invite-dates">{invite.runs.map(runText).join(' · ')}</p>}
+        {invite.optInBy && <p className="invite-deadline">Pick your dates by {deadline(invite.optInBy)}</p>}
+      </>}
       <LitWaves className="invite-waves" lightX={420} />
     </section>
   );
+}
+
+/**
+ * A fixed or locked date's one-tap answer (DATE-04, PRD *Group link*): **Count me in** or
+ * **Can’t make it**, for the whole Venture (D6). Once answered, the chosen one leads and reads as
+ * pressed; tapping the other changes the answer until RSVP by.
+ */
+function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabled: boolean; onAnswer: (answer: Rsvp) => void }) {
+  const button = (answer: Rsvp, label: string) => {
+    const leads = value ? value === answer : answer === 'in';
+    return (
+      <button type="button" className={leads ? 'signin-primary' : 'signin-secondary'} disabled={disabled}
+        aria-pressed={value ? value === answer : undefined} onClick={() => onAnswer(answer)}>
+        {label}
+      </button>
+    );
+  };
+  return <>{button('in', 'Count me in')}{button('out', 'Can’t make it')}</>;
 }
 
 /**
@@ -39,6 +68,7 @@ export function InvitePage({ token }: { token: string }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [name, setName] = useState('');
   const [days, setDays] = useState<string[]>([]);
+  const [rsvp, setRsvp] = useState<Rsvp | null>(null);
   const [requestKey] = useState(() => crypto.randomUUID());
   const [error, setError] = useState<string | null>(null);
   const [nameTaken, setNameTaken] = useState(false);
@@ -71,10 +101,12 @@ export function InvitePage({ token }: { token: string }) {
         if (!live) return;
         if (mine && mine.status === 'active') {
           setDays(mine.days);
+          setRsvp(mine.rsvp);
           return setPhase({ kind: 'answered', invite, name: mine.name, token: saved });
         }
         if (invite.mine) {
           setDays(invite.mine.days);
+          setRsvp(invite.mine.rsvp);
           return setPhase({ kind: 'answered', invite, name: invite.mine.name, token: null });
         }
         setPhase({ kind: 'ready', invite });
@@ -89,23 +121,34 @@ export function InvitePage({ token }: { token: string }) {
     if (account?.displayName && !name) setName(account.displayName);
   }, [account, name]);
 
-  async function submit(answer: string[], e?: FormEvent) {
+  async function submit(answer: Answer, e?: FormEvent) {
     e?.preventDefault();
     if (!crew || phase.kind === 'loading' || phase.kind === 'missing') return;
     setError(null);
+    const keep = () => ('rsvp' in answer ? setRsvp(answer.rsvp) : setDays(answer.days));
+    const join = (person: string): Promise<JoinResult> => 'rsvp' in answer
+      ? crew.rsvpVenture({ groupToken: token, name: person, answer: answer.rsvp, requestKey })
+      : crew.joinVenture({ groupToken: token, name: person, days: answer.days, requestKey });
     if (phase.kind === 'answered') {
       setBusy(true);
       try {
-        const result = phase.token ? await crew.submitAvailability(phase.token, answer) : null;
-        if (!phase.token) await crew.joinVenture({ groupToken: token, name: phase.name, days: answer, requestKey });
-        if (result?.outcome === 'removed') throw new Error('Response link not found');
-        setDays(answer);
+        const result = !phase.token ? await join(phase.name)
+          : 'rsvp' in answer ? await crew.submitRsvp(phase.token, answer.rsvp)
+          : await crew.submitAvailability(phase.token, answer.days);
+        if (result.outcome === 'removed') throw new Error('Response link not found');
+        if (result.outcome === 'closed' && 'rsvp' in answer) {
+          // A tab left open past RSVP by: the server refused, so the answer stays as it was.
+          setPhase({ ...phase, invite: { ...phase.invite, rsvpOpen: false } });
+          return setError('RSVPs have closed.');
+        }
+        keep();
         setPhase({ ...phase });
       } catch (err) {
         const message = (err as Error).message;
         if (phase.token && message.includes('Response link not found')) {
           // The Planner removed this entry (CREW-05): the old answer no longer counts, so start fresh.
           setName(phase.name);
+          setRsvp(null);
           setPhase({ kind: 'ready', invite: phase.invite });
           setError(`${phase.invite.planner || 'The Planner'} removed your earlier answer. You can answer again while there’s room.`);
         } else setError(message);
@@ -122,11 +165,11 @@ export function InvitePage({ token }: { token: string }) {
         setNameTaken(true);
         return;
       }
-      const result = await crew.joinVenture({ groupToken: token, name: trimmed, days: answer, requestKey });
+      const result = await join(trimmed);
       if (result.outcome === 'joined' || result.outcome === 'updated') {
         const privateToken = result.outcome === 'joined' ? result.token : null;
         if (privateToken) saveResponseToken(token, privateToken);
-        setDays(answer);
+        keep();
         setPhase({ kind: 'answered', invite: phase.invite, name: trimmed, token: privateToken });
       } else if (result.outcome === 'full') {
         setDeparted({ limit: result.limit });
@@ -178,12 +221,17 @@ export function InvitePage({ token }: { token: string }) {
           </div>
         )}
         {phase.kind === 'answered' && (
-          <form className="signin-form" onSubmit={(e) => void submit(days, e)}>
+          <form className="signin-form" onSubmit={(e) => (phase.invite.dated ? e.preventDefault() : void submit({ days }, e))}>
             <p className="invite-responding" role="status">Responding as <strong>{phase.name}</strong></p>
-            <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDays} />
-            {error && <p className="signin-error" role="alert">{error}</p>}
-            <button type="submit" className="signin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save my answer'}</button>
-            <button type="button" className="signin-secondary" disabled={busy} onClick={() => void submit([])}>None of these work</button>
+            {phase.invite.dated ? <>
+              {error && <p className="signin-error" role="alert">{error}</p>}
+              <RsvpButtons value={rsvp} disabled={busy || !phase.invite.rsvpOpen} onAnswer={(a) => void submit({ rsvp: a })} />
+            </> : <>
+              <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDays} />
+              {error && <p className="signin-error" role="alert">{error}</p>}
+              <button type="submit" className="signin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save my answer'}</button>
+              <button type="button" className="signin-secondary" disabled={busy} onClick={() => void submit({ days: [] })}>None of these work</button>
+            </>}
             {phase.token && (
               <div className="signin-box">
                 <p>Keep this private link to change your answer on another device.</p>
@@ -195,7 +243,7 @@ export function InvitePage({ token }: { token: string }) {
           </form>
         )}
         {phase.kind === 'ready' && !closed && (
-          <form className="signin-form" onSubmit={(e) => void submit(days, e)} noValidate>
+          <form className="signin-form" onSubmit={(e) => (phase.invite.dated ? e.preventDefault() : void submit({ days }, e))} noValidate>
             {!signedIn && <>
               {cloud.mode === 'on' && cloud.google && (
                 <button type="button" className="signin-secondary" disabled={busy}
@@ -217,10 +265,15 @@ export function InvitePage({ token }: { token: string }) {
                 </p>
               )}
             </div>
-            <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDays} />
-            {error && <p className="signin-error" role="alert">{error}</p>}
-            <button type="submit" className="signin-primary" disabled={busy || days.length === 0}>{busy ? 'Sending…' : 'Send my answer'}</button>
-            <button type="button" className="signin-secondary" disabled={busy} onClick={() => void submit([])}>None of these work</button>
+            {phase.invite.dated ? <>
+              {error && <p className="signin-error" role="alert">{error}</p>}
+              <RsvpButtons value={null} disabled={busy} onAnswer={(a) => void submit({ rsvp: a })} />
+            </> : <>
+              <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDays} />
+              {error && <p className="signin-error" role="alert">{error}</p>}
+              <button type="submit" className="signin-primary" disabled={busy || days.length === 0}>{busy ? 'Sending…' : 'Send my answer'}</button>
+              <button type="button" className="signin-secondary" disabled={busy} onClick={() => void submit({ days: [] })}>None of these work</button>
+            </>}
           </form>
         )}
         {error && phase.kind === 'loading' && <p className="signin-error" role="alert">{error}</p>}

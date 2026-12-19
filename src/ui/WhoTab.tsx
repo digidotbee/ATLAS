@@ -20,6 +20,9 @@ export function WhoTab({ trip, update }: TabProps) {
   const limit = trip.maxCrewOptIns;
   const proposed = daysOfRuns(proposedRuns(trip.availability));
   const filled = members?.length ?? 0;
+  // Attendance on a fixed or locked date counts apart from spots and availability (DATE-04).
+  const going = members?.filter((m) => m.rsvp === 'in').length ?? 0;
+  const out = members?.filter((m) => m.rsvp === 'out').length ?? 0;
   const headcount = travelerCount(trip);
   const setLimit = (v: number | null) =>
     update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= Math.max(1, filled) ? Math.round(v) : t.maxCrewOptIns }));
@@ -33,6 +36,7 @@ export function WhoTab({ trip, update }: TabProps) {
       {inAccount && <>
         <div className="card stack-sm">
           <p className="who-spots">{limit ? `${filled} of ${limit} spots filled` : `${filled} ${filled === 1 ? 'person has' : 'people have'} opted in`}</p>
+          {going + out > 0 && <p className="small">{going} going · {out} can’t make it</p>}
           <p className="muted small">Your planning headcount is {headcount}.</p>
           <Field label="Max crew opt-ins" hint="Raise it to make room for more people. It can't go below the spots already filled.">
             <NumberInput value={limit ?? null} min={Math.max(1, filled)} onChange={setLimit} aria-label="Max crew opt-ins" />
@@ -50,7 +54,8 @@ export function WhoTab({ trip, update }: TabProps) {
                   {m.photoUrl ? <img src={m.photoUrl} alt="" /> : m.name.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="who-answer">
-                  <strong>{m.name}</strong> · {m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
+                  <strong>{m.name}</strong> · {m.rsvp === 'in' ? 'Going' : m.rsvp === 'out' ? 'Can’t make it'
+                    : m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
                 </span>
                 {confirming === m.id ? (
                   <span className="who-confirm" role="group" aria-label={`Remove ${m.name}?`}>

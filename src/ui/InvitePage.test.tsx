@@ -10,10 +10,23 @@ function withInvite(state: Invitation['state'] = 'open', limit = 6): FakeRepo {
   repo.crew.set('g1', {
     invitation: {
       title: 'Cabin weekend', planner: 'Maya', timeZone: 'America/Los_Angeles', lengthNights: 2,
-      optInBy: '2027-05-20T01:00:00Z', state, limit, mine: null,
+      optInBy: '2027-05-20T01:00:00Z', state, limit, mine: null, dated: null, rsvpBy: null, rsvpOpen: false,
       runs: [{ start: '2027-06-04', end: '2027-06-08' }, { start: '2027-06-10', end: '2027-06-14' }],
     },
     members: [{ id: 'm0', token: 't0', name: 'Linda', days: [], requestKey: 'k0' }],
+  });
+  return repo;
+}
+/** A fixed-date dinner: Monday, December 21, 2026, RSVP by Saturday the 19th, 11:59 PM in Los Angeles. */
+function withDinner(state: Invitation['state'] = 'open', rsvpOpen = true): FakeRepo {
+  const repo = fakeRepo();
+  repo.crew.set('g1', {
+    invitation: {
+      title: 'Holiday dinner', planner: 'Dot', timeZone: 'America/Los_Angeles', lengthNights: null,
+      optInBy: null, state, limit: 8, mine: null, runs: [],
+      dated: { start: '2026-12-21', end: '2026-12-21' }, rsvpBy: '2026-12-20T07:59:00Z', rsvpOpen,
+    },
+    members: [{ id: 'm0', token: 't0', name: 'Linda', days: [], requestKey: 'k0', rsvp: 'in' }],
   });
   return repo;
 }
@@ -72,5 +85,60 @@ describe('The invitation page', () => {
     expect(await screen.findByText('This Venture has departed.')).toBeTruthy();
     expect(screen.getByText(/All 6 spots are filled/)).toBeTruthy();
     expect(screen.queryByLabelText('Give Maya your name')).toBeNull();
+  });
+
+  it('DATE-04 a fixed date shows its date and RSVP by on the card, and Count me in joins with a name', async () => {
+    const repo = withDinner();
+    open(repo);
+    expect(await screen.findByText('Dot invited you to')).toBeTruthy();
+    expect(screen.getByText('Mon, Dec 21')).toBeTruthy();
+    expect(screen.getByText('Count you in? Respond by: Sat, Dec 19')).toBeTruthy();
+    expect(screen.queryByText('This Venture has departed.')).toBeNull();
+    // No dates to pick: one tap answers for the whole Venture (D6).
+    expect(screen.queryByRole('button', { name: 'Send my answer' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Give Dot your name'), { target: { value: 'Ben' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Count me in' }));
+    expect(await screen.findByText('Responding as')).toBeTruthy();
+    expect(repo.calls).toContain('rsvpVenture Ben in');
+    expect(localStorage.getItem('atlas:response:g1')).toBe('t2');
+    expect(screen.getByRole('button', { name: 'Count me in' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Can’t make it' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('CREW-04 Can’t make it is an answer too, and needs a name first', async () => {
+    const repo = withDinner();
+    open(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Can’t make it' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/Add your name/);
+    fireEvent.change(screen.getByLabelText('Give Dot your name'), { target: { value: 'Cora' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Can’t make it' }));
+    expect(await screen.findByText('Responding as')).toBeTruthy();
+    expect(repo.calls).toContain('rsvpVenture Cora out');
+  });
+
+  it('DATE-04 reopening the link restores my RSVP, and I can change it until RSVP by', async () => {
+    const repo = withDinner();
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    expect(await screen.findByText('Linda')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Count me in' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Can’t make it' }));
+    await screen.findByRole('button', { name: 'Can’t make it', pressed: true });
+    expect(repo.calls).toContain('submitRsvp out');
+    expect(repo.crew.get('g1')!.members[0].rsvp).toBe('out');
+  });
+
+  it('DATE-04 after RSVP by, my answer shows but can’t change, and newcomers see the departure screen', async () => {
+    const repo = withDinner('closed', false);
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    expect(await screen.findByText('Linda')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Count me in' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Can’t make it' }) as HTMLButtonElement).disabled).toBe(true);
+    cleanup();
+    localStorage.clear();
+    open(withDinner('closed', false));
+    expect(await screen.findByText('This Venture has departed.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Count me in' })).toBeNull();
   });
 });

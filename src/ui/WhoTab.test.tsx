@@ -26,8 +26,8 @@ const weekend = (): Trip => ({
 function withCrew(trip: Trip): FakeRepo {
   const repo = fakeRepo();
   repo.rosters.set(trip.id, [
-    { id: 'm2', name: 'Cora Bell', loggedIn: true, photoUrl: 'https://storage.example/c.jpg', answered: true, days: ['2027-06-04', '2027-06-05', '2027-06-06'] },
-    { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: true, days: ['2027-06-05'] },
+    { id: 'm2', name: 'Cora Bell', loggedIn: true, photoUrl: 'https://storage.example/c.jpg', answered: true, days: ['2027-06-04', '2027-06-05', '2027-06-06'], rsvp: null },
+    { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: true, days: ['2027-06-05'], rsvp: null },
   ]);
   return repo;
 }
@@ -39,6 +39,21 @@ afterEach(() => {
 });
 
 describe('Who', () => {
+  it('DATE-04 shows who is going and who can’t make it, with attendance counted apart from spots', async () => {
+    const trip = weekend();
+    const repo = fakeRepo();
+    repo.rosters.set(trip.id, [
+      { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'in' },
+      { id: 'm2', name: 'Ben', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'out' },
+      { id: 'm3', name: 'Cora', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'in' },
+    ]);
+    open(repo, trip);
+    const rows = await screen.findAllByRole('listitem');
+    expect(rows.map((r) => r.querySelector('.who-answer')?.textContent)).toEqual(['Linda · Going', 'Ben · Can’t make it', 'Cora · Going']);
+    expect(screen.getByText('3 of 3 spots filled')).toBeTruthy();
+    expect(screen.getByText('2 going · 1 can’t make it')).toBeTruthy();
+  });
+
   it('CREW-05 shows spots filled against Max crew opt-ins, beside the planning headcount', async () => {
     const trip = weekend();
     open(withCrew(trip), trip);
