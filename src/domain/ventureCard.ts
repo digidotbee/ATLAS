@@ -284,8 +284,8 @@ export function ventureCardSvg(f: CardFields, id = 'vc'): string {
   out.push('</defs>');
   out.push(`<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${surface}"/>`);
 
-  // Header: the wordmark, and who it's from.
-  out.push(`<text x="${INSET}" y="84" font-family="${SERIF}" font-weight="400" font-size="34" letter-spacing="5.5" fill="${ink}">ORI<tspan fill="${accent}">V</tspan>OIR</text>`);
+  // Header: a small wordmark (Dot, December 18: like a chat app’s site label), and who it’s from.
+  out.push(`<text x="${INSET}" y="82" font-family="${SERIF}" font-weight="400" font-size="22" letter-spacing="3.6" fill="${ink}">ORI<tspan fill="${accent}">V</tspan>OIR</text>`);
   if (f.planner.trim()) {
     const label = ellipsize(`FROM ${f.planner.trim().split(/\s+/)[0].toUpperCase()}`, 21, 520, 'sans');
     out.push(`<text x="${CARD_WIDTH - INSET}" y="82" text-anchor="end" font-family="${SANS}" font-weight="700" font-size="21" letter-spacing="3.6" fill="${soft}">${esc(label)}</text>`);

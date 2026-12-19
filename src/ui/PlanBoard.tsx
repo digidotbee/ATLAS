@@ -220,12 +220,13 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <span className="board-label">Plan Board</span>
         {!editing && <TripMenu t={trip} workspace />}
       </div>
-      {/* The cover is the Venture card the Crew receives, with Invite your Crew at its top (CREW-07). */}
+      {/* One card holds the invite and the Venture's setup: Invite your Crew, the Venture card the Crew
+          receives (CREW-07), then the budget, details, dates, headcount and brief (PRD v0.49). */}
       <header className="board-cover">
         {editing ? <VentureDetails {...{ trip, update }} /> : <>
         <h1 className="board-title">{trip.name}</h1>
         <InviteCrew trip={trip} update={update}>
-          {/* The card shows the title and dates, so the cover adds only what it doesn't (PRD v0.48). */}
+          {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           {who && <strong>{who}</strong>}
           {!fixed && trip.availability && <OptInCountdown trip={trip} />}
@@ -234,11 +235,12 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
             <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
             {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
           </div>
+          <Headcount trip={trip} update={update} />
+          <Brief trip={trip} update={update} />
         </InviteCrew>
         </>}
       </header>
-      {!editing && <Headcount trip={trip} update={update} />}
-      <Brief trip={trip} update={update} />
+      {editing && <Brief trip={trip} update={update} />}
       {(gearOpen || !!trip.gear?.length) && <VentureGear trip={trip} update={update}
         expanded={gearOpen} toggle={() => setGearOpen(!gearOpen)} />}
       {!fixed && <p className="board-local">{oneDay ? 'Your ideas will follow the date you choose.' : 'Plan by day while dates are open. Your ideas will follow the dates you choose.'}</p>}

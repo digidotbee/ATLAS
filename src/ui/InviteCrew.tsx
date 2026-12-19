@@ -109,7 +109,6 @@ export function InviteCrew({ trip, update, onWho = false, children }: TabProps &
       </div>
       {/* On the Plan Board the card is the cover, always in view; on **Who** it opens with the panel. */}
       {!onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
-      {children}
       {!expanded && !onWho && limit && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
       {expanded && <div className="stack-sm invite-panel">
         {onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
@@ -144,6 +143,7 @@ export function InviteCrew({ trip, update, onWho = false, children }: TabProps &
           </Field>
         )}
       </div>}
+      {children && <div className="board-setup">{children}</div>}
     </div>
   );
 }

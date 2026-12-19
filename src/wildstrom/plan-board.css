@@ -44,13 +44,16 @@
 }
 .plan-board .board-cover .venture-card-preview { max-width: none; margin: 12px 0 14px; }
 .plan-board .board-cover .invite-panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-.plan-board .board-cover > strong { display: block; margin-bottom: 4px; }
 .plan-board .board-cover p { margin: 4px 0; color: var(--ink-soft); }
-.plan-board .board-cover .board-decide { margin-top: 8px; }
-.plan-board .board-cover .board-optin { margin-top: 8px; }
-.plan-board .board-cover .board-actions { margin-top: 16px; gap: 16px; }
-.plan-board .board-cover .board-actions .budget-pill { margin-top: 0; }
-.plan-board .board-cover + .board-headcount { margin-top: 16px; }
+/* PRD v0.49: inside the cover, under the card, everything that sets the Venture up. */
+.plan-board .board-setup { margin-top: 16px; }
+.plan-board .invite-panel + .board-setup { padding-top: 16px; border-top: 1px solid var(--line); }
+.plan-board .board-setup > strong { display: block; margin-bottom: 4px; }
+.plan-board .board-setup > p { margin: 4px 0; color: var(--ink-soft); }
+.plan-board .board-setup .board-optin { margin-top: 4px; }
+.plan-board .board-setup .board-actions { margin: 8px 0 4px; gap: 16px; }
+.plan-board .board-setup .board-actions:first-child { margin-top: 0; }
+.plan-board .board-setup .board-actions .budget-pill { margin-top: 0; }
 .plan-board .board-headcount + .board-brief { margin-top: -4px; }
 .plan-board .board-day.flat { border-top: 0; margin-top: 12px; }
 .plan-board > .board-local { margin-top: 20px; }
