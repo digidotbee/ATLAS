@@ -1,6 +1,6 @@
 # ORIVOIR handoff
 
-**Last updated December 19, 2026.** M2 is complete: part 5, [**Who** and **Review dates**](#m2-part-5-as-built), merged in [#99](https://github.com/digidotbee/ATLAS/pull/99). M3, Sharing and the Venture card, is under way: part 1, [**Invite your Crew** and the share menu](#m3-part-1-as-built), merged in [#100](https://github.com/digidotbee/ATLAS/pull/100); part 2, [the Venture card](#m3-part-2-as-built), merged in [#101](https://github.com/digidotbee/ATLAS/pull/101); part 3, [link previews and the card picture](#m3-part-3-as-built), is in review. Use the [context map](context-map.md) for task reading and agent switches.
+**Last updated December 19, 2026.** M2 is complete: part 5, [**Who** and **Review dates**](#m2-part-5-as-built), merged in [#99](https://github.com/digidotbee/ATLAS/pull/99). M3, Sharing and the Venture card, is under way: part 1, [**Invite your Crew** and the share menu](#m3-part-1-as-built), merged in [#100](https://github.com/digidotbee/ATLAS/pull/100); part 2, [the Venture card](#m3-part-2-as-built), merged in [#101](https://github.com/digidotbee/ATLAS/pull/101); part 3, [link previews and the card picture](#m3-part-3-as-built), merged in [#102](https://github.com/digidotbee/ATLAS/pull/102); M3's real-phone checks are next. Use the [context map](context-map.md) for task reading and agent switches.
 
 ## Start here
 
@@ -22,7 +22,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
   - The Supabase schema is in the repo. `orivoir-staging` has it, applied by hand in the SQL Editor (December 12); `orivoir-dev` has no migration and isn't used by any site.
 
 - **M2, Crew and joining, complete,** in five pull requests: (1) profiles and **Finish signing up** (merged in #90); (2) the two-step wizard and proposed dates (LAUNCH-03, PRD v0.41; merged in #93); (3) memberships, the atomic join and the group link (CREW-04; merged in #97); (4) the invitation page, account first, the Crew calendar and **Copy invite** (CREW-01, CREW-02, CREW-06; merged in #98); (5) **Who** and **Review dates** (CREW-05, CREW-09; merged in #99).
-- **M3, Sharing and the Venture card, in progress,** in three pull requests: (1) **Invite your Crew**'s panel and the share menu, with fixed-date **RSVP by** and **Log in** on the homepage (LAUNCH-05, LAUNCH-06; merged in #100); (2) the Venture card, which is also the Plan Board's cover (CREW-07, PRD v0.47–v0.50; merged in #101); (3) the link-preview Worker for `/invite/*` with the card image (CREW-07; in review), then real-device checks.
+- **M3, Sharing and the Venture card, in progress,** in three pull requests: (1) **Invite your Crew**'s panel and the share menu, with fixed-date **RSVP by** and **Log in** on the homepage (LAUNCH-05, LAUNCH-06; merged in #100); (2) the Venture card, which is also the Plan Board's cover (CREW-07, PRD v0.47–v0.50; merged in #101); (3) the link-preview Worker for `/invite/*` with the card image (CREW-07; merged in #102), then real-device checks.
 - **Pull requests.** The log in or sign up screen merged as #85, PRD v0.41 as #87 and the schedule times as #88. M2 part 1 (merged in #90) follows #88. Check [open PRs](https://github.com/digidotbee/ATLAS/pulls) and fetch `origin` before branching.
 
 ## Active lanes
@@ -31,7 +31,7 @@ Several agent sessions can work at once, one per lane. Each lane has its own cha
 
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
-| **1 · Build** | The milestone chain, in order: M1, then M2's five parts | `feat/` | M3 part 3, link previews and the card picture, in review. Next are M3's real-phone checks, then M4 | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
+| **1 · Build** | The milestone chain, in order: M1, then M2's five parts | `feat/` | M3 part 3, link previews and the card picture, merged in #102. Next are M3's real-phone checks, then M4 | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
 | **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | Compact [Schedule calendar](#schedule-times-as-built) complete in both themes. Email documentation reconciliation complete. R1 email scope is sign-in codes only (D3/D4). Actual-font inspection remains open. Self-hosting the three fonts before R1 (D14) is queued; the design system records it. Reduced-motion cleanup and `.icon-tile` remain queued (*Known issues*). | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
 | **Plan Board · approved parallel work** | Board UI, store, tests and related guides | `feat/plan-board-food-gear` | Planner increment reconciled with #81, #82 and #84. [BOARD-09](user-stories.md#board-09) and shared M5 acceptance remain open. | Migrations, dependencies, workflows, hosted setup and the Build lane’s next milestone |
@@ -96,7 +96,7 @@ The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes)
 
 ## Next task: M3, Sharing and the Venture card
 
-M3 per the plan, in three parts. Parts 1 and 2 merged (*M3 part 1, as built*; *M3 part 2, as built*). Part 3 adds the Worker that serves `/invite/*` with preview tags and draws the card picture from part 2's `ventureCardSvg` on request, cached by a version made from the card's fields (D1, *M3 part 3, as built*). The picture needs Workers Paid (*Waiting on Dot*). After it merges, the real-device checks the plan lists close M3: Messages, WhatsApp, Mail, Slack or Discord, and an Android phone receiving a text from an iPhone. Check whether each app keeps an old preview for the same link, which matters for **Share the date** in M4, and whether the title reads twice in Messages (the picture and `og:title`). Then M4.
+M3 per the plan, in three parts. Parts 1 and 2 merged (*M3 part 1, as built*; *M3 part 2, as built*). Part 3 (merged in #102) adds the Worker that serves `/invite/*` with preview tags and draws the card picture from part 2's `ventureCardSvg` on request, cached by a version made from the card's fields (D1, *M3 part 3, as built*). The picture needs Workers Paid (*Waiting on Dot*). After it merges, the real-device checks the plan lists close M3: Messages, WhatsApp, Mail, Slack or Discord, and an Android phone receiving a text from an iPhone. Check whether each app keeps an old preview for the same link, which matters for **Share the date** in M4, and whether the title reads twice in Messages (the picture and `og:title`). Then M4.
 
 ## Waiting on Dot
 
@@ -119,7 +119,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** Dot confirmed that the staging profiles migration (20261212210000_m2_profiles.sql) was applied. Part 1 merged in #90.
 
-**Done:** Dot ran the M3 part 3 migration (`20261219020000_m3_link_previews.sql`) on `orivoir-staging` (December 19). It adds the read-only `invite_preview` function the Worker calls.
+**Done:** Dot ran the M3 part 3 migration (`20261219020000_m3_link_previews.sql`) on `orivoir-staging` (December 19). It adds the read-only `invite_preview` function the Worker calls. Part 3 merged in #102.
 
 **Before the first real invitation: move Cloudflare to Workers Paid ($5 a month, D1).** The card picture needs more CPU than Workers Free allows (10 ms a request), so on Free the previews show words only and nothing else breaks. Paid includes 30 million CPU milliseconds and 10 million requests a month ([pricing](https://developers.cloudflare.com/workers/platform/pricing/)); at the measured speed that covers tens of thousands of pictures a month (estimate, unconfirmed on Cloudflare).
 
