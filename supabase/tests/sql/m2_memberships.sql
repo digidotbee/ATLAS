@@ -58,9 +58,9 @@ insert into tests.saved
 do $$
 begin
   perform tests.ok(
-    (select length(value) from tests.saved where name = 'group') = 64
+    (select value ~ '^[A-Za-z0-9]{16}$' from tests.saved where name = 'group')
       and (select count(distinct value) from tests.saved) = 2,
-    'LAUNCH-04 each Venture gets its own long group link token');
+    'LAUNCH-04 each Venture gets its own group link token, 16 letters and digits');
 end;
 $$;
 

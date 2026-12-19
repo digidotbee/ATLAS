@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
 import { useStore } from '../state/store';
-import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
+import { dateOrderOf, inviteMessage, needsRsvpBy, shareMessage, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
 import { href } from './router';
@@ -40,7 +40,9 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
   const shared: Trip = pendingRsvp ? { ...trip, rsvpBy: pendingRsvp } : trip;
   const rsvpReady = !asksRsvp || rsvpBySettled(shared);
   const url = trip.groupToken ? `${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}` : '';
-  const message = inviteMessage(shared);
+  // Chats show the card beside the link, so they get the short message; email keeps the details.
+  const message = shareMessage(shared);
+  const mailMessage = inviteMessage(shared);
   const ready = !!limit && rsvpReady && !!url;
 
   useEffect(() => {
@@ -92,7 +94,7 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
       // Closing the computer's share menu changes nothing.
     }
   }
-  const mail = `mailto:?subject=${encodeURIComponent(trip.name)}&body=${encodeURIComponent(`${message}\n\n${url}`)}`;
+  const mail = `mailto:?subject=${encodeURIComponent(trip.name)}&body=${encodeURIComponent(`${mailMessage}\n\n${url}`)}`;
   const toggle = onWho ? 'btn btn-small' : 'board-link';
 
   return (
