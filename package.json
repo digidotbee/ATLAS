@@ -19,6 +19,7 @@
     "pretest:e2e": "node scripts/build-wildstrom-baseline.mjs"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
     "@supabase/supabase-js": "2.120.0",
     "lucide-react": "^1.73.0",
     "react": "19.3.1",
