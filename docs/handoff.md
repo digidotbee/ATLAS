@@ -31,7 +31,7 @@ Several agent sessions can work at once, one per lane. Each lane has its own cha
 
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
-| **1 · Build** | The milestone chain, in order: M1, then M2's five parts | `feat/` | M3's real-phone checks; shorter group links in review. Then M4 | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
+| **1 · Build** | The milestone chain, in order: M1, then M2's five parts | `feat/` | M3's real-phone checks (shorter group links and message merged in #103). Then M4 | Restyling existing screens, `src/wildstrom/tokens.json`, and open-decision drafts. New screens, such as sign-in, may add rules to the owning `src/wildstrom/` module using existing tokens; a new token goes through Lane 2. |
 | **2 · Design and quality** | WILDSTROM, accessibility and visual polish that changes no behavior | `design/`, `refactor/` | Compact [Schedule calendar](#schedule-times-as-built) complete in both themes. Email documentation reconciliation complete. R1 email scope is sign-in codes only (D3/D4). Actual-font inspection remains open. Self-hosting the three fonts before R1 (D14) is queued; the design system records it. Reduced-motion cleanup and `.icon-tile` remain queued (*Known issues*). | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Docs-only drafts of open decisions, with a recommendation for each | `docs/` | D13 (M9), the D14 drafts, and the open paid-link rule refinements | All code |
 | **Plan Board · approved parallel work** | Board UI, store, tests and related guides | `feat/plan-board-food-gear` | Planner increment reconciled with #81, #82 and #84. [BOARD-09](user-stories.md#board-09) and shared M5 acceptance remain open. | Migrations, dependencies, workflows, hosted setup and the Build lane’s next milestone |
@@ -125,7 +125,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** Dot ran the M3 part 3 migration (`20261219020000_m3_link_previews.sql`) on `orivoir-staging` (December 19). It adds the read-only `invite_preview` function the Worker calls. Part 3 merged in #102.
 
-**Before the shorter group links merge:** paste the contents of `supabase/migrations/20261219180000_m3_short_group_links.sql` into `orivoir-staging`'s SQL Editor.
+**Done:** Dot ran the shorter group links migration (`20261219180000_m3_short_group_links.sql`) on `orivoir-staging` (December 19). It merged in #103.
 
 **Done (December 19): Cloudflare on Workers Paid (D1).** Android Messages shows the card picture. Paid includes 30 million CPU milliseconds and 10 million requests a month ([pricing](https://developers.cloudflare.com/workers/platform/pricing/)); at the measured speed that covers tens of thousands of pictures a month (estimate).
 
