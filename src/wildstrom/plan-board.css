@@ -42,7 +42,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.plan-board .board-cover .venture-card-preview { max-width: none; margin: 12px 0 14px; }
+/* Invite your Crew sits right on the card; its 44px tap target already gives about 12px of space. */
+.plan-board .board-cover .venture-card-preview { max-width: none; margin: 0 0 14px; }
 .plan-board .board-cover .invite-panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .plan-board .board-cover p { margin: 4px 0; color: var(--ink-soft); }
 /* PRD v0.49: inside the cover, under the card, everything that sets the Venture up. */
