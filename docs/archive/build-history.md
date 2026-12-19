@@ -134,6 +134,7 @@ December 12, 2026: Google sign-in joins R1 (PRD v0.40): the log in or sign up sc
 - **The card is the cover (PRD v0.47).** Dot found the panel's preview repeated the board cover above it, so the card became the cover: **Invite your Crew** at its top, the card, then the duration, spots, dates, budget and links; the **Plan Board** label and the actions menu sit above. The cover's own waves went. `.venture-card-preview` moved to `venture-card.css`, added to the parity test's scoped list and baseline script.
 - **No repeated dates (PRD v0.48).** Dot: duplication is bad UX. The duration, date and times line and the **Decide which dates** pill left the cover; **Review dates** stays. e2e checks now read the dates from the card's accessible name.
 - **One card (PRD v0.49).** Dot chose everything inside the cover: **Add adults and children** and **Add a brief** joined the budget and links under the card. The card's wordmark is 22px.
+- **Order (PRD v0.50).** **Invite your Crew** sits right on the card; **Add adults and children** comes right under the card through `InviteCrew`'s `afterCard` slot, above the panel's fields; then **Add a note** (renamed from **Add a brief**), then budget and details.
 
 ## M3 part 1, as built
 

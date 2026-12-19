@@ -394,7 +394,7 @@ As a Planner, I want a short brief at the top of the Plan Board so everyone sugg
 
 - The brief has three optional fields: **What should it feel like?**, **Anything to avoid?** and **Notes for the crew**. The form tells me the crew will see what I write.
 - Only I can edit it. Collaborators and Attendees see it at the top of the Plan Board. Viewers never receive it, and it never appears on invite cards, group cards, link previews, emails or texts.
-- When the brief is empty, I see **Add a brief** and the crew sees nothing.
+- When the brief is empty, I see **Add a note** (PRD v0.50) and the crew sees nothing.
 - Print shows only the feel line of a shared brief. A private draft stays off print.
 - When I import a browser Venture, its brief and earlier planning answers stay private to me until I tap **Share with crew**.
 

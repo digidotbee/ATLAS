@@ -49,6 +49,8 @@
 /* PRD v0.49: inside the cover, under the card, everything that sets the Venture up. */
 .plan-board .board-setup { margin-top: 16px; }
 .plan-board .invite-panel + .board-setup { padding-top: 16px; border-top: 1px solid var(--line); }
+.plan-board .board-setup.board-setup-invite { margin-top: 0; }
+.plan-board .board-setup-invite + .board-setup { margin-top: -4px; }
 .plan-board .board-setup > strong { display: block; margin-bottom: 4px; }
 .plan-board .board-setup > p { margin: 4px 0; color: var(--ink-soft); }
 .plan-board .board-setup .board-optin { margin-top: 4px; }

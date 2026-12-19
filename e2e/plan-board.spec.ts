@@ -147,7 +147,7 @@ test('D8: reopen old bookmarks and keep earlier answers and independent choices 
     await page.reload();
     await expect(page.getByText('A quiet afternoon')).toBeVisible();
     await expect(page.getByText('Locked in', { exact: true })).toHaveCount(2);
-    await page.getByRole('button', { name: 'Venture brief' }).click();
+    await page.getByRole('button', { name: 'Venture note' }).click();
     await page.getByText('Earlier planning notes', { exact: false }).click();
     await expect(page.getByText(/Very slow/)).toBeVisible();
   }
@@ -276,11 +276,11 @@ test('Food is optional and open-ended. A potluck can keep several dishes without
 test('Brief makes access and food preferences visible without a travel questionnaire', async ({ page }) => {
   await openDinner(page, 320);
   const button = (name: string) => page.getByRole('button', { name, exact: true });
-  await button('Add a brief').click();
+  await button('Add a note').click();
   await page.getByLabel('What should it feel like?').fill('A quiet evening');
   await page.getByLabel('Anything to avoid?').fill('No seafood');
   await page.getByLabel('Notes for the Crew').fill('Step-free entrance on the north side');
-  await button('Close brief').click();
+  await button('Close note').click();
   await page.reload();
   await expect(page.getByText('A quiet evening')).toBeVisible();
   await expect(page.getByText(/No seafood/)).toBeVisible();

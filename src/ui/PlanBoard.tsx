@@ -81,7 +81,7 @@ function Brief({ trip, update }: TabProps) {
   return (
     <div className="board-brief">
       <button type="button" className="board-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        <NotebookPen size={17} aria-hidden />{expanded ? 'Close brief' : hasBrief ? 'Venture brief' : 'Add a brief'}
+        <NotebookPen size={17} aria-hidden />{expanded ? 'Close note' : hasBrief ? 'Venture note' : 'Add a note'}
       </button>
       {hasBrief && !trip.briefShared && <p className="board-local">Private draft · Only you can see these notes.</p>}
       {!expanded && <>
@@ -225,18 +225,21 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
       <header className="board-cover">
         {editing ? <VentureDetails {...{ trip, update }} /> : <>
         <h1 className="board-title">{trip.name}</h1>
-        <InviteCrew trip={trip} update={update}>
+        {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card,
+            above the panel's fields; then the note, then the budget and details last. */}
+        <InviteCrew trip={trip} update={update} afterCard={<>
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           {who && <strong>{who}</strong>}
           {!fixed && trip.availability && <OptInCountdown trip={trip} />}
+          <Headcount trip={trip} update={update} />
+        </>}>
+          <Brief trip={trip} update={update} />
           <div className="board-actions">
             <BudgetPill trip={trip} active={false} />
             <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
             {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
           </div>
-          <Headcount trip={trip} update={update} />
-          <Brief trip={trip} update={update} />
         </InviteCrew>
         </>}
       </header>

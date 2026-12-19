@@ -601,6 +601,7 @@ All listed states receive strict computed-style and geometry comparisons, includ
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-19 | PRD v0.50: the cover's order is **Invite your Crew**, the card, **Add adults and children** (in `.board-setup-invite`, before the panel), the panel, **Add a note**, then **+Set budget** / **Edit Venture** / **Review dates**. No CSS values or tokens change beyond the group's spacing. |
 | 2026-12-19 | Plan Board cover: the Venture card sits right under **Invite your Crew** (no top margin; the link's 44px tap target leaves about 12px), so the two read as one (Dot). No token changes. |
 | 2026-12-18 | PRD v0.49: **Add adults and children** and **Add a brief** move inside the cover with the other setup actions, in `.board-setup` under the card (and under the panel's divider when it's open). The card's wordmark drops from Fraunces 400 34px (tracking 5.5) to 22px (tracking 3.6), like a chat app's site label. No token changes. |
 | 2026-12-18 | PRD v0.48: the cover no longer repeats the card's dates or length; the duration line, the date line and the `.board-decide` dashed pill are gone from the board. No CSS or token changes. |

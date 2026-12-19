@@ -22,7 +22,7 @@ function sharesNatively(): boolean {
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
  * Planner's theme and date order, which the Venture card is drawn in (CREW-07).
  */
-export function InviteCrew({ trip, update, onWho = false, children }: TabProps & { onWho?: boolean; children?: ReactNode }) {
+export function InviteCrew({ trip, update, onWho = false, afterCard, children }: TabProps & { onWho?: boolean; afterCard?: ReactNode; children?: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const [menu, setMenu] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -110,6 +110,8 @@ export function InviteCrew({ trip, update, onWho = false, children }: TabProps &
       {/* On the Plan Board the card is the cover, always in view; on **Who** it opens with the panel. */}
       {!onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
       {!expanded && !onWho && limit && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
+      {/* On the Plan Board, what belongs with inviting (the headcount) sits between the card and the panel. */}
+      {afterCard && <div className="board-setup board-setup-invite">{afterCard}</div>}
       {expanded && <div className="stack-sm invite-panel">
         {onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
         {/* On **Who** the limit has its own field above, once it's set. */}
