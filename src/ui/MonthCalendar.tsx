@@ -95,7 +95,7 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, scrol
       <h3 className="mc-month-title">{monthTitle(month)}</h3>
       <div className="mc-days">
         {weeks.flat().map((day, i, cells) => {
-          if (!day) return <span key={`${month}-${i}`} className="mc-cell" aria-hidden="true" />;
+          if (!day) return <span key={`blank-${i}`} className="mc-cell" aria-hidden="true" />;
           const l = look(day);
           const col = i % 7;
           const joinsBefore = l.band && col > 0 && cells[i - 1] !== null && look(addDays(day, -1)).band;
