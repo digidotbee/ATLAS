@@ -1,0 +1,147 @@
+/* The one month grid (December 2026): setting a date, proposing dates, the Crew's answer and the
+   counts per day all draw days through src/ui/MonthCalendar.tsx. Scoped: every selector starts at
+   .month-calendar, so the parity gate loads this file in both passes, like time-range.css.
+   Existing tokens only. Rows are 48px with 40px round days; a range is one tinted band with
+   rounded ends; first, last and chosen days are solid; today carries a small dot; days that
+   can't be chosen are simply quieter; the counts are three stepped fills. */
+.month-calendar {
+  min-width: 0;
+  color: var(--ink);
+}
+.month-calendar .mc-weekdays,
+.month-calendar .mc-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+.month-calendar .mc-weekdays {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-muted);
+  font: 700 11px/16px var(--sans);
+  letter-spacing: 0.04em;
+}
+.month-calendar .mc-scroll {
+  max-height: min(392px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.month-calendar .mc-month + .mc-month { margin-top: 8px; }
+.month-calendar .mc-month-title {
+  margin: 0;
+  padding: 10px 4px 6px;
+  background: var(--surface-100);
+  color: var(--ink);
+  font: 600 14px/20px var(--sans);
+  text-align: left;
+}
+.month-calendar .mc-scroll .mc-month-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.month-calendar .mc-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 48px;
+}
+.month-calendar .mc-cell.band::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.month-calendar .mc-cell.band-start::before {
+  left: 50%;
+  margin-left: -20px;
+  border-top-left-radius: 20px;
+  border-bottom-left-radius: 20px;
+}
+.month-calendar .mc-cell.band-end::before {
+  right: 50%;
+  margin-right: -20px;
+  border-top-right-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+.month-calendar .mc-day {
+  position: relative;
+  display: grid;
+  grid-auto-rows: auto;
+  align-content: center;
+  justify-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font: 500 14px/1 var(--sans);
+}
+.month-calendar button.mc-day { cursor: pointer; }
+.month-calendar button.mc-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.month-calendar button.mc-day:hover:not(:disabled):not(.solid) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.month-calendar .mc-day:disabled {
+  color: var(--ink-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.month-calendar .mc-day.quiet { color: var(--ink-muted); }
+.month-calendar .mc-day.solid,
+.month-calendar .mc-day.heat-3 {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.month-calendar .mc-day.solid:hover,
+.month-calendar .mc-day[aria-pressed='true'] { box-shadow: none; }
+.month-calendar .mc-day.struck {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.month-calendar .mc-day.heat-1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface-100)); }
+.month-calendar .mc-day.heat-2 {
+  background: color-mix(in srgb, var(--accent) 82%, var(--surface-100));
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.month-calendar .mc-day.current {
+  box-shadow: 0 0 0 2px var(--surface-100), 0 0 0 4px var(--ink);
+}
+.month-calendar .mc-day.today::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.month-calendar .mc-sub {
+  margin-top: 2px;
+  font: 700 10px/1 var(--sans);
+}
+.month-calendar .mc-day.today:has(.mc-sub)::after { display: none; }
+.month-calendar .mc-more {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font: 700 14px/20px var(--sans);
+  cursor: pointer;
+}

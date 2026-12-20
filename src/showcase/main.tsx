@@ -6,6 +6,11 @@ import { Landscape } from '../ui/Landscape';
 import { VentureCard } from '../ui/VentureCard';
 import { ScheduleModeControl, type ScheduleMode } from '../ui/ScheduleModeControl';
 import { CalendarPicker } from '../ui/CalendarPicker';
+import { ProposedDates } from '../ui/ProposedDates';
+import { CrewCalendar, DayCounts } from '../ui/CrewCalendar';
+import type { Proposal } from '../domain/proposal';
+import { addDays } from '../domain/calendarDays';
+import { todayISO } from '../ui/common';
 import { BudgetMeter } from '../ui/BudgetPanel';
 import { Banner, Field, NumberInput, PriceBadge } from '../ui/common';
 import '../theme.css';
@@ -16,10 +21,16 @@ const sample = createTrip({name:'Sunday Picnic', destination:'The park', region:
 sample.candidates=[{...blankCandidate('food'),name:'Sample picnic supplies',price:24,basis:'total',status:'selected',priceStatus:'verified'},{...blankCandidate('activities'),name:'Sample activity',price:18,basis:'total',status:'selected',priceStatus:'estimated'}];
 const second={...sample,id:'showcase-second',name:'Ridge to Cove'};
 const draft={...sample,id:'showcase-draft',name:'Botanical Gardens',dateOptions:[],chosenDateId:null};
+// The four calendar modes share one grid; sample days sit two to three weeks out so they're never past.
+const soon=(n:number)=>addDays(todayISO(),n);
+const crewRuns=[{start:soon(16),end:soon(19)},{start:soon(23),end:soon(24)}];
+const crewCounts=new Map([[soon(16),1],[soon(17),3],[soon(18),5],[soon(19),4],[soon(23),2],[soon(24),0]]);
 function Showcase() {
   const [theme,setTheme]=useState('storm');
   const [mode,setMode]=useState<ScheduleMode>('date');
   const [date,setDate]=useState('');
+  const [proposal,setProposal]=useState<Proposal>({ranges:[{start:soon(16),end:soon(19)},{start:soon(23),end:soon(24)}],struck:[soon(18)]});
+  const [crewDays,setCrewDays]=useState<string[]>([soon(17),soon(19)]);
   const [amount,setAmount]=useState<number|null>(100);
   const [title,setTitle]=useState('Sunday Picnic');
   const [notice,setNotice]=useState('');
@@ -33,6 +44,9 @@ function Showcase() {
       <section className="card stack"><h2>Actions</h2><div className="actions"><button className="btn btn-primary" onClick={()=>setNotice('Primary action previewed.')}>Primary</button><button className="btn" onClick={()=>setNotice('Secondary action previewed.')}>Secondary</button><button className="btn btn-ghost" onClick={()=>setNotice('Optional action previewed.')}>Skip for now</button><button className="btn danger" onClick={()=>setNotice('Nothing was removed.')}>Remove</button><button className="btn btn-primary" disabled>Unavailable</button></div><p role="status" className="small muted">{notice}</p></section>
       <section className="card stack"><h2>Fields and selection</h2><Field label="Venture title"><input value={title} onChange={e=>setTitle(e.target.value)}/></Field><Field label="Budget target"><NumberInput value={amount} onChange={setAmount}/></Field><ScheduleModeControl value={mode} onChange={setMode}/></section>
       <section className="card stack"><h2>Calendar</h2><CalendarPicker label="Set a date" mode="single" start={date} onChange={setDate}/></section>
+      <section className="card stack"><h2>Calendar · Planner proposes</h2><ProposedDates proposal={proposal} onChange={setProposal}/></section>
+      <section className="card stack"><h2>Calendar · Crew picks</h2><CrewCalendar runs={crewRuns} selected={crewDays} onChange={setCrewDays}/></section>
+      <section className="card stack"><h2>Calendar · Who can make each day</h2><DayCounts runs={crewRuns} counts={crewCounts} total={5}/></section>
       <section className="card stack"><h2>Budget and feedback</h2><BudgetMeter summary={summarize(sample)} currency="USD"/><div className="actions"><PriceBadge status="verified"/><PriceBadge status="estimated"/></div><Banner tone="info">Illustrative example only.</Banner><Banner tone="warn">Review this decision.</Banner><Banner tone="error">Example error state.</Banner></section>
     </div>
   </main>;

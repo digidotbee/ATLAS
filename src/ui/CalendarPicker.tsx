@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { dateWithYear, isIsoDay, monthOfDay, monthSpan, monthsFrom } from '../domain/calendarDays';
 import { formatDate, todayISO } from './common';
+import { MonthCalendar, type DayLook } from './MonthCalendar';
 
 type CalendarMode = 'single' | 'range';
 
@@ -14,50 +16,23 @@ interface CalendarPickerProps {
   onChange: (start: string, end?: string) => void;
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Months shown at first, and added by **Show more months**. */
+const FIRST_MONTHS = 13;
+const MORE_MONTHS = 12;
 
-/** First of the month (UTC) for a YYYY-MM-DD date, or of the current local month when there is none. */
-function monthOf(iso: string): Date {
-  if (ISO_DATE.test(iso)) return new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1));
-  const now = new Date();
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
-}
-
-const monthNumber = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
-
-function isoDate(year: number, month: number, day: number): string {
-  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-function dateLabel(value: string): string {
-  return new Date(`${value}T12:00:00Z`).toLocaleDateString(undefined, {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
-const WEEKDAYS = Array.from({ length: 7 }, (_, index) =>
-  new Date(Date.UTC(2023, 0, index + 1)).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }),
-);
-
+/**
+ * Picks one day or a range on the shared month grid. Months scroll, starting with this month (or
+ * an earlier month that holds the selection, which opens in view). Past days can't be picked.
+ */
 export function CalendarPicker({ label, showLabel = true, mode, start, end = '', startLabel = 'Start', endLabel = 'End', onChange }: CalendarPickerProps) {
   const today = todayISO();
-  const [month, setMonth] = useState(() => monthOf(start));
   const [activePart, setActivePart] = useState<'start' | 'end'>(() => (mode === 'range' && start && !end ? 'end' : 'start'));
-  const year = month.getUTCFullYear();
-  const monthIndex = month.getUTCMonth();
-  const monthTitle = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
-  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
-  // Past days can't be picked, but an existing past selection stays reachable.
-  const earliestMonth = Math.min(monthNumber(monthOf('')), ISO_DATE.test(start) ? monthNumber(monthOf(start)) : Infinity);
-  const atEarliestMonth = monthNumber(month) <= earliestMonth;
-  const cells: (number | null)[] = [
-    ...new Array<number | null>(firstWeekday).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
+  const [count, setCount] = useState(FIRST_MONTHS);
+  const thisMonth = monthOfDay(today);
+  const first = isIsoDay(start) && monthOfDay(start) < thisMonth ? monthOfDay(start) : thisMonth;
+  // Always reach the month of the last chosen day, however far ahead it is.
+  const last = [start, end].filter(isIsoDay).sort().pop();
+  const months = monthsFrom(first, Math.max(count, last ? monthSpan(first, monthOfDay(last)) : 0));
 
   function selectDate(value: string) {
     if (value < today) return;
@@ -76,20 +51,25 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
     }
   }
 
+  const look = (day: string): DayLook => {
+    const isStart = day === start;
+    const isEnd = mode === 'range' && day === end;
+    const inRange = mode === 'range' && Boolean(start && end && day >= start && day <= end);
+    return {
+      kind: day < today ? 'past' : 'pick',
+      label: `Select ${dateWithYear(day)}`,
+      band: inRange && start !== end,
+      solid: isStart || isEnd,
+    };
+  };
+
   return (
     <div className="calendar-picker" role="group" aria-label={label}>
-      <div className="calendar-picker-head">
-        {showLabel && <strong className="field-label">{label}</strong>}
-        <div className={showLabel ? 'calendar-month-nav' : 'calendar-month-nav calendar-month-nav-centered'}>
-          <button type="button" className="calendar-nav" aria-label="Previous month" disabled={atEarliestMonth} onClick={() => setMonth(new Date(Date.UTC(year, monthIndex - 1, 1)))}>
-            ‹
-          </button>
-          <span aria-live="polite">{monthTitle}</span>
-          <button type="button" className="calendar-nav" aria-label="Next month" onClick={() => setMonth(new Date(Date.UTC(year, monthIndex + 1, 1)))}>
-            ›
-          </button>
+      {showLabel && (
+        <div className="calendar-picker-head">
+          <strong className="field-label">{label}</strong>
         </div>
-      </div>
+      )}
       <div className={`calendar-selection${mode === 'range' ? ' calendar-selection-range' : ''}`} aria-live="polite">
         {mode === 'single' ? (
           <span>{start ? formatDate(start, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Select a date'}</span>
@@ -106,26 +86,13 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
           </>
         )}
       </div>
-      <div className="calendar-weekdays" aria-hidden="true">
-        {WEEKDAYS.map((day, index) => (
-          <span key={`${day}-${index}`}>{day}</span>
-        ))}
-      </div>
-      <div className="calendar-days">
-        {cells.map((day, index) => {
-          if (day === null) return <span key={`empty-${index}`} aria-hidden="true" />;
-          const value = isoDate(year, monthIndex, day);
-          const isStart = value === start;
-          const isEnd = mode === 'range' && value === end;
-          const inRange = mode === 'range' && Boolean(start && end && value > start && value < end);
-          const classes = ['calendar-day', isStart || isEnd ? 'selected' : '', inRange ? 'in-range' : '', value === today ? 'today' : ''].filter(Boolean).join(' ');
-          return (
-            <button key={value} type="button" className={classes} aria-label={`Select ${dateLabel(value)}`} aria-pressed={isStart || isEnd} disabled={value < today} onClick={() => selectDate(value)}>
-              {day}
-            </button>
-          );
-        })}
-      </div>
+      <MonthCalendar
+        months={months}
+        look={look}
+        onTap={selectDate}
+        scrollTo={isIsoDay(start) ? start : today}
+        onMore={() => setCount((c) => c + MORE_MONTHS)}
+      />
     </div>
   );
 }

@@ -1,15 +1,7 @@
 /* Proposed dates (LAUNCH-03, M2 part 2). Scoped: every selector starts at .proposed-dates, so the
    parity gate can load this file in both passes, like time-range.css. Existing tokens only.
-   Proposed days use the calendar's range tint; a struck day keeps its place in the range,
-   crossed out in --danger, so the Planner sees where the run splits. */
-.proposed-dates .calendar-day.struck {
-  border: 1px dashed var(--hairline);
-  border-radius: 8px;
-  color: var(--ink-muted);
-  text-decoration: line-through;
-  text-decoration-color: var(--danger);
-  text-decoration-thickness: 2px;
-}
+   The days themselves are drawn by the one month grid (month-calendar.css); this file holds what
+   sits around it: the hint line, the list of proposed ranges and the Crew's legend. */
 .proposed-dates .proposal-hint {
   align-items: center;
   justify-content: space-between;
@@ -36,17 +28,37 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-left: 12px;
-  border-left: 3px solid var(--accent);
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px 0 16px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   color: var(--ink);
   font-size: 14px;
   line-height: 20px;
 }
 .proposed-dates .proposal-runs small {
   margin-left: 8px;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
   font-size: 13px;
+}
+.proposed-dates .proposal-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.proposed-dates .proposal-remove:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
 }
 .proposed-dates .proposal-nights {
   display: inline-flex;
@@ -58,43 +70,35 @@
   width: 88px;
 }
 
-/* The Crew's availability calendar (CREW-06, M2 part 4). Days not proposed carry a red X in
-   --danger (5.69:1 on Storm, 5.34:1 on Daylight) and can't be chosen; the legend explains it. */
+/* The Crew's availability calendar (CREW-06) and Review dates' counts per day (CREW-09). Days that
+   weren't proposed are quieter and can't be chosen; the legend shows the band, a chosen day and
+   the three count fills with the same shapes the grid uses. */
 .proposed-dates.crew-calendar .calendar-picker-head { justify-content: flex-start; }
 .proposed-dates .crew-month { font: 600 14px/20px var(--sans); color: var(--ink); }
-.proposed-dates .calendar-day.not-proposed {
-  position: relative;
-  display: grid;
-  place-items: center;
-  color: var(--ink-muted);
-  cursor: default;
+.proposed-dates .crew-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 20px;
 }
-.proposed-dates .calendar-day.not-proposed::after {
-  content: "✕";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--danger);
-  font-size: 22px;
-  opacity: 0.85;
+.proposed-dates .crew-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.proposed-dates .crew-key {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
 }
-.proposed-dates .crew-legend { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 20px; }
-.proposed-dates .crew-x { color: var(--danger); font-weight: 700; }
-
-/* Review dates' counts per day (M2 part 5). The same grid, read-only: each proposed day shows its
-   date and, beneath it, how many people can make it. Days someone can make take the in-range tint. */
-.proposed-dates .calendar-day.day-count {
-  grid-template-rows: auto auto;
-  align-content: center;
-  gap: 2px;
-  cursor: default;
+.proposed-dates .crew-key.proposed {
+  width: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
-.proposed-dates .calendar-day.day-count:hover { border-color: transparent; }
-.proposed-dates .calendar-day.day-count.has-count {
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-.proposed-dates .day-count-n { font: 700 11px/1 var(--sans); color: var(--ink-soft); }
-.proposed-dates .has-count .day-count-n { color: var(--ink); }
+.proposed-dates .crew-key.chosen,
+.proposed-dates .crew-key.heat-3 { background: var(--accent); }
+.proposed-dates .crew-key.heat-1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface-100)); }
+.proposed-dates .crew-key.heat-2 { background: color-mix(in srgb, var(--accent) 82%, var(--surface-100)); }
+.proposed-dates .crew-key + .crew-key { margin-left: -3px; }
 .proposed-dates.day-counts .calendar-picker { max-width: 360px; }

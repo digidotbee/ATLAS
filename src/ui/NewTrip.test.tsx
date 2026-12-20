@@ -48,13 +48,10 @@ function calendarDate(daysAhead: number) {
   return { iso, buttonName: `Select ${label}`, long, month };
 }
 
-/** Shows the month that holds `date`, going forward or back. */
+/** Shows enough months to hold `date`: the calendars scroll, adding a year at a time. */
 function showMonth(date: ReturnType<typeof calendarDate>) {
-  for (let i = 0; i < 15 && !screen.queryByText(date.month); i++) {
-    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
-  }
-  for (let i = 0; i < 15 && !screen.queryByText(date.month); i++) {
-    fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+  for (let i = 0; i < 5 && !screen.queryByText(date.month); i++) {
+    fireEvent.click(screen.getByRole('button', { name: 'Show more months' }));
   }
 }
 
@@ -108,7 +105,7 @@ describe('Venture creation wizard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'SET A DATE' }));
     expect(screen.getByRole('group', { name: 'Venture dates' })).toBeTruthy();
-    expect(document.querySelector('.calendar-month-nav-centered')).toBeTruthy();
+    expect(document.querySelector('.month-calendar .mc-scroll')).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Single day / evening' })).toHaveProperty('checked', true);
     expect(screen.queryByLabelText('Start time')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Add times' }));

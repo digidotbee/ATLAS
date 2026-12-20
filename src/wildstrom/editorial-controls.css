@@ -119,8 +119,7 @@ button.active,
 button.selected,
 .btn.active,
 .segmented button.on,
-.chip.on,
-.calendar-day.selected {
+.chip.on {
   box-shadow: var(--button-shadow-pressed);
 }
 .bottom-nav a.active {

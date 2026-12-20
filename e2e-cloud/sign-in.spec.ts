@@ -61,8 +61,8 @@ async function draftToLaunch(page: Page) {
   const next = page.getByRole('button', { name: 'Next →', exact: true });
   await next.click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
-  await page.getByRole('button', { name: 'Next month' }).click();
-  await page.locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
+  // The months scroll; pick from next month, as a person paging forward would.
+  await page.locator('.mc-month').nth(1).locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
 }
 
 test('M1 sign-in at launch keeps the draft through a reload, then launches into the account', async ({ page }) => {
@@ -136,8 +136,7 @@ test('LAUNCH-03 proposed dates save to the account as one window per run and reo
   await page.getByRole('button', { name: 'Next →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
   await page.getByRole('button', { name: 'One day or evening' }).click();
-  await page.getByRole('button', { name: 'Next month' }).click();
-  const days = page.locator('.proposal-calendar .calendar-day:not([disabled])');
+  const days = page.locator('.proposal-calendar .mc-month').nth(1).locator('button.mc-day:not([disabled])');
   await days.nth(3).click();
   await days.nth(9).click();
   await days.nth(6).click();
@@ -285,8 +284,7 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   await page.getByRole('textbox', { name: 'Destination' }).fill('Cabin weekend');
   await page.getByRole('button', { name: 'Next →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
-  await page.getByRole('button', { name: 'Next month' }).click();
-  const days = page.locator('.proposal-calendar .calendar-day:not([disabled])');
+  const days = page.locator('.proposal-calendar .mc-month').nth(1).locator('button.mc-day:not([disabled])');
   await days.nth(3).click();
   await days.nth(7).click();
   await page.getByRole('button', { name: 'In 3 days' }).click();
@@ -312,7 +310,7 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   await guest.goto(link!);
   await expect(guest.getByRole('heading', { name: 'Cabin weekend' })).toBeVisible();
   await guest.getByLabel(/^Give .* your name$/).fill('Linda');
-  const open = guest.locator('.crew-calendar button.calendar-day');
+  const open = guest.locator('.crew-calendar button.mc-day');
   await open.nth(0).click();
   await open.nth(2).click();
   await guest.getByRole('button', { name: 'Send my answer' }).click();
@@ -349,8 +347,8 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   await page.getByRole('textbox', { name: 'Destination' }).fill('Holiday dinner');
   await page.getByRole('button', { name: 'Next →', exact: true }).click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
-  await page.getByRole('button', { name: 'Next month' }).click();
-  await page.locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
+  // The months scroll; pick from next month, as a person paging forward would.
+  await page.locator('.mc-month').nth(1).locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/plan$/);
   // The share panel asks for Max crew opt-ins and fills in RSVP by; sharing saves both.
