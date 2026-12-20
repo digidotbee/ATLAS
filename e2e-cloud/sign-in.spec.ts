@@ -338,3 +338,59 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   await expect(guest.getByText('Responding as')).toHaveCount(0);
   await guestContext.close();
 });
+
+test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, changes it, and the Planner sees it on Who', async ({ page, browser, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const email = `planner-${Date.now()}@example.test`;
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await signInFromSettings(page, email);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination' }).fill('Holiday dinner');
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
+  await page.getByRole('button', { name: /^set a date$/i }).click();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await page.locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  // The share panel asks for Max crew opt-ins and fills in RSVP by; sharing saves both.
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('4');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy invite' }).click();
+  await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Saving to your account…')).toHaveCount(0);
+  const invite = await page.evaluate(() => navigator.clipboard.readText());
+  expect(invite).toMatch(/^Holiday dinner: count you in\? http/);
+  const link = invite.match(/https?:\/\/\S+\/invite\/[A-Za-z0-9]{16}(?=\s|$)/)?.[0];
+  expect(link).toBeTruthy();
+
+  const guestContext = await browser.newContext();
+  const guest = await guestContext.newPage();
+  await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await guest.goto(link!);
+  await expect(guest.getByRole('heading', { name: 'Holiday dinner' })).toBeVisible();
+  // The card carries the date and RSVP by; the page isn't the departure screen.
+  await expect(guest.getByText(/^Count you in\? Respond by: /)).toBeVisible();
+  await expect(guest.getByText('This Venture has departed.')).toHaveCount(0);
+  await expect(guest.getByRole('button', { name: 'Send my answer' })).toHaveCount(0);
+  await guest.getByLabel(/^Give .* your name$/).fill('Linda');
+  await guest.getByRole('button', { name: 'Count me in' }).click();
+  await expect(guest.getByText('Responding as')).toBeVisible();
+  // Reopening restores the RSVP; tapping the other answer changes it.
+  await guest.reload();
+  await expect(guest.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+  await guest.getByRole('button', { name: 'Can’t make it' }).click();
+  await expect(guest.getByRole('button', { name: 'Can’t make it', pressed: true })).toBeVisible();
+  await guest.reload();
+  await expect(guest.getByRole('button', { name: 'Can’t make it', pressed: true })).toBeVisible();
+
+  // Can't make it still takes a spot; Who shows the RSVP and the attendance apart from spots.
+  await page.reload();
+  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await expect(page.getByText('1 of 4 spots filled')).toBeVisible();
+  await expect(page.getByText('0 going · 1 can’t make it')).toBeVisible();
+  await expect(page.locator('.who-row')).toContainText('Linda · Can’t make it');
+  await guestContext.close();
+});

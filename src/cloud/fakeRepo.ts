@@ -1,6 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
-import type { CrewMember, Invitation } from './crew';
+import type { CrewMember, Invitation, Rsvp } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
@@ -17,7 +17,7 @@ export interface FakeRepo extends CloudRepo {
   /** What the next code sign-in returns, to stand in for a Google account's suggestions. */
   nextUser: Partial<CloudUser> | null;
   /** Invitations by group token, with the members who joined through them. */
-  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string }[] }>;
+  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null }[] }>;
   /** The Planner's Crew list by Venture ID. */
   rosters: Map<string, CrewMember[]>;
 }
@@ -148,10 +148,36 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       }
       throw new CloudError("Couldn't save your answer: Response link not found");
     },
+    async rsvpVenture({ groupToken, name, answer, requestKey }) {
+      repo.calls.push(`rsvpVenture ${name.trim()} ${answer}`);
+      const v = repo.crew.get(groupToken);
+      if (!v) throw new CloudError("Couldn't send your answer: Invitation not found");
+      const again = v.members.find((m) => m.requestKey === requestKey);
+      if (again) { again.rsvp = answer; return { outcome: 'joined', membershipId: again.id, token: again.token }; }
+      if (v.invitation.state !== 'open') return v.invitation.state === 'full'
+        ? { outcome: 'full', limit: v.invitation.limit ?? 0 } : { outcome: v.invitation.state };
+      if (!name.trim()) throw new CloudError("Couldn't send your answer: A name is required");
+      const member = { id: `m${v.members.length + 1}`, token: `t${v.members.length + 1}`, name: name.trim(), days: [], requestKey, rsvp: answer };
+      v.members.push(member);
+      if (v.invitation.limit !== null && v.members.length >= v.invitation.limit) v.invitation.state = 'full';
+      return { outcome: 'joined', membershipId: member.id, token: member.token };
+    },
+    async submitRsvp(token, answer) {
+      repo.calls.push(`submitRsvp ${answer}`);
+      for (const v of repo.crew.values()) {
+        const m = v.members.find((x) => x.token === token);
+        if (m) {
+          if (!v.invitation.rsvpOpen) return { outcome: 'closed' };
+          m.rsvp = answer;
+          return { outcome: 'updated' };
+        }
+      }
+      throw new CloudError("Couldn't save your answer: Response link not found");
+    },
     async myResponse(token) {
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
-        if (m) return { name: m.name, status: 'active', days: m.days };
+        if (m) return { name: m.name, status: 'active', days: m.days, rsvp: m.rsvp ?? null };
       }
       return null;
     },

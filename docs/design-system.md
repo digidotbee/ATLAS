@@ -601,6 +601,7 @@ All listed states receive strict computed-style and geometry comparisons, includ
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-19 | DATE-04 (M4 part 1): a fixed-date invitation shows **Count me in** and **Can’t make it** under the name field, reusing `.signin-primary` and `.signin-secondary`; once answered, the chosen one takes the primary style and `aria-pressed`. The invitation card shows the date and **Count you in? Respond by: [RSVP by]** in the existing `.invite-dates` and `.invite-deadline`. **Who** adds an attendance line in `.small`. No CSS or token changes. |
 | 2026-12-19 | CREW-07 (M3 part 3): the Worker draws the link-preview image from `ventureCardSvg` with resvg and static DM Sans 500/700 and Fraunces 300/400 files bundled with it (`src/worker/fonts/`). Measured on the rendered image: Storm dates stay at 4.84:1 or more under the glow at full strength. No token or style changes. |
 | 2026-12-19 | PRD v0.50: the cover's order is **Invite your Crew**, the card, **Add adults and children** (in `.board-setup-invite`, before the panel), the panel, **Add a note**, then **+Set budget** / **Edit Venture** / **Review dates**. No CSS values or tokens change beyond the group's spacing. |
 | 2026-12-19 | Plan Board cover: the Venture card sits right under **Invite your Crew** (no top margin; the link's 44px tap target leaves about 12px), so the two read as one (Dot). No token changes. |
