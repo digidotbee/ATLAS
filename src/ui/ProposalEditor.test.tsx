@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTrip } from '../domain/factory';
 import { proposalAvailability } from '../domain/proposal';
 import type { Trip } from '../domain/types';
@@ -21,9 +21,18 @@ function Harness({ start }: { start: Trip }) {
 
 const day = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label},`) });
 
+// The calendar stacks every month from today to the proposal, so with today's real date a 2031
+// proposal draws about 55 months and each tap redraws them, which ran past Vitest's 5-second limit
+// on CI. Only Date is faked, to a month before the proposal; React's timers stay real.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2031-05-01T12:00:00Z'));
+});
+
 afterEach(() => {
   cleanup();
   saved = null;
+  vi.useRealTimers();
 });
 
 describe('Changing proposed dates after launch', () => {
