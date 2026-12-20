@@ -74,21 +74,42 @@ export function previewFields(p: InvitePreview): CardFields {
 const escapeAttr = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** The preview tags for a group link's page. */
-export function previewTags(fields: CardFields, pageUrl: string, imageUrl: string | null): string {
+/**
+ * Link-preview fetchers that show no preview at all without a title and a description: WhatsApp's
+ * docs require a non-empty og:title, og:description and og:url
+ * (https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/).
+ */
+const NEEDS_WORDS = /WhatsApp/i;
+
+/** Whether this fetcher gets the title and the card in words beside the picture. */
+export function needsWords(userAgent: string | null): boolean {
+  return NEEDS_WORDS.test(userAgent ?? '');
+}
+
+/**
+ * The preview tags for a group link's page. With the card picture, the title appears only on the
+ * card (PRD v0.52): no title, description or site name, so a chat shows only its own domain line
+ * under the picture. `words` adds them back, for a preview with no picture or a fetcher that
+ * needs them.
+ */
+export function previewTags(fields: CardFields, pageUrl: string, imageUrl: string | null, words = !imageUrl): string {
   const title = fields.title.trim() || 'ORIVOIR';
   // The description repeats the card in words: who it's from, the dates and the deadline.
   const description = cardDescription(fields).replace(/^From [^.]+\. /, '').replace(`${fields.title.trim()}. `, '');
   const tags: [string, string, string][] = [
     ['property', 'og:type', 'website'],
-    ['property', 'og:site_name', 'ORIVOIR'],
-    ['property', 'og:title', title],
-    ['property', 'og:description', description],
     ['property', 'og:url', pageUrl],
-    ['name', 'twitter:title', title],
-    ['name', 'twitter:description', description],
-    ['name', 'description', description],
   ];
+  if (words) {
+    tags.push(
+      ['property', 'og:site_name', 'ORIVOIR'],
+      ['property', 'og:title', title],
+      ['property', 'og:description', description],
+      ['name', 'twitter:title', title],
+      ['name', 'twitter:description', description],
+      ['name', 'description', description],
+    );
+  }
   if (imageUrl) {
     tags.push(
       ['property', 'og:image', imageUrl],
@@ -104,12 +125,15 @@ export function previewTags(fields: CardFields, pageUrl: string, imageUrl: strin
   return tags.map(([attr, key, value]) => `<meta ${attr}="${key}" content="${escapeAttr(value)}" />`).join('\n    ');
 }
 
-/** The app's shell with the preview's title and tags. */
-export function withPreview(html: string, fields: CardFields, pageUrl: string, imageUrl: string | null): string {
-  const title = `${escapeAttr(fields.title.trim() || 'ORIVOIR')} · ORIVOIR`;
+/**
+ * The app's shell with the preview's tags. Without words the page's title is empty too, because a
+ * chat would otherwise show it under the card; the invitation page names the tab once it opens.
+ */
+export function withPreview(html: string, fields: CardFields, pageUrl: string, imageUrl: string | null, words = !imageUrl): string {
+  const title = words ? `${escapeAttr(fields.title.trim() || 'ORIVOIR')} · ORIVOIR` : '';
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-    .replace('</head>', `    ${previewTags(fields, pageUrl, imageUrl)}\n  </head>`);
+    .replace('</head>', `    ${previewTags(fields, pageUrl, imageUrl, words)}\n  </head>`);
 }
 
 export async function readPreview(env: Env, token: string, fetcher: typeof fetch = fetch): Promise<InvitePreview | null> {
@@ -141,10 +165,12 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
   if (!preview || !shell.ok) return shell;
   const fields = previewFields(preview);
   const image = draw ? cardImageUrl(url.origin, token, fields) : null;
-  const html = withPreview(await shell.text(), fields, `${url.origin}${url.pathname}`, image);
+  const words = !image || needsWords(request.headers.get('user-agent'));
+  const html = withPreview(await shell.text(), fields, `${url.origin}${url.pathname}`, image, words);
   const headers = new Headers(shell.headers);
   headers.delete('content-length');
   headers.delete('etag');
+  headers.append('vary', 'User-Agent');
   // The card changes when the Planner shares again, so previews are cached briefly.
   headers.set('cache-control', 'public, max-age=300');
   return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers });

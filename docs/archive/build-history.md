@@ -124,6 +124,15 @@ December 12, 2026: Google sign-in joins R1 (PRD v0.40): the log in or sign up sc
 - **Not in this part:** the card on the page uses the visitor's theme until M3 saves the Planner's card theme; fixed-date RSVPs are M4; **Who** and the Planner's view of answers are part 5.
 - **Tests:** `src/domain/crewAnswer.test.ts`, `src/ui/InvitePage.test.tsx`, `supabase/tests/sql/m2_invitation.sql`, and a `cloud` flow where a Planner copies the invite and a guest in another browser answers without an account, reloads and is restored.
 
+## Title only on the card, as built
+
+- **From Dot's own Android Messages screenshot** (December 20, 2026): the title showed three times, in the message, on the card picture and in Messages' title line under the picture (from the page's `og:title`). Dot set it to appear only on the card (PRD v0.52, [LAUNCH-06](../user-stories.md#launch-06), [CREW-07](../user-stories.md#crew-07)).
+- **The message:** `shareMessage` in `src/domain/share.ts` is now one question, "Which dates work for you?" (Dot's wording) or "Count you in?" for a fixed or locked date (Claude's, by the same rule). **Email** keeps `inviteMessage`, unchanged.
+- **The preview** (`src/worker/invite.ts`): with the card picture, the tags carry no `og:title`, `og:description`, `og:site_name`, X title or description, and the page's `<title>` is empty, so a chat shows only its own domain line under the picture. A preview without a picture keeps the words. WhatsApp's fetcher (user agent containing `WhatsApp`) still gets the title, description and site name, because [WhatsApp's docs](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/) say a preview needs a non-empty `og:title`, `og:description` and `og:url`; the response says `Vary: User-Agent`. The image description (`og:image:alt`) keeps the card in words for screen readers.
+- **The browser tab:** `InvitePage` sets the tab to "[Title] · ORIVOIR" once the invitation loads and back to the app's title when it closes.
+- **Unconfirmed until a real phone shows it:** that Messages and iMessage show only orivoir.com with no title, rather than the link's path; that Slack and Discord still show the picture without a title; and that WhatsApp still shows the card. Each chat makes a link's preview once per message, so a new message is needed to see the change.
+- **Tests:** `src/worker/invite.test.ts` (no title with the picture, WhatsApp gets words, words escaped, `Vary`), `src/domain/share.test.ts`, `src/ui/InviteCrew.test.tsx`, `src/ui/InvitePage.test.tsx` (the tab title) and the sign-in flow's copied message.
+
 ## M4 part 1, fixed-date RSVPs, as built
 
 - **Why now** (Dot, December 19, 2026, decision card): a real-phone check showed a fixed-date invitation saying **This Venture has departed.**, the gap M3 part 1 left until M4's RSVP, with the card missing its date. Dot chose to build fixed-date RSVPs now over a holding screen or waiting for the rest of M4.

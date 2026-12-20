@@ -303,7 +303,7 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
   const invite = await page.evaluate(() => navigator.clipboard.readText());
   const link = invite.match(/https?:\/\/\S+\/invite\/[A-Za-z0-9]{16}(?=\s|$)/)?.[0];
-  expect(invite).toMatch(/^Cabin weekend: which dates work for you\? http/);
+  expect(invite).toMatch(/^Which dates work for you\? http/);
   expect(link).toBeTruthy();
 
   const guestContext = await browser.newContext();
@@ -362,7 +362,7 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   await page.waitForTimeout(1500);
   await expect(page.getByText('Saving to your account…')).toHaveCount(0);
   const invite = await page.evaluate(() => navigator.clipboard.readText());
-  expect(invite).toMatch(/^Holiday dinner: count you in\? http/);
+  expect(invite).toMatch(/^Count you in\? http/);
   const link = invite.match(/https?:\/\/\S+\/invite\/[A-Za-z0-9]{16}(?=\s|$)/)?.[0];
   expect(link).toBeTruthy();
 
