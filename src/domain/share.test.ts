@@ -27,11 +27,11 @@ describe('Invite your Crew message and RSVP by', () => {
     const trip = { ...fixed('2027-01-22', '2027-01-24'), rsvpBy: '2026-12-19T23:59' };
     expect(inviteMessage(trip, 'en-US')).toBe('Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Sat, Dec 19.');
   });
-  it('LAUNCH-06 the shared message is short, because chats show the card beside the link', () => {
-    expect(shareMessage(fixed('2027-01-22'))).toBe('Cabin weekend: count you in?');
+  it('LAUNCH-06 the shared message is one question, because the card beside the link carries the title', () => {
+    expect(shareMessage(fixed('2027-01-22'))).toBe('Count you in?');
     const open = { ...fixed('2027-01-22'), dateOptions: [] };
-    expect(shareMessage(open)).toBe('Cabin weekend: which dates work for you?');
-    expect(shareMessage({ ...fixed('2027-01-22'), name: 'Brunch?' })).toBe('Brunch? Count you in?');
+    expect(shareMessage(open)).toBe('Which dates work for you?');
+    expect(shareMessage({ ...fixed('2027-01-22'), name: 'Brunch?' })).toBe('Count you in?');
   });
   it('CREW-08 RSVP by defaults to seven days later in the Venture time zone', () => {
     expect(rsvpByChoice(fixed('2027-01-22'), now)).toEqual({ today: '2026-12-12', latest: '2027-01-19', suggested: '2026-12-19', atStart: false });

@@ -57,6 +57,13 @@ describe('The invitation page', () => {
     expect(localStorage.getItem('atlas:response:g1')).toBe('t2');
   });
 
+  it('CREW-07 the browser tab names the Venture, though link previews get no title', async () => {
+    document.title = '';
+    open(withInvite());
+    expect(await screen.findByText('Maya invited you to')).toBeTruthy();
+    expect(document.title).toBe('Cabin weekend · ORIVOIR');
+  });
+
   it('CREW-01 submitting without a name asks for one; a name in use offers an initial', async () => {
     const repo = withInvite();
     open(repo);

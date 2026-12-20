@@ -12,6 +12,8 @@ type Phase =
   | { kind: 'ready'; invite: Invitation }
   | { kind: 'answered'; invite: Invitation; name: string; token: string | null };
 
+/** The app's own title, as in index.html, for when the invitation closes. */
+const APP_TITLE = 'ORIVOIR · Adventure Planner';
 const deadline = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 /** RSVP by as a day in the Venture's time zone, the way the card shows it (DATE-04). */
@@ -120,6 +122,14 @@ export function InvitePage({ token }: { token: string }) {
   useEffect(() => {
     if (account?.displayName && !name) setName(account.displayName);
   }, [account, name]);
+
+  // A link preview gets the page with an empty title, so chats show only orivoir.com under the
+  // card (PRD v0.52). The browser tab still names the Venture.
+  const title = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite.title : null;
+  useEffect(() => {
+    document.title = title ? `${title} · ORIVOIR` : 'ORIVOIR';
+    return () => { document.title = APP_TITLE; };
+  }, [title]);
 
   async function submit(answer: Answer, e?: FormEvent) {
     e?.preventDefault();
