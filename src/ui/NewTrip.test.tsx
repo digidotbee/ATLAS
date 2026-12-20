@@ -105,7 +105,8 @@ describe('Venture creation wizard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'SET A DATE' }));
     expect(screen.getByRole('group', { name: 'Venture dates' })).toBeTruthy();
-    expect(document.querySelector('.month-calendar .mc-scroll')).toBeTruthy();
+    expect(document.querySelector('.month-calendar')).toBeTruthy();
+    expect(document.querySelector('.mc-scroll')).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Single day / evening' })).toHaveProperty('checked', true);
     expect(screen.queryByLabelText('Start time')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Add times' }));

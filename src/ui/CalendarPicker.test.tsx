@@ -36,36 +36,40 @@ describe('CalendarPicker', () => {
     expect(onChange).toHaveBeenCalledWith('2027-05-18', '2027-05-27');
   });
 
-  it('starts at this month, marks the selected day, and disables past days', () => {
+  it('opens on the selected month, with no scroll box of its own, and disables past days', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2027, 4, 15, 12));
     const onChange = vi.fn();
-    const { container } = render(<CalendarPicker label="Date" mode="single" start="2027-08-03" onChange={onChange} />);
+    const { container, unmount } = render(<CalendarPicker label="Date" mode="single" start="2027-08-03" onChange={onChange} />);
 
-    const titles = [...container.querySelectorAll('.mc-month-title')].map((h) => h.textContent);
-    expect(titles[0]).toBe('May 2027');
-    expect(titles).toContain('August 2027');
-    expect(screen.queryByText('April 2027')).toBeNull();
+    const titles = () => [...container.querySelectorAll('.mc-month-title')].map((h) => h.textContent);
+    expect(titles()).toEqual(['August 2027', 'September 2027']);
+    expect(container.querySelector('.mc-scroll')).toBeNull();
     expect(screen.getByRole('button', { name: selectName('2027-08-03') }).getAttribute('aria-pressed')).toBe('true');
+    // Earlier months come back on request, never before this month.
+    fireEvent.click(screen.getByRole('button', { name: 'Show earlier months' }));
+    expect(titles()[0]).toBe('May 2027');
+    expect(screen.queryByRole('button', { name: 'Show earlier months' })).toBeNull();
     expect(screen.getByRole('button', { name: selectName('2027-05-14') }).hasAttribute('disabled')).toBe(true);
     const today = screen.getByRole('button', { name: selectName('2027-05-15') });
-    expect(today.hasAttribute('disabled')).toBe(false);
     expect(today.className).toContain('today');
     fireEvent.click(today);
     expect(onChange).toHaveBeenCalledWith('2027-05-15');
+    unmount();
   });
 
-  it('shows a year of months, adds more on request, and always reaches the selection', () => {
+  it('shows two months, adds three on request, and draws a far selection without the months between', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2027, 4, 15, 12));
     const { container, unmount } = render(<CalendarPicker label="Date" mode="single" start="" onChange={vi.fn()} />);
-    expect(container.querySelectorAll('.mc-month')).toHaveLength(13);
+    expect(container.querySelectorAll('.mc-month')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Show more months' }));
-    expect(container.querySelectorAll('.mc-month')).toHaveLength(25);
+    expect(container.querySelectorAll('.mc-month')).toHaveLength(5);
     unmount();
 
-    render(<CalendarPicker label="Date" mode="single" start="2030-02-14" onChange={vi.fn()} />);
-    expect(screen.getByRole('button', { name: selectName('2030-02-14') }).getAttribute('aria-pressed')).toBe('true');
+    const far = render(<CalendarPicker label="Range" mode="range" start="2031-06-02" end="2031-06-06" onChange={vi.fn()} />);
+    expect(far.container.querySelectorAll('.mc-month')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: selectName('2031-06-02') }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('opens on today when nothing is selected', () => {

@@ -11,13 +11,9 @@ import {
   type Proposal,
 } from '../domain/proposal';
 import { X } from 'lucide-react';
-import { addDays, longDate, monthOfDay, monthSpan, monthsFrom } from '../domain/calendarDays';
+import { addDays, longDate } from '../domain/calendarDays';
 import { formatDate, NumberInput, todayISO } from './common';
-import { MonthCalendar, type DayLook } from './MonthCalendar';
-
-/** Months shown at first, and added by **Show more months**. */
-const FIRST_MONTHS = 13;
-const MORE_MONTHS = 12;
+import { MonthCalendar, useMonthWindow, type DayLook } from './MonthCalendar';
 
 /** A run of proposed days in words, e.g. "Fri, Jun 4 – Mon, Jun 7". */
 export function runText(run: { start: string; end: string }): string {
@@ -62,11 +58,7 @@ export function ProposedDates({ proposal, onChange }: { proposal: Proposal; onCh
   const struck = new Set(struckDays(proposal));
   const runs = runsOf(days);
   const [pending, setPending] = useState<string | null>(null);
-  const [count, setCount] = useState(FIRST_MONTHS);
-  const thisMonth = monthOfDay(today);
-  const first = days[0] && monthOfDay(days[0]) < thisMonth ? monthOfDay(days[0]) : thisMonth;
-  // Always reach the month of the last proposed or struck day, however far ahead it is.
-  const lastDay = [...days, ...struck].sort().pop();
+  const shown = useMonthWindow([...days, ...struck]);
 
   function tap(value: string) {
     if (pending) {
@@ -106,7 +98,7 @@ export function ProposedDates({ proposal, onChange }: { proposal: Proposal; onCh
             <span>{days.length ? 'Tap a proposed day to strike it out, or tap two more days to add a range.' : 'Tap the first and last day of a range.'}</span>
           )}
         </p>
-        <MonthCalendar months={monthsFrom(first, Math.max(count, lastDay ? monthSpan(first, monthOfDay(lastDay)) : 0))} look={look} onTap={tap} scrollTo={days[0] ?? today} onMore={() => setCount((c) => c + MORE_MONTHS)} />
+        <MonthCalendar months={shown.months} look={look} onTap={tap} onMore={shown.onMore} onEarlier={shown.onEarlier} />
       </div>
       {runs.length > 0 && (
         <ul className="proposal-runs" aria-label="Proposed date ranges">
