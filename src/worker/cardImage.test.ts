@@ -33,4 +33,12 @@ describe('Venture card picture', () => {
     expect(cardVersion({ ...fields, title: 'Cabin weekend!' })).not.toBe(cardVersion(fields));
     expect(cardVersion({ ...fields, theme: 'daylight' })).not.toBe(cardVersion(fields));
   });
+
+  it('CREW-07 the new picture design gives every card a new version, so cached pictures of the old design are left behind', () => {
+    // The version before the title-only picture (PRD v0.54): a hash of the fields alone.
+    const text = JSON.stringify(fields);
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    expect(cardVersion(fields)).not.toBe((h >>> 0).toString(36));
+  });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import tokens from '../wildstrom/tokens.json';
 import { createTrip } from './factory';
 import { proposalAvailability } from './proposal';
-import { cardDate, cardFieldsOf, cardLayout, runsInPlannerOrder, ventureCardSvg, type CardFields } from './ventureCard';
+import { PREVIEW_LIMITS, cardDate, previewBarColor, cardFieldsOf, cardLayout, previewCardSvg, previewDates, previewLine, previewTitleLayout, runsInPlannerOrder, ventureCardSvg, type CardFields } from './ventureCard';
 
 const base: CardFields = { title: 'Cabin weekend', planner: 'Maximiliana Rosa', runs: [{ start: '2027-06-09', end: '2027-06-11' }], dated: null, deadline: '2027-05-15', theme: 'storm', dateOrder: 'month_first' };
 const LONG = "Grandma Rosa's 90th birthday weekend at the lake house with everyone from both sides of the family";
@@ -95,5 +95,46 @@ describe('The Venture card', () => {
     for (const hex of [...storm.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0].toLowerCase())) {
       expect(hex === '#3a3a3a' || hex === '#fff' || tokenHexes.has(hex)).toBe(true);
     }
+  });
+});
+
+describe('The link-preview picture', () => {
+  it('CREW-07 shows only the title, as large as fits on two lines, and no small words', () => {
+    const svg = previewCardSvg(base);
+    expect(svg).toContain('Cabin weekend');
+    for (const small of ['ORI', 'FROM', 'Jun', 'Pick your dates']) expect(svg).not.toContain(small);
+    expect(previewTitleLayout(base).lines).toEqual(['Cabin weekend']);
+    expect(previewTitleLayout(base).size).toBeGreaterThanOrEqual(112);
+    expect(previewTitleLayout({ ...base, title: 'Blood on the Clocktower' }).lines).toEqual(['Blood on the', 'Clocktower']);
+  });
+
+  it('CREW-07 keeps the title clear of the waves, ending a title too long for two lines in …', () => {
+    for (const title of ['Cabin weekend', 'Blood on the Clocktower', LONG, 'Supercalifragilisticexpialidocious-Wednesday-Wonderland-Weekend-Wahoo']) {
+      const t = previewTitleLayout({ ...base, title });
+      expect(t.lines.length).toBeLessThanOrEqual(2);
+      expect(t.top).toBeGreaterThanOrEqual(PREVIEW_LIMITS.gap);
+      expect(t.top + t.lines.length * t.size * 1.1).toBeLessThanOrEqual(PREVIEW_LIMITS.bandTop - PREVIEW_LIMITS.gap);
+    }
+    expect(previewTitleLayout({ ...base, title: LONG }).lines.at(-1)).toMatch(/…$/);
+  });
+
+  it('CREW-07 the chat\'s line under it says who invited you and the deadline; the description has the dates', () => {
+    expect(previewLine(base)).toBe('Maximiliana invited you to Cabin weekend. Pick your dates by Sat, May 15.');
+    expect(previewLine({ ...base, runs: [], dated: { start: '2027-06-09', end: '2027-06-11' } })).toBe('Maximiliana invited you to Cabin weekend on Wed, Jun 9 – Fri, Jun 11. RSVP by Sat, May 15.');
+    expect(previewLine({ ...base, planner: '', deadline: null })).toBe('You’re invited to Cabin weekend.');
+    expect(previewLine({ ...base, planner: '', runs: [], dated: { start: '2027-06-09', end: '2027-06-09' } })).toBe('You’re invited to Cabin weekend on Wed, Jun 9. RSVP by Sat, May 15.');
+    expect(previewDates(base)).toBe('Wed, Jun 9 – Fri, Jun 11');
+  });
+
+  it('CREW-07 escapes the title, and draws each theme from its own tokens, Storm on navy with an aqua bar hint', () => {
+    const escaped = previewCardSvg({ ...base, title: 'Tom & Jerry <3' });
+    expect(escaped).toContain('Tom &amp; Jerry');
+    expect(escaped).toContain('&lt;3');
+    // Storm keeps the navy ground behind the title (Dot).
+    expect(previewCardSvg(base)).toContain(`<rect width="1200" height="628" fill="${tokens.storm['--surface-100']}"/>`);
+    // The bar hint is each theme's darkest wave aqua.
+    expect(previewBarColor('storm')).toBe(tokens.storm['--landscape-ridge-front-5']);
+    expect(previewBarColor('daylight')).toBe(tokens.daylight['--landscape-ridge-front-1']);
+    expect(previewCardSvg({ ...base, theme: 'daylight' })).toContain(tokens.daylight['--surface-200']);
   });
 });

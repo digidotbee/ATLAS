@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cardImageUrl, handle, inviteToken, needsWords, previewFields, readPreview, withPreview, type Env, type InvitePreview } from './invite';
+import { cardImageUrl, handle, inviteToken, previewFields, readPreview, withPreview, type Env, type InvitePreview } from './invite';
 
 const SHELL = '<!doctype html><html><head><title>ORIVOIR · Adventure Planner</title></head><body><div id="root"></div></body></html>';
 const TOKEN = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
@@ -45,31 +45,47 @@ describe('invite link previews', () => {
     expect(previewFields({ ...open, availability: null }).runs).toEqual(open.runs);
   });
 
-  it('CREW-07 with the card picture, the title appears only on the card: no title, description or site name', () => {
+  it('CREW-07 with the picture, which shows only the title, the chat\'s line says who invited you and the deadline, and the description has the dates', () => {
     const html = withPreview(SHELL, previewFields(open), `https://orivoir.com/invite/${TOKEN}`, 'https://img.test/card.png');
-    expect(html).toContain('<title></title>');
-    expect(html).not.toMatch(/og:title|twitter:title|og:description|twitter:description|name="description"|og:site_name/);
+    const line = 'Maya invited you to Cabin weekend. Pick your dates by Tue, Jun 1.';
+    expect(html).toContain(`<title>${line}</title>`);
+    expect(html).toContain(`<meta property="og:title" content="${line}" />`);
+    expect(html).toContain(`<meta name="twitter:title" content="${line}" />`);
+    // WhatsApp shows no preview without a title and a description, so both are always there.
+    expect(html).toContain('<meta property="og:description" content="Thu, Jun 10 – Fri, Jun 11, +2 more" />');
     expect(html).toContain('<meta property="og:image" content="https://img.test/card.png" />');
+    expect(html).toContain('<meta property="og:image:alt" content="Venture card: Cabin weekend" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toContain(`<meta property="og:url" content="https://orivoir.com/invite/${TOKEN}" />`);
-    expect(html).toContain('<meta property="og:image:alt" content="Venture card: From Maya. Cabin weekend.');
   });
 
-  it('CREW-07 WhatsApp, which needs words to show any preview, gets the title and the card in words', () => {
-    expect(needsWords('WhatsApp/2.23.20.0 A')).toBe(true);
-    expect(needsWords('facebookexternalhit/1.1 Facebot Twitterbot/1.0')).toBe(false);
-    expect(needsWords(null)).toBe(false);
+  it('CREW-07 a fixed or locked date\'s line names the date and RSVP by, so the description doesn\'t repeat it', () => {
+    const fixed = previewFields({ ...open, dated: { start: '2027-06-28', end: '2027-06-28' }, deadline: '2027-06-17' });
+    const html = withPreview(SHELL, fixed, 'https://orivoir.com/x', 'https://img.test/card.png');
+    expect(html).toContain('<meta property="og:title" content="Maya invited you to Cabin weekend on Mon, Jun 28. RSVP by Thu, Jun 17." />');
+    expect(html).toContain('<meta property="og:description" content="ORIVOIR" />');
   });
 
-  it('CREW-07 the preview tags with words carry the title and the card in words, escaped', () => {
-    const html = withPreview(SHELL, previewFields({ ...open, title: 'Tom & "Jerry" <3' }), `https://orivoir.com/invite/${TOKEN}`, 'https://img.test/card.png', true);
-    expect(html).toContain('<title>Tom &amp; &quot;Jerry&quot; &lt;3 · ORIVOIR</title>');
-    expect(html).toContain('<meta property="og:title" content="Tom &amp; &quot;Jerry&quot; &lt;3" />');
-    expect(html).toMatch(/<meta property="og:description" content="Thu, Jun 10 – Fri, Jun 11, \+2 more\. Pick your dates by Tue, Jun 1" \/>/);
-    expect(html).toContain('<meta property="og:image" content="https://img.test/card.png" />');
-    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(html).toContain(`<meta property="og:url" content="https://orivoir.com/invite/${TOKEN}" />`);
-    expect(html).not.toMatch(/Maya Lopez|token|address/i);
+  it('CREW-07 the page offers the waves\' darkest aqua as its theme color, replacing the app\'s navy one', () => {
+    const shell = SHELL.replace('</title>', '</title><meta name="theme-color" content="#1d222f" />');
+    const storm = withPreview(shell, previewFields({ ...open, theme: 'storm' }), 'https://orivoir.com/x', 'https://img.test/card.png');
+    expect(storm).toContain('<meta name="theme-color" content="#07373F" />');
+    expect(storm).not.toContain('#1d222f');
+    expect(storm.match(/name="theme-color"/g)).toHaveLength(1);
+    const daylight = withPreview(SHELL, previewFields({ ...open, theme: 'daylight' }), 'https://orivoir.com/x', null);
+    expect(daylight).toContain('<meta name="theme-color" content="#3F8D79" />');
+  });
+
+  it('CREW-07 without a picture the title leads and the card is in words; every field is escaped', () => {
+    const tricky = previewFields({ ...open, title: 'Tom & "Jerry" <3' });
+    const plain = withPreview(SHELL, tricky, `https://orivoir.com/invite/${TOKEN}`, null);
+    expect(plain).toContain('<title>Tom &amp; &quot;Jerry&quot; &lt;3 · ORIVOIR</title>');
+    expect(plain).toContain('<meta property="og:title" content="Tom &amp; &quot;Jerry&quot; &lt;3" />');
+    expect(plain).toMatch(/<meta property="og:description" content="Thu, Jun 10 – Fri, Jun 11, \+2 more\. Pick your dates by Tue, Jun 1" \/>/);
+    expect(plain).not.toContain('og:image');
+    const pictured = withPreview(SHELL, tricky, `https://orivoir.com/invite/${TOKEN}`, 'https://img.test/card.png');
+    expect(pictured).toContain('content="Venture card: Tom &amp; &quot;Jerry&quot; &lt;3"');
+    expect(pictured).not.toMatch(/Maya Lopez|token|address/i);
   });
 
   it('CREW-07 a fixed date reads Count you in? Respond by, with no doubled punctuation', () => {
@@ -121,20 +137,7 @@ describe('invite link previews', () => {
     expect(url).toMatch(new RegExp(`^https://orivoir.com/invite/${TOKEN}/card\\.png\\?v=[0-9a-z]+$`));
     expect(html).toContain(`<meta property="og:image" content="${url}" />`);
     expect(html).toContain('<meta property="og:image:width" content="1200" />');
-    expect(html).toContain('<title></title>');
-    expect(html).not.toContain('og:title');
-    vi.unstubAllGlobals();
-  });
-
-  it('CREW-07 with the renderer, WhatsApp still gets the title beside the picture', async () => {
-    const { env: e } = env(open);
-    const request = new Request(`https://orivoir.com/invite/${TOKEN}`, { headers: { 'user-agent': 'WhatsApp/2.23.20.0 A' } });
-    const res = await handle(request, e, async () => new Uint8Array());
-    const html = await res.text();
-    expect(html).toContain('<meta property="og:title" content="Cabin weekend" />');
-    expect(html).toContain('<title>Cabin weekend · ORIVOIR</title>');
-    expect(html).toContain('og:image');
-    expect(res.headers.get('vary')).toMatch(/User-Agent/);
+    expect(html).toContain('<meta property="og:title" content="Maya invited you to Cabin weekend. Pick your dates by Tue, Jun 1." />');
     vi.unstubAllGlobals();
   });
 

@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
 import { useStore } from '../state/store';
-import { dateOrderOf, inviteMessage, needsRsvpBy, shareMessage, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
+import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
 import { href } from './router';
@@ -40,8 +40,7 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
   const shared: Trip = pendingRsvp ? { ...trip, rsvpBy: pendingRsvp } : trip;
   const rsvpReady = !asksRsvp || rsvpBySettled(shared);
   const url = trip.groupToken ? `${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}` : '';
-  // Chats show the card beside the link, so they get the short message; email keeps the details.
-  const message = shareMessage(shared);
+  // Chats get only the link, so they show just the preview (PRD v0.54); email keeps the details.
   const mailMessage = inviteMessage(shared);
   const ready = !!limit && rsvpReady && !!url;
 
@@ -67,7 +66,7 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
     setManual(null);
     if (sharesNatively()) {
       try {
-        await navigator.share({ title: trip.name, text: message, url });
+        await navigator.share({ title: trip.name, url });
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === 'AbortError') return;
@@ -77,19 +76,18 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
     setMenu(true);
   }
   async function copy() {
-    const text = `${message} ${url}`;
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(url);
       setManual(null);
       setStatus('Invite copied. Paste it into your group chat.');
     } catch {
       setStatus(null);
-      setManual(text);
+      setManual(url);
     }
   }
   async function moreApps() {
     try {
-      await navigator.share({ title: trip.name, text: message, url });
+      await navigator.share({ title: trip.name, url });
     } catch {
       // Closing the computer's share menu changes nothing.
     }

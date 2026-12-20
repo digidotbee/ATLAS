@@ -248,6 +248,32 @@ function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** The lit waves' light and crest masks, lit from `lightX` (design system §9). */
+function waveDefs(p: Palette, id: string, lightX: number): string {
+  const light = `<radialGradient id="${id}-light" gradientUnits="userSpaceOnUse" cx="${lightX}" cy="-40" r="768" gradientTransform="matrix(1 0 0 0.55 0 -18)">` +
+    ['--landscape-sun-core-1', '--landscape-sun-core-2', '--landscape-sun-core-3', '--landscape-sun-core-4']
+      .map((t, i) => `<stop offset="${[0, 0.3, 0.62, 1][i]}" stop-color="${p[t]}" stop-opacity="${[0.95, 0.6, 0.2, 0][i]}"/>`).join('') +
+    '</radialGradient>';
+  const bloom = `<radialGradient id="${id}-bloom" gradientUnits="userSpaceOnUse" cx="${lightX}" cy="154" r="360" gradientTransform="matrix(1 0 0 0.183 0 125.8)">` +
+    [0.3, 0.1, 0].map((o, i) => `<stop offset="${[0, 0.6, 1][i]}" stop-color="${p['--landscape-sun-bloom-1']}" stop-opacity="${o}"/>`).join('') +
+    '</radialGradient>';
+  const masks = LIT_WAVE_PATHS.map((w, i) => `<mask id="${id}-m${i}" maskUnits="userSpaceOnUse" x="0" y="-100" width="2880" height="420">` +
+    `<path d="${w.fill}" fill="#3a3a3a"/><path d="${w.crest}" fill="none" stroke="#fff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></mask>`).join('');
+  return light + bloom + masks;
+}
+
+/** The five lit waves in a band from `top`, `height` tall, across the picture. */
+function waveBand(p: Palette, theme: CardTheme, id: string, top: number, height: number, lightX: number): string {
+  const out = [`<g clip-path="url(#${id}-band)"><g transform="translate(0 ${top}) scale(${CARD_WIDTH / 1440} ${height / 320})">`];
+  LIT_WAVE_PATHS.forEach((w, i) => {
+    out.push(`<path d="${w.fill}" fill="${p[WAVE_TOKENS[theme][i]]}"/>`);
+    out.push(`<rect x="0" y="-100" width="1440" height="420" fill="url(#${id}-light)" mask="url(#${id}-m${i})"/>`);
+  });
+  out.push(`<ellipse cx="${lightX}" cy="154" rx="360" ry="66" fill="url(#${id}-bloom)"/>`);
+  out.push('</g></g>');
+  return out.join('');
+}
+
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
 const SANS = "'DM Sans', 'Helvetica Neue', Arial, sans-serif";
 
@@ -269,17 +295,7 @@ export function ventureCardSvg(f: CardFields, id = 'vc'): string {
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" width="${CARD_WIDTH}" height="${CARD_HEIGHT}">`);
   out.push('<defs>');
   out.push(`<filter id="${id}-glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>`);
-  out.push(`<radialGradient id="${id}-light" gradientUnits="userSpaceOnUse" cx="480" cy="-40" r="768" gradientTransform="matrix(1 0 0 0.55 0 -18)">` +
-    ['--landscape-sun-core-1', '--landscape-sun-core-2', '--landscape-sun-core-3', '--landscape-sun-core-4']
-      .map((t, i) => `<stop offset="${[0, 0.3, 0.62, 1][i]}" stop-color="${p[t]}" stop-opacity="${[0.95, 0.6, 0.2, 0][i]}"/>`).join('') +
-    '</radialGradient>');
-  out.push(`<radialGradient id="${id}-bloom" gradientUnits="userSpaceOnUse" cx="480" cy="154" r="360" gradientTransform="matrix(1 0 0 0.183 0 125.8)">` +
-    [0.3, 0.1, 0].map((o, i) => `<stop offset="${[0, 0.6, 1][i]}" stop-color="${p['--landscape-sun-bloom-1']}" stop-opacity="${o}"/>`).join('') +
-    '</radialGradient>');
-  LIT_WAVE_PATHS.forEach((w, i) => {
-    out.push(`<mask id="${id}-m${i}" maskUnits="userSpaceOnUse" x="0" y="-100" width="2880" height="420">` +
-      `<path d="${w.fill}" fill="#3a3a3a"/><path d="${w.crest}" fill="none" stroke="#fff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></mask>`);
-  });
+  out.push(waveDefs(p, id, 480));
   out.push(`<clipPath id="${id}-band"><rect x="0" y="${BAND_TOP}" width="${CARD_WIDTH}" height="${BAND_HEIGHT}"/></clipPath>`);
   out.push('</defs>');
   out.push(`<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${surface}"/>`);
@@ -323,15 +339,116 @@ export function ventureCardSvg(f: CardFields, id = 'vc'): string {
   }
 
   // The lit waves in their own band, lit from under the text.
-  out.push(`<g clip-path="url(#${id}-band)"><g transform="translate(0 ${BAND_TOP}) scale(${CARD_WIDTH / 1440} ${BAND_HEIGHT / 320})">`);
-  LIT_WAVE_PATHS.forEach((w, i) => {
-    out.push(`<path d="${w.fill}" fill="${p[WAVE_TOKENS[f.theme][i]]}"/>`);
-    out.push(`<rect x="0" y="-100" width="1440" height="420" fill="url(#${id}-light)" mask="url(#${id}-m${i})"/>`);
-  });
-  out.push(`<ellipse cx="480" cy="154" rx="360" ry="66" fill="url(#${id}-bloom)"/>`);
-  out.push('</g></g>');
+  out.push(waveBand(p, f.theme, id, BAND_TOP, BAND_HEIGHT, 480));
   out.push('</svg>');
   return out.join('');
+}
+
+// ---- The link-preview picture ----------------------------------------------------------------
+
+const PREVIEW_INSET = 72;
+const PREVIEW_BAND_TOP = 430;
+const PREVIEW_BAND_HEIGHT = CARD_HEIGHT - PREVIEW_BAND_TOP;
+const PREVIEW_TITLE_MAX = CARD_WIDTH * 0.125;
+const PREVIEW_TITLE_MIN = CARD_WIDTH * 0.06;
+/** Space kept clear above the waves and at the top. */
+const PREVIEW_GAP = 32;
+
+/**
+ * The preview picture's title (PRD v0.54): as large as fits, centred above the waves. One line
+ * while it can stay at least three quarters of the largest size, otherwise two lines; below the
+ * smallest size the second line ends in "…".
+ */
+export function previewTitleLayout(f: CardFields): { size: number; lines: string[]; top: number } {
+  const title = f.title.trim() || 'A Venture';
+  const width = CARD_WIDTH - PREVIEW_INSET * 2;
+  const room = PREVIEW_BAND_TOP - PREVIEW_GAP * 2;
+  const largest = (max: number): { size: number; lines: string[] } | null => {
+    for (let size = Math.floor(PREVIEW_TITLE_MAX); size >= Math.ceil(PREVIEW_TITLE_MIN); size--) {
+      const fit = wrap(title, size, width, max);
+      if (fit && fit.length * size * 1.1 <= room) return { size, lines: fit };
+    }
+    return null;
+  };
+  const one = largest(1);
+  let fit = one && one.size >= PREVIEW_TITLE_MAX * 0.75 ? one : largest(2);
+  if (!fit) {
+    const size = Math.ceil(PREVIEW_TITLE_MIN);
+    const words = title.split(/\s+/);
+    const first: string[] = [];
+    while (words.length > 1 && textWidth([...first, words[0]].join(' '), size, 'serif') <= width) first.push(words.shift()!);
+    fit = { size, lines: [...(first.length ? [first.join(' ')] : []), ellipsize(words.join(' '), size, width)] };
+  }
+  const top = Math.round((PREVIEW_BAND_TOP - fit.lines.length * fit.size * 1.1) / 2);
+  return { ...fit, top };
+}
+
+/**
+ * The link-preview picture (PRD v0.54, CREW-07): only the title, large, over the lit waves. Small
+ * words shrink with the picture in a chat bubble, so the dates and the deadline go in the chat's own
+ * line under it instead (`previewLine`). The Plan Board cover keeps the full card.
+ */
+export function previewCardSvg(f: CardFields, id = 'pv'): string {
+  const p = palette(f.theme);
+  const storm = f.theme === 'storm';
+  const T = previewTitleLayout(f);
+  const surface = storm ? p['--surface-100'] : p['--surface-200'];
+  const out: string[] = [];
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" width="${CARD_WIDTH}" height="${CARD_HEIGHT}">`);
+  out.push('<defs>');
+  out.push(`<filter id="${id}-glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>`);
+  out.push(waveDefs(p, id, CARD_WIDTH / 2));
+  out.push(`<clipPath id="${id}-band"><rect x="0" y="${PREVIEW_BAND_TOP}" width="${CARD_WIDTH}" height="${PREVIEW_BAND_HEIGHT}"/></clipPath>`);
+  out.push('</defs>');
+  out.push(`<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${surface}"/>`);
+  const tspans = T.lines
+    .map((line, i) => `<tspan x="${CARD_WIDTH / 2}" y="${Math.round(T.top + T.size * 0.88 + i * T.size * 1.1)}">${esc(line)}</tspan>`)
+    .join('');
+  const titleEl = (fill: string) => `<text text-anchor="middle" font-family="${SERIF}" font-weight="300" font-size="${T.size}" fill="${fill}">${tspans}</text>`;
+  out.push(`<g filter="url(#${id}-glow)" opacity="${storm ? 0.32 : 0.16}">${titleEl(p['--landscape-sun-core-1'])}</g>`);
+  out.push(titleEl(p['--ink']));
+  out.push(waveBand(p, f.theme, id, PREVIEW_BAND_TOP, PREVIEW_BAND_HEIGHT, CARD_WIDTH / 2));
+  out.push('</svg>');
+  return out.join('');
+}
+
+/**
+ * The waves' darkest aqua (the front wave), offered to chats as the page's theme color so the bar under
+ * the preview can match the waves instead of the navy ground (Dot, PRD v0.54). Whether Messages uses it
+ * rather than the picture's own main color is unconfirmed until a phone shows it.
+ */
+export function previewBarColor(theme: CardTheme): string {
+  const tokens = WAVE_TOKENS[theme];
+  return palette(theme)[tokens[tokens.length - 1]];
+}
+
+/** Where the preview's title ends and the waves begin, for the no-touch check. */
+export const PREVIEW_LIMITS = { bandTop: PREVIEW_BAND_TOP, gap: PREVIEW_GAP };
+
+/**
+ * The chat's line under the preview picture (Dot, PRD v0.54), in the chat's own type, which grows
+ * with the reader's text size: "Dot invited you to Blood on the Clocktower. Pick your dates by Sun,
+ * Dec 20." It matches the invitation page's "[Planner] invited you to" (Dot chose it). For a fixed
+ * or locked date it names the date and ends with the Planner's RSVP by: "Dot invited you to Cabin
+ * weekend on Fri, Jan 22. RSVP by Sat, Dec 19." (Dot). With no Planner name it starts "You’re
+ * invited to", as the page does.
+ */
+export function previewLine(f: CardFields): string {
+  const title = f.title.trim() || 'a Venture';
+  const first = f.planner.trim().split(/\s+/)[0];
+  // A fixed or locked date says when, because chats such as Messages hide the description (Dot).
+  const when = f.dated ? cardLayout(f).datesLine : null;
+  const what = when ? `${title} on ${when}` : title;
+  const ask = first ? `${first} invited you to ${what}.` : `You’re invited to ${what}.`;
+  if (!f.deadline) return ask;
+  const by = cardDate(f.deadline, f.dateOrder);
+  return `${ask} ${f.dated ? 'RSVP' : 'Pick your dates'} by ${by}.`;
+}
+
+/** The dates in words, for the preview's description: chats such as WhatsApp show it under the line. */
+export function previewDates(f: CardFields): string {
+  const L = cardLayout(f);
+  return L.datesLine ?? L.chips.join(', ');
 }
 
 /** What the card says, for screen readers and as the preview's alt text. */

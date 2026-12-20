@@ -78,15 +78,9 @@ export function rsvpBySettled(trip: Trip, now = Date.now()): boolean {
 }
 
 /**
- * The short message the share menu and **Copy invite** send, without the link (LAUNCH-06, PRD
- * v0.52): one question and nothing else. The card beside the link carries the title, the dates
- * and the deadline, so the title appears only there.
+ * The email's message, without the link: mail shows no card, so it keeps the dates and deadline.
+ * Chats get only the link (PRD v0.54): the preview shows the title, the dates and the deadline.
  */
-export function shareMessage(trip: Trip): string {
-  return datedSchedule(trip) ? 'Count you in?' : 'Which dates work for you?';
-}
-
-/** The email's message, without the link: mail shows no card, so it keeps the dates and deadline. */
 export function inviteMessage(trip: Trip, locale?: string): string {
   const dated = datedSchedule(trip);
   if (dated) {
