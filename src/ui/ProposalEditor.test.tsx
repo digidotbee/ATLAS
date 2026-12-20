@@ -21,9 +21,9 @@ function Harness({ start }: { start: Trip }) {
 
 const day = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label},`) });
 
-// The calendar stacks every month from today to the proposal, so with today's real date a 2031
-// proposal draws about 55 months and each tap redraws them, which ran past Vitest's 5-second limit
-// on CI. Only Date is faked, to a month before the proposal; React's timers stay real.
+// Today is fixed to a month before the 2031 proposal, so the past-day rules can't change with the
+// real date. Only Date is faked; React's timers stay real. (The calendar no longer draws the months
+// between today and a far proposal, December 20, 2026.)
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2031-05-01T12:00:00Z'));

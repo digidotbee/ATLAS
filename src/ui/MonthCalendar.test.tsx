@@ -54,4 +54,12 @@ describe('MonthCalendar', () => {
     // Only the week holding June 15 is drawn.
     expect(screen.queryByRole('img', { name: '2030-06-08, Not proposed' })).toBeNull();
   });
+
+  it('gives every cell its own key, even a blank whose position reads like a date', () => {
+    // August 2027 starts on a Sunday, so its first blank sits at position 31, after "2027-08-31".
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<MonthCalendar months={['2027-08']} look={picks()} />);
+    expect(errors.mock.calls.filter((call) => String(call[0]).includes('same key'))).toEqual([]);
+    errors.mockRestore();
+  });
 });

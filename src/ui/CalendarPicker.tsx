@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { dateWithYear, isIsoDay, monthOfDay, monthSpan, monthsFrom } from '../domain/calendarDays';
+import { dateWithYear } from '../domain/calendarDays';
 import { formatDate, todayISO } from './common';
-import { MonthCalendar, type DayLook } from './MonthCalendar';
+import { MonthCalendar, useMonthWindow, type DayLook } from './MonthCalendar';
 
 type CalendarMode = 'single' | 'range';
 
@@ -16,23 +16,14 @@ interface CalendarPickerProps {
   onChange: (start: string, end?: string) => void;
 }
 
-/** Months shown at first, and added by **Show more months**. */
-const FIRST_MONTHS = 13;
-const MORE_MONTHS = 12;
-
 /**
- * Picks one day or a range on the shared month grid. Months scroll, starting with this month (or
- * an earlier month that holds the selection, which opens in view). Past days can't be picked.
+ * Picks one day or a range on the shared month grid, starting at the selection's month (or this
+ * month); see `useMonthWindow`. Past days can't be picked.
  */
 export function CalendarPicker({ label, showLabel = true, mode, start, end = '', startLabel = 'Start', endLabel = 'End', onChange }: CalendarPickerProps) {
   const today = todayISO();
   const [activePart, setActivePart] = useState<'start' | 'end'>(() => (mode === 'range' && start && !end ? 'end' : 'start'));
-  const [count, setCount] = useState(FIRST_MONTHS);
-  const thisMonth = monthOfDay(today);
-  const first = isIsoDay(start) && monthOfDay(start) < thisMonth ? monthOfDay(start) : thisMonth;
-  // Always reach the month of the last chosen day, however far ahead it is.
-  const last = [start, end].filter(isIsoDay).sort().pop();
-  const months = monthsFrom(first, Math.max(count, last ? monthSpan(first, monthOfDay(last)) : 0));
+  const shown = useMonthWindow([start, end]);
 
   function selectDate(value: string) {
     if (value < today) return;
@@ -87,11 +78,11 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
         )}
       </div>
       <MonthCalendar
-        months={months}
+        months={shown.months}
         look={look}
         onTap={selectDate}
-        scrollTo={isIsoDay(start) ? start : today}
-        onMore={() => setCount((c) => c + MORE_MONTHS)}
+        onMore={shown.onMore}
+        onEarlier={shown.onEarlier}
       />
     </div>
   );

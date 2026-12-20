@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { addDays, monthTitle, monthWeeks, weekdayNames } from '../domain/calendarDays';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { addDays, addMonths, isIsoDay, monthOfDay, monthSpan, monthsFrom, monthTitle, monthWeeks, weekdayNames } from '../domain/calendarDays';
 import { todayISO } from './common';
 
 /**
@@ -35,39 +35,28 @@ interface Props {
   onlyWeeksWith?: ReadonlySet<string>;
   look: (day: string) => DayLook;
   onTap?: (day: string) => void;
-  /** Scroll the months inside a box of their own, opening at this day's month. */
-  scrollTo?: string;
-  /** Offers **Show more months** at the end of a scrolling calendar. */
+  /** Offers **Show earlier months** above the first month. */
+  onEarlier?: () => void;
+  /** Offers **Show more months** under the last month. */
   onMore?: () => void;
   className?: string;
 }
 
 /**
  * The one month grid behind every calendar (December 2026): setting a date, proposing dates, the
- * Crew's answer and the counts per day. Months stack and scroll instead of paging; a range is one
+ * Crew's answer and the counts per day. Months stack in the page, with no scroll box of their own, so a swipe always moves the page (Dot, December 20); a range is one
  * band with rounded ends; today carries a small dot; days that can't be chosen are simply quieter.
  * Arrow keys move between days (one Tab stop), following the WAI-ARIA date grid pattern.
  */
-export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, scrollTo, onMore, className }: Props) {
+export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEarlier, onMore, className }: Props) {
   const today = todayISO();
   const root = useRef<HTMLDivElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
   const weekdays = weekdayNames();
   const grids = months.map((month) => ({ month, weeks: monthWeeks(month, onlyWeeksWith) }));
   const pickable = grids.flatMap((g) => g.weeks.flat()).filter((d): d is string => d !== null && look(d).kind === 'pick');
   const preferred = pickable.find((d) => look(d).solid) ?? pickable.find((d) => d >= today) ?? pickable[0];
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const tabStop = focusDay && pickable.includes(focusDay) ? focusDay : preferred;
-
-  // Open a scrolling calendar at the month that holds the selection, without moving the page.
-  const scrollMonth = scrollTo?.slice(0, 7);
-  useEffect(() => {
-    const box = scroller.current;
-    if (!box || !scrollMonth) return;
-    const target = box.querySelector<HTMLElement>(`[data-month="${scrollMonth}"]`);
-    if (target) box.scrollTop = target.offsetTop - box.offsetTop;
-    // Only on first render: later taps keep the reader where they are.
-  }, []);
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const from = (e.target as HTMLElement).dataset.day;
@@ -95,7 +84,7 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, scrol
       <h3 className="mc-month-title">{monthTitle(month)}</h3>
       <div className="mc-days">
         {weeks.flat().map((day, i, cells) => {
-          if (!day) return <span key={`${month}-${i}`} className="mc-cell" aria-hidden="true" />;
+          if (!day) return <span key={`blank-${i}`} className="mc-cell" aria-hidden="true" />;
           const l = look(day);
           const col = i % 7;
           const joinsBefore = l.band && col > 0 && cells[i - 1] !== null && look(addDays(day, -1)).band;
@@ -139,14 +128,37 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, scrol
       <div className="mc-weekdays" aria-hidden="true">
         {weekdays.map((d, i) => <span key={`${d}-${i}`}>{d}</span>)}
       </div>
-      {scrollTo !== undefined ? (
-        <div ref={scroller} className="mc-scroll">
-          {body}
-          {onMore && (
-            <button type="button" className="mc-more" onClick={onMore}>Show more months</button>
-          )}
-        </div>
-      ) : body}
+      {onEarlier && (
+        <button type="button" className="mc-more" onClick={onEarlier}>Show earlier months</button>
+      )}
+      {body}
+      {onMore && (
+        <button type="button" className="mc-more" onClick={onMore}>Show more months</button>
+      )}
     </div>
   );
+}
+
+const FIRST_MONTHS = 2;
+const MORE_MONTHS = 3;
+
+/**
+ * Which months a picking calendar shows: two at first, starting with the selection's month (or this
+ * month when nothing is chosen), and always reaching the last chosen day. **Show more months** adds
+ * three after; **Show earlier months** adds three before, back to this month. A selection years
+ * ahead draws only its own months, never every month in between (December 20, 2026).
+ */
+export function useMonthWindow(selected: string[]) {
+  const thisMonth = monthOfDay(todayISO());
+  const chosen = selected.filter(isIsoDay).sort();
+  const [start, setStart] = useState(() => (chosen[0] ? monthOfDay(chosen[0]) : thisMonth));
+  const [end, setEnd] = useState(() => addMonths(start, FIRST_MONTHS - 1));
+  const lastChosen = chosen.length ? monthOfDay(chosen[chosen.length - 1]) : start;
+  const from = chosen[0] && monthOfDay(chosen[0]) < start ? monthOfDay(chosen[0]) : start;
+  const to = [end, lastChosen].sort().pop()!;
+  return {
+    months: monthsFrom(from, monthSpan(from, to)),
+    onMore: () => setEnd(addMonths(to, MORE_MONTHS)),
+    onEarlier: from > thisMonth ? () => setStart([addMonths(from, -MORE_MONTHS), thisMonth].sort().pop()!) : undefined,
+  };
 }
