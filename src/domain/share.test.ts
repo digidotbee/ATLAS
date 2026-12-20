@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createTrip } from './factory';
 import { proposalAvailability } from './proposal';
-import { dateOrderOf, inviteMessage, rsvpByChoice, shareMessage, rsvpByFor, rsvpBySettled } from './share';
+import { dateOrderOf, inviteMessage, rsvpByChoice, rsvpByFor, rsvpBySettled } from './share';
 import { instantOf } from './timeZone';
 import type { Trip } from './types';
 
@@ -26,12 +26,6 @@ describe('Invite your Crew message and RSVP by', () => {
   it('LAUNCH-06 the email for a fixed date says when it is and the RSVP by deadline', () => {
     const trip = { ...fixed('2027-01-22', '2027-01-24'), rsvpBy: '2026-12-19T23:59' };
     expect(inviteMessage(trip, 'en-US')).toBe('Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Sat, Dec 19.');
-  });
-  it('LAUNCH-06 the shared message is one question, because the card beside the link carries the title', () => {
-    expect(shareMessage(fixed('2027-01-22'))).toBe('Count you in?');
-    const open = { ...fixed('2027-01-22'), dateOptions: [] };
-    expect(shareMessage(open)).toBe('Which dates work for you?');
-    expect(shareMessage({ ...fixed('2027-01-22'), name: 'Brunch?' })).toBe('Count you in?');
   });
   it('CREW-08 RSVP by defaults to seven days later in the Venture time zone', () => {
     expect(rsvpByChoice(fixed('2027-01-22'), now)).toEqual({ today: '2026-12-12', latest: '2027-01-19', suggested: '2026-12-19', atStart: false });

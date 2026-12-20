@@ -63,7 +63,7 @@ describe('Invite your Crew', () => {
     expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('LAUNCH-06 on a phone, Share opens the share menu with the message and the group link', async () => {
+  it('LAUNCH-06 on a phone, Share opens the share menu with only the group link, so chats show just the preview', async () => {
     const share = vi.fn(async () => {});
     phone(share);
     renderPanel(launched({ maxCrewOptIns: 6 }));
@@ -71,7 +71,6 @@ describe('Invite your Crew', () => {
     await waitFor(() => expect(share).toHaveBeenCalledOnce());
     expect(share).toHaveBeenCalledWith({
       title: 'Cabin weekend',
-      text: 'Which dates work for you?',
       url: `${window.location.origin}/invite/g-token`,
     });
     expect(screen.queryByRole('button', { name: 'Copy invite' })).toBeNull();
@@ -96,14 +95,14 @@ describe('Invite your Crew', () => {
     expect(Array.from(withApps.children).map((el) => el.textContent)).toEqual(['Copy invite', 'More apps', 'Email']);
   });
 
-  it('LAUNCH-06 Copy invite copies the message and link and confirms', async () => {
+  it('LAUNCH-06 Copy invite copies only the link and confirms', async () => {
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     renderPanel(launched({ maxCrewOptIns: 6 }));
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Copy invite' }));
     await screen.findByText('Invite copied. Paste it into your group chat.');
-    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^Which dates work for you\? http.+\/invite\/g-token$/));
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/invite/g-token`);
   });
 
   it('LAUNCH-06 a blocked clipboard shows the invite selected to copy by hand', async () => {

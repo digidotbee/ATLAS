@@ -123,8 +123,8 @@ export function InvitePage({ token }: { token: string }) {
     if (account?.displayName && !name) setName(account.displayName);
   }, [account, name]);
 
-  // A link preview gets the page with an empty title, so chats show only orivoir.com under the
-  // card (PRD v0.52). The browser tab still names the Venture.
+  // The page's own title is the chat's line under the preview (dates and deadline, PRD v0.54);
+  // once the invitation opens, the browser tab names the Venture.
   const title = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite.title : null;
   useEffect(() => {
     document.title = title ? `${title} · ORIVOIR` : 'ORIVOIR';
