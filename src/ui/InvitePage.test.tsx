@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
 import type { Invitation } from '../cloud/crew';
@@ -61,7 +61,8 @@ describe('The invitation page', () => {
     document.title = '';
     open(withInvite());
     expect(await screen.findByText('Maya invited you to')).toBeTruthy();
-    expect(document.title).toBe('Cabin weekend · ORIVOIR');
+    // The title is set in an effect, which can run just after the card is on screen.
+    await waitFor(() => expect(document.title).toBe('Cabin weekend · ORIVOIR'));
   });
 
   it('CREW-01 submitting without a name asks for one; a name in use offers an initial', async () => {
