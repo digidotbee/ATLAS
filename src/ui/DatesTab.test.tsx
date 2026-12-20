@@ -26,13 +26,13 @@ describe('RangeList', () => {
         ]}
       />,
     );
-    expect(screen.getByText('June 2027')).toBeTruthy();
-    expect(screen.getByText('September 2027')).toBeTruthy();
+    const pressed = () => screen.getAllByRole('button', { pressed: true }).map((b) => b.getAttribute('aria-label'));
+    expect(pressed()).toEqual(expect.arrayContaining(['Select June 1, 2027', 'Select June 5, 2027', 'Select September 10, 2027', 'Select September 14, 2027']));
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Remove' })[0]);
 
     expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(1);
-    expect(screen.getByText('September 2027')).toBeTruthy();
-    expect(screen.queryByText('June 2027')).toBeNull();
+    expect(pressed()).toEqual(expect.arrayContaining(['Select September 10, 2027', 'Select September 14, 2027']));
+    expect(pressed()).not.toContain('Select June 1, 2027');
   });
 });

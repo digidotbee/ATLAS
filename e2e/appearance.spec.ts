@@ -26,9 +26,9 @@ for (const theme of ['storm', 'daylight']) {
       await page.getByRole('button', { name: 'Add times' }).click();
       await expect(page.getByRole('combobox', { name: 'Start time', exact: true })).toBeVisible();
       expect(await size()).toEqual(before);
-      if (width === 1280) expect(before).toEqual([390, 400]);
-      await expect(month.locator('.calendar-day.selected')).toHaveCount(2);
-      await expect(month.locator('.calendar-day.in-range')).toHaveCount(4);
+      if (width === 1280) expect(before).toEqual([390, 501]);
+      await expect(month.locator('.mc-day.solid')).toHaveCount(2);
+      await expect(month.locator('.mc-cell.band')).toHaveCount(6);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       // Keep the sticky header and phone navigation clear of the captured controls.
       await page.mouse.move(0, 0);

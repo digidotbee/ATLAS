@@ -10,29 +10,14 @@ import {
   toggleDay,
   type Proposal,
 } from '../domain/proposal';
+import { X } from 'lucide-react';
+import { addDays, longDate, monthOfDay, monthSpan, monthsFrom } from '../domain/calendarDays';
 import { formatDate, NumberInput, todayISO } from './common';
+import { MonthCalendar, type DayLook } from './MonthCalendar';
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-function monthOf(iso: string): Date {
-  if (ISO_DATE.test(iso)) return new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1));
-  const now = new Date();
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
-}
-
-const monthNumber = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth();
-
-function isoDate(year: number, month: number, day: number): string {
-  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-function longDate(value: string): string {
-  return new Date(`${value}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
-
-const WEEKDAYS = Array.from({ length: 7 }, (_, index) =>
-  new Date(Date.UTC(2023, 0, index + 1)).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }),
-);
+/** Months shown at first, and added by **Show more months**. */
+const FIRST_MONTHS = 13;
+const MORE_MONTHS = 12;
 
 /** A run of proposed days in words, e.g. "Fri, Jun 4 – Mon, Jun 7". */
 export function runText(run: { start: string; end: string }): string {
@@ -76,18 +61,12 @@ export function ProposedDates({ proposal, onChange }: { proposal: Proposal; onCh
   const proposed = new Set(days);
   const struck = new Set(struckDays(proposal));
   const runs = runsOf(days);
-  const [month, setMonth] = useState(() => monthOf(days[0] ?? ''));
   const [pending, setPending] = useState<string | null>(null);
-  const year = month.getUTCFullYear();
-  const monthIndex = month.getUTCMonth();
-  const monthTitle = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
-  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
-  const earliestMonth = Math.min(monthNumber(monthOf('')), days[0] ? monthNumber(monthOf(days[0])) : Infinity);
-  const cells: (number | null)[] = [
-    ...new Array<number | null>(firstWeekday).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
+  const [count, setCount] = useState(FIRST_MONTHS);
+  const thisMonth = monthOfDay(today);
+  const first = days[0] && monthOfDay(days[0]) < thisMonth ? monthOfDay(days[0]) : thisMonth;
+  // Always reach the month of the last proposed or struck day, however far ahead it is.
+  const lastDay = [...days, ...struck].sort().pop();
 
   function tap(value: string) {
     if (pending) {
@@ -100,20 +79,23 @@ export function ProposedDates({ proposal, onChange }: { proposal: Proposal; onCh
     }
   }
 
+  const look = (value: string): DayLook => {
+    const isProposed = proposed.has(value);
+    const state = value === pending ? 'first day of a new range' : isProposed ? 'proposed' : struck.has(value) ? 'struck out' : 'not proposed';
+    const runEnd = isProposed && (!proposed.has(addDays(value, -1)) || !proposed.has(addDays(value, 1)));
+    return {
+      kind: value < today ? 'past' : 'pick',
+      label: `${longDate(value)}, ${state}`,
+      band: isProposed,
+      solid: value === pending || runEnd,
+      struck: struck.has(value),
+      pressed: isProposed,
+    };
+  };
+
   return (
     <div className="stack-sm proposed-dates">
       <div className="calendar-picker proposal-calendar" role="group" aria-label="Proposed dates">
-        <div className="calendar-picker-head">
-          <div className="calendar-month-nav calendar-month-nav-centered">
-            <button type="button" className="calendar-nav" aria-label="Previous month" disabled={monthNumber(month) <= earliestMonth} onClick={() => setMonth(new Date(Date.UTC(year, monthIndex - 1, 1)))}>
-              ‹
-            </button>
-            <span aria-live="polite">{monthTitle}</span>
-            <button type="button" className="calendar-nav" aria-label="Next month" onClick={() => setMonth(new Date(Date.UTC(year, monthIndex + 1, 1)))}>
-              ›
-            </button>
-          </div>
-        </div>
         <p className="calendar-selection proposal-hint" aria-live="polite">
           {pending ? (
             <>
@@ -124,30 +106,7 @@ export function ProposedDates({ proposal, onChange }: { proposal: Proposal; onCh
             <span>{days.length ? 'Tap a proposed day to strike it out, or tap two more days to add a range.' : 'Tap the first and last day of a range.'}</span>
           )}
         </p>
-        <div className="calendar-weekdays" aria-hidden="true">
-          {WEEKDAYS.map((day, index) => (
-            <span key={`${day}-${index}`}>{day}</span>
-          ))}
-        </div>
-        <div className="calendar-days">
-          {cells.map((day, index) => {
-            if (day === null) return <span key={`empty-${index}`} aria-hidden="true" />;
-            const value = isoDate(year, monthIndex, day);
-            const state = value === pending ? 'first day of a new range' : proposed.has(value) ? 'proposed' : struck.has(value) ? 'struck out' : 'not proposed';
-            const classes = [
-              'calendar-day',
-              value === pending ? 'selected' : '',
-              proposed.has(value) ? 'in-range' : '',
-              struck.has(value) ? 'struck' : '',
-              value === today ? 'today' : '',
-            ].filter(Boolean).join(' ');
-            return (
-              <button key={value} type="button" className={classes} aria-label={`${longDate(value)}, ${state}`} aria-pressed={proposed.has(value)} disabled={value < today} onClick={() => tap(value)}>
-                {day}
-              </button>
-            );
-          })}
-        </div>
+        <MonthCalendar months={monthsFrom(first, Math.max(count, lastDay ? monthSpan(first, monthOfDay(lastDay)) : 0))} look={look} onTap={tap} scrollTo={days[0] ?? today} onMore={() => setCount((c) => c + MORE_MONTHS)} />
       </div>
       {runs.length > 0 && (
         <ul className="proposal-runs" aria-label="Proposed date ranges">
@@ -159,8 +118,8 @@ export function ProposedDates({ proposal, onChange }: { proposal: Proposal; onCh
                   {runText(run)}
                   <small>{count === 1 ? '1 day' : `${count} days`}</small>
                 </span>
-                <button type="button" className="proposal-link" aria-label={`Remove ${runText(run)}`} onClick={() => onChange(removeRun(proposal, run))}>
-                  Remove
+                <button type="button" className="proposal-remove" aria-label={`Remove ${runText(run)}`} onClick={() => onChange(removeRun(proposal, run))}>
+                  <X aria-hidden="true" size={16} strokeWidth={2.2} />
                 </button>
               </li>
             );

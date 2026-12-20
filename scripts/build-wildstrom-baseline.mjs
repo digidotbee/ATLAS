@@ -13,6 +13,7 @@ const target = join(out, 'baseline.css');
 const board = join(out, 'plan-board.css');
 const timeRange = join(out, 'time-range.css');
 const proposedDates = join(out, 'proposed-dates.css');
+const monthCalendar = join(out, 'month-calendar.css');
 const litWaves = join(out, 'lit-waves.css');
 const schedule = join(out, 'schedule-layout.css');
 const ventureCard = join(out, 'venture-card.css');
@@ -25,6 +26,7 @@ mkdirSync(out, { recursive: true });
 rmSync(board, { force: true });
 rmSync(timeRange, { force: true });
 rmSync(proposedDates, { force: true });
+rmSync(monthCalendar, { force: true });
 rmSync(schedule, { force: true });
 rmSync(ventureCard, { force: true });
 rmSync(target, { force: true }); // Never allow an old build to hide a failed preparation.
@@ -64,13 +66,14 @@ try {
   }
 }
 
-// The board, time picker, proposed dates, lit waves and Venture card were added after Meadow. Schedule already existed,
+// The board, time picker, month calendar, proposed dates, lit waves and Venture card were added after Meadow. Schedule already existed,
 // so compile its approved layout from a fixed test fixture, never from wizard.css.
 // Keep the deployed baseline.css intact.
 for (const [input, output] of [
   ['src/wildstrom/plan-board.css', board],
   ['src/wildstrom/time-range.css', timeRange],
   ['src/wildstrom/proposed-dates.css', proposedDates],
+  ['src/wildstrom/month-calendar.css', monthCalendar],
   ['src/wildstrom/lit-waves.css', litWaves],
   ['src/wildstrom/venture-card.css', ventureCard],
   ['e2e/fixtures/schedule-layout.css', schedule],
