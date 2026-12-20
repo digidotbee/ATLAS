@@ -104,7 +104,7 @@ The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes)
 
 ## Next task: M3, Sharing and the Venture card
 
-M4 part 1 (fixed-date RSVPs) is in review; it waits on Dot's staging migration and her "merge". M3's remaining phone checks continue alongside it.
+M4 part 1 (fixed-date RSVPs) is in review; its staging migration has run. M3's remaining phone checks continue alongside it.
 
 M3 per the plan, in three parts. Parts 1 and 2 merged (*M3 part 1, as built*; *M3 part 2, as built*). Part 3 (merged in #102) adds the Worker that serves `/invite/*` with preview tags and draws the card picture from part 2's `ventureCardSvg` on request, cached by a version made from the card's fields (D1, *M3 part 3, as built*). Cloudflare is on Workers Paid, so the picture shows. The real-device checks the plan lists close M3. Done so far: Android Messages shows the card picture (December 19), which led to shorter group links and a short shared message (PRD v0.51). Still to check: Messages, WhatsApp, Mail, Slack or Discord, and an Android phone receiving a text from an iPhone. Check whether each app keeps an old preview for the same link, which matters for **Share the date** in M4, and whether the title reads twice in Messages (the picture and `og:title`). Then M4.
 
@@ -131,7 +131,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 **Done:** Dot ran the M3 part 3 migration (`20261219020000_m3_link_previews.sql`) on `orivoir-staging` (December 19). It adds the read-only `invite_preview` function the Worker calls. Part 3 merged in #102.
 
-**Before M4 part 1 merges:** Dot runs `20261219233000_m4_fixed_date_rsvp.sql` on `orivoir-staging` (paste the file's contents into the SQL Editor). It adds each member's RSVP and the functions the invitation page calls.
+**Done:** Dot ran the M4 part 1 migration (`20261219233000_m4_fixed_date_rsvp.sql`) on `orivoir-staging` (December 19). It adds each member's RSVP and the functions the invitation page calls.
 
 **Done:** Dot ran the shorter group links migration (`20261219180000_m3_short_group_links.sql`) on `orivoir-staging` (December 19). It merged in #103.
 
