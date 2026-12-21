@@ -60,14 +60,33 @@ export type CloudStatus =
       error: string | null;
     };
 
-interface Store {
+/**
+ * The store is published as four contexts, so a screen re-renders only when the part it reads
+ * changes (refactor audit item 2). Typing in a Venture changes `StoreVentures` only; screens
+ * that read just the account, the Gist sync or the actions don't re-render for it.
+ */
+
+/** The Ventures this browser can open. Changes with every edit. */
+export interface StoreVentures {
   /** Every Venture this browser can open: the signed-in account's first, then browser-only ones. */
   data: AtlasData;
   /** Only what is saved in this browser (and the optional Gist). */
   localData: AtlasData;
+  /** Ventures saved only in this browser that the signed-in Planner can import (M1 part 3). */
+  importable: Trip[];
+}
+
+/** Sign-in, the account and the group link's functions. */
+export interface StoreCloud {
   cloud: CloudStatus;
   /** The group link's database functions (M2 part 4), or null in browser-only builds. */
   crew: CrewApi | null;
+  /** The signed-in Planner answered **Not now** to the import offer in this browser. */
+  importOfferDismissed: boolean;
+}
+
+/** Saving in this browser and the optional Gist. */
+export interface StoreSync {
   loadError: { error: string; raw: string } | null;
   saveError: string | null;
   sync: SyncStatus;
@@ -77,10 +96,10 @@ interface Store {
    * can open; it's never read back. Browser-only builds keep two-way Gist sync.
    */
   gistExportOnly: boolean;
-  /** Ventures saved only in this browser that the signed-in Planner can import (M1 part 3). */
-  importable: Trip[];
-  /** The signed-in Planner answered **Not now** to the import offer in this browser. */
-  importOfferDismissed: boolean;
+}
+
+/** Everything that changes the store. Stable for the provider's lifetime. */
+export interface StoreActions {
   /**
    * Imports every importable Venture into the account, then removes from this browser only the
    * ones the account confirmed it holds. Rejects with a CloudError and changes nothing locally
@@ -117,12 +136,46 @@ interface Store {
   resolveConflict(keep: 'local' | 'remote'): Promise<void>;
 }
 
-const Ctx = createContext<Store | null>(null);
+/** The whole store, as `useStore` returns it. */
+export type Store = StoreVentures & StoreCloud & StoreSync & StoreActions;
 
+const VenturesCtx = createContext<StoreVentures | null>(null);
+const CloudCtx = createContext<StoreCloud | null>(null);
+const SyncCtx = createContext<StoreSync | null>(null);
+const ActionsCtx = createContext<StoreActions | null>(null);
+
+function need<T>(value: T | null): T {
+  if (!value) throw new Error('useStore must be used inside <StoreProvider>');
+  return value;
+}
+
+/** The Ventures. Re-renders on every edit. */
+export function useVentures(): StoreVentures {
+  return need(useContext(VenturesCtx));
+}
+/** Sign-in and the account. Doesn't re-render when a Venture is edited. */
+export function useCloud(): StoreCloud {
+  return need(useContext(CloudCtx));
+}
+/** Saving in this browser and the Gist. Doesn't re-render when a Venture is edited, except for a save error. */
+export function useSync(): StoreSync {
+  return need(useContext(SyncCtx));
+}
+/** The store's actions. Never re-renders a screen on its own. */
+export function useStoreActions(): StoreActions {
+  return need(useContext(ActionsCtx));
+}
+
+/**
+ * The whole store. A screen using it re-renders for any change, so prefer the hooks above; this
+ * stays for tests and for screens that really read every part.
+ */
 export function useStore(): Store {
-  const s = useContext(Ctx);
-  if (!s) throw new Error('useStore must be used inside <StoreProvider>');
-  return s;
+  const ventures = useVentures();
+  const cloud = useCloud();
+  const sync = useSync();
+  const actions = useStoreActions();
+  return useMemo(() => ({ ...ventures, ...cloud, ...sync, ...actions }), [ventures, cloud, sync, actions]);
 }
 
 const PUSH_DELAY_MS = 2500;
@@ -601,18 +654,13 @@ export function StoreProvider({
     return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, account, accountError, loading: cloudLoading, saving: cloudSaving, error: cloudError };
   }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, account, accountError, cloudLoading, cloudSaving, cloudError]);
 
-  const store = useMemo<Store>(() => ({
-    data: merged,
-    localData: data,
-    cloud,
-    crew: repo,
-    loadError,
-    saveError,
-    sync,
-    syncSettings,
-    gistExportOnly,
-    importable,
-    importOfferDismissed,
+  const ventures = useMemo<StoreVentures>(() => ({ data: merged, localData: data, importable }), [merged, data, importable]);
+  const cloudPart = useMemo<StoreCloud>(() => ({ cloud, crew: repo, importOfferDismissed }), [cloud, repo, importOfferDismissed]);
+  const syncPart = useMemo<StoreSync>(
+    () => ({ loadError, saveError, sync, syncSettings, gistExportOnly }),
+    [loadError, saveError, sync, syncSettings, gistExportOnly],
+  );
+  const actions = useMemo<StoreActions>(() => ({
     importLocal,
     dismissImportOffer,
     addTrip,
@@ -635,17 +683,6 @@ export function StoreProvider({
     syncNow: runSync,
     resolveConflict,
   }), [
-    merged,
-    data,
-    cloud,
-    repo,
-    loadError,
-    saveError,
-    sync,
-    syncSettings,
-    gistExportOnly,
-    importable,
-    importOfferDismissed,
     importLocal,
     dismissImportOffer,
     addTrip,
@@ -669,5 +706,13 @@ export function StoreProvider({
     resolveConflict,
   ]);
 
-  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+  return (
+    <ActionsCtx.Provider value={actions}>
+      <SyncCtx.Provider value={syncPart}>
+        <CloudCtx.Provider value={cloudPart}>
+          <VenturesCtx.Provider value={ventures}>{children}</VenturesCtx.Provider>
+        </CloudCtx.Provider>
+      </SyncCtx.Provider>
+    </ActionsCtx.Provider>
+  );
 }

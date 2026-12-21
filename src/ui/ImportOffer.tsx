@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useStore } from '../state/store';
+import { useVentures, useCloud, useStoreActions } from '../state/store';
 import { Banner } from './common';
 
 function ventures(n: number): string {
@@ -12,7 +12,9 @@ function ventures(n: number): string {
  * `where="home"` is the offer after sign-in, which **Not now** hides; Settings always shows it.
  */
 export function ImportOffer({ where }: { where: 'home' | 'settings' }) {
-  const { cloud, importable, importOfferDismissed, importLocal, dismissImportOffer } = useStore();
+  const { cloud, importOfferDismissed } = useCloud();
+  const { importable } = useVentures();
+  const { importLocal, dismissImportOffer } = useStoreActions();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

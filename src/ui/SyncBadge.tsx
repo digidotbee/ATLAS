@@ -1,8 +1,10 @@
-import { useStore } from '../state/store';
+import { useVentures, useCloud, useSync } from '../state/store';
 import { href } from './router';
 
 export function SyncBadge({ tripId }: { tripId: string }) {
-  const { sync, cloud, localData, saveError } = useStore();
+  const { sync, saveError } = useSync();
+  const { cloud } = useCloud();
+  const { localData } = useVentures();
   if (cloud.mode === 'on' && cloud.user && !localData.trips.some(t => t.id === tripId)) {
     const status = cloud.error ? 'Check account sync' : cloud.saving ? 'Saving to your account…' : 'In your account';
     return <a className={'sync-badge ' + (cloud.error ? 'sync-err' : 'sync-ok')} href={href({ page: 'settings' })}><i /> {status}</a>;

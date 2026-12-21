@@ -5,7 +5,7 @@ import { chosenDate, peopleLine, travelerCount } from '../domain/budget';
 import { buildItinerary } from '../domain/itinerary';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import type { Trip } from '../domain/types';
-import { useStore } from '../state/store';
+import { useStoreActions } from '../state/store';
 import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
@@ -111,7 +111,7 @@ function Brief({ trip, update }: TabProps) {
 }
 
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
-  const { dispatchBoard } = useStore();
+  const { dispatchBoard } = useStoreActions();
   const entries = boardEntries(trip);
   const { inAccount, members } = useCrewRoster(trip);
   const filled = inAccount && members ? members.length : null;

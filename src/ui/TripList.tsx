@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { chosenDate } from '../domain/budget';
 import { duplicateTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
-import { useStore } from '../state/store';
+import { useVentures, useCloud, useStoreActions } from '../state/store';
 import { ImportOffer } from './ImportOffer';
 import { Landscape } from './Landscape';
 import { VentureCard } from './VentureCard';
@@ -12,7 +12,7 @@ import { go, href } from './router';
 export { tripStatus } from './VentureCard';
 
 export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolean }) {
-  const { addTrip, deleteTrip } = useStore();
+  const { addTrip, deleteTrip } = useStoreActions();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -89,7 +89,8 @@ function split(trips: Trip[]) {
 
 export function TripList() {
   const counts = useCrewCounts();
-  const { data, cloud } = useStore();
+  const { data } = useVentures();
+  const { cloud } = useCloud();
   const { upcoming, planning } = split(data.trips);
   const start = (
     <a className="btn btn-primary btn-lg" href={href({ page: 'new' })}>
@@ -166,7 +167,7 @@ export function TripList() {
 
 export function AllTrips() {
   const counts = useCrewCounts();
-  const { data } = useStore();
+  const { data } = useVentures();
   const { upcoming, planning } = split(data.trips);
   return (
     <div className="page home">

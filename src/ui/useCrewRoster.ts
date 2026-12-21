@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CrewMember } from '../cloud/crew';
 import type { Trip } from '../domain/types';
-import { useStore } from '../state/store';
+import { useCloud } from '../state/store';
 
 /**
  * The Planner's Crew list for a Venture in their account (CREW-05, CREW-09). Loads on open and
@@ -9,7 +9,7 @@ import { useStore } from '../state/store';
  * `members` is null while loading, or when the Venture isn't in an account.
  */
 export function useCrewRoster(trip: Trip) {
-  const { crew } = useStore();
+  const { crew } = useCloud();
   const inAccount = !!crew && !!trip.groupToken;
   const [members, setMembers] = useState<CrewMember[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +43,7 @@ export function useCrewRoster(trip: Trip) {
 
 /** Spots filled on each of the Planner's Ventures, for the Venture cards; empty when signed out. */
 export function useCrewCounts(): Record<string, number> {
-  const { crew, cloud } = useStore();
+  const { crew, cloud } = useCloud();
   const signedIn = cloud.mode === 'on' && cloud.user !== null;
   const [counts, setCounts] = useState<Record<string, number>>({});
   useEffect(() => {

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { DEFAULT_INTERESTS } from '../domain/factory';
-import { useStore } from '../state/store';
+import { useVentures, useStoreActions } from '../state/store';
 import { Field, NumberInput } from './common';
 
 export function ProfilePage() {
-  const { data, updateProfile } = useStore();
+  const { data } = useVentures();
+  const { updateProfile } = useStoreActions();
   const p = data.profile;
   const [newInterest, setNewInterest] = useState('');
   const all = [...new Set([...DEFAULT_INTERESTS, ...p.interests])];
