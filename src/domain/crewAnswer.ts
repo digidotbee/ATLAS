@@ -5,13 +5,9 @@
  * selects every proposed day. Days are plain dates in the Venture time zone.
  */
 
-export interface Run { start: string; end: string }
+import { addDays } from './calendarDays';
 
-const addDays = (iso: string, n: number): string => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
+export interface Run { start: string; end: string }
 
 /** Every proposed day, in order. */
 export function daysOfRuns(runs: Run[]): string[] {

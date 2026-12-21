@@ -1,3 +1,4 @@
+import { addDays as addPlainDays } from './calendarDays';
 import { legLabel, travelLegs } from './moves';
 import type { BudgetBasis, Candidate, Category, DateOption, PriceStatus, Trip } from './types';
 
@@ -17,10 +18,10 @@ export function nightsBetween(start: string, end: string): number | null {
   return Math.round((e - s) / DAY_MS);
 }
 
+/** `days` after `start`, a checked YYYY-MM-DD date; the arithmetic is the calendars' shared helper. */
 export function addDays(start: string, days: number): string {
-  const s = parseDay(start);
-  if (s === null) throw new Error(`Invalid date "${start}"`);
-  return new Date(s + days * DAY_MS).toISOString().slice(0, 10);
+  if (parseDay(start) === null) throw new Error(`Invalid date "${start}"`);
+  return addPlainDays(start, days);
 }
 
 /**
