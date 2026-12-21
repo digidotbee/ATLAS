@@ -25,6 +25,10 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 - **M3, Sharing and the Venture card, in progress,** in three pull requests: (1) **Invite your Crew**'s panel and the share menu, with fixed-date **RSVP by** and **Log in** on the homepage (LAUNCH-05, LAUNCH-06; merged in #100); (2) the Venture card, which is also the Plan Board's cover (CREW-07, PRD v0.47–v0.50; merged in #101); (3) the link-preview Worker for `/invite/*` with the card image (CREW-07; merged in #102), then real-device checks.
 - **Pull requests.** The log in or sign up screen merged as #85, PRD v0.41 as #87 and the schedule times as #88. M2 part 1 (merged in #90) follows #88. Check [open PRs](https://github.com/digidotbee/ATLAS/pulls) and fetch `origin` before branching.
 
+## Venture saves and Crew responses
+
+The [save and invitation fixes](save-and-invitation-fixes.md) cover cloud edits during sign-out, refresh, launch and deletion, rejected availability changes and RSVP deadline validation. Review the store changes together.
+
 ## Active lanes
 
 Several agent sessions can work at once, one per lane. Each lane has its own chat, its own branch prefix and its own PRs. Sessions can't see each other's chats, so they coordinate only through `main`, open PRs and this section.

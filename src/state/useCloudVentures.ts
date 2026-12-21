@@ -1,0 +1,220 @@
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { CloudError, type CloudRepo, type CloudUser } from '../cloud/repo';
+import { withBudgetTotal } from '../domain/budget';
+import { nowIso } from '../domain/factory';
+import type { Trip } from '../domain/types';
+
+/** Cloud saves wait for a pause in typing. */
+const CLOUD_SAVE_DELAY_MS = 800;
+
+export function errorText(e: unknown): string {
+  return e instanceof CloudError ? e.message : `Something went wrong talking to your account: ${(e as Error).message}`;
+}
+
+/** Use server order, retaining any row that changed locally during the request. */
+function mergeCloudTrips(current: Trip[], trips: Trip[], settled: ReadonlyMap<string, Trip>): Trip[] {
+  const local = new Map(current.filter((t) => settled.get(t.id) !== t).map((t) => [t.id, t]));
+  const merged = trips.map((t) => {
+    const preferred = local.get(t.id);
+    local.delete(t.id);
+    return preferred ?? t;
+  });
+  // Keep local revisions missing from the response, including new launches.
+  return [...local.values(), ...merged];
+}
+
+// Own all account Venture reads and writes here. A session change detaches outstanding
+// work. Within a session, preserve local revisions until a fresh read can replace them.
+export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject<CloudUser | null>) {
+  const [cloudTrips, setCloudTrips] = useState<Trip[]>([]);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [cloudSaving, setCloudSaving] = useState(false);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const cloudTripsRef = useRef(cloudTrips);
+  // Event handlers and promise completions can run before the next React render.
+  const publish = useCallback((trips: Trip[]) => {
+    cloudTripsRef.current = trips;
+    setCloudTrips(trips);
+  }, []);
+  /** An ID may be in both sets when a second edit arrives during its save. */
+  const dirtyIds = useRef(new Set<string>());
+  const inFlightIds = useRef(new Set<string>());
+  const activeFlush = useRef<Promise<void> | null>(null);
+  const hasPendingWrites = useCallback(() => dirtyIds.current.size > 0 || inFlightIds.current.size > 0, []);
+  const pendingDeletes = useRef(new Map<string, Promise<void>>());
+  const cloudSaveTimer = useRef<number | undefined>(undefined);
+
+  // Only the latest list for the current account may update Ventures, errors or loading.
+  const listGeneration = useRef(0);
+  const invalidateLists = useCallback(() => {
+    listGeneration.current++;
+    setCloudLoading(false);
+  }, []);
+
+  const loadCloud = useCallback(async () => {
+    if (!repo || !cloudUserRef.current) return;
+    const generation = ++listGeneration.current;
+    setCloudLoading(true);
+    // updateTrip creates a new object on every edit. Remember only settled revisions
+    // so a slow list cannot roll back an edit, even if its save has since finished.
+    const settled = new Map(cloudTripsRef.current
+      .filter((t) => !dirtyIds.current.has(t.id) && !inFlightIds.current.has(t.id))
+      .map((t) => [t.id, t]));
+    try {
+      const rows = await repo.listVentures();
+      if (generation !== listGeneration.current) return;
+      const trips = rows.filter((t) => !pendingDeletes.current.has(t.id));
+      publish(mergeCloudTrips(cloudTripsRef.current, trips, settled));
+      if (!hasPendingWrites()) setCloudError(null);
+    } catch (e) {
+      if (generation === listGeneration.current) setCloudError(errorText(e));
+    } finally {
+      if (generation === listGeneration.current) setCloudLoading(false);
+    }
+  }, [repo, cloudUserRef, hasPendingWrites, publish]);
+
+  // Detach the old queue on an account change. A late response belongs only to that queue.
+  const resetVentures = useCallback(() => {
+    window.clearTimeout(cloudSaveTimer.current);
+    pendingDeletes.current = new Map();
+    dirtyIds.current = new Set();
+    inFlightIds.current = new Set();
+    activeFlush.current = null;
+    setCloudSaving(false);
+    invalidateLists();
+    publish([]);
+    setCloudError(null);
+  }, [invalidateLists, publish]);
+
+  // Autosave, pagehide, refresh and sign-out must all wait for the same drain.
+  const flushCloud = useCallback((): Promise<void> => {
+    window.clearTimeout(cloudSaveTimer.current);
+    if (activeFlush.current) return activeFlush.current;
+    const queued = dirtyIds.current;
+    const saving = inFlightIds.current;
+    if (!repo || !queued.size) return Promise.resolve();
+
+    setCloudSaving(true);
+    const drain = async () => {
+      // Set iteration visits IDs requeued during an await, using their latest on-screen value.
+      for (const id of queued) {
+        if (queued !== dirtyIds.current) return;
+        queued.delete(id);
+        const trip = cloudTripsRef.current.find((t) => t.id === id);
+        if (!trip) continue;
+        saving.add(id);
+        try {
+          await repo.saveVenture(trip);
+        } catch (e) {
+          if (queued !== dirtyIds.current) return;
+          if (!cloudTripsRef.current.some((t) => t.id === id)) continue;
+          queued.add(id);
+          setCloudError(`${errorText(e)} Your change is still on this screen.`);
+          return; // Retry on the next edit or Try again, never in a tight loop.
+        } finally {
+          saving.delete(id);
+        }
+      }
+      if (queued === dirtyIds.current) setCloudError(null);
+    };
+    activeFlush.current = drain().finally(() => {
+      if (queued !== dirtyIds.current) return;
+      activeFlush.current = null;
+      setCloudSaving(false);
+    });
+    return activeFlush.current;
+  }, [repo]);
+
+  const scheduleCloudSave = useCallback((id: string) => {
+    dirtyIds.current.add(id);
+    window.clearTimeout(cloudSaveTimer.current);
+    cloudSaveTimer.current = window.setTimeout(() => void flushCloud(), CLOUD_SAVE_DELAY_MS);
+  }, [flushCloud]);
+
+  // Pick up changes from the Planner's other devices when this tab comes back.
+  useEffect(() => {
+    if (!repo) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && !hasPendingWrites()) void loadCloud();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [repo, loadCloud, hasPendingWrites]);
+
+  // Save pending changes before the page closes.
+  useEffect(() => {
+    const onHide = () => void flushCloud();
+    window.addEventListener('pagehide', onHide);
+    return () => window.removeEventListener('pagehide', onHide);
+  }, [flushCloud]);
+
+  const prepareSignOut = useCallback(async () => {
+    const queued = dirtyIds.current;
+    // A failed optimistic delete can restore an edit that still needs saving.
+    do {
+      if (pendingDeletes.current.size) await Promise.all(pendingDeletes.current.values());
+      if (queued !== dirtyIds.current) return false;
+      await flushCloud();
+      if (queued !== dirtyIds.current) return false;
+      if (hasPendingWrites()) {
+        throw new CloudError('Some changes haven’t saved to your account yet. Try again when you’re back online, or they’ll be lost.');
+      }
+    } while (pendingDeletes.current.size);
+    return true;
+  }, [flushCloud, hasPendingWrites]);
+
+  const launchCloud = useCallback(async (trip: Trip) => {
+    if (!repo || !cloudUserRef.current) throw new CloudError('Sign in to launch this Venture.');
+    const session = dirtyIds.current;
+    const saved = await repo.launchVenture(withBudgetTotal(trip));
+    if (session !== dirtyIds.current) throw new CloudError('The signed-in account changed. Check your Ventures before trying again.');
+    publish([saved, ...cloudTripsRef.current.filter((t) => t.id !== saved.id)]);
+  }, [repo, cloudUserRef, publish]);
+
+  const updateCloud = useCallback((id: string, fn: (t: Trip) => Trip) => {
+    if (!cloudTripsRef.current.some((t) => t.id === id)) return false;
+    publish(cloudTripsRef.current.map((t) => t.id === id
+      ? { ...withBudgetTotal(fn(t)), updatedAt: nowIso() }
+      : t));
+    scheduleCloudSave(id);
+    return true;
+  }, [publish, scheduleCloudSave]);
+
+  const deleteCloud = useCallback((id: string) => {
+    const pending = pendingDeletes.current;
+    if (pending.has(id)) return true;
+    const before = cloudTripsRef.current;
+    const index = before.findIndex((t) => t.id === id);
+    if (repo && index >= 0) {
+      const snapshot = before[index];
+      const unsaved = dirtyIds.current.delete(id) || inFlightIds.current.has(id);
+      publish(before.filter((t) => t.id !== id));
+
+      const settle = () => {
+        pending.delete(id);
+        if (pending === pendingDeletes.current) invalidateLists();
+      };
+      const removal = repo.deleteVenture(id).then(settle, (e) => {
+        settle(); // Discard old reads before restoring the snapshot.
+        if (pending !== pendingDeletes.current) return;
+        // Roll back just this Venture. Reloading would discard unsaved edits and
+        // could replace unrelated changes made while the delete was pending.
+        const restore = (current: Trip[]) => [
+          ...current.slice(0, index), snapshot, ...current.slice(index),
+        ];
+        publish(restore(cloudTripsRef.current));
+        if (unsaved) scheduleCloudSave(id);
+        setCloudError(errorText(e));
+      });
+      pending.set(id, removal);
+      return true;
+    }
+    return false;
+  }, [repo, scheduleCloudSave, invalidateLists, publish]);
+
+  return {
+    cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
+    resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
+    launchCloud, updateCloud, deleteCloud,
+  };
+}

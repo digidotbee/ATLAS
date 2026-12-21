@@ -6,13 +6,20 @@ import { MonthCalendar, type DayLook } from './MonthCalendar';
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const monthsOf = (days: string[]) => [...new Set(days.map(monthOfDay))];
 
+interface CalendarProps {
+  runs: Run[];
+  selected: string[];
+  onChange: (days: string[]) => void;
+  readOnly?: boolean;
+}
+
 /**
  * The Crew's availability calendar (CREW-06) on the shared month grid: one grid for each month with
  * proposed days, showing only the weeks that hold them. Proposed days sit on a tinted band; days
  * not proposed are quieter and can't be chosen. Chosen days are solid circles on the band.
  * Taps follow Dot's December 17 rule (`tapDay`); **Available every day** selects every proposed day.
  */
-export function CrewCalendar({ runs, selected, onChange }: { runs: Run[]; selected: string[]; onChange: (days: string[]) => void }) {
+export function CrewCalendar({ runs, selected, onChange, readOnly = false }: CalendarProps) {
   const proposed = daysOfRuns(runs);
   const isProposed = new Set(proposed);
   const chosen = new Set(selected);
@@ -25,6 +32,10 @@ export function CrewCalendar({ runs, selected, onChange }: { runs: Run[]; select
   const look = (day: string): DayLook => {
     if (!isProposed.has(day)) return { kind: 'quiet', label: `${longDate(day)}, Not proposed` };
     const on = chosen.has(day);
+    if (readOnly) return {
+      kind: 'read', band: true, solid: on,
+      label: `${longDate(day)}, ${on ? 'can make it' : 'proposed'}`,
+    };
     return {
       kind: 'pick',
       label: `${longDate(day)}, ${day === pending ? 'first day of a range' : on ? 'can make it' : 'proposed'}`,
@@ -35,14 +46,16 @@ export function CrewCalendar({ runs, selected, onChange }: { runs: Run[]; select
   };
   return (
     <div className="proposed-dates crew-calendar stack-sm">
-      <p className="calendar-selection proposal-hint" aria-live="polite">
-        {pending
-          ? <span>Starts {shortDate(pending)}. Tap the last day.</span>
-          : <span>Tap the first and last day of a range. Tap a chosen day to clear it.</span>}
-      </p>
-      <button type="button" className="chip" onClick={() => { setPending(null); onChange(proposed); }}>Available every day</button>
+      {!readOnly && <>
+        <p className="calendar-selection proposal-hint" aria-live="polite">
+          {pending
+            ? <span>Starts {shortDate(pending)}. Tap the last day.</span>
+            : <span>Tap the first and last day of a range. Tap a chosen day to clear it.</span>}
+        </p>
+        <button type="button" className="chip" onClick={() => { setPending(null); onChange(proposed); }}>Available every day</button>
+      </>}
       <div className="calendar-picker">
-        <MonthCalendar months={monthsOf(proposed)} onlyWeeksWith={isProposed} look={look} onTap={tap} />
+        <MonthCalendar months={monthsOf(proposed)} onlyWeeksWith={isProposed} look={look} onTap={readOnly ? undefined : tap} />
         <p className="crew-legend">
           <span><span className="crew-key proposed" aria-hidden="true" />Proposed</span>
           <span><span className="crew-key chosen" aria-hidden="true" />You can make it</span>
