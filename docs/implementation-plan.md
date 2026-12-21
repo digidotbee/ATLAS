@@ -33,9 +33,9 @@ This plan turns the PRD into an ordered build. Every user story is assigned to e
 | Milestone | Goal | Stories it closes | Needs | Size |
 | --- | --- | --- | --- | --- |
 | **M0** · Done | Homepage entry and budget target | LAUNCH-01, BUDGET-01 | — | — |
-| **M1** · Foundation | Domain and routes, Supabase, Planner sign-in, Ventures in the cloud | none (enables everything) | D1, D2, D3, D9, D10 | L |
-| **M2** · Crew and joining | The group link, account-free calendar answers, capacity, **Who** | LAUNCH-03, LAUNCH-04, CREW-01, CREW-02, CREW-04, CREW-05, CREW-06, CREW-09 | M1, D5, D12 | L |
-| **M3** · Sharing and the Venture card | **Launch Venture**, **Invite your Crew** from the Planner’s own phone, and the Venture card in link previews. ORIVOIR sends nothing. | LAUNCH-05, LAUNCH-06, CREW-07 | M2, D1 | M |
+| **M1** · Done · Foundation | Domain and routes, Supabase, Planner sign-in, Ventures in the cloud | none (enables everything) | D1, D2, D3, D9, D10 | L |
+| **M2** · Done · Crew and joining | The group link, account-free calendar answers, capacity, **Who** | LAUNCH-03, LAUNCH-04, CREW-01, CREW-02, CREW-04, CREW-05, CREW-06, CREW-09 | M1, D5, D12 | L |
+| **M3** · In progress · Sharing and the Venture card | **Launch Venture**, **Invite your Crew** from the Planner’s own phone, and the Venture card in link previews. ORIVOIR sends nothing. | LAUNCH-05, LAUNCH-06, CREW-07 | M2, D1 | M |
 | **M4** · Date Decision and Lock-In | Ranked stretches, overlap heatmap, cutoff, **Lock this time**, **RSVP by**, RSVP, calendar reminders and Planner nudges, cancelling a Venture | DATE-01, DATE-02, DATE-03, DATE-04, CREW-08, CREW-11, CREW-12, CREW-13, CREW-14 | M3 | L |
 | **M5** · Plan Board | Decisions, Venture brief, ideas, 👍 support, alternative plans, lock to itinerary, map pin, booking click-out, Collaborators and gear | LAUNCH-02, CREW-03, BOARD-01–09, FLOW-02 | M4, D8, D11 | XL |
 | **M6** · Shared Budget | Running cost, confirmed vs. estimated, quantities, scope, average | BUDGET-02, BUDGET-03, BUDGET-04, BUDGET-06, FLOW-01 | M5 | M |
@@ -81,19 +81,19 @@ Every one of the 51 MVP stories appears here exactly once. The three PAID storie
 | --- | --- | --- |
 | [LAUNCH-01](user-stories.md#launch-01) | M0 | Done |
 | [LAUNCH-02](user-stories.md#launch-02) | M5 | A fixed-date launch opens the Plan Board in **planning**. The RSVP card itself ships in M2. Evenings past midnight (PRD v0.25) are built in the browser now. |
-| [LAUNCH-03](user-stories.md#launch-03) | M2 | Open in **voting** on the board with **Review dates**; the Venture card and group link ask for availability |
-| [LAUNCH-04](user-stories.md#launch-04) | M2 | **Max crew opt-ins**, required before the link is first shared and counted from first responses through the group link, kept separate from the planning headcount (**Add adults and children** on the board) |
-| [LAUNCH-05](user-stories.md#launch-05) | M3 | **Launch Venture** at the end of Schedule, then the board led by **Invite your Crew** and its share panel; the draft survives sign-in; a retried launch returns the same Venture; **Log in** on the homepage |
-| [LAUNCH-06](user-stories.md#launch-06) | M3 | **Invite your Crew** through the phone’s share menu; **Copy invite**, **More apps** and **Email** on a computer; only the link, whose preview shows the title in its picture and who invited you and the deadline under it (PRD v0.54), with the dates kept in **Email**; no recipient recorded |
-| [CREW-01](user-stories.md#crew-01) | M2 | Group link landing and account-free joining; **Continue with Google** and **Log in or sign up with email** above **or just answer** and **Give [Planner] your name**: the name is required, a name in use suggests an initial, and logging in or signing up returns with name and photo filled in and links the entry |
-| [CREW-02](user-stories.md#crew-02) | M2 | **Responding as [name]**, **Manage my response**, same-name members |
+| [LAUNCH-03](user-stories.md#launch-03) | M2 | Done (M2 complete, December 17, 2026). Built: open in **voting** on the board with **Review dates**; the Venture card and group link ask for availability |
+| [LAUNCH-04](user-stories.md#launch-04) | M2 | Done (M2 complete, December 17, 2026). Built: **Max crew opt-ins**, required before the link is first shared and counted from first responses through the group link, kept separate from the planning headcount (**Add adults and children** on the board) |
+| [LAUNCH-05](user-stories.md#launch-05) | M3 | Built (#100); closes with M3's real-phone checks. **Launch Venture** at the end of Schedule, then the board led by **Invite your Crew** and its share panel; the draft survives sign-in; a retried launch returns the same Venture; **Log in** on the homepage |
+| [LAUNCH-06](user-stories.md#launch-06) | M3 | Built (#100); closes with M3's real-phone checks. **Invite your Crew** through the phone’s share menu; **Copy invite**, **More apps** and **Email** on a computer; only the link, whose preview shows the title in its picture and who invited you and the deadline under it (PRD v0.54), with the dates kept in **Email**; no recipient recorded |
+| [CREW-01](user-stories.md#crew-01) | M2 | Done (M2 complete, December 17, 2026). Built: group link landing and account-free joining; **Continue with Google** and **Log in or sign up with email** above **or just answer** and **Give [Planner] your name**: the name is required, a name in use suggests an initial, and logging in or signing up returns with name and photo filled in and links the entry |
+| [CREW-02](user-stories.md#crew-02) | M2 | Done (M2 complete, December 17, 2026). Built: **Responding as [name]**, **Manage my response**, same-name members |
 | [CREW-03](user-stories.md#crew-03) | M5 | **Send [Planner] a request to be a Collaborator?** after a logged-in answer, the Planner’s **Approve** or **Not now**, and guest-entry linking. It closes when Collaborator actions exist. |
-| [CREW-04](user-stories.md#crew-04) | M2 | Atomic last-spot join; **This Venture has departed** |
-| [CREW-05](user-stories.md#crew-05) | M2 | **Who** view, **5 of 6 spots filled**, **Remove from Crew**, raising the limit |
-| [CREW-06](user-stories.md#crew-06) | M2 | Calendar answer: ranges (a single day is two taps), a tap on a selected day clears it, or **Available every day** then the days I can't make; days not proposed are quieter and can't be chosen (PRD v0.53; the red X retired) |
-| [CREW-07](user-stories.md#crew-07) | M3 | The Venture card from the Worker, in the Planner’s theme and date format, with only preview-safe fields and waves lit by the title and dates that never touch the text; a tap opens the Venture; a preview or open takes no spot |
-| [CREW-08](user-stories.md#crew-08) | M4 | **RSVP by** at **Lock this time** and the first **Invite your Crew** on a fixed date (seven days later by default, no later than three days before the start); a lapsed member sees **This Venture has departed.** and shows as **Didn’t respond**; **Let back in** |
-| [CREW-09](user-stories.md#crew-09) | M2 | **Linda · Saturday works**; members who logged in listed first; no contact details from the Planner’s phone; separate statuses |
+| [CREW-04](user-stories.md#crew-04) | M2 | Done (M2 complete, December 17, 2026). Built: atomic last-spot join; **This Venture has departed** |
+| [CREW-05](user-stories.md#crew-05) | M2 | Done (M2 complete, December 17, 2026). Built: **Who** view, **5 of 6 spots filled**, **Remove from Crew**, raising the limit |
+| [CREW-06](user-stories.md#crew-06) | M2 | Done (M2 complete, December 17, 2026). Built: calendar answer: ranges (a single day is two taps), a tap on a selected day clears it, or **Available every day** then the days I can't make; days not proposed are quieter and can't be chosen (PRD v0.53; the red X retired) |
+| [CREW-07](user-stories.md#crew-07) | M3 | Built (#101, #102); closes with M3's real-phone checks. The Venture card from the Worker, in the Planner’s theme and date format, with only preview-safe fields and waves lit by the title and dates that never touch the text; a tap opens the Venture; a preview or open takes no spot |
+| [CREW-08](user-stories.md#crew-08) | M4 | Partly built: a fixed date's first **Invite your Crew** asks for **RSVP by** (#100), and fixed-date RSVPs close at it (#104). Remaining: **RSVP by** at **Lock this time**; a lapsed member sees **This Venture has departed.** and shows as **Didn’t respond**; **Let back in** |
+| [CREW-09](user-stories.md#crew-09) | M2 | Done (M2 complete, December 17, 2026). Built: **Linda · Saturday works**; members who logged in listed first; no contact details from the Planner’s phone; separate statuses |
 | [CREW-11](user-stories.md#crew-11) | M4 | **Get a reminder before [Opt in by]** on opening, before answering; **Subscribe** (feed from the Worker) and **Add to calendar** (.ics); alarms before **Opt in by**, the locked dates and **RSVP by**; card-safe fields only, Venture time zone; real-device tests |
 | [CREW-12](user-stories.md#crew-12) | M4 | Planner-only feed events; the nudge card with **Send a reminder** and fixed messages through the share menu; names before **RSVP by**; **Let your Crew know** after a D7 change |
 | [CREW-13](user-stories.md#crew-13) | M4 | Planner-only **Cancel Venture** with **Cancel this Venture?** (lists **Booked** options; final); side plans named in the panel and cancelled in the same save, each side-plan Planner with their own **Booked** list and **Let your Crew know**; **Let your Crew know** with fixed messages; **[Title] was cancelled.** on every link; answers refused at the server; **Cancelled** card; feed events marked cancelled without alarms until the original end date |
@@ -101,7 +101,7 @@ Every one of the 51 MVP stories appears here exactly once. The three PAID storie
 | [DATE-01](user-stories.md#date-01) | M4 | Response pills, countdown, two-layer heatmap: counts per day and ranked stretches of the length |
 | [DATE-02](user-stories.md#date-02) | M4 | Server cutoff, move the cutoff, revise options, timed-out departure message |
 | [DATE-03](user-stories.md#date-03) | M4 | **Lock this time** with **RSVP by**, **Share the date**, early lock and its departure message; **Change the date** (D7) with RSVPs reset and **Let your Crew know** |
-| [DATE-04](user-stories.md#date-04) | M4 | **Count me in** / **Can’t make it** for the whole Venture (D6) from the original link or the locked card, changeable until **RSVP by** |
+| [DATE-04](user-stories.md#date-04) | M4 | Partly built: **Count me in** / **Can’t make it** for the whole Venture (D6) from the original link on a fixed date, changeable until **RSVP by** (#104). Remaining: the same from the locked card after **Lock this time** |
 | [VIEW-01](user-stories.md#view-01) | M7 | **Request to follow** from the departure screen, a group link and private email |
 | [VIEW-02](user-stories.md#view-02) | M7 | Approve, decline, revoke |
 | [VIEW-03](user-stories.md#view-03) | M7 | **My Ventures → Following**; redacted, read-only plan |
@@ -131,7 +131,7 @@ Every one of the 51 MVP stories appears here exactly once. The three PAID storie
 | [FLOW-03](user-stories.md#flow-03) | M8 | The Collaborators-only screen for ideas (built in M5) and side plans; log in returns to the same place with the request ready; cancel and retry give one link and at most one request |
 | [CREW-10](user-stories.md#crew-10) | M8 | Test subgroup isolation, consent only with an account, withdrawn consent, a per-person block, deduplication, hidden destinations and fresh RSVP. |
 
-**After MVP v1.0, gated by D17.** These stories aren't scheduled and aren't counted in the 46.
+**After MVP v1.0, gated by D17.** These stories aren't scheduled and aren't counted in the 51.
 
 | Story | Milestone | What remains |
 | --- | --- | --- |
