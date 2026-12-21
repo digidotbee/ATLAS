@@ -1,19 +1,30 @@
+import { lazy, Suspense } from 'react';
 import type { AtlasData } from './domain/types';
 import { useCloud, useStoreActions, useSync, useVentures } from './state/store';
 import { downloadJson } from './storage/local';
 import { Banner } from './ui/common';
-import { NewTrip } from './ui/NewTrip';
-import { PrintView } from './ui/PrintView';
-import { ProfilePage } from './ui/ProfilePage';
-import { href, useRoute, type Route } from './ui/router';
-import { SettingsPage } from './ui/SettingsPage';
-import { SignInScreen } from './ui/SignIn';
-import { InvitePage } from './ui/InvitePage';
-import { AllTrips, TripList } from './ui/TripList';
-import { TripView } from './ui/TripView';
+import { href, parsePath, stripBase, useRoute, type Route } from './ui/router';
 import { useThemePref } from './ui/theme';
 import { MainNav, type NavLink } from './ui/MainNav';
 import { FamilyIcon, SettingsIcon, StormIcon, SunIcon } from './ui/headerIcons';
+
+// Routes load on demand (refactor audit #7): the shell above is all a group link or the log in
+// screen shares with the planner, so /invite/… downloads only the invitation page's own code.
+const loadPlanner = () => import('./plannerPages');
+const TripList = lazy(() => loadPlanner().then((m) => ({ default: m.TripList })));
+const AllTrips = lazy(() => loadPlanner().then((m) => ({ default: m.AllTrips })));
+const NewTrip = lazy(() => loadPlanner().then((m) => ({ default: m.NewTrip })));
+const ProfilePage = lazy(() => loadPlanner().then((m) => ({ default: m.ProfilePage })));
+const SettingsPage = lazy(() => loadPlanner().then((m) => ({ default: m.SettingsPage })));
+const TripView = lazy(() => loadPlanner().then((m) => ({ default: m.TripView })));
+const PrintView = lazy(() => loadPlanner().then((m) => ({ default: m.PrintView })));
+const SignInScreen = lazy(() => import('./ui/SignIn').then((m) => ({ default: m.SignInScreen })));
+const InvitePage = lazy(() => import('./ui/InvitePage').then((m) => ({ default: m.InvitePage })));
+
+// Opening the planner itself starts its download straight away, alongside the shell.
+const firstPath = stripBase(window.location.pathname);
+const firstPage = firstPath === null ? 'notFound' : parsePath(firstPath).page;
+if (firstPage !== 'invite' && firstPage !== 'login') void loadPlanner();
 
 export function App() {
   const route = useRoute();
@@ -21,8 +32,20 @@ export function App() {
   const [, setTheme, effectiveTheme] = useThemePref();
 
   // The log in or sign up screen is a focused page of its own, without the app's header (PRD v0.40).
-  if (route.page === 'login') return <SignInScreen next={route.next} />;
-  if (route.page === 'invite') return <InvitePage token={route.token} />;
+  if (route.page === 'login') {
+    return (
+      <Suspense fallback={null}>
+        <SignInScreen next={route.next} />
+      </Suspense>
+    );
+  }
+  if (route.page === 'invite') {
+    return (
+      <Suspense fallback={null}>
+        <InvitePage token={route.token} />
+      </Suspense>
+    );
+  }
 
   return (
     <>
@@ -59,13 +82,15 @@ export function App() {
 
       <AppBanners route={route} />
 
-      {route.page === 'trips' && <TripList />}
-      {route.page === 'all' && <AllTrips />}
-      {route.page === 'new' && <NewTrip />}
-      {route.page === 'profile' && <ProfilePage />}
-      {route.page === 'settings' && <SettingsPage />}
-      {route.page === 'trip' && <TripView key={route.id} id={route.id} tab={route.tab} />}
-      {route.page === 'print' && <PrintView id={route.id} />}
+      <Suspense fallback={<div className="page" aria-busy="true" />}>
+        {route.page === 'trips' && <TripList />}
+        {route.page === 'all' && <AllTrips />}
+        {route.page === 'new' && <NewTrip />}
+        {route.page === 'profile' && <ProfilePage />}
+        {route.page === 'settings' && <SettingsPage />}
+        {route.page === 'trip' && <TripView key={route.id} id={route.id} tab={route.tab} />}
+        {route.page === 'print' && <PrintView id={route.id} />}
+      </Suspense>
       {route.page === 'notFound' && (
         <div className="page narrow">
           <h1>Page not found</h1>
