@@ -3,26 +3,73 @@
    flat icon buttons, landscape moved into the home hero card,
    and the save status shown beside the venture title.
    ========================================================================== */
+/* The header's one rule. Its content follows the same 1280px column as the page and footer;
+   the backdrop preserves the deployed #57 computed appearance. */
 .app-header {
-  /* Preserve the deployed #57 computed appearance. */
-  backdrop-filter: blur(8px);
-  height: 68px;
-  min-height: 68px;
-  padding-top: 0;
-  padding-bottom: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  isolation: isolate;
+  display: flex;
   flex-wrap: nowrap;
   align-items: center;
+  gap: 1.5rem;
+  height: 68px;
+  min-height: 68px;
+  padding: 0 max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 1280px) / 2 + 2.5rem));
   overflow: visible;
+  background: var(--surface-100);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
 }
+.app-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Wordmark */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  font: 650 1.35rem var(--serif);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--teal);
+  text-decoration: none;
+  text-shadow: none;
+}
+.logo-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.logo-word {
+  font: 600 20px/1 var(--wordmark);
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.logo-sub {
+  font: 700 10px/1 var(--sans);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+
 .app-header .app-nav {
   flex: 1;
   justify-content: center;
 }
 .app-header .header-actions {
+  display: flex;
   flex: 0 0 auto;
+  align-items: center;
   gap: 2px;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-pill);
   background: none;
 }
 /* Flat icon buttons: no raised shadow, same 40px click area */
@@ -36,6 +83,7 @@
   flex: 0 0 40px;
   width: 40px;
   height: 40px;
+  border-radius: var(--radius-md);
 }
 
 /* Home hero: landscape anchored to the card's lower-right edge */
@@ -69,8 +117,19 @@
 
 @media (max-width: 640px) {
   .app-header {
+    gap: 0.6rem;
     height: 64px;
     min-height: 64px;
+  }
+  .logo {
+    margin-right: auto;
+  }
+  .logo-word {
+    font-size: clamp(22px, 6.5vw, 28px);
+  }
+  .logo-sub {
+    font-size: 9px;
+    letter-spacing: 0.2em;
   }
   .app-header .header-actions .icon-btn {
     flex-basis: 38px;

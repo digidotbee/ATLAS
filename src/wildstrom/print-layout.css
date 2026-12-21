@@ -1,6 +1,5 @@
 /* Print sheet */
 .print-page {
-  background: #e9e4d8;
   min-height: 100vh;
   padding: 1.5rem 1rem 3rem;
 }
