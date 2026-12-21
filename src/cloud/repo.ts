@@ -117,16 +117,30 @@ async function signedPhoto(client: SupabaseClient, path: string | null): Promise
   return data.signedUrl;
 }
 
-/** The proposed dates as `candidate_windows`, one row per unbroken run (M2 part 2, D5). */
-async function saveWindows(client: SupabaseClient, trip: Trip): Promise<void> {
-  const { error } = await client.rpc('set_proposed_dates', { venture: trip.id, runs: proposedRunsOf(trip) });
-  if (error) fail("Couldn't save the proposed dates", error);
+/**
+ * The proposed dates as `candidate_windows`, one row per unbroken run (M2 part 2, D5).
+ * `sent` holds the runs this tab last saved for each Venture, so an autosave that didn't change
+ * the dates skips the call. Pass `force` to send them anyway.
+ */
+async function saveWindows(client: SupabaseClient, trip: Trip, sent: Map<string, string>, force = false): Promise<void> {
+  const runs = proposedRunsOf(trip);
+  const key = JSON.stringify(runs);
+  if (!force && sent.get(trip.id) === key) return;
+  const { error } = await client.rpc('set_proposed_dates', { venture: trip.id, runs });
+  if (error) {
+    sent.delete(trip.id); // unknown what the server holds now, so the next save sends them again
+    fail("Couldn't save the proposed dates", error);
+  }
+  sent.set(trip.id, key);
 }
 
 /** `connect` loads supabase-js on first use, so it's a separate download that browser-only builds never fetch. */
 export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo {
   let pending: Promise<SupabaseClient> | null = null;
   const db = () => (pending ??= connect());
+  // Only runs this tab saved itself count. Reading the Ventures again forgets them, so a change
+  // from another device, or a Venture imported without windows, is sent again on its next save.
+  const sentRuns = new Map<string, string>();
   const one = async (id: string): Promise<Trip> => {
     const client = await db();
     const { data, error } = await client.from('ventures').select(VENTURE_COLUMNS).eq('id', id).single();
@@ -179,6 +193,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) fail("Couldn't sign out", error);
+      sentRuns.clear();
     },
     async getAccountProfile() {
       const client = await db();
@@ -223,6 +238,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
         .not('launched_at', 'is', null)
         .order('updated_at', { ascending: false });
       if (error || !data) fail("Couldn't load your Ventures", error);
+      sentRuns.clear();
       return (data as unknown as VentureRow[]).map(rowToTrip);
     },
     async launchVenture(trip) {
@@ -232,7 +248,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
         .from('ventures')
         .upsert({ ...tripToRow(trip), launched_at: new Date().toISOString() }, { onConflict: 'id', ignoreDuplicates: true });
       if (error) fail("Couldn't launch the Venture", error);
-      await saveWindows(client, trip);
+      await saveWindows(client, trip, sentRuns, true);
       return one(trip.id);
     },
     async saveVenture(trip) {
@@ -242,13 +258,14 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const { data, error } = await client.from('ventures').update(changes).eq('id', id).select(VENTURE_COLUMNS);
       if (error || !data) fail("Couldn't save the Venture", error);
       if (data.length === 0) throw new CloudError('Couldn’t save the Venture: it isn’t in your account any more.');
-      await saveWindows(client, trip);
+      await saveWindows(client, trip, sentRuns);
       return rowToTrip(data[0] as unknown as VentureRow);
     },
     async deleteVenture(id) {
       const client = await db();
       const { error } = await client.from('ventures').delete().eq('id', id);
       if (error) fail("Couldn't delete the Venture", error);
+      sentRuns.delete(id);
     },
     async invitation(groupToken) {
       const client = await db();
