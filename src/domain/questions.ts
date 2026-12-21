@@ -1,5 +1,5 @@
 // Follow-up questions ATLAS asks after the four essential inputs.
-// Answers shape the research prompt and are shown on the itinerary.
+// Answers are shown on the itinerary.
 
 export interface FollowUpQuestion {
   id: string;

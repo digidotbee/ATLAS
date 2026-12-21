@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { addDays, affordableNights, candidateCost, nightsBetween, summarize, tripShape } from './budget';
 import { moveKey } from './moves';
 import { blankCandidate, createTrip } from './factory';
-import { matchedInterests } from './research';
 import type { Candidate, Trip } from './types';
 
 function trip(overrides: Partial<Trip> = {}): Trip {
@@ -114,15 +113,6 @@ describe('budget', () => {
     expect(s.contingency).toBe(0);
   });
 });
-
-describe('interest matching', () => {
-  it('matches tags and names, not loose words in notes', () => {
-    const c = cand({ name: 'Groceries + sodas', notes: 'Eat at local sodas', tags: ['Authentic food'] });
-    expect(matchedInterests(c, ['Authentic food', 'Quiet / local life', 'Local markets'])).toEqual(['Authentic food']);
-    expect(matchedInterests(cand({ name: 'Surf school', tags: ['Surfing'] }), ['Surfing', 'Beaches'])).toEqual(['Surfing']);
-  });
-});
-
 describe('travel legs in the budget', () => {
   it('adds arrival, move and departure costs and warns about unpriced legs', () => {
     const t = trip({

@@ -1,15 +1,10 @@
 import { chosenDate, nightsBetween } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
-import type { Availability, TripConstraints } from '../domain/types';
-import { setWindowStatus } from '../domain/windows';
-import { useStore } from '../state/store';
+import type { Trip } from '../domain/types';
 import { Banner, formatDate, formatLocalTime, NEXT_DAY_SUFFIX } from './common';
 import { href } from './router';
 import type { TabProps } from './TripView';
-import { AvailabilityCard } from './AvailabilityCard';
-import { EstimatesCard } from './EstimatesCard';
-import { WindowsCard } from './WindowsCard';
 import { ManualDates } from './ManualDates';
 import { ProposalEditor } from './ProposalEditor';
 import { DayCounts } from './CrewCalendar';
@@ -17,17 +12,21 @@ import { countsByDay, daysOfRuns } from '../domain/crewAnswer';
 import { proposedRuns } from '../domain/proposal';
 import { useCrewRoster } from './useCrewRoster';
 
-const emptyAvailability = (): Availability => ({ earliestDeparture: '', latestReturn: '', preferredRanges: [], excludedRanges: [] });
+/**
+ * Unlock the Venture's dates. Dates locked from a saved travel window (the retired
+ * travel planning tools) also drop that window's date option and mark the window kept.
+ */
+function unlockDates(t: Trip, windowId: string | undefined): Trip {
+  if (!windowId) return { ...t, chosenDateId: null };
+  return {
+    ...t,
+    windows: (t.windows ?? []).map((w) => (w.id === windowId ? { ...w, status: 'kept' } : w)),
+    dateOptions: t.dateOptions.filter((d) => d.fromWindowId !== windowId),
+    chosenDateId: null,
+  };
+}
 
 export function DatesTab({ trip, update }: TabProps) {
-  const { data } = useStore();
-  const defaultCons: TripConstraints = { departureAirport: data.profile.homeAirport, minNights: null, preferredNights: null, maxNights: null };
-  const av = trip.availability ?? emptyAvailability();
-  const cons = trip.constraints ?? defaultCons;
-  // Build from the latest trip state, not this render's copy, so quick successive edits are never lost.
-  const setAv = (p: Partial<Availability>) => update((t) => ({ ...t, availability: { ...(t.availability ?? emptyAvailability()), ...p } }));
-  const setCons = (p: Partial<TripConstraints>) => update((t) => ({ ...t, constraints: { ...(t.constraints ?? defaultCons), ...p } }));
-  const span = nightsBetween(av.earliestDeparture, av.latestReturn);
   const locked = chosenDate(trip);
   const lockedNights = locked ? nightsBetween(locked.start, locked.end) : null;
   const legacy = trip.dateOptions.filter((d) => d.legacyAvailability);
@@ -73,11 +72,7 @@ export function DatesTab({ trip, update }: TabProps) {
             <button
               type="button"
               className="btn btn-small btn-ghost"
-              onClick={() =>
-                update((t) =>
-                  locked.fromWindowId ? setWindowStatus(t, locked.fromWindowId, 'kept') : { ...t, chosenDateId: null },
-                )
-              }
+              onClick={() => update((t) => unlockDates(t, locked.fromWindowId))}
             >
               Unlock these dates
             </button>
@@ -106,12 +101,6 @@ export function DatesTab({ trip, update }: TabProps) {
           <ManualDates trip={trip} update={update} />
         )}
       </div>}
-      <details className="card stack">
-        <summary>Optional travel planning tools</summary>
-        <AvailabilityCard av={av} cons={cons} setAv={setAv} setCons={setCons} span={span} timeZone={ventureTimeZone(trip)} />
-        <EstimatesCard trip={trip} update={update} />
-        <WindowsCard trip={trip} update={update} />
-      </details>
     </div>
   );
 }
