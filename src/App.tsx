@@ -1,10 +1,11 @@
-import { useStore } from './state/store';
+import type { AtlasData } from './domain/types';
+import { useCloud, useStoreActions, useSync, useVentures } from './state/store';
 import { downloadJson } from './storage/local';
 import { Banner } from './ui/common';
 import { NewTrip } from './ui/NewTrip';
 import { PrintView } from './ui/PrintView';
 import { ProfilePage } from './ui/ProfilePage';
-import { href, useRoute } from './ui/router';
+import { href, useRoute, type Route } from './ui/router';
 import { SettingsPage } from './ui/SettingsPage';
 import { SignInScreen } from './ui/SignIn';
 import { InvitePage } from './ui/InvitePage';
@@ -16,20 +17,8 @@ import { FamilyIcon, SettingsIcon, StormIcon, SunIcon } from './ui/headerIcons';
 
 export function App() {
   const route = useRoute();
-  const store = useStore();
-  const { sync } = store;
   const isPrint = route.page === 'print';
   const [, setTheme, effectiveTheme] = useThemePref();
-  // Stay with the active Venture even if a different one was edited more recently.
-  const latest = [...store.data.trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-  const current = route.page === 'trip' ? route.id : latest?.id;
-  const plannerHref = current ? href({ page: 'trip', id: current, tab: 'plan' }) : href({ page: 'new' });
-  // One list of the app's three destinations, drawn as the header's text links and the phone's bottom bar.
-  const mainLinks: NavLink[] = [
-    { label: 'Home', href: href({ page: 'trips' }), active: route.page === 'trips', icon: 'home' },
-    { label: 'Ventures', href: href({ page: 'all' }), active: route.page === 'all', icon: 'ventures' },
-    { label: 'Planner', href: plannerHref, active: route.page === 'trip' || route.page === 'new', icon: 'planner' },
-  ];
 
   // The log in or sign up screen is a focused page of its own, without the app's header (PRD v0.40).
   if (route.page === 'login') return <SignInScreen next={route.next} />;
@@ -47,7 +36,7 @@ export function App() {
               <span className="logo-sub">Adventure planner</span>
             </span>
           </a>
-          <MainNav className="app-nav" links={mainLinks} />
+          <AppNav route={route} className="app-nav" />
           <div className="header-actions">
             <button
               type="button"
@@ -68,64 +57,7 @@ export function App() {
         </header>
       )}
 
-      <div className="banners no-print">
-        {store.loadError && (
-          <Banner tone="error">
-            <p>
-              <strong>Saved data in this browser couldn't be read.</strong> {store.loadError.error} Nothing has been overwritten.
-            </p>
-            <div className="actions">
-              <button type="button" className="btn btn-small" onClick={() => downloadJson({ raw: store.loadError!.raw }, 'orivoir-unreadable-data.json')}>
-                Download the unreadable data
-              </button>
-              <button
-                type="button"
-                className="btn btn-small danger"
-                onClick={() => confirm('Discard the unreadable data in this browser and start fresh?') && store.resetCorruptLocal()}
-              >
-                Discard and start fresh
-              </button>
-            </div>
-          </Banner>
-        )}
-        {store.saveError && <Banner tone="error">{store.saveError}</Banner>}
-        {store.cloud.mode === 'invalid' && <Banner tone="error">{store.cloud.message} Ventures are saved in this browser only.</Banner>}
-        {store.cloud.mode === 'on' && store.cloud.error && !isPrint && (
-          <Banner tone="error">
-            <p>{store.cloud.error}</p>
-            <div className="actions">
-              <button type="button" className="btn btn-small" onClick={() => void store.refreshCloud()}>
-                Try again
-              </button>
-            </div>
-          </Banner>
-        )}
-        {sync.state === 'error' && route.page !== 'settings' && !isPrint && (
-          <Banner tone="error">
-            {sync.message} <a href={href({ page: 'settings' })}>Open settings</a>
-          </Banner>
-        )}
-        {sync.state === 'conflict' && (
-          <Banner tone="warn">
-            <p>
-              <strong>Your Ventures changed on another device and here.</strong> This device: {store.localData.trips.length} Ventures, last edited{' '}
-              {new Date(store.localData.updatedAt).toLocaleString()}. Gist: {sync.remote.trips.length} Ventures, last edited{' '}
-              {new Date(sync.remote.updatedAt).toLocaleString()}.
-            </p>
-            <div className="actions">
-              <button type="button" className="btn btn-small" onClick={() => void store.resolveConflict('remote')}>
-                Use the Gist version
-              </button>
-              <button type="button" className="btn btn-small" onClick={() => void store.resolveConflict('local')}>
-                Keep this device's version
-              </button>
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => downloadJson(store.localData, 'orivoir-this-device.json')}>
-                Download this device's copy first
-              </button>
-            </div>
-          </Banner>
-        )}
-      </div>
+      <AppBanners route={route} />
 
       {route.page === 'trips' && <TripList />}
       {route.page === 'all' && <AllTrips />}
@@ -148,8 +80,101 @@ export function App() {
         </footer>
       )}
       {!isPrint && (
-        <MainNav className="bottom-nav no-print" label="Main" links={mainLinks} icons />
+        <AppNav route={route} className="bottom-nav no-print" label="Main" icons />
       )}
     </>
+  );
+}
+
+/**
+ * The app's three destinations, drawn as the header's text links and the phone's bottom bar. Its
+ * own component so that editing a Venture redraws only these links, not the whole app.
+ */
+function AppNav({ route, className, label, icons }: { route: Route; className: string; label?: string; icons?: boolean }) {
+  const { data } = useVentures();
+  // Stay with the active Venture even if a different one was edited more recently.
+  const latest = [...data.trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const current = route.page === 'trip' ? route.id : latest?.id;
+  const plannerHref = current ? href({ page: 'trip', id: current, tab: 'plan' }) : href({ page: 'new' });
+  const links: NavLink[] = [
+    { label: 'Home', href: href({ page: 'trips' }), active: route.page === 'trips', icon: 'home' },
+    { label: 'Ventures', href: href({ page: 'all' }), active: route.page === 'all', icon: 'ventures' },
+    { label: 'Planner', href: plannerHref, active: route.page === 'trip' || route.page === 'new', icon: 'planner' },
+  ];
+  return <MainNav className={className} label={label} links={links} icons={icons} />;
+}
+
+/** Load, save, account and Gist problems, shown above every page. */
+function AppBanners({ route }: { route: Route }) {
+  const isPrint = route.page === 'print';
+  const { loadError, saveError, sync } = useSync();
+  const { cloud } = useCloud();
+  const { resetCorruptLocal, refreshCloud } = useStoreActions();
+  return (
+    <div className="banners no-print">
+      {loadError && (
+        <Banner tone="error">
+          <p>
+            <strong>Saved data in this browser couldn't be read.</strong> {loadError.error} Nothing has been overwritten.
+          </p>
+          <div className="actions">
+            <button type="button" className="btn btn-small" onClick={() => downloadJson({ raw: loadError!.raw }, 'orivoir-unreadable-data.json')}>
+              Download the unreadable data
+            </button>
+            <button
+              type="button"
+              className="btn btn-small danger"
+              onClick={() => confirm('Discard the unreadable data in this browser and start fresh?') && resetCorruptLocal()}
+            >
+              Discard and start fresh
+            </button>
+          </div>
+        </Banner>
+      )}
+      {saveError && <Banner tone="error">{saveError}</Banner>}
+      {cloud.mode === 'invalid' && <Banner tone="error">{cloud.message} Ventures are saved in this browser only.</Banner>}
+      {cloud.mode === 'on' && cloud.error && !isPrint && (
+        <Banner tone="error">
+          <p>{cloud.error}</p>
+          <div className="actions">
+            <button type="button" className="btn btn-small" onClick={() => void refreshCloud()}>
+              Try again
+            </button>
+          </div>
+        </Banner>
+      )}
+      {sync.state === 'error' && route.page !== 'settings' && !isPrint && (
+        <Banner tone="error">
+          {sync.message} <a href={href({ page: 'settings' })}>Open settings</a>
+        </Banner>
+      )}
+      {sync.state === 'conflict' && <ConflictBanner remote={sync.remote} />}
+    </div>
+  );
+}
+
+/** The Gist and this browser both changed (two-way sync only). Reads this browser's Ventures, so it's drawn only while there's a conflict. */
+function ConflictBanner({ remote }: { remote: AtlasData }) {
+  const { localData } = useVentures();
+  const { resolveConflict } = useStoreActions();
+  return (
+    <Banner tone="warn">
+      <p>
+        <strong>Your Ventures changed on another device and here.</strong> This device: {localData.trips.length} Ventures, last edited{' '}
+        {new Date(localData.updatedAt).toLocaleString()}. Gist: {remote.trips.length} Ventures, last edited{' '}
+        {new Date(remote.updatedAt).toLocaleString()}.
+      </p>
+      <div className="actions">
+        <button type="button" className="btn btn-small" onClick={() => void resolveConflict('remote')}>
+          Use the Gist version
+        </button>
+        <button type="button" className="btn btn-small" onClick={() => void resolveConflict('local')}>
+          Keep this device's version
+        </button>
+        <button type="button" className="btn btn-small btn-ghost" onClick={() => downloadJson(localData, 'orivoir-this-device.json')}>
+          Download this device's copy first
+        </button>
+      </div>
+    </Banner>
   );
 }

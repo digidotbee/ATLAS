@@ -1,7 +1,7 @@
 import { Camera } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { PROFILE_NAME_MAX } from '../cloud/repo';
-import { useStore } from '../state/store';
+import { useCloud, useStoreActions } from '../state/store';
 import { PhotoError, photoFromUrl, squarePhoto } from './photo';
 
 /** Who sees the name and photo: the Crew, plus a Planner's first name on the Venture card and calendar feeds (PRD, privacy draft). */
@@ -29,7 +29,8 @@ export function AccountProfileForm({
   /** **Use another account** signs out on this device; the screen then returns to the email step, keeping `next`. */
   onOtherAccount?: () => void;
 }) {
-  const { cloud, saveAccountProfile, signOut } = useStore();
+  const { cloud } = useCloud();
+  const { saveAccountProfile, signOut } = useStoreActions();
   const user = cloud.mode === 'on' ? cloud.user : null;
   const saved = cloud.mode === 'on' ? cloud.account : null;
   const [name, setName] = useState(() => saved?.displayName ?? user?.suggestedName ?? '');

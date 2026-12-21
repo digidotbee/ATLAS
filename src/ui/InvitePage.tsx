@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { saveResponseToken, savedResponseToken, type Invitation, type JoinResult, type Rsvp } from '../cloud/crew';
-import { useStore } from '../state/store';
+import { useCloud, useStoreActions } from '../state/store';
 import { CrewCalendar } from './CrewCalendar';
 import { LitWaves } from './LitWaves';
 import { runText } from './ProposedDates';
@@ -66,7 +66,8 @@ function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabl
  * carries it to another device in the address's fragment, which never reaches a server.
  */
 export function InvitePage({ token }: { token: string }) {
-  const { crew, cloud, signInWithGoogle } = useStore();
+  const { crew, cloud } = useCloud();
+  const { signInWithGoogle } = useStoreActions();
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [name, setName] = useState('');
   const [days, setDays] = useState<string[]>([]);

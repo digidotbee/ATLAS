@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { markJustSignedIn } from '../storage/local';
-import { useStore } from '../state/store';
+import { useCloud, useStoreActions } from '../state/store';
 import { AccountProfileForm } from './AccountProfileForm';
 import { LitWaves } from './LitWaves';
 import { BASE, goToPath, href } from './router';
@@ -23,7 +23,8 @@ function contextFor(next: string): { lead?: string; back: string; done: string }
  * meets **Finish signing up**, its name and optional photo (M2), then returns.
  */
 export function SignInScreen({ next }: { next: string }) {
-  const { cloud, sendCode, verifyCode, signInWithGoogle, refreshCloud } = useStore();
+  const { cloud } = useCloud();
+  const { sendCode, verifyCode, signInWithGoogle, refreshCloud } = useStoreActions();
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');

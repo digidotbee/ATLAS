@@ -4,13 +4,13 @@ import { claimed } from '../domain/gear';
 import { endsNextDay } from '../domain/newTrip';
 import { ventureTimeZone, zoneAbbreviation } from '../domain/timeZone';
 import { CATEGORIES, type Candidate } from '../domain/types';
-import { useStore } from '../state/store';
+import { useVentures } from '../state/store';
 import { formatDate, formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
 import { href } from './router';
 
 /** The printable one-page itinerary. Uses print CSS to fit a single Letter/A4 sheet. */
 export function PrintView({ id }: { id: string }) {
-  const { data } = useStore();
+  const { data } = useVentures();
   const trip = data.trips.find((t) => t.id === id);
   if (!trip) {
     return (

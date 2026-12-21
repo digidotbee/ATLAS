@@ -1,5 +1,5 @@
 import type { Trip } from '../domain/types';
-import { useStore } from '../state/store';
+import { useVentures, useStoreActions } from '../state/store';
 import { BudgetPanel } from './BudgetPanel';
 import { BudgetPill, BudgetTab } from './BudgetTab';
 import { DatesTab } from './DatesTab';
@@ -15,7 +15,8 @@ export interface TabProps {
 }
 
 export function TripView({ id, tab }: { id: string; tab: TripTab }) {
-  const { data, updateTrip } = useStore();
+  const { data } = useVentures();
+  const { updateTrip } = useStoreActions();
   const trip = data.trips.find(t => t.id === id);
   if (!trip) return (
     <div className="page narrow">

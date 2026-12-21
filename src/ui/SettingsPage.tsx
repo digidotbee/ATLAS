@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { parseAtlasData } from '../domain/validate';
-import { useStore } from '../state/store';
+import { useVentures, useCloud, useSync, useStoreActions } from '../state/store';
 import { downloadJson } from '../storage/local';
 import { AccountProfileForm } from './AccountProfileForm';
 import { Banner, Field } from './common';
@@ -9,8 +9,10 @@ import { href } from './router';
 import { useThemePref, type ThemePref } from './theme';
 
 export function SettingsPage() {
-  const store = useStore();
-  const { sync, syncSettings, gistExportOnly } = store;
+  const { sync, syncSettings, gistExportOnly } = useSync();
+  const { cloud } = useCloud();
+  const { data } = useVentures();
+  const { replaceAll, syncNow, disconnectSync, connectSync } = useStoreActions();
   const [token, setToken] = useState('');
   const [importMsg, setImportMsg] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -21,7 +23,7 @@ export function SettingsPage() {
       <p className="eyebrow">Settings</p>
       <h1>Saving & sync</h1>
 
-      {store.cloud.mode === 'on' && <AccountSection />}
+      {cloud.mode === 'on' && <AccountSection />}
       <ImportOffer where="settings" />
 
       <section className="card stack-sm">
@@ -59,14 +61,14 @@ export function SettingsPage() {
               </a>
             </p>
             <div className="actions">
-              <button type="button" className="btn" onClick={() => void store.syncNow()} disabled={sync.state === 'working'}>
+              <button type="button" className="btn" onClick={() => void syncNow()} disabled={sync.state === 'working'}>
                 {gistExportOnly ? 'Copy now' : 'Sync now'}
               </button>
               <button
                 type="button"
                 className="btn btn-ghost"
                 onClick={() => {
-                  if (confirm('Disconnect sync on this device? Your Ventures stay in this browser and in the Gist.')) store.disconnectSync();
+                  if (confirm('Disconnect sync on this device? Your Ventures stay in this browser and in the Gist.')) disconnectSync();
                 }}
               >
                 Disconnect this device
@@ -78,7 +80,7 @@ export function SettingsPage() {
             className="stack-sm"
             onSubmit={(e) => {
               e.preventDefault();
-              store.connectSync(token.trim()).then(
+              connectSync(token.trim()).then(
                 () => setToken(''),
                 () => undefined, // error is shown in the sync status banner below
               );
@@ -111,7 +113,7 @@ export function SettingsPage() {
         <h2>Backup file</h2>
         <p className="muted small">Download everything (Ventures, research, profile) as one file, or restore from one.</p>
         <div className="actions">
-          <button type="button" className="btn" onClick={() => downloadJson(store.data, `orivoir-backup-${new Date().toISOString().slice(0, 10)}.json`)}>
+          <button type="button" className="btn" onClick={() => downloadJson(data, `orivoir-backup-${new Date().toISOString().slice(0, 10)}.json`)}>
             Download backup
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
@@ -129,7 +131,7 @@ export function SettingsPage() {
               try {
                 const parsed = parseAtlasData(JSON.parse(await f.text()), f.name);
                 if (!confirm(`Replace everything in ORIVOIR with “${f.name}” (${parsed.trips.length} Ventures)?`)) return;
-                store.replaceAll(parsed);
+                replaceAll(parsed);
                 setImportMsg({ tone: 'info', text: `Restored ${parsed.trips.length} Ventures.` });
               } catch (err) {
                 setImportMsg({ tone: 'error', text: `Couldn't restore: ${(err as Error).message}` });
@@ -145,7 +147,8 @@ export function SettingsPage() {
 
 /** Sign in to open your Ventures on any device, or sign out of this one (M1 part 2). */
 function AccountSection() {
-  const { cloud, signOut } = useStore();
+  const { cloud } = useCloud();
+  const { signOut } = useStoreActions();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);

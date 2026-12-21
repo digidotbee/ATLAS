@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
-import { useStore } from '../state/store';
+import { useCloud } from '../state/store';
 import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
@@ -29,7 +29,7 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
   const [manual, setManual] = useState<string | null>(null);
   const manualRef = useRef<HTMLTextAreaElement>(null);
   const [, , theme] = useThemePref();
-  const { cloud } = useStore();
+  const { cloud } = useCloud();
   const planner = cloud.mode === 'on' ? cloud.account?.displayName ?? '' : '';
   const limit = trip.maxCrewOptIns;
   const asksRsvp = needsRsvpBy(trip);

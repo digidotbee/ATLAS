@@ -4,7 +4,7 @@ import { createTrip, newId } from '../domain/factory';
 import { CURRENCY_CODE, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, stepErrors, type BudgetMode, type NewTripDraft, type NewTripStep } from '../domain/newTrip';
 import { lengthLabel, proposalAvailability, proposedDays, runsOf } from '../domain/proposal';
 import { deviceTimeZone, timeZoneOptionLabel, timeZoneOptions, zoneAbbreviation } from '../domain/timeZone';
-import { useStore } from '../state/store';
+import { useVentures, useCloud, useStoreActions } from '../state/store';
 import { clearDraft, loadDraft, saveDraft, takeJustSignedIn } from '../storage/local';
 import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, todayISO } from './common';
 import { LengthPicker, ProposedDates, runText } from './ProposedDates';
@@ -56,7 +56,9 @@ function draftDates(draft: NewTripDraft) {
 }
 
 export function NewTrip() {
-  const { data, addTrip, launchTrip, cloud } = useStore();
+  const { data } = useVentures();
+  const { cloud } = useCloud();
+  const { addTrip, launchTrip } = useStoreActions();
   const p = data.profile;
   const defaultCurrency = CURRENCY_CODE.test(p.defaultCurrency) ? p.defaultCurrency : 'USD';
   const today = todayISO();
