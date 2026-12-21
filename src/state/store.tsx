@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { errorText, useCloudVentures } from './useCloudVentures';
 import { reduceBoard, type BoardAction } from '../domain/board';
 import { withBudgetTotal } from '../domain/budget';
 import { emptyData, nowIso } from '../domain/factory';
@@ -179,17 +180,11 @@ export function useStore(): Store {
 }
 
 const PUSH_DELAY_MS = 2500;
-/** Cloud saves wait for a pause in typing. */
-const CLOUD_SAVE_DELAY_MS = 800;
 
 let defaultRepo: CloudRepo | null | undefined;
 function getDefaultRepo(): CloudRepo | null {
   if (defaultRepo === undefined) defaultRepo = repoFor(cloudConfig);
   return defaultRepo;
-}
-
-function errorText(e: unknown): string {
-  return e instanceof CloudError ? e.message : `Something went wrong talking to your account: ${(e as Error).message}`;
 }
 
 export function StoreProvider({
@@ -210,21 +205,17 @@ export function StoreProvider({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [cloudUser, setCloudUser] = useState<CloudUser | null>(null);
   const [cloudChecking, setCloudChecking] = useState(repo !== null);
-  const [cloudTrips, setCloudTrips] = useState<Trip[]>([]);
-  const [cloudLoading, setCloudLoading] = useState(false);
-  const [cloudSaving, setCloudSaving] = useState(false);
-  const [cloudError, setCloudError] = useState<string | null>(null);
   const [account, setAccount] = useState<AccountProfile | null | undefined>(undefined);
   const [accountError, setAccountError] = useState<string | null>(null);
   const [importDismissals, setImportDismissals] = useState<string[]>(() => loadImportDismissals());
   const gistExportOnly = repo !== null;
-  const cloudTripsRef = useRef(cloudTrips);
-  cloudTripsRef.current = cloudTrips;
   const cloudUserRef = useRef(cloudUser);
   cloudUserRef.current = cloudUser;
-  /** Cloud Ventures changed here and not saved yet. */
-  const dirtyIds = useRef(new Set<string>());
-  const cloudSaveTimer = useRef<number | undefined>(undefined);
+  const {
+    cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
+    resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
+    launchCloud, updateCloud, deleteCloud,
+  } = useCloudVentures(repo, cloudUserRef);
   const initialSync = useMemo((): { settings: SyncSettings | null; error: string | null } => {
     try {
       return { settings: loadSyncSettings(), error: null };
@@ -326,24 +317,6 @@ export function StoreProvider({
 
   // ---- Account and cloud Ventures (M1 part 2) ----
 
-  const loadCloud = useCallback(async () => {
-    if (!repo || !cloudUserRef.current) return;
-    setCloudLoading(true);
-    try {
-      const trips = await repo.listVentures();
-      // Edits made while loading win over the copy that was just read.
-      setCloudTrips((current) => {
-        const dirty = new Map(current.filter((t) => dirtyIds.current.has(t.id)).map((t) => [t.id, t]));
-        return trips.map((t) => dirty.get(t.id) ?? t);
-      });
-      setCloudError(null);
-    } catch (e) {
-      setCloudError(errorText(e));
-    } finally {
-      setCloudLoading(false);
-    }
-  }, [repo]);
-
   const loadAccount = useCallback(async () => {
     if (!repo || !cloudUserRef.current) return;
     const forUser = cloudUserRef.current.id;
@@ -357,38 +330,6 @@ export function StoreProvider({
     }
   }, [repo]);
 
-  const flushCloud = useCallback(async () => {
-    if (!repo) return;
-    window.clearTimeout(cloudSaveTimer.current);
-    const ids = [...dirtyIds.current];
-    if (ids.length === 0) return;
-    setCloudSaving(true);
-    try {
-      for (const id of ids) {
-        const trip = cloudTripsRef.current.find((t) => t.id === id);
-        dirtyIds.current.delete(id);
-        if (!trip) continue;
-        try {
-          await repo.saveVenture(trip);
-        } catch (e) {
-          dirtyIds.current.add(id); // kept on screen and retried by the next edit or Try again
-          throw e;
-        }
-      }
-      setCloudError(null);
-    } catch (e) {
-      setCloudError(`${errorText(e)} Your change is still on this screen.`);
-    } finally {
-      setCloudSaving(false);
-    }
-  }, [repo]);
-
-  const scheduleCloudSave = useCallback((id: string) => {
-    dirtyIds.current.add(id);
-    window.clearTimeout(cloudSaveTimer.current);
-    cloudSaveTimer.current = window.setTimeout(() => void flushCloud(), CLOUD_SAVE_DELAY_MS);
-  }, [flushCloud]);
-
   // Restore a saved sign-in, and follow sign-ins and sign-outs (other tabs included).
   useEffect(() => {
     if (!repo) return;
@@ -398,9 +339,7 @@ export function StoreProvider({
       if (user?.id === cloudUserRef.current?.id) return;
       cloudUserRef.current = user;
       setCloudUser(user);
-      dirtyIds.current.clear();
-      setCloudTrips([]);
-      setCloudError(null);
+      resetVentures();
       setAccount(undefined);
       setAccountError(null);
       if (user) {
@@ -417,24 +356,7 @@ export function StoreProvider({
       live = false;
       unsubscribe();
     };
-  }, [repo, loadCloud, loadAccount]);
-
-  // Pick up changes from the Planner's other devices when this tab comes back.
-  useEffect(() => {
-    if (!repo) return;
-    const onVisible = () => {
-      if (document.visibilityState === 'visible' && dirtyIds.current.size === 0) void loadCloud();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [repo, loadCloud]);
-
-  // Save pending changes before the page closes.
-  useEffect(() => {
-    const onHide = () => void flushCloud();
-    window.addEventListener('pagehide', onHide);
-    return () => window.removeEventListener('pagehide', onHide);
-  }, [flushCloud]);
+  }, [repo, loadCloud, loadAccount, resetVentures, setCloudError]);
 
   const sendCode = useCallback(async (email: string) => {
     if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
@@ -447,11 +369,10 @@ export function StoreProvider({
     if (user.id !== cloudUserRef.current?.id) {
       cloudUserRef.current = user;
       setCloudUser(user);
-      dirtyIds.current.clear();
-      setCloudTrips([]);
+      resetVentures();
       await Promise.all([loadCloud(), loadAccount()]);
     }
-  }, [repo, loadCloud, loadAccount]);
+  }, [repo, loadCloud, loadAccount, resetVentures]);
 
   const signInWithGoogle = useCallback(async (redirectTo: string) => {
     if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
@@ -460,18 +381,14 @@ export function StoreProvider({
 
   const signOut = useCallback(async () => {
     if (!repo) return;
-    await flushCloud();
-    if (dirtyIds.current.size > 0) {
-      throw new CloudError('Some changes haven’t saved to your account yet. Try again when you’re back online, or they’ll be lost.');
-    }
+    if (!(await prepareSignOut())) return;
     await repo.signOut();
+    resetVentures();
     cloudUserRef.current = null;
     setCloudUser(null);
-    setCloudTrips([]);
-    setCloudError(null);
     setAccount(undefined);
     setAccountError(null);
-  }, [repo, flushCloud]);
+  }, [repo, prepareSignOut, resetVentures]);
 
   const saveAccountProfile = useCallback(async (input: AccountProfileInput) => {
     if (!repo || !cloudUserRef.current) throw new CloudError('Sign in to save your name and photo.');
@@ -482,8 +399,8 @@ export function StoreProvider({
 
   const refreshCloud = useCallback(async () => {
     await flushCloud();
-    if (dirtyIds.current.size === 0) await Promise.all([loadCloud(), loadAccount()]);
-  }, [flushCloud, loadCloud, loadAccount]);
+    if (!hasPendingWrites()) await Promise.all([loadCloud(), loadAccount()]);
+  }, [flushCloud, loadCloud, loadAccount, hasPendingWrites]);
 
   const mutate = useCallback((fn: (d: AtlasData) => AtlasData) => {
     setData((d) => ({ ...fn(d), updatedAt: nowIso() }));
@@ -497,38 +414,22 @@ export function StoreProvider({
       addTrip(trip);
       return;
     }
-    if (!cloudUserRef.current) throw new CloudError('Sign in to launch this Venture.');
-    const saved = await repo.launchVenture(withBudgetTotal(trip));
-    setCloudTrips((current) => [saved, ...current.filter((t) => t.id !== saved.id)]);
-  }, [repo, addTrip]);
+    await launchCloud(trip);
+  }, [repo, addTrip, launchCloud]);
   const updateTrip = useCallback((id: string, fn: (t: Trip) => Trip) => {
-    if (cloudTripsRef.current.some((t) => t.id === id)) {
-      const next = cloudTripsRef.current.map((t) => (t.id === id ? { ...withBudgetTotal(fn(t)), updatedAt: nowIso() } : t));
-      cloudTripsRef.current = next; // several updates in one event each see the last
-      setCloudTrips(next);
-      scheduleCloudSave(id);
-      return;
-    }
+    if (updateCloud(id, fn)) return;
     mutate((d) => ({
       ...d,
       trips: d.trips.map((t) => (t.id === id ? { ...withBudgetTotal(fn(t)), updatedAt: nowIso() } : t)),
     }));
-  }, [mutate, scheduleCloudSave]);
+  }, [mutate, updateCloud]);
   const dispatchBoard = useCallback((id: string, action: BoardAction) => {
     updateTrip(id, trip => reduceBoard(trip, action));
   }, [updateTrip]);
   const deleteTrip = useCallback((id: string) => {
-    if (repo && cloudTripsRef.current.some((t) => t.id === id)) {
-      dirtyIds.current.delete(id);
-      setCloudTrips((current) => current.filter((t) => t.id !== id));
-      repo.deleteVenture(id).catch((e) => {
-        setCloudError(errorText(e));
-        void loadCloud(); // show it again: it's still in the account
-      });
-      return;
-    }
+    if (deleteCloud(id)) return;
     mutate((d) => ({ ...d, trips: d.trips.filter((t) => t.id !== id) }));
-  }, [mutate, repo, loadCloud]);
+  }, [mutate, deleteCloud]);
   const updateProfile = useCallback((fn: (p: FamilyProfile) => FamilyProfile) => {
     mutate((d) => ({ ...d, profile: fn(d.profile) }));
   }, [mutate]);

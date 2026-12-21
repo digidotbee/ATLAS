@@ -88,6 +88,50 @@ describe('The invitation page', () => {
     expect(screen.getByRole('button', { name: 'Manage my response' })).toBeTruthy();
   });
 
+  it('CREW-02 restores the most recent saved dates if voting closes while editing', async () => {
+    const repo = withInvite();
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    await screen.findByText('Responding as');
+    fireEvent.click(day(/June 5, 2027/));
+    fireEvent.click(day(/June 6, 2027/));
+    fireEvent.click(day(/^Save my answer$/));
+    await screen.findByRole('button', { name: 'Save my answer' });
+    expect(repo.crew.get('g1')!.members[0].days).toEqual(['2027-06-05', '2027-06-06']);
+
+    repo.submitAvailability = async () => ({ outcome: 'closed' });
+    fireEvent.click(day(/June 5, 2027/)); // remove a previously saved day
+    fireEvent.click(day(/June 8, 2027/)); // start an unfinished range
+    fireEvent.click(day(/^Save my answer$/));
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/voting has closed/i);
+    expect(screen.getByRole('img', { name: /June 5, 2027, can make it/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /June 8, 2027, proposed/ })).toBeTruthy();
+    expect((day(/^Save my answer$/) as HTMLButtonElement).disabled).toBe(true);
+    expect((day(/^None of these work$/) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it.each(['closed', 'full', 'not_open'] as const)('CREW-02 rejects a %s reply when updating through an account', async (outcome) => {
+    const repo = withInvite();
+    repo.crew.get('g1')!.invitation.mine = { name: 'Linda', days: ['2027-06-05'], rsvp: null };
+    repo.joinVenture = async () => outcome === 'full' ? { outcome, limit: 6 } : { outcome };
+    open(repo);
+    await screen.findByText('Responding as');
+    fireEvent.click(day(/^None of these work$/));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/wasn’t saved/);
+    expect(screen.getByRole('img', { name: /June 5, 2027, can make it/ })).toBeTruthy();
+  });
+
+  it('DATE-04 a rejected RSVP change keeps the confirmed RSVP', async () => {
+    const repo = withDinner();
+    localStorage.setItem('atlas:response:g1', 't0');
+    repo.submitRsvp = async () => ({ outcome: 'closed' });
+    open(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Can’t make it' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('RSVPs have closed.');
+    expect((screen.getByRole('button', { name: 'Count me in', pressed: true }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('CREW-04 a full Venture shows the departure screen', async () => {
     open(withInvite('full', 6));
     expect(await screen.findByText('This Venture has departed.')).toBeTruthy();

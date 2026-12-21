@@ -34,10 +34,13 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
   const limit = trip.maxCrewOptIns;
   const asksRsvp = needsRsvpBy(trip);
   const choice = rsvpByChoice(trip);
-  const [rsvpDay, setRsvpDay] = useState(() => trip.rsvpBy?.slice(0, 10) ?? choice?.suggested ?? '');
-  const pendingRsvp = asksRsvp && !trip.rsvpBy ? rsvpByFor(trip, rsvpDay) : null;
-  // The Venture as it will be once Share saves what the panel shows.
-  const shared: Trip = pendingRsvp ? { ...trip, rsvpBy: pendingRsvp } : trip;
+  // Valid choices live on the Venture. Keep only unfinished input locally, including a cleared
+  // field. The preview, email and Share button must never fall back to a previous valid day.
+  const [draftDay, setDraftDay] = useState<string | null>(null);
+  const rsvpDay = draftDay ?? trip.rsvpBy?.slice(0, 10) ?? choice?.suggested ?? '';
+  // An imminent Venture has no date field. Preserve its saved deadline, even if it has closed.
+  const rsvpBy = choice?.atStart && trip.rsvpBy ? trip.rsvpBy : rsvpByFor(trip, rsvpDay) ?? undefined;
+  const shared: Trip = asksRsvp ? { ...trip, rsvpBy } : trip;
   const rsvpReady = !asksRsvp || rsvpBySettled(shared);
   const url = trip.groupToken ? `${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}` : '';
   // Chats get only the link, so they show just the preview (PRD v0.54); email keeps the details.
@@ -51,13 +54,16 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
   const setLimit = (v: number | null) =>
     update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= 1 ? Math.round(v) : undefined }));
   const setRsvp = (day: string) => {
-    setRsvpDay(day);
     const value = rsvpByFor(trip, day);
+    setDraftDay(value ? null : day);
+    setMenu(false);
+    setManual(null);
+    setStatus(null);
     if (value) update((t) => ({ ...t, rsvpBy: value }));
   };
   /** What sharing saves: the RSVP by on show, and the card's theme and date order. */
   const saveShare = () =>
-    update((t) => ({ ...t, ...(pendingRsvp ? { rsvpBy: pendingRsvp } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() }));
+    update((t) => ({ ...t, ...(rsvpBy ? { rsvpBy } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() }));
 
   async function share() {
     if (!ready) return;

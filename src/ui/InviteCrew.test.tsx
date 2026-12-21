@@ -18,6 +18,7 @@ function Harness({ start }: { start: Trip }) {
 afterEach(() => {
   cleanup();
   saved = null;
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(navigator, 'share');
   Reflect.deleteProperty(navigator, 'clipboard');
@@ -129,6 +130,27 @@ describe('Invite your Crew', () => {
     const menu = await screen.findByRole('group', { name: 'Share your invite' });
     expect(decodeURIComponent(within(menu).getByRole('link', { name: 'Email' }).getAttribute('href') ?? ''))
       .toContain('Supper club is on: Wed, Mar 6. Count you in? Respond by Sat, Mar 2.');
+  });
+
+  it.each(['2030-03-05', ''])('CREW-08 blocks sharing when a valid RSVP by is changed to "%s"', (day) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2030-02-24T12:00:00Z'));
+    renderPanel(fixedDate({ maxCrewOptIns: 6 }));
+    const field = screen.getByLabelText(/RSVP by/) as HTMLInputElement;
+    const share = screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement;
+    fireEvent.change(field, { target: { value: '2030-03-02' } });
+    expect(saved?.rsvpBy).toBe('2030-03-02T23:59');
+    fireEvent.click(share);
+    expect(screen.getByRole('group', { name: 'Share your invite' })).toBeTruthy();
+
+    fireEvent.change(field, { target: { value: day } });
+    expect(field.value).toBe(day);
+    expect(share.disabled).toBe(true);
+    expect(screen.queryByRole('group', { name: 'Share your invite' })).toBeNull();
+    expect(saved?.rsvpBy).toBe('2030-03-02T23:59');
+
+    fireEvent.change(field, { target: { value: '2030-03-03' } });
+    expect(share.disabled).toBe(false);
+    expect(saved?.rsvpBy).toBe('2030-03-03T23:59');
   });
 
   it('LAUNCH-06 without an account there is no group link to share', () => {
