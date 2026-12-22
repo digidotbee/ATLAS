@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { formatMoney } from '../domain/budget';
+import { formatMoney } from '../domain/budgetDisplay';
 import type { PriceStatus } from '../domain/types';
 
 export function Money({ amount, currency }: { amount: number; currency: string }) {

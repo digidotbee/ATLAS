@@ -1,18 +1,18 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
 import { fakeRepo } from '../cloud/fakeRepo';
-import { StoreProvider } from '../state/store';
-import { InviteCrew } from './InviteCrew';
+import { StoreProvider, useVentures, useStoreActions } from '../state/store';
+import { InviteCrew, InvitePanel } from './InviteCrew';
 import { proposalAvailability } from '../domain/proposal';
 
 let saved: Trip | null = null;
 function Harness({ start }: { start: Trip }) {
   const [trip, setTrip] = useState(start);
   saved = trip;
-  return <InviteCrew trip={trip} update={(fn) => setTrip((t) => fn(t))} />;
+  return <InvitePanel saveInvitation={async (_, settings) => setTrip(t => ({ ...t, ...settings }))} trip={trip} update={(fn) => setTrip((t) => fn(t))} />;
 }
 
 afterEach(() => {
@@ -132,7 +132,7 @@ describe('Invite your Crew', () => {
       .toContain('Supper club is on: Wed, Mar 6. Count you in? Respond by Sat, Mar 2.');
   });
 
-  it.each(['2030-03-05', ''])('CREW-08 blocks sharing when a valid RSVP by is changed to "%s"', (day) => {
+  it.each(['2030-03-05', ''])('CREW-08 blocks sharing when a valid RSVP by is changed to "%s"', async (day) => {
     vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2030-02-24T12:00:00Z'));
     renderPanel(fixedDate({ maxCrewOptIns: 6 }));
     const field = screen.getByLabelText(/RSVP by/) as HTMLInputElement;
@@ -140,7 +140,7 @@ describe('Invite your Crew', () => {
     fireEvent.change(field, { target: { value: '2030-03-02' } });
     expect(saved?.rsvpBy).toBe('2030-03-02T23:59');
     fireEvent.click(share);
-    expect(screen.getByRole('group', { name: 'Share your invite' })).toBeTruthy();
+    expect(await screen.findByRole('group', { name: 'Share your invite' })).toBeTruthy();
 
     fireEvent.change(field, { target: { value: day } });
     expect(field.value).toBe(day);
@@ -165,4 +165,66 @@ describe('Invite your Crew', () => {
     expect(card.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1200 628');
     expect(card.innerHTML).not.toContain('g-token');
   });
+});
+
+function ConnectedPanel() {
+  const { data } = useVentures();
+  const { updateTrip } = useStoreActions();
+  const trip = data.trips[0];
+  return trip ? <InviteCrew trip={trip} update={fn => updateTrip(trip.id, fn)} /> : null;
+}
+
+async function connectedInvite() {
+  const repo = fakeRepo({ id: 'planner', email: 'planner@example.test' });
+  const trip = fixedDate({ maxCrewOptIns: 6 });
+  await repo.launchVenture(trip);
+  render(<StoreProvider repo={repo}><ConnectedPanel /></StoreProvider>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Invite your Crew' }));
+  return { repo, trip, share: screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement };
+}
+
+it('LAUNCH-06 a phone gets the link only after the latest limit and card settings commit', async () => {
+  const native = vi.fn(async () => {});
+  phone(native);
+  const { repo, trip, share } = await connectedInvite();
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const save = repo.saveVenture;
+  repo.saveVenture = async t => { await gate; return save(t); };
+  fireEvent.change(screen.getByLabelText('Max crew opt-ins'), { target: { value: '9' } });
+  fireEvent.click(share);
+  expect(share.disabled).toBe(true);
+  expect(native).not.toHaveBeenCalled();
+  await act(async () => release());
+  expect(repo.rows.get(trip.id)).toMatchObject({ max_opt_ins: 9, card_theme: 'storm', rsvp_by: expect.any(String) });
+  expect(native).toHaveBeenCalledOnce();
+});
+
+it('LAUNCH-06 failed saves keep sharing closed until the planner retries', async () => {
+  const { repo, share } = await connectedInvite();
+  repo.failNext = true;
+  fireEvent.click(share);
+  await screen.findByText(/invitation hasn’t saved/);
+  expect(screen.queryByRole('group', { name: 'Share your invite' })).toBeNull();
+  fireEvent.click(share);
+  expect(await screen.findByRole('group', { name: 'Share your invite' })).toBeTruthy();
+});
+
+it('LAUNCH-06 changed input cancels a pending share and native refusal offers another tap', async () => {
+  const native = vi.fn(async () => { throw new DOMException('Expired', 'NotAllowedError'); });
+  phone(native);
+  const { repo, share } = await connectedInvite();
+  let release!: () => void;
+  const save = repo.saveVenture;
+  vi.spyOn(repo, 'saveVenture').mockImplementationOnce(async t => {
+    await new Promise<void>(resolve => { release = resolve; });
+    return save(t);
+  });
+  fireEvent.click(share);
+  fireEvent.change(screen.getByLabelText('Max crew opt-ins'), { target: { value: '8' } });
+  await act(async () => release());
+  expect(native).not.toHaveBeenCalled();
+  fireEvent.click(share);
+  expect(await screen.findByRole('button', { name: 'More apps' })).toBeTruthy();
+  expect(native).toHaveBeenCalledOnce();
 });

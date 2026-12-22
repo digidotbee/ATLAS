@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetTotalForEntry, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, preferredNightsForDuration, stepErrors, type NewTripDraft } from './newTrip';
+import { tripFromDraft, budgetTotalForEntry, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, preferredNightsForDuration, stepErrors, type NewTripDraft } from './newTrip';
 import { deviceTimeZone } from './timeZone';
 
 const base: NewTripDraft = {
@@ -96,5 +96,26 @@ describe('new trip steps', () => {
   it('D10 keeps 24 hours exact across a daylight-saving change', () => {
     const now = Date.UTC(2027, 2, 13, 12, 0); // Mar 13, 2027, 7:00 a.m. EST in New York
     expect(optInDeadlineAfter(24, 'America/New_York', now)).toBe('2027-03-14T08:00');
+  });
+});
+
+describe('LAUNCH-05 draft conversion', () => {
+  it('keeps the launch ID, overnight hours and household defaults on a fixed date', () => {
+    const draft = { ...base, date: '2030-03-15', startTime: '20:00', endTime: '01:00', adults: null, currency: '' };
+    const original = structuredClone(draft);
+    const trip = tripFromDraft(draft, 'stable-id', 'CAD');
+    expect(trip).toMatchObject({
+      id: 'stable-id', currency: 'CAD', budgetTotal: null, travelers: { adults: 1, children: 2 },
+      dateOptions: [{ start: draft.date, end: draft.date, startTime: '20:00', endTime: '01:00', fixedDates: true }],
+    });
+    expect(draft).toEqual(original);
+  });
+
+  it('retains zero nights and struck dates without inventing a fixed schedule', () => {
+    const proposal = { ranges: [{ start: '2030-06-01', end: '2030-06-05' }], struck: ['2030-06-03'] };
+    const trip = tripFromDraft({ ...base, whenMode: 'decision', lengthNights: 0, proposal }, 'id', 'USD');
+    expect(trip.dateOptions).toEqual([]);
+    expect(trip.availability).toMatchObject({ struckDays: proposal.struck, lengthNights: 0 });
+    expect(trip.constraints?.preferredNights).toBe(0);
   });
 });

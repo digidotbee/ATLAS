@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createTrip } from '../domain/factory';
 import { proposalAvailability } from '../domain/proposal';
 import type { Trip } from '../domain/types';
@@ -44,43 +44,6 @@ function asRead(trip: Trip): VentureRow {
   } as VentureRow;
 }
 
-/** Just enough of supabase-js for saving Ventures: records each call and answers like the server. */
-function stubClient(row: VentureRow) {
-  const calls: string[] = [];
-  const failRpc = { next: false };
-  const query = (table: string) => {
-    let op = 'select';
-    let one = false;
-    const chain = {
-      select: () => chain,
-      update: () => { op = 'update'; return chain; },
-      upsert: () => { op = 'upsert'; return chain; },
-      delete: () => { op = 'delete'; return chain; },
-      eq: () => chain,
-      not: () => chain,
-      order: () => chain,
-      single: () => { one = true; return chain; },
-      then: (done: (r: { data: unknown; error: null }) => void) => {
-        calls.push(`${op} ${table}`);
-        done({ data: one ? row : [row], error: null });
-      },
-    };
-    return chain;
-  };
-  const client = {
-    from: query,
-    rpc: async (name: string, args: { runs?: unknown }) => {
-      calls.push(`${name} ${JSON.stringify(args.runs)}`);
-      if (failRpc.next) {
-        failRpc.next = false;
-        return { data: null, error: { message: 'Failed to fetch' } };
-      }
-      return { data: null, error: null };
-    },
-  };
-  return { calls, failRpc, client: client as unknown as SupabaseClient };
-}
-
 function proposing(): Trip {
   const trip = createTrip({
     name: 'Coast weekend', destination: 'Big Sur', region: '', timeZone: 'America/Los_Angeles', currency: 'USD',
@@ -90,55 +53,43 @@ function proposing(): Trip {
   return trip;
 }
 
-describe('Autosave sends the proposed dates only when they change', () => {
-  const rpcs = (calls: string[]) => calls.filter((c) => c.startsWith('set_proposed_dates'));
-
-  it('LAUNCH-03 an edit that leaves the dates alone saves the row without set_proposed_dates', async () => {
+describe('Atomic Venture writes', () => {
+  function setup() {
     const trip = proposing();
-    const stub = stubClient(asRead(trip));
-    const repo = supabaseRepo(async () => stub.client);
-    await repo.launchVenture(trip);
-    await repo.saveVenture({ ...trip, name: 'Coast weekend!' });
-    await repo.saveVenture({ ...trip, name: 'Coast weekend!!' });
-    expect(stub.calls.filter((c) => c === 'update ventures')).toHaveLength(2);
-    expect(rpcs(stub.calls)).toEqual(['set_proposed_dates [{"start":"2027-06-04","end":"2027-06-06"}]']);
+    const rpc = vi.fn().mockResolvedValue({ data: asRead(trip), error: null });
+    const repo = supabaseRepo(async () => ({ rpc }) as unknown as SupabaseClient);
+    return { trip, rpc, repo };
+  }
 
-    const moved = { ...trip, availability: proposalAvailability({ ranges: [{ start: '2027-06-11', end: '2027-06-13' }], struck: [] }, 2, '2027-05-01T18:00') };
+  it('LAUNCH-05 sends one complete request per attempt and uses the original returned row', async () => {
+    const { trip, rpc, repo } = setup();
+    await repo.launchVenture(trip);
+    const retry = await repo.launchVenture({ ...trip, name: 'Changed before retry' });
+    expect(retry.name).toBe(trip.name);
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc).toHaveBeenNthCalledWith(1, 'write_venture', {
+      payload: tripToRow(trip), launching: true, runs: [{ start: '2027-06-04', end: '2027-06-06' }],
+    });
+  });
+
+  it('LAUNCH-03 submits the edited dates together with the row, including removal', async () => {
+    const { trip, rpc, repo } = setup();
+    const moved = { ...trip, availability: proposalAvailability({
+      ranges: [{ start: '2027-06-11', end: '2027-06-13' }], struck: [],
+    }, 2, '2027-05-01T18:00') };
     await repo.saveVenture(moved);
-    await repo.saveVenture({ ...moved, name: 'Later' });
-    expect(rpcs(stub.calls)).toEqual([
-      'set_proposed_dates [{"start":"2027-06-04","end":"2027-06-06"}]',
-      'set_proposed_dates [{"start":"2027-06-11","end":"2027-06-13"}]',
-    ]);
+    expect(rpc).toHaveBeenCalledWith('write_venture', {
+      payload: tripToRow(moved), launching: false, runs: [{ start: '2027-06-11', end: '2027-06-13' }],
+    });
+    await repo.saveVenture({ ...trip, availability: undefined });
+    expect(rpc).toHaveBeenLastCalledWith('write_venture', expect.objectContaining({ runs: [] }));
   });
 
-  it('LAUNCH-03 the first save after loading, or after a failed send, sends the dates again', async () => {
-    const trip = proposing();
-    const stub = stubClient(asRead(trip));
-    const repo = supabaseRepo(async () => stub.client);
-    // First save in this tab: nothing was sent yet (an imported Venture has no windows).
+  it('surfaces a failed transaction and retries the whole write', async () => {
+    const { trip, rpc, repo } = setup();
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'Failed to fetch' } });
+    await expect(repo.saveVenture(trip)).rejects.toBeInstanceOf(CloudError);
     await repo.saveVenture(trip);
-    expect(rpcs(stub.calls)).toHaveLength(1);
-    // Loading again forgets what was sent, since another device may have changed the dates.
-    await repo.listVentures();
-    await repo.saveVenture(trip);
-    expect(rpcs(stub.calls)).toHaveLength(2);
-    // A failed send is retried by the next save, even one that brings back the earlier dates.
-    const moved = { ...trip, availability: proposalAvailability({ ranges: [{ start: '2027-06-11', end: '2027-06-13' }], struck: [] }, 2, '2027-05-01T18:00') };
-    stub.failRpc.next = true;
-    await expect(repo.saveVenture(moved)).rejects.toBeInstanceOf(CloudError);
-    await repo.saveVenture(trip);
-    expect(rpcs(stub.calls)).toHaveLength(4);
-    await repo.saveVenture(trip);
-    expect(rpcs(stub.calls)).toHaveLength(4);
-  });
-
-  it('LAUNCH-05 a retried launch always sends the dates', async () => {
-    const trip = proposing();
-    const stub = stubClient(asRead(trip));
-    const repo = supabaseRepo(async () => stub.client);
-    await repo.launchVenture(trip);
-    await repo.launchVenture(trip);
-    expect(rpcs(stub.calls)).toHaveLength(2);
+    expect(rpc.mock.calls[1]).toEqual(rpc.mock.calls[0]);
   });
 });

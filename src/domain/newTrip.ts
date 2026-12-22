@@ -1,6 +1,7 @@
 import { wallTimeAt } from './timeZone';
-import { proposalErrors, type Proposal } from './proposal';
-import type { BudgetBasis } from './types';
+import { proposalAvailability, proposalErrors, type Proposal } from './proposal';
+import { createTrip } from './factory';
+import type { BudgetBasis, Trip } from './types';
 
 /** Answers collected by the step-by-step new-trip flow. */
 export interface NewTripDraft {
@@ -86,4 +87,53 @@ export function stepErrors(step: NewTripStep, d: NewTripDraft): string[] {
     }
   }
   return e;
+}
+
+/** Convert a validated wizard draft without navigating, authenticating or storing it.
+ * The ID belongs to the draft so retries reach the original Venture. */
+export function tripFromDraft(d: NewTripDraft, launchId: string, defaultCurrency: string): Trip {
+  const dateOptions =
+    d.whenMode === 'date' && d.date
+      ? [
+          {
+            label: d.name || d.destination,
+            fixedDates: true,
+            start: d.date,
+            end: d.singleDay ? d.date : d.endDate,
+            startTime: d.startTime || undefined,
+            endTime: d.endTime || undefined,
+            flightPerPerson: null,
+            flightStatus: 'estimated' as const,
+            notes: '',
+          },
+        ]
+      : [];
+  // The budget and headcount are optional on the board (PRD v0.41): **+Set budget** and
+  // **Add adults and children**. The headcount starts from the Planner's household defaults.
+  const adults = d.adults && d.adults > 0 ? d.adults : 1;
+  const children = d.children ?? 0;
+  const trip = createTrip({
+    name: d.name,
+    destination: d.destination,
+    region: d.region,
+    timeZone: d.timeZone,
+    currency: CURRENCY_CODE.test(d.currency) ? d.currency : defaultCurrency,
+    budgetTotal: null,
+    budgetBasis: 'total',
+    adults,
+    children,
+    flexibility: '',
+    dateOptions,
+  });
+  if (d.whenMode === 'decision') {
+    trip.availability = proposalAvailability(d.proposal, d.lengthNights, d.optInBy);
+  }
+  trip.constraints = {
+    departureAirport: '',
+    minNights: null,
+    preferredNights: d.whenMode === 'decision' ? d.lengthNights : null,
+    maxNights: null,
+  };
+  trip.id = launchId;
+  return trip;
 }

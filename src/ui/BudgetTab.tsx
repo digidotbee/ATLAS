@@ -1,8 +1,7 @@
+import { budgetTargetLabel, formatMoney } from '../domain/budgetDisplay';
 import {
   budgetBasisOf,
-  budgetTargetLabel,
   enteredBudget,
-  formatMoney,
   setBudgetAmount,
   setBudgetBasis,
   travelerCount,

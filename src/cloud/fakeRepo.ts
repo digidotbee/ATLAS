@@ -31,7 +31,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     const row = tripToRow(trip);
     const people = row.planning_headcount;
     const groupBudget = row.budget_amount === null ? null : row.budget_basis === 'per_person' ? row.budget_amount * people : row.budget_amount;
-    return { ...row, group_budget: groupBudget, launched_at: launchedAt, created_at: createdAt, updated_at: new Date().toISOString() };
+    return { ...row, group_token: trip.groupToken, group_budget: groupBudget, launched_at: launchedAt, created_at: createdAt, updated_at: new Date().toISOString() };
   };
   const repo: FakeRepo = {
     rows: new Map(),

@@ -24,21 +24,6 @@ export function addDays(start: string, days: number): string {
   return addPlainDays(start, days);
 }
 
-/**
- * Who a Venture card or the board cover counts (Dot, December 17, 2026): **N of M spots filled**
- * once the group link has a limit, and the planning headcount only after the Planner sets it.
- * `spots` is null when the count isn't known (a browser-only Venture, or still loading).
- */
-export function peopleLine(trip: Trip, spots: number | null): string {
-  const parts: string[] = [];
-  if (trip.maxCrewOptIns && spots !== null) parts.push(`${spots} of ${trip.maxCrewOptIns} spots filled`);
-  if (trip.headcountSet || trip.planningHeadcount !== undefined) {
-    const n = travelerCount(trip);
-    parts.push(`${n} ${n === 1 ? 'person' : 'people'}`);
-  }
-  return parts.join(' · ');
-}
-
 export function travelerCount(trip: Trip): number {
   return trip.planningHeadcount ?? (trip.travelers.adults + trip.travelers.children);
 }
@@ -224,16 +209,6 @@ export function withBudgetTotal(trip: Trip): Trip {
   return total === trip.budgetTotal ? trip : { ...trip, budgetTotal: total };
 }
 
-/**
- * The Budget pill (BUDGET-01): the target as the Planner entered it, such as "$150 per person"
- * or "$600 total". null when no target is set, which the pill shows as "+Set budget".
- */
-export function budgetTargetLabel(trip: Trip): string | null {
-  const amount = enteredBudget(trip);
-  if (amount === null) return null;
-  return `${formatMoney(amount, trip.currency, 2)} ${budgetBasisOf(trip) === 'perPerson' ? 'per person' : 'total'}`;
-}
-
 /** Sets the amount in the Venture's current basis. */
 export function setBudgetAmount(trip: Trip, amount: number | null): Trip {
   return budgetBasisOf(trip) === 'perPerson'
@@ -248,20 +223,6 @@ export function setBudgetBasis(trip: Trip, basis: BudgetBasis): Trip {
   const people = travelerCount(trip);
   const perPerson = trip.budgetTotal === null || people === 0 ? null : round2(trip.budgetTotal / people);
   return withBudgetTotal({ ...trip, budgetBasis: 'perPerson', budgetPerPerson: perPerson });
-}
-
-export function formatMoney(amount: number, currency: string, maximumFractionDigits = 0): string {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: Number.isInteger(amount) ? 0 : maximumFractionDigits,
-    }).format(amount);
-  } catch {
-    // Unknown currency code typed by the user: show the code explicitly rather than guessing a symbol.
-    const value = maximumFractionDigits === 0 ? Math.round(amount) : amount;
-    return `${currency} ${value.toLocaleString(undefined, { maximumFractionDigits })}`;
-  }
 }
 
 export interface Affordability {

@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
-import { boardEntries, type BoardAction } from '../domain/board';
-import { chosenDate, peopleLine, travelerCount } from '../domain/budget';
-import { buildItinerary } from '../domain/itinerary';
+import { boardSchedule } from '../domain/boardSchedule';
+import { keyOf, useBoardControls } from './useBoardControls';
+import { travelerCount } from '../domain/budget';
+import { peopleLine } from '../domain/budgetDisplay';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import type { Trip } from '../domain/types';
-import { useStoreActions } from '../state/store';
 import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
@@ -111,66 +111,22 @@ function Brief({ trip, update }: TabProps) {
 }
 
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
-  const { dispatchBoard } = useStoreActions();
-  const entries = boardEntries(trip);
   const { inAccount, members } = useCrewRoster(trip);
   const filled = inAccount && members ? members.length : null;
   const who = peopleLine(trip, filled);
   const place = [trip.destination !== trip.name && trip.destination, trip.region].filter(Boolean).join(' · ');
-  const itinerary = buildItinerary(trip);
-  const fixed = chosenDate(trip);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [message, setMessage] = useState('');
-  const board = useRef<HTMLElement>(null);
-  const [gearOpen, setGearOpen] = useState(false);
-  function showGear() {
-    setGearOpen(true);
-    if (gearOpen) {
-      const target = board.current?.querySelector<HTMLButtonElement>('.gear .board-toggle');
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: 'start' });
-    }
-  }
-  const [revealId, setRevealId] = useState<string>();
-  useEffect(() => {
-    if (!revealId) return;
-    const card = Array.from(board.current?.querySelectorAll<HTMLElement>('[data-decision]') ?? [])
-      .find(el => el.dataset.decision === revealId);
-    card?.focus({ preventScroll: true });
-    card?.scrollIntoView({ block: 'nearest' });
-    setRevealId(undefined);
-  }, [revealId]);
-  const preferred = trip.availability?.lengthNights ?? (/^1\s*day$/i.test(trip.availability?.idealDuration?.trim() ?? '') ? 0 : trip.constraints?.preferredNights);
-  const relativeDays = Math.max(1, (preferred ?? 0) + 1,
-    ...entries.map(d => (d.day ?? -1) + 1), ...Object.keys(trip.dayNotes).map(key => Number(key) + 1).filter(Number.isSafeInteger));
   const [extraDays, setExtraDays] = useState(0);
+  const { itinerary, fixed, dayCount, oneDay, overflow, sections, empty, canAddDay, showWhole } =
+    boardSchedule(trip, extraDays);
   const days = itinerary
     ? itinerary.days.map(d => formatDate(d.date, { weekday: 'long', month: 'short', day: 'numeric' }))
-    : Array.from({ length: Math.min(92, Math.max(relativeDays, extraDays)) }, (_, i) => 'Day ' + (i + 1));
+    : Array.from({ length: dayCount }, (_, i) => 'Day ' + (i + 1));
   const overnight = days.length > 1;
-  // A single day or evening has no day structure (Dot, December 17, 2026): one list, no Add a day,
-  // and Whole Venture only if something already sits there.
-  const oneDay = days.length === 1 && extraDays === 0 && (fixed ? true : preferred === 0);
-  const overflow = entries.filter(e => e.day !== null && e.day >= days.length);
-  const keyOf = (day: number | null) => String(day ?? 'whole');
-  function reveal(day: number | null) { setOpen(previous => ({ ...previous, [keyOf(day)]: true })); }
+  const { board, gearOpen, showGear, toggleGear, reveal, open, toggleSection, send, message } =
+    useBoardControls(trip.id, days);
 
-  function send(action: BoardAction) {
-    dispatchBoard(trip.id, action);
-    if (action.type === 'create') {
-      reveal(action.decision.day);
-      setRevealId(action.decision.id);
-      setMessage(action.decision.mode === 'direct' ? 'Added to the itinerary.' : 'Open for ideas. Saved on your board.');
-    } else if (action.type === 'move') {
-      reveal(action.day);
-      setRevealId(action.id);
-      setMessage('Moved to ' + (action.day === null ? 'Whole Venture' : days[action.day]));
-    } else if (action.type === 'lock') {
-      setMessage('Locked in. Itinerary updated.');
-    } else setMessage('');
-  }
   function section(day: number | null) {
-    const items = entries.filter(d => d.day === day);
+    const items = sections.get(day) ?? [];
     const count = items.filter(e => !!e.chosen).length;
     const pending = items.filter(e => !e.chosen && (!e.options.length || e.options.some(c => c.status !== 'rejected'))).length;
     const key = keyOf(day);
@@ -183,7 +139,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
       <section className={flat ? 'board-day flat' : 'board-day'} key={key} aria-label={flat && !fixed ? 'One day or evening' : description}>
         {!flat && <h2>
           <button type="button" className="board-toggle" aria-expanded={expanded}
-            onClick={() => setOpen(s => ({ ...s, [key]: !expanded }))}>
+            onClick={() => toggleSection(key, expanded)}>
             <span>{description}</span>
             <small>{items.length ? pending + ' open · ' + count + ' decided'
               : day === null ? 'Across days' : itinerary && days.length > 1 ? 'Day ' + (day + 1) : ''}</small>
@@ -192,7 +148,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         </h2>}
         <div className="board-stack" hidden={!expanded}>
           {items.map(entry => <DecisionCard key={entry.id} {...{ entry, trip, days, send }} />)}
-          <BoardComposer day={day} onGear={showGear} offerGear={day === 0 && !trip.gear?.length && !gearOpen} hasPotluck={items.some(item => item.foodStyle === 'potluck')} overnight={overnight} empty={day === 0 && !entries.length} onSave={send} />
+          <BoardComposer day={day} onGear={showGear} offerGear={day === 0 && !trip.gear?.length && !gearOpen} hasPotluck={items.some(item => item.foodStyle === 'potluck')} overnight={overnight} empty={day === 0 && empty} onSave={send} />
           {day !== null && (note || items.length > 0 || days.length > 1) && (
             <details className="board-notes">
               <summary>{note ? 'Day notes' : 'Add a day note'}</summary>
@@ -245,7 +201,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
       </header>
       {editing && <Brief trip={trip} update={update} />}
       {(gearOpen || !!trip.gear?.length) && <VentureGear trip={trip} update={update}
-        expanded={gearOpen} toggle={() => setGearOpen(!gearOpen)} />}
+        expanded={gearOpen} toggle={toggleGear} />}
       {!fixed && <p className="board-local">{oneDay ? 'Your ideas will follow the date you choose.' : 'Plan by day while dates are open. Your ideas will follow the dates you choose.'}</p>}
       {!!itinerary?.doubleBooked.length && <p className="banner banner-warn">Stays overlap on {itinerary.doubleBooked.map(i => days[i]).join(', ')}. Check the arrival day and number of nights.</p>}
       {!!itinerary?.baseMismatches.length && <p className="banner banner-warn">Check travel time for {itinerary.baseMismatches.map(m => m.item.name).join(', ')}. The stay is in a different town.</p>}
@@ -254,10 +210,10 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         {overflow.map(entry => <DecisionCard key={entry.id} {...{ entry, trip, days, send }} />)}
       </section>}
       {days.map((_, i) => section(i))}
-      {!fixed && !oneDay && days.length < 92 && <button type="button" className="board-link" onClick={() => {
+      {canAddDay && <button type="button" className="board-link" onClick={() => {
         setExtraDays(days.length + 1); reveal(days.length);
       }}><Plus size={16} aria-hidden />Add a day</button>}
-      {(entries.some(e => e.day === null) || (!oneDay && (days.length > 1 || !fixed))) && section(null)}
+      {showWhole && section(null)}
       <div className="board-meta">
         <SyncBadge tripId={trip.id} />
         <span role="status" className="muted small">{message}</span>

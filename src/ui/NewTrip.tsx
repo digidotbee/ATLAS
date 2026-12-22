@@ -1,8 +1,8 @@
 import { ScheduleModeControl } from './ScheduleModeControl';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { createTrip, newId } from '../domain/factory';
-import { CURRENCY_CODE, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, stepErrors, type BudgetMode, type NewTripDraft, type NewTripStep } from '../domain/newTrip';
-import { lengthLabel, proposalAvailability, proposedDays, runsOf } from '../domain/proposal';
+import { newId } from '../domain/factory';
+import { CURRENCY_CODE, tripFromDraft, endsNextDay, NEW_TRIP_STEPS, optInDeadlineAfter, stepErrors, type BudgetMode, type NewTripDraft, type NewTripStep } from '../domain/newTrip';
+import { lengthLabel, proposedDays, runsOf } from '../domain/proposal';
 import { deviceTimeZone, timeZoneOptionLabel, timeZoneOptions, zoneAbbreviation } from '../domain/timeZone';
 import { useVentures, useCloud, useStoreActions } from '../state/store';
 import { clearDraft, loadDraft, saveDraft, takeJustSignedIn } from '../storage/local';
@@ -117,49 +117,7 @@ export function NewTrip() {
   }
 
   function create() {
-    const dateOptions =
-      d.whenMode === 'date' && d.date
-        ? [
-            {
-              label: d.name || d.destination,
-              fixedDates: true,
-              start: d.date,
-              end: d.singleDay ? d.date : d.endDate,
-              startTime: d.startTime || undefined,
-              endTime: d.endTime || undefined,
-              flightPerPerson: null,
-              flightStatus: 'estimated' as const,
-              notes: '',
-            },
-          ]
-        : [];
-    // The budget and headcount are optional on the board (PRD v0.41): **+Set budget** and
-    // **Add adults and children**. The headcount starts from the Planner's household defaults.
-    const adults = d.adults && d.adults > 0 ? d.adults : 1;
-    const children = d.children ?? 0;
-    const trip = createTrip({
-      name: d.name,
-      destination: d.destination,
-      region: d.region,
-      timeZone: d.timeZone,
-      currency: CURRENCY_CODE.test(d.currency) ? d.currency : defaultCurrency,
-      budgetTotal: null,
-      budgetBasis: 'total',
-      adults,
-      children,
-      flexibility: '',
-      dateOptions,
-    });
-    if (d.whenMode === 'decision') {
-      trip.availability = proposalAvailability(d.proposal, d.lengthNights, d.optInBy);
-    }
-    trip.constraints = {
-      departureAirport: '',
-      minNights: null,
-      preferredNights: d.whenMode === 'decision' ? d.lengthNights : null,
-      maxNights: null,
-    };
-    trip.id = launchId;
+    const trip = tripFromDraft(d, launchId, defaultCurrency);
     if (cloud.mode === 'on' && cloud.checking) {
       setErrors(['Still checking whether you’re signed in. Try again in a moment.']);
       return;

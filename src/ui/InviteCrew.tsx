@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
-import { useCloud } from '../state/store';
+import { useCloud, useStoreActions, type StoreActions } from '../state/store';
 import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
@@ -22,7 +22,18 @@ function sharesNatively(): boolean {
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
  * Planner's theme and date order, which the Venture card is drawn in (CREW-07).
  */
-export function InviteCrew({ trip, update, onWho = false, afterCard, children }: TabProps & { onWho?: boolean; afterCard?: ReactNode; children?: ReactNode }) {
+type InviteProps = TabProps & { onWho?: boolean; afterCard?: ReactNode; children?: ReactNode };
+
+export function InviteCrew(props: InviteProps) {
+  const { saveInvitation } = useStoreActions();
+  return <InvitePanel {...props} saveInvitation={saveInvitation} />;
+}
+
+export function InvitePanel({ trip, update, onWho = false, afterCard, children, saveInvitation }:
+  InviteProps & Pick<StoreActions, 'saveInvitation'>) {
+  const [saving, setSaving] = useState(false);
+  const attempt = useRef(0);
+  useEffect(() => () => { attempt.current++; }, [trip.id]);
   const [expanded, setExpanded] = useState(false);
   const [menu, setMenu] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -51,25 +62,39 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
     if (manual) manualRef.current?.select();
   }, [manual]);
 
-  const setLimit = (v: number | null) =>
-    update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= 1 ? Math.round(v) : undefined }));
-  const setRsvp = (day: string) => {
-    const value = rsvpByFor(trip, day);
-    setDraftDay(value ? null : day);
+  function clearShare() {
+    attempt.current++;
+    setSaving(false);
     setMenu(false);
     setManual(null);
     setStatus(null);
+  }
+  const setLimit = (v: number | null) => {
+    clearShare();
+    update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= 1 ? Math.round(v) : undefined }));
+  };
+  const setRsvp = (day: string) => {
+    const value = rsvpByFor(trip, day);
+    setDraftDay(value ? null : day);
+    clearShare();
     if (value) update((t) => ({ ...t, rsvpBy: value }));
   };
-  /** What sharing saves: the RSVP by on show, and the card's theme and date order. */
-  const saveShare = () =>
-    update((t) => ({ ...t, ...(rsvpBy ? { rsvpBy } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() }));
 
   async function share() {
-    if (!ready) return;
-    saveShare();
-    setStatus(null);
-    setManual(null);
+    if (!ready || saving) return;
+    clearShare();
+    const id = attempt.current;
+    setSaving(true);
+    try {
+      await saveInvitation(trip, { ...(rsvpBy ? { rsvpBy } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() });
+    } catch (e) {
+      if (id === attempt.current) setStatus((e as Error).message);
+      return;
+    } finally {
+      if (id === attempt.current) setSaving(false);
+    }
+    if (id !== attempt.current) return;
+    // Slow saves may consume the browser's transient activation. More apps provides a fresh tap.
     if (sharesNatively()) {
       try {
         await navigator.share({ title: trip.name, url });
@@ -79,7 +104,7 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
         // The phone refused the share: offer ORIVOIR's own menu instead.
       }
     }
-    setMenu(true);
+    if (id === attempt.current) setMenu(true);
   }
   async function copy() {
     try {
@@ -104,7 +129,7 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
   return (
     <div className={onWho ? 'card stack-sm invite-crew' : 'invite-crew'}>
       <div className="invite-head">
-        <button type="button" className={toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <button type="button" className={toggle} aria-expanded={expanded} onClick={() => { clearShare(); setExpanded(!expanded); }}>
           <Send size={17} aria-hidden />Invite your Crew
         </button>
         {!onWho && limit && trip.groupToken && (
@@ -134,7 +159,7 @@ export function InviteCrew({ trip, update, onWho = false, afterCard, children }:
         )}
         {!trip.groupToken
           ? <p className="board-local">Log in to share a group link.</p>
-          : <button type="button" className="btn btn-primary btn-small" disabled={!ready} onClick={() => void share()}>Share</button>}
+          : <button type="button" className="btn btn-primary btn-small" disabled={!ready || saving} aria-busy={saving} onClick={() => void share()}>Share</button>}
         {menu && ready && (
           <div className="actions invite-menu" role="group" aria-label="Share your invite">
             <button type="button" className="btn btn-small" onClick={() => void copy()}>Copy invite</button>
