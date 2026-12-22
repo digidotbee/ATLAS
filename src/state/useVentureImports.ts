@@ -5,6 +5,7 @@ import { dismissImportOffer as storeImportDismissal, loadImportDismissals } from
 
 interface Sources {
   repo: CloudRepo | null;
+  cloudUser: CloudUser | null;
   cloudUserRef: RefObject<CloudUser | null>;
   cloudTrips: Trip[];
   data: AtlasData;
@@ -12,8 +13,7 @@ interface Sources {
   loadCloud: () => Promise<void>;
 }
 
-export function useVentureImports({ repo, cloudUserRef, cloudTrips, data, mutate, loadCloud }: Sources) {
-  const cloudUser = cloudUserRef.current;
+export function useVentureImports({ repo, cloudUser, cloudUserRef, cloudTrips, data, mutate, loadCloud }: Sources) {
   const [importDismissals, setImportDismissals] = useState<string[]>(() => loadImportDismissals());
   // Use one membership check for the display list and the import offer.
   const localOnly = useMemo(() => {

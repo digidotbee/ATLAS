@@ -75,11 +75,11 @@ export function StoreProvider({
     updateProfile, saveClimate, replaceAll, resetCorruptLocal,
   } = useLocalData();
   const {
-    cloud, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation,
+    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation,
     sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud,
   } = useAccount(repo, invalidConfig, googleProp);
   const { merged, importable, importOfferDismissed, importLocal, dismissImportOffer } =
-    useVentureImports({ repo, cloudUserRef, cloudTrips, data, mutate, loadCloud });
+    useVentureImports({ repo, cloudUser, cloudUserRef, cloudTrips, data, mutate, loadCloud });
   const gistExportOnly = repo !== null;
   const { syncSettings, sync, runSync, disconnectSync, connectSync, resolveConflict } =
     useGistSync({ data, merged, setData, skipPersist, gistExportOnly });

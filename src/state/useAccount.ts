@@ -10,7 +10,8 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   const [account, setAccount] = useState<AccountProfile | null | undefined>(undefined);
   const [accountError, setAccountError] = useState<string | null>(null);
   const cloudUserRef = useRef(cloudUser);
-  cloudUserRef.current = cloudUser;
+  const sessionVersion = useRef(0);
+  const profileRead = useRef(0);
   const {
     cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
@@ -19,44 +20,47 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
 
   const loadAccount = useCallback(async () => {
     if (!repo || !cloudUserRef.current) return;
-    const forUser = cloudUserRef.current.id;
+    const request = ++profileRead.current;
     setAccount(undefined);
     setAccountError(null);
     try {
       const profile = await repo.getAccountProfile();
-      if (cloudUserRef.current?.id === forUser) setAccount(profile);
+      if (request === profileRead.current) setAccount(profile);
     } catch (e) {
-      if (cloudUserRef.current?.id === forUser) setAccountError(errorText(e));
+      if (request === profileRead.current) setAccountError(errorText(e));
     }
   }, [repo]);
 
-  // Restore a saved sign-in, and follow sign-ins and sign-outs (other tabs included).
+  // A restored session, auth event or code verification uses the same reset boundary.
+  const enterSession = useCallback(async (user: CloudUser | null) => {
+    sessionVersion.current++;
+    if (user?.id === cloudUserRef.current?.id) return;
+    cloudUserRef.current = user;
+    setCloudUser(user);
+    resetVentures();
+    profileRead.current++;
+    setAccount(undefined);
+    setAccountError(null);
+    if (user) await Promise.all([loadCloud(), loadAccount()]);
+  }, [loadCloud, loadAccount, resetVentures]);
+
   useEffect(() => {
     if (!repo) return;
     let live = true;
-    const apply = (user: CloudUser | null) => {
-      if (!live) return;
-      if (user?.id === cloudUserRef.current?.id) return;
-      cloudUserRef.current = user;
-      setCloudUser(user);
-      resetVentures();
-      setAccount(undefined);
-      setAccountError(null);
-      if (user) {
-        void loadCloud();
-        void loadAccount();
-      }
-    };
-    repo
-      .currentUser()
-      .then(apply, (e) => live && setCloudError(errorText(e)))
-      .finally(() => live && setCloudChecking(false));
-    const unsubscribe = repo.onUserChange(apply);
+    const version = sessionVersion.current;
+    const restoring = () => live && version === sessionVersion.current;
+    repo.currentUser().then(
+      user => { if (restoring()) void enterSession(user); },
+      e => { if (restoring()) setCloudError(errorText(e)); },
+    ).finally(() => { if (live) setCloudChecking(false); });
+    const unsubscribe = repo.onUserChange(user => {
+      if (live) void enterSession(user);
+    });
     return () => {
       live = false;
       unsubscribe();
     };
-  }, [repo, loadCloud, loadAccount, resetVentures, setCloudError]);
+  }, [repo, enterSession, setCloudError]);
 
   const sendCode = useCallback(async (email: string) => {
     if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
@@ -65,14 +69,8 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
 
   const verifyCode = useCallback(async (email: string, code: string) => {
     if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
-    const user = await repo.verifyCode(email, code);
-    if (user.id !== cloudUserRef.current?.id) {
-      cloudUserRef.current = user;
-      setCloudUser(user);
-      resetVentures();
-      await Promise.all([loadCloud(), loadAccount()]);
-    }
-  }, [repo, loadCloud, loadAccount, resetVentures]);
+    await enterSession(await repo.verifyCode(email, code));
+  }, [repo, enterSession]);
 
   const signInWithGoogle = useCallback(async (redirectTo: string) => {
     if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
@@ -82,19 +80,17 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   const signOut = useCallback(async () => {
     if (!repo) return;
     if (!(await prepareSignOut())) return;
+    const owner = cloudUserRef.current;
     await repo.signOut();
-    resetVentures();
-    cloudUserRef.current = null;
-    setCloudUser(null);
-    setAccount(undefined);
-    setAccountError(null);
-  }, [repo, prepareSignOut, resetVentures]);
+    if (owner === cloudUserRef.current) await enterSession(null);
+  }, [repo, prepareSignOut, enterSession]);
 
   const saveAccountProfile = useCallback(async (input: AccountProfileInput) => {
     if (!repo || !cloudUserRef.current) throw new CloudError('Sign in to save your name and photo.');
     const owner = cloudUserRef.current;
     const saved = await repo.saveAccountProfile(input);
     if (owner !== cloudUserRef.current) return;
+    profileRead.current++; // An earlier profile read may still be pending.
     setAccount(saved);
     setAccountError(null);
   }, [repo]);

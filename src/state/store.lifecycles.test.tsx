@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { FAKE_CODE } from '../cloud/fakeRepo';
+import { FAKE_CODE, fakeRepo } from '../cloud/fakeRepo';
+import { GIST_FILE } from '../storage/gist';
 import { loadSyncSettings } from '../storage/local';
 import { mountCloud, venture } from './cloudTestSetup';
 import { StoreProvider, useStore } from './store';
@@ -54,4 +55,50 @@ it('a previous account’s import cannot remove browser-only Ventures after a sw
   finish();
   await expect(pending).rejects.toThrow('Account changed');
   expect(result.current.localData.trips.map(t => t.id)).toEqual([local.id]);
+});
+
+it('a delayed session restore cannot sign out a planner who just signed in', async () => {
+  const repo = fakeRepo(null);
+  let restored!: () => void;
+  repo.currentUser = () => new Promise(resolve => { restored = () => resolve(null); });
+  const { result } = renderHook(useStore, {
+    wrapper: ({ children }) => <StoreProvider repo={repo}>{children}</StoreProvider>,
+  });
+  await act(() => result.current.verifyCode('new@example.test', FAKE_CODE));
+  await act(async () => restored());
+  expect(result.current.cloud).toMatchObject({ checking: false, user: { email: 'new@example.test' } });
+});
+
+it('a profile refresh started before a save cannot undo the new name', async () => {
+  const { repo, result } = await mountCloud();
+  let reply!: () => void;
+  repo.getAccountProfile = () => new Promise(resolve => { reply = () => resolve(null); });
+  let refresh!: Promise<void>;
+  await act(async () => { refresh = result.current.refreshCloud(); });
+  await act(() => result.current.saveAccountProfile({ displayName: 'Maya', photo: null }));
+  await act(async () => { reply(); await refresh; });
+  expect(result.current.cloud).toMatchObject({ account: { displayName: 'Maya' } });
+});
+
+it('keeping the local Gist version preserves edits made while the upload is pending', async () => {
+  const { result } = renderHook(useStore, {
+    wrapper: ({ children }) => <StoreProvider repo={null}>{children}</StoreProvider>,
+  });
+  const trip = venture('Picnic');
+  act(() => result.current.addTrip(trip));
+  const remote = { ...result.current.localData, updatedAt: '2024-01-01T00:00:00.000Z' };
+  const gist = { id: 'abc', files: { [GIST_FILE]: { content: JSON.stringify(remote) } } };
+  let finish!: () => void;
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce(Response.json({ login: 'planner' }))
+    .mockResolvedValueOnce(Response.json([gist]))
+    .mockResolvedValueOnce(Response.json(gist))
+    .mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve(Response.json({})); })));
+  await act(() => result.current.connectSync('test-value'));
+  expect(result.current.sync.state).toBe('conflict');
+  let uploading!: Promise<void>;
+  act(() => { uploading = result.current.resolveConflict('local'); });
+  act(() => result.current.updateTrip(trip.id, t => ({ ...t, name: 'Sunset' })));
+  await act(async () => { finish(); await uploading; });
+  expect(result.current.localData.trips[0].name).toBe('Sunset');
 });

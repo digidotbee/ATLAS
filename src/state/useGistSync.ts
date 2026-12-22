@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { AtlasData } from '../domain/types';
 import { nowIso } from '../domain/factory';
 import type { SyncStatus } from './storeTypes';
@@ -13,12 +13,11 @@ import {
   writeAtlasGist,
 } from '../storage/gist';
 
-
 const PUSH_DELAY_MS = 2500;
 interface SyncSource {
   data: AtlasData;
   merged: AtlasData;
-  setData: (data: AtlasData) => void;
+  setData: Dispatch<SetStateAction<AtlasData>>;
   skipPersist: RefObject<boolean>;
   gistExportOnly: boolean;
 }
@@ -186,11 +185,13 @@ export function useGistSync({ data, merged, setData, skipPersist, gistExportOnly
         setData(remote);
         storeSettings({ ...s, lastSyncedAt: remote.updatedAt });
       } else {
-        const local = { ...dataRef.current, updatedAt: nowIso() };
+        const original = dataRef.current;
+        const local = { ...original, updatedAt: nowIso() };
         await writeAtlasGist(fetch, s.token, s.gistId, local);
         if (id !== operation.current) return;
         storeSettings({ ...s, lastSyncedAt: local.updatedAt });
-        setData(local);
+        // Keep newer local edits queued for the next sync.
+        setData(current => current === original ? local : current);
       }
       setSync({ state: 'idle', at: nowIso() });
     } catch (e) {
