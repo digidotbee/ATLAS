@@ -1,5 +1,6 @@
+import { budgetTargetLabel } from './budgetDisplay';
 import { describe, expect, it } from 'vitest';
-import { budgetBasisOf, budgetTargetLabel, enteredBudget, setBudgetAmount, setBudgetBasis, withBudgetTotal } from './budget';
+import { budgetBasisOf, enteredBudget, setBudgetAmount, setBudgetBasis, withBudgetTotal } from './budget';
 import { createTrip, emptyData, type NewTripInput } from './factory';
 import type { Trip } from './types';
 import { parseAtlasData } from './validate';

@@ -1,5 +1,6 @@
+import { peopleLine } from '../domain/budgetDisplay';
 import type { ReactNode } from 'react';
-import { chosenDate, nightsBetween, peopleLine, summarize } from '../domain/budget';
+import { chosenDate, nightsBetween, summarize } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
 import { proposedRuns } from '../domain/proposal';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';

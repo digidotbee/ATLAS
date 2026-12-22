@@ -1,3 +1,4 @@
+import { boardSchedule } from './boardSchedule';
 import { describe, expect, it } from 'vitest';
 import { boardEntries, createDecision, migrateBoard, newIdea, reduceBoard } from './board';
 import { summarize } from './budget';
@@ -172,5 +173,22 @@ describe('Different kinds of Ventures', () => {
     expect(boardEntries(b).map(e => e.foodStyle)).toEqual(['potluck', 'potluck']);
     expect(boardEntries(b).map(e => e.title)).toEqual(['Who’s bringing what?', 'Who’s bringing what?']);
     expect(() => roundTrip({ ...b, decisions: b.decisions?.map(d => ({ ...d, foodStyle: 'wrong' as 'potluck' })) })).toThrow(/Invalid Plan Board/);
+  });
+});
+
+describe('board schedule', () => {
+  it('keeps decisions beyond a shortened trip visible and groups whole-Venture notes', () => {
+    const trip = reduceBoard(venture(), createDecision('activities', 2, '', 'Walk', true));
+    const all = reduceBoard(trip, createDecision('food', null, '', 'Picnic', true));
+    const result = boardSchedule(all);
+    expect(result).toMatchObject({ dayCount: 1, oneDay: true, showWhole: true, canAddDay: false });
+    expect(result.sections.get(null)?.[0].chosen?.name).toBe('Picnic');
+    expect(result.overflow[0].chosen?.name).toBe('Walk');
+  });
+
+  it('retains relative days for notes and caps an undated board at 92 days', () => {
+    const trip = { ...venture(), chosenDateId: null, dayNotes: { '3': 'Departure' } };
+    expect(boardSchedule(trip)).toMatchObject({ dayCount: 4, oneDay: false, canAddDay: true });
+    expect(boardSchedule(trip, 120)).toMatchObject({ dayCount: 92, canAddDay: false });
   });
 });

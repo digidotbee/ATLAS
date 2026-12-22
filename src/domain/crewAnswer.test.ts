@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { peopleLine } from './budget';
+import { peopleLine } from './budgetDisplay';
 import { createTrip } from './factory';
 import { answerLabel, countsByDay, daysOfRuns, tapDay, weeksToShow } from './crewAnswer';
 
