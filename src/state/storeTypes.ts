@@ -92,6 +92,8 @@ export interface StoreActions {
    * ID returns the Venture already saved.
    */
   launchTrip(trip: Trip): Promise<void>;
+  /** Resolve only after this invitation's settings are saved in the current account. */
+  saveInvitation(trip: Trip, settings: Pick<Trip, 'rsvpBy' | 'cardTheme' | 'cardDateFormat'>): Promise<void>;
   sendCode(email: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<void>;
   /** Leaves for Google's sign-in; it returns to `redirectTo`, a full URL of this site. */

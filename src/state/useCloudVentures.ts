@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { CloudError, type CloudRepo, type CloudUser } from '../cloud/repo';
 import { withBudgetTotal } from '../domain/budget';
 import { nowIso } from '../domain/factory';
+import type { StoreActions } from './storeTypes';
 import type { Trip } from '../domain/types';
 
 /** Cloud saves wait for a pause in typing. */
@@ -180,6 +181,25 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
     return true;
   }, [publish, scheduleCloudSave]);
 
+  // The share sheet may cause a message preview to be fetched immediately. Save the
+  // displayed revision first, through the same queue as any pending capacity edit.
+  const saveInvitation = useCallback<StoreActions['saveInvitation']>(async (trip, settings) => {
+    const session = dirtyIds.current;
+    const current = () => cloudTripsRef.current.find(t => t.id === trip.id);
+    if (!trip.groupToken || current() !== trip) {
+      throw new CloudError('This Venture changed. Review the invitation and try again.');
+    }
+    updateCloud(trip.id, t => ({ ...t, ...settings }));
+    const submitted = current();
+    await flushCloud();
+    if (session !== dirtyIds.current || current() !== submitted) {
+      throw new CloudError('This Venture changed. Review the invitation and try again.');
+    }
+    if (session.has(trip.id) || inFlightIds.current.has(trip.id)) {
+      throw new CloudError('Your invitation hasn’t saved. Please try again.');
+    }
+  }, [updateCloud, flushCloud]);
+
   const deleteCloud = useCallback((id: string) => {
     const pending = pendingDeletes.current;
     if (pending.has(id)) return true;
@@ -215,6 +235,6 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   return {
     cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
-    launchCloud, updateCloud, deleteCloud,
+    launchCloud, updateCloud, deleteCloud, saveInvitation,
   };
 }
