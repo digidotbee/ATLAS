@@ -286,11 +286,14 @@ export interface Trip {
   cardTheme?: 'storm' | 'daylight';
   cardDateFormat?: 'month_first' | 'day_first';
   /**
-   * New dates the Crew hasn't been sent yet (D7, DATE-03): a changed fixed or locked date, or new
-   * proposed dates. The Plan Board shows **Let your Crew know** until a share; `snoozed` after
-   * **Not now** shrinks it to the **Not shared yet** line. Planner-only, kept in planning_data.
+   * New dates the Crew hasn't been sent yet (D7, DATE-03): a date just locked, a changed fixed or
+   * locked date, or new proposed dates. The Plan Board shows **Share the date** or **Let your Crew
+   * know** until a share; `snoozed` after **Not now** shrinks it to the **Not shared yet** line.
+   * Planner-only, kept in planning_data.
    */
-  unsharedChange?: { kind: 'date' | 'proposed'; snoozed?: boolean };
+  unsharedChange?: { kind: 'locked' | 'date' | 'proposed'; snoozed?: boolean };
+  /** True once the locked date has been shared, so **Who** reads **Shared** (DATE-03). */
+  dateShared?: boolean;
   travelers: Travelers;
   /** Free-text description of how flexible dates are. */
   flexibility: string;

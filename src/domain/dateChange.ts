@@ -9,10 +9,11 @@
  * with the link, so the chat says what changed (Dot, December 23).
  */
 import { chosenDate, nightsBetween } from './budget';
+import { blankDateOption } from './factory';
 import { endsNextDay } from './newTrip';
 import { instantOf, ventureTimeZone } from './timeZone';
-import { shortDate } from './share';
-import type { Trip } from './types';
+import { rsvpBySettled, shortDate } from './share';
+import type { DateOption, Trip } from './types';
 
 /** When a fixed or locked Venture happens: its days and, if set, its clock times. */
 export interface Schedule {
@@ -63,6 +64,48 @@ export function withSchedule(trip: Trip, next: Schedule): Trip {
       ? { ...d, start: next.start, end: next.end || next.start, startTime: next.startTime || undefined, endTime: next.endTime || undefined, fixedDates: true }
       : d),
   };
+}
+
+/**
+ * **Lock this time** (DATE-03): an open date decision with `next` as its locked date. Its status
+ * becomes planning when it saves (`tripToRow`), in the same write as **RSVP by**. The proposal and
+ * everyone's answers stay; the lock waits to be shared. `extra` keeps what **Review dates**' own
+ * picker collected with the days, such as airfare.
+ */
+export function withLock(trip: Trip, next: Schedule, rsvpBy: string | undefined, extra: Partial<DateOption> = {}): Trip {
+  const end = next.end || next.start;
+  const nights = nightsBetween(next.start, end) ?? 0;
+  const option: DateOption = {
+    ...blankDateOption(), ...extra,
+    label: nights ? `${nights} nights` : 'One day',
+    start: next.start, end, startTime: next.startTime || undefined, endTime: next.endTime || undefined, fixedDates: true,
+  };
+  return {
+    ...trip, dateOptions: [...trip.dateOptions, option], chosenDateId: option.id, rsvpBy,
+    // Without a proposal anyone can still join, so **Invite your Crew** does the sharing.
+    unsharedChange: trip.availability ? { kind: 'locked' } : undefined, dateShared: undefined,
+  };
+}
+
+/**
+ * A date the Planner locked after proposing dates, in an account: only people who answered can
+ * RSVP, so it's shared with **Share the date**, not **Invite your Crew** (DATE-03).
+ */
+export function isLockedDate(trip: Trip): boolean {
+  return !!trip.groupToken && !!trip.availability && chosenDate(trip) !== null;
+}
+
+/**
+ * Whether **Share the date** or **Let your Crew know** is waiting. A locked date whose **RSVP by**
+ * has passed needs a new deadline first, which the share panel asks for.
+ */
+export function awaitsShare(trip: Trip): boolean {
+  return !!trip.groupToken && !!trip.unsharedChange && (trip.unsharedChange.kind !== 'locked' || rsvpBySettled(trip));
+}
+
+/** After any share the Crew has the current dates; a locked date then reads **Shared** (DATE-03). */
+export function withShared(trip: Trip): Trip {
+  return { ...trip, unsharedChange: undefined, ...(isLockedDate(trip) ? { dateShared: true } : {}) };
 }
 
 /**

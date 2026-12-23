@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { CalendarDays, Check, ChevronRight, MapPin, Pencil, UsersRound } from 'lucide-react';
+import type { CrewMember } from '../cloud/crew';
 import { chosenDate, travelerCount } from '../domain/budget';
 import { canChangeDate } from '../domain/dateChange';
 import { timeZoneOptions, ventureTimeZone } from '../domain/timeZone';
@@ -92,8 +93,8 @@ function Editor({ trip, update, part, close, changeDate }: TabProps & { part: Pa
   );
 }
 
-/** Edit Venture (PRD v0.49). `crew` and `answered` count the Crew and its RSVPs, for Change the date. */
-export function VentureDetails({ trip, update, crew = 0, answered = 0 }: TabProps & { crew?: number; answered?: number }) {
+/** Edit Venture (PRD v0.49). `members` is the Crew, for Change the date. */
+export function VentureDetails({ trip, update, members = [] }: TabProps & { members?: CrewMember[] }) {
   const [part, setPart] = useState<Part | null>(null);
   const returnLabel = useRef('');
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -123,7 +124,7 @@ export function VentureDetails({ trip, update, crew = 0, answered = 0 }: TabProp
         <h1>{trip.name}</h1>
         {!part && <button type="button" className="board-tool" {...open('place', 'Rename Venture')}><Pencil size={17} aria-hidden /></button>}
       </div>
-      {part === 'date' ? <ChangeDate trip={trip} crew={crew} answered={answered} onClose={(saved) => {
+      {part === 'date' ? <ChangeDate trip={trip} members={members} onClose={(saved) => {
         // A new date is shared from the Plan Board, where Let your Crew know waits (D7).
         if (saved) go({ page: 'trip', id: trip.id, tab: 'plan' });
         else setPart('schedule');

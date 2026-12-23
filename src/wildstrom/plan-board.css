@@ -270,6 +270,7 @@
 .plan-board .board-cover .change-date-when .board-local { display: inline-block; margin-top: 2px; }
 .plan-board .change-date .single-day-checkbox input { flex: none; width: 18px; height: 18px; }
 .plan-board .let-crew-know { padding: 4px 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.plan-board .board-cover .let-crew-when { margin: 4px 0 0; color: var(--ink); }
 .plan-board .board-cover .let-crew-message {
   margin: 8px 0 4px;
   padding: 12px 14px;
@@ -279,6 +280,7 @@
   color: var(--ink);
 }
 .plan-board .board-cover .let-crew-reminder { margin: 0 0 12px; }
+.plan-board .let-crew-reminder > .board-local { margin: 0; }
 .plan-board .let-crew-reminder .board-link { display: inline-flex; margin-left: 12px; vertical-align: baseline; }
 .plan-board .detail-edit h2 { font: 600 20px/1.25 var(--serif); margin: 0; }
 .plan-board .detail-edit summary { cursor: pointer; color: var(--accent); padding-block: 10px; }

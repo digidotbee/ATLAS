@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { chosenDate, nightsBetween } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
-import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
+import { plannerZoneSuffix, ventureTimeZone, wallTimeAt } from '../domain/timeZone';
 import type { Trip } from '../domain/types';
 import { Banner, formatDate, formatLocalTime, NEXT_DAY_SUFFIX } from './common';
 import { go, href } from './router';
-import { crewMayHaveLink } from '../domain/dateChange';
+import { canChangeDate, crewMayHaveLink } from '../domain/dateChange';
 import type { TabProps } from './TripView';
+import { LockDate, type Locking } from './LockDate';
 import { ManualDates } from './ManualDates';
 import { ProposalEditor } from './ProposalEditor';
 import { DayCounts } from './CrewCalendar';
@@ -40,9 +41,32 @@ function unlockDates(t: Trip, windowId: string | undefined): Trip {
 export function DatesTab({ trip, update }: TabProps) {
   const locked = chosenDate(trip);
   const lockedNights = locked ? nightsBetween(locked.start, locked.end) : null;
+  // With an account a wrong date is fixed with **Change the date** (D7), which asks everyone again;
+  // unlocking would reopen voting without telling the Crew. Travel-window dates keep their own path.
+  const keepsLock = !!trip.groupToken && !!locked && !locked.fromWindowId;
   const legacy = trip.dateOptions.filter((d) => d.legacyAvailability);
   const { inAccount, members } = useCrewRoster(trip);
   const runs = proposedRuns(trip.availability);
+  // The dates in the open **Lock this time** panel (DATE-03). It stays until the account has the lock.
+  const [locking, setLocking] = useState<Locking | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const startLock = (picked: Locking) => {
+    opener.current = document.activeElement as HTMLElement | null;
+    setLocking(picked);
+  };
+  const onLock = trip.groupToken ? startLock : undefined;
+
+  if (locking) {
+    return (
+      <div className="stack">
+        <LockDate trip={trip} picked={locking} members={members} onClose={(saved) => {
+          if (saved) return go({ page: 'trip', id: trip.id, tab: 'plan' });
+          setLocking(null);
+          requestAnimationFrame(() => opener.current?.isConnected && opener.current.focus());
+        }} />
+      </div>
+    );
+  }
 
   return (
     <div className="stack">
@@ -80,18 +104,19 @@ export function DatesTab({ trip, update }: TabProps) {
             <a className="btn btn-primary btn-small" href={href({ page: 'trip', id: trip.id, tab: 'plan' })}>
               Back to Plan Board
             </a>
-            <button
+            {!keepsLock && <button
               type="button"
               className="btn btn-small btn-ghost"
               onClick={() => update((t) => unlockDates(t, locked.fromWindowId))}
             >
               Unlock these dates
-            </button>
+            </button>}
           </div>
+          {keepsLock && canChangeDate(trip) && <p className="muted small">To pick another date, use <strong>Change the date</strong> on the Plan Board.</p>}
         </div>
       )}
 
-      {!locked && inAccount && runs.length > 0 && members && <WhoCanMake trip={trip} runs={runs} members={members} />}
+      {!locked && inAccount && runs.length > 0 && members && <WhoCanMake trip={trip} runs={runs} members={members} onLock={startLock} />}
 
       {!locked && <div className="card stack-sm">
         {trip.availability ? (
@@ -100,10 +125,10 @@ export function DatesTab({ trip, update }: TabProps) {
             if (changed && crewMayHaveLink(trip, members?.length ?? 0)) update((t) => ({ ...t, unsharedChange: { kind: 'proposed' } }));
             go({ page: 'trip', id: trip.id, tab: 'plan' });
           }}>
-            <ManualDates key={String(trip.availability.lengthNights ?? null)} trip={trip} update={update} />
+            <ManualDates key={String(trip.availability.lengthNights ?? null)} trip={trip} update={update} onLock={onLock} />
           </ProposalEditor>
         ) : (
-          <ManualDates trip={trip} update={update} />
+          <ManualDates trip={trip} update={update} onLock={onLock} />
         )}
       </div>}
     </div>
@@ -117,7 +142,9 @@ export function DatesTab({ trip, update }: TabProps) {
  * **See who**, which opens each answer as a pill (a pending answer reads **No answer yet**, an
  * empty one **None of these work**).
  */
-function WhoCanMake({ trip, runs, members }: { trip: Trip; runs: { start: string; end: string }[]; members: CrewMember[] }) {
+function WhoCanMake({ trip, runs, members, onLock }: {
+  trip: Trip; runs: { start: string; end: string }[]; members: CrewMember[]; onLock: (picked: Locking) => void;
+}) {
   const [cardOpen, setCardOpen] = useState(false);
   const [whoOpen, setWhoOpen] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -140,7 +167,8 @@ function WhoCanMake({ trip, runs, members }: { trip: Trip; runs: { start: string
         <div className="stack-sm who-can-make-body">
           <DayCounts runs={runs} total={members.length} counts={countsByDay(members.map((m) => m.days), proposed)}
             ringed={ringed ? { days: ringed.days, name: stretchName(ringed) } : undefined} />
-          <BestStretches stretches={best} oneDay={length === 0} open={open} onOpen={setOpen} />
+          <BestStretches stretches={best} oneDay={length === 0} today={wallTimeAt(Date.now(), ventureTimeZone(trip)).slice(0, 10)} open={open} onOpen={setOpen}
+            onLock={(s) => onLock({ start: s.start, end: s.end })} />
           <OptInCountdown trip={trip} className="small" />
           {members.length > 0 && (
             <div>

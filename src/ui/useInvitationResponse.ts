@@ -118,6 +118,20 @@ export function useInvitationResponse(token: string) {
         });
         return;
       }
+      // Submitting from a page left open shows the current phase (DATE-03): why joining closed, or
+      // for someone who already answered, the date the Planner locked meanwhile.
+      const fresh = result.outcome === 'removed' ? null : await crew.invitation(token).catch(() => null);
+      if (phase.kind === 'answered' && 'days' in answer && fresh?.dated && fresh.rsvpOpen) {
+        setDraftDays(null);
+        setRsvp(null);
+        setPhase({ ...phase, invite: fresh });
+        setError(`${fresh.planner || 'The Planner'} locked the date, so your new days weren’t saved. Can you make it?`);
+        return;
+      }
+      if (phase.kind === 'ready' && fresh && fresh.state !== 'open') {
+        setPhase({ kind: 'ready', invite: fresh });
+        return;
+      }
       if (phase.kind === 'ready') {
         setDeparted({ limit: result.outcome === 'full' ? result.limit : null });
         return;

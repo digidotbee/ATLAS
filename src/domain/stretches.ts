@@ -6,7 +6,7 @@
  */
 
 import { addDays } from './calendarDays';
-import { answerLabel, daysLabel, type Run } from './crewAnswer';
+import { answerLabel, daysLabel, daysOfRuns, type Run } from './crewAnswer';
 
 /** A member as Review dates reads them: an answer with no days is **None of these work**. */
 export interface StretchMember { id: string; name: string; answered: boolean; days: string[] }
@@ -30,29 +30,42 @@ export function stretchDays(lengthNights: number): number {
   return Math.max(0, Math.floor(lengthNights)) + 1;
 }
 
+type Answers = (StretchMember & { set: Set<string> })[];
+const answersOf = (members: StretchMember[]): Answers =>
+  members.filter((m) => m.answered && m.days.length > 0).map((m) => ({ ...m, set: new Set(m.days) }));
+
+function countStretch(start: string, size: number, answers: Answers): Stretch {
+  const days = Array.from({ length: size }, (_, i) => addDays(start, i));
+  const who: Stretch['who'] = [];
+  const partSets: string[] = [];
+  let all = 0;
+  let part = 0;
+  for (const m of answers) {
+    const can = days.filter((d) => m.set.has(d));
+    if (can.length === 0) continue;
+    const every = can.length === size;
+    if (every) all += 1;
+    else { part += 1; partSets.push(can.join(',')); }
+    who.push({ id: m.id, name: m.name, all: every, label: every ? 'Every day works' : answerLabel(can, days) });
+  }
+  who.sort((a, b) => Number(b.all) - Number(a.all));
+  const one = partSets.length > 0 && !partSets[0].includes(',') && partSets.every((s) => s === partSets[0]);
+  return { start, end: days[size - 1], days, all, part, partDay: one ? partSets[0] : null, who };
+}
+
+/** Who can make any run of days the Planner picks, such as the one about to be locked (DATE-03). */
+export function stretchOf(run: Run, members: StretchMember[]): Stretch {
+  return countStretch(run.start, daysOfRuns([run]).length, answersOf(members));
+}
+
 /** Every stretch of the length inside the proposed runs, best first. */
 export function rankStretches(runs: Run[], lengthNights: number, members: StretchMember[]): Stretch[] {
   const size = stretchDays(lengthNights);
-  const answers = members.filter((m) => m.answered && m.days.length > 0).map((m) => ({ ...m, set: new Set(m.days) }));
+  const answers = answersOf(members);
   const out: Stretch[] = [];
   for (const run of runs) {
     for (let start = run.start; addDays(start, size - 1) <= run.end; start = addDays(start, 1)) {
-      const days = Array.from({ length: size }, (_, i) => addDays(start, i));
-      const who: Stretch['who'] = [];
-      const partSets: string[] = [];
-      let all = 0;
-      let part = 0;
-      for (const m of answers) {
-        const can = days.filter((d) => m.set.has(d));
-        if (can.length === 0) continue;
-        const every = can.length === size;
-        if (every) all += 1;
-        else { part += 1; partSets.push(can.join(',')); }
-        who.push({ id: m.id, name: m.name, all: every, label: every ? 'Every day works' : answerLabel(can, days) });
-      }
-      who.sort((a, b) => Number(b.all) - Number(a.all));
-      const one = partSets.length > 0 && !partSets[0].includes(',') && partSets.every((s) => s === partSets[0]);
-      out.push({ start, end: days[size - 1], days, all, part, partDay: one ? partSets[0] : null, who });
+      out.push(countStretch(start, size, answers));
     }
   }
   return out.sort((a, b) => b.all - a.all || b.part - a.part || a.start.localeCompare(b.start));

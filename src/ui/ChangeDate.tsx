@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, scheduleText, withSchedule, type Schedule } from '../domain/dateChange';
+import type { CrewMember } from '../cloud/crew';
+import { countsByDay, daysOfRuns } from '../domain/crewAnswer';
 import { endsNextDay } from '../domain/newTrip';
+import { proposedRuns } from '../domain/proposal';
 import { rsvpByChoice, rsvpByFor, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { useStoreActions } from '../state/store';
 import { CalendarPicker } from './CalendarPicker';
-import { Field, formatLocalTime } from './common';
+import { formatLocalTime } from './common';
+import { RsvpByField } from './RsvpByField';
 import { TimeRangePicker } from './TimeRangePicker';
 
 interface Props {
   trip: Trip;
-  /** How many people are in the Crew, and how many of them have RSVPed to the current date. */
-  crew: number;
-  answered: number;
+  /** The Crew: how many there are, who has RSVPed to the current date, and the days they offered. */
+  members: CrewMember[];
   /** Closes the panel; `saved` is true once a new date is saved. */
   onClose: (saved: boolean) => void;
 }
@@ -24,7 +27,9 @@ interface Props {
  * back to pending in the same save, and a second tap changes nothing more. Then **Let your Crew
  * know** follows on the Plan Board.
  */
-export function ChangeDate({ trip, crew, answered, onClose }: Props) {
+export function ChangeDate({ trip, members, onClose }: Props) {
+  const crew = members.length;
+  const answered = members.filter((m) => m.rsvp !== null).length;
   const { saveChange } = useStoreActions();
   const was = scheduleOf(trip)!;
   const [multi, setMulti] = useState(was.start !== was.end);
@@ -35,6 +40,10 @@ export function ChangeDate({ trip, crew, answered, onClose }: Props) {
   const [draftDay, setDraftDay] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  // A Venture that had proposed dates shows who can make each of those days; any day can be picked.
+  const proposed = daysOfRuns(proposedRuns(trip.availability));
+  const counts = proposed.length > 0 && crew > 0
+    ? { byDay: countsByDay(members.map((m) => m.days), proposed), total: crew } : undefined;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
 
@@ -63,7 +72,9 @@ export function ChangeDate({ trip, crew, answered, onClose }: Props) {
         ...withSchedule(t, next),
         // A Venture nobody has been sent asks for RSVP by when it's first shared (CREW-08).
         rsvpBy: invited ? rsvpBy ?? undefined : undefined,
-        unsharedChange: invited ? { kind: 'date' } : t.unsharedChange,
+        // A locked date the Crew never got is still sent as **Share the date**, not as a change.
+        unsharedChange: t.unsharedChange?.kind === 'locked' ? { kind: 'locked' } : invited ? { kind: 'date' } : t.unsharedChange,
+        dateShared: undefined,
       }));
       onClose(true);
     } catch (e) {
@@ -73,7 +84,7 @@ export function ChangeDate({ trip, crew, answered, onClose }: Props) {
   }
 
   return (
-    <form className="change-date stack-sm" aria-labelledby={`change-date-${trip.id}`} onSubmit={(e) => void save(e)}
+    <form className="change-date proposed-dates stack-sm" aria-labelledby={`change-date-${trip.id}`} onSubmit={(e) => void save(e)}
       onKeyDown={(e) => { if (e.key === 'Escape' && !saving) onClose(false); }}>
       <h2 id={`change-date-${trip.id}`} ref={heading} tabIndex={-1}>Change the date</h2>
       {changed
@@ -95,6 +106,7 @@ export function ChangeDate({ trip, crew, answered, onClose }: Props) {
         startLabel="Start date"
         endLabel="End date"
         was={was}
+        counts={counts}
         onChange={(day, last = '') => {
           setStart(day);
           setEnd(multi ? last : day);
@@ -104,11 +116,7 @@ export function ChangeDate({ trip, crew, answered, onClose }: Props) {
       />
       <TimeRangePicker startTime={startTime} endTime={endTime} onChange={(t) => { setStartTime(t.startTime); setEndTime(t.endTime); }} />
       {!multi && endsNextDay(next) && <p className="board-local" role="status">Ends {formatLocalTime(endTime)} the next day.</p>}
-      {choice && (choice.atStart
-        ? <p className="board-local">Your Crew can respond until it starts, {shortDate(choice.suggested)}.</p>
-        : <Field label="RSVP by" hint="Seven days from today unless you change it, and no later than three days before the Venture starts.">
-          <input type="date" value={rsvpDay} min={choice.today} max={choice.latest} onChange={(e) => setDraftDay(e.target.value)} />
-        </Field>)}
+      {choice && <RsvpByField choice={choice} day={rsvpDay} onChange={setDraftDay} />}
       {changed && answered > 0 && (
         <p className="board-local change-date-warning">
           {answered === 1 ? '1 person has answered.' : `${answered} people have answered.`} When you save, everyone is asked to RSVP again.

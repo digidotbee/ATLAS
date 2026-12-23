@@ -99,6 +99,11 @@ export interface StoreActions {
    * is there, otherwise at once in this browser. Rejects with a CloudError the Planner can read.
    */
   saveChange(trip: Trip, fn: (t: Trip) => Trip): Promise<void>;
+  /**
+   * Sends waiting changes to the account now instead of after the autosave delay, for a change made
+   * just before the Planner is likely to leave, such as sharing. A failure waits like any autosave.
+   */
+  savePending(): Promise<void>;
   sendCode(email: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<void>;
   /** Leaves for Google's sign-in; it returns to `redirectTo`, a full URL of this site. */

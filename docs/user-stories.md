@@ -179,7 +179,7 @@ As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan
 
 As a Planner, I want each person's name beside their answer so I can see at a glance who is available and who is coming.
 
-- My **Who** view shows the name each person entered beside their latest answer. For example, **Linda · Saturday works** becomes **Linda · Going** when Linda confirms the locked date. Members who logged in are listed first, with their account photo when they have one, then everyone else.
+- My **Who** view shows the name each person entered beside their latest answer. For example, **Linda · Saturday works** becomes **Linda · Going** when Linda confirms the locked date, with the days Linda offered on the line below. Between the lock and Linda’s RSVP it reads **Linda · No answer yet**. Members who logged in are listed first, with their account photo when they have one, then everyone else.
 - ORIVOIR keeps no phone numbers, email addresses or contact photos from my phone for the Crew; a member who logged in shows their own account name and photo. It can't list people who received the message but haven't answered.
 - Availability and attendance have separate statuses and counts.
 
@@ -263,7 +263,9 @@ As a Planner, I want one explicit action to lock the dates so everyone can move 
 - A double tap locks once, and a failed save changes nothing and asks me to try again. Until I've shared once, **Who** shows **Not shared yet** with **Share the date**; closing the share menu keeps that reminder, and the date stays locked. After a share it reads **Shared**, with **Share again**.
 - Members who answered reach their own entry from it, including from the first invitation in the chat, and a new visitor sees the departure screen. The locked card uses a new image address, so a chat doesn't reuse the old card's picture.
 - An early lock immediately closes availability and new opt-ins. Submitting from a stale tab shows the current phase. Reopening the invite also loads the current state.
-- After an early lock, someone who never responded sees the departure screen with **This Venture has departed.**
+- If I already answered and change my days on a page left open, I see the locked date and am asked to RSVP; the new days aren’t saved.
+- After an early lock, someone who never responded sees the departure screen with **This Venture has departed.** and **[Planner] has locked the date, so joining has closed.**
+- I can add start and end times as I lock. A Venture that starts today needs a start time still to come. A locked date can’t be unlocked, only changed (PRD v0.61).
 - Until the Venture starts, I can **Change the date** (D7) of a fixed or locked date in the same panel, from the Plan Board's cover or **Edit Venture**, with a new **RSVP by** filled in under the same rules. The panel shows **Was [old dates]**, rings them on the calendar, and tells me how many people have answered and that everyone will be asked to RSVP again. A new time counts as a new date. Saving keeps memberships and availability and resets every RSVP to pending, on every save path. Only after it’s saved, **Let your Crew know** leads the cover: **Share** sends the new card with "[Title] has a new date: [dates]. Count you in? Respond by [RSVP by]." and the link, and **Not now** leaves **New date · Not shared yet** on the Plan Board and **Who** until I share (PRD v0.57). A Venture nobody has been sent skips that step. A double tap changes it once, a failed save changes nothing, a started Venture can't change its date, and a cancelled Venture doesn’t offer it. Side plans follow [CHILD-03](#child-03).
 
 <a id="date-04"></a>

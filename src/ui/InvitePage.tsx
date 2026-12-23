@@ -16,6 +16,8 @@ const deadline = (iso: string) =>
 const rsvpDay = (iso: string, timeZone: string) =>
   new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone });
 
+const sentence = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
+
 /** The Venture card on the page (PRD *The invitation page*); the share image arrives in M3. */
 function InviteCard({ invite }: { invite: Invitation }) {
   return (
@@ -31,6 +33,24 @@ function InviteCard({ invite }: { invite: Invitation }) {
       </>}
       <LitWaves className="invite-waves" lightX={420} />
     </section>
+  );
+}
+
+/**
+ * The departure screen, saying how joining closed (PRD *Date Lock-In*): full, Opt in by passed
+ * (**Nothing ventured, nothing gained…**), or an early lock, where someone who answered on another
+ * device is pointed to their own link.
+ */
+function Departed({ invite, limit, planner }: { invite: Invitation; limit: number | null; planner: string }) {
+  const reason = limit || invite.state !== 'closed' ? null : invite.closedReason;
+  return (
+    <div className="signin-form invite-departed" role="status">
+      <h2>{reason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.'}</h2>
+      {reason === 'lock' ? <p>{sentence(planner)} has locked the date, so joining has closed.</p>
+        : reason === 'cutoff' ? <p>The time to opt in has passed. Ask {planner} if there’s still room.</p>
+        : <p>{limit ? `All ${limit} spots are filled.` : invite.state === 'not_open' ? `${sentence(planner)} hasn’t opened this invitation yet.` : 'Joining has closed.'} Ask {planner} if there’s still room.</p>}
+      {invite.dated && invite.rsvpOpen && <p>Already answered? Open this link on the device you answered from, or use your <strong>Manage my response</strong> link.</p>}
+    </div>
   );
 }
 
@@ -132,10 +152,7 @@ function InvitationScreen({ token }: { token: string }) {
         )}
         {invite && <InviteCard invite={invite} />}
         {invite && closed && (
-          <div className="signin-form invite-departed" role="status">
-            <h2>This Venture has departed.</h2>
-            <p>{closed.limit ? `All ${closed.limit} spots are filled.` : invite.state === 'not_open' ? `${planner} hasn’t opened this invitation yet.` : 'Joining has closed.'} Ask {planner} if there’s still room.</p>
-          </div>
+          <Departed invite={invite} limit={closed.limit} planner={planner} />
         )}
         {phase.kind === 'answered' && (
           <form className="signin-form" onSubmit={sendDays}>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { dateWithYear } from '../domain/calendarDays';
+import { heatOf } from '../domain/crewAnswer';
 import { formatDate, todayISO } from './common';
+import { HeatKeys } from './CrewCalendar';
 import { MonthCalendar, useMonthWindow, type DayLook } from './MonthCalendar';
 
 type CalendarMode = 'single' | 'range';
@@ -15,6 +17,8 @@ interface CalendarPickerProps {
   endLabel?: string;
   /** The date being changed, ringed so it stays in view (Change the date, D7). */
   was?: { start: string; end: string };
+  /** How many people can make each day they were asked about, shown under the date (D7's heat map). */
+  counts?: { byDay: Map<string, number>; total: number };
   onChange: (start: string, end?: string) => void;
 }
 
@@ -22,7 +26,7 @@ interface CalendarPickerProps {
  * Picks one day or a range on the shared month grid, starting at the selection's month (or this
  * month); see `useMonthWindow`. Past days can't be picked.
  */
-export function CalendarPicker({ label, showLabel = true, mode, start, end = '', startLabel = 'Start', endLabel = 'End', was, onChange }: CalendarPickerProps) {
+export function CalendarPicker({ label, showLabel = true, mode, start, end = '', startLabel = 'Start', endLabel = 'End', was, counts, onChange }: CalendarPickerProps) {
   const today = todayISO();
   const [activePart, setActivePart] = useState<'start' | 'end'>(() => (mode === 'range' && start && !end ? 'end' : 'start'));
   const shown = useMonthWindow([start, end]);
@@ -49,12 +53,15 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
     const isEnd = mode === 'range' && day === end;
     const inRange = mode === 'range' && Boolean(start && end && day >= start && day <= end);
     const before = !!was && day >= was.start && day <= (was.end || was.start);
+    const count = counts?.byDay.get(day);
     return {
       kind: day < today ? 'past' : 'pick',
-      label: `Select ${dateWithYear(day)}${before ? ' (current date)' : ''}`,
+      label: `Select ${dateWithYear(day)}${before ? ' (current date)' : ''}${count === undefined ? '' : `, ${count} of ${counts!.total} can make it`}`,
       band: inRange && start !== end,
       solid: isStart || isEnd,
       was: before,
+      // A picked first or last day keeps the selection's fill; its count stays under the date.
+      ...(count === undefined ? {} : { sub: String(count), heat: isStart || isEnd ? undefined : heatOf(count, counts!.total) }),
     };
   };
 
@@ -88,6 +95,7 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
         onMore={shown.onMore}
         onEarlier={shown.onEarlier}
       />
+      {counts && <p className="crew-legend"><HeatKeys /></p>}
     </div>
   );
 }

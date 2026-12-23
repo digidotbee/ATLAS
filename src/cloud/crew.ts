@@ -9,6 +9,9 @@ export type JoinState = 'open' | 'full' | 'closed' | 'not_open';
 /** Count me in (`in`) or Can't make it (`out`), for the whole fixed or locked date (DATE-04, D6). */
 export type Rsvp = 'in' | 'out';
 
+/** Why joining closed: Opt in by passed, an early lock, or a fixed date's RSVP by (DATE-02, DATE-03). */
+export type ClosedReason = 'cutoff' | 'lock' | 'rsvp';
+
 export interface Invitation {
   title: string;
   /** The Planner's first name, or empty before they've added one. */
@@ -18,6 +21,8 @@ export interface Invitation {
   optInBy: string | null;
   state: JoinState;
   limit: number | null;
+  /** Set when `state` is closed. */
+  closedReason?: ClosedReason | null;
   /** The proposed dates, one unbroken run each, in order. */
   runs: { start: string; end: string }[];
   /** A fixed or locked date, answered with an RSVP instead of the calendar (DATE-04). */
@@ -107,6 +112,7 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     lengthNights: typeof raw.length_nights === 'number' ? raw.length_nights : null,
     optInBy: typeof raw.opt_in_by === 'string' ? raw.opt_in_by : null,
     state: raw.state as JoinState,
+    closedReason: raw.closed_reason === 'cutoff' || raw.closed_reason === 'lock' || raw.closed_reason === 'rsvp' ? raw.closed_reason : null,
     limit: typeof raw.limit === 'number' ? raw.limit : null,
     runs: (raw.runs as { start: string; end: string }[]) ?? [],
     dated: dated ? { start: dated.start, end: dated.end ?? dated.start } : null,

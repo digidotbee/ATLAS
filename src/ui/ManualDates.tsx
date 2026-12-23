@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { nightsBetween } from '../domain/budget';
 import { blankDateOption } from '../domain/factory';
+import type { DateOption } from '../domain/types';
 import { Field, NumberInput } from './common';
 import { CalendarPicker } from './CalendarPicker';
 import type { TabProps } from './TripView';
 
-export function ManualDates({ trip, update }: TabProps) {
+/**
+ * The Planner's own pick of the final dates, proposed or not. In an account it opens **Lock this
+ * time** (`onLock`, DATE-03), so no lock skips **RSVP by**; a Venture saved only in this browser has
+ * no Crew to ask and uses the dates at once.
+ */
+export function ManualDates({ trip, update, onLock }: TabProps & { onLock?: (picked: DateOption) => void }) {
   // A Venture proposed for some nights starts on a range; one day or evening, or no length, on a single day.
   const [single, setSingle] = useState(() => !(trip.availability?.lengthNights ?? 0));
   const [d, setD] = useState(blankDateOption);
@@ -36,12 +42,13 @@ export function ManualDates({ trip, update }: TabProps) {
         className="btn btn-small"
         disabled={n === null || (!single && n < 1)}
         onClick={() => {
+          if (onLock) return onLock({ ...d, end: d.end || d.start });
           const opt = { ...d, fixedDates: true, label: single ? 'One day' : `${n} nights` };
           update((t) => ({ ...t, dateOptions: [...t.dateOptions, opt], chosenDateId: opt.id }));
           setD(blankDateOption());
         }}
       >
-        Use these dates
+        {onLock ? 'Lock this time' : 'Use these dates'}
       </button>
     </div>
   );
