@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, Lock } from 'lucide-react';
 import type { Invitation, Rsvp } from '../cloud/crew';
+import { setDateText } from '../domain/card/words';
 import { useStoreActions } from '../state/store';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { CrewCalendar } from './CrewCalendar';
@@ -16,21 +17,45 @@ const deadline = (iso: string) =>
 const rsvpDay = (iso: string, timeZone: string) =>
   new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone });
 
+const sentence = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
+
 /** The Venture card on the page (PRD *The invitation page*); the share image arrives in M3. */
-function InviteCard({ invite }: { invite: Invitation }) {
+function InviteCard({ invite, departed }: { invite: Invitation; departed: boolean }) {
+  // Only a Venture that asked for dates has an Opt in by, so its date was locked, not fixed (DATE-03).
+  const locked = !!invite.dated && !!invite.optInBy;
   return (
     <section className="invite-card" aria-label="Invitation">
       <p className="invite-from">{invite.planner ? `${invite.planner} invited you to` : 'You’re invited to'}</p>
       <h1>{invite.title}</h1>
       {invite.dated ? <>
-        <p className="invite-dates">{runText(invite.dated)}</p>
-        {invite.rsvpBy && <p className="invite-deadline">Count you in? Respond by: {rsvpDay(invite.rsvpBy, invite.timeZone)}</p>}
+        <p className="invite-dates">{locked && <Lock size={18} aria-hidden />}{runText(invite.dated)}</p>
+        {locked ? <p className="invite-deadline">
+          {setDateText(invite.dated)}{invite.rsvpBy && !departed && ` RSVP by ${rsvpDay(invite.rsvpBy, invite.timeZone)}`}
+        </p> : invite.rsvpBy && <p className="invite-deadline">Count you in? Respond by: {rsvpDay(invite.rsvpBy, invite.timeZone)}</p>}
       </> : <>
         {invite.runs.length > 0 && <p className="invite-dates">{invite.runs.map(runText).join(' · ')}</p>}
         {invite.optInBy && <p className="invite-deadline">Pick your dates by {deadline(invite.optInBy)}</p>}
       </>}
       <LitWaves className="invite-waves" lightX={420} />
     </section>
+  );
+}
+
+/**
+ * The departure screen, saying how joining closed (PRD *Date Lock-In*): full, Opt in by passed
+ * (**Nothing ventured, nothing gained…**), or an early lock, where someone who answered on another
+ * device is pointed to their own link.
+ */
+function Departed({ invite, limit, planner }: { invite: Invitation; limit: number | null; planner: string }) {
+  const reason = limit || invite.state !== 'closed' ? null : invite.closedReason;
+  return (
+    <div className="signin-form invite-departed" role="status">
+      <h2>{reason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.'}</h2>
+      {reason === 'lock' ? <p>{sentence(planner)} has locked the date, so joining has closed.</p>
+        : reason === 'cutoff' ? <p>The time to opt in has passed. Ask {planner} if there’s still room.</p>
+        : <p>{limit ? `All ${limit} spots are filled.` : invite.state === 'not_open' ? `${sentence(planner)} hasn’t opened this invitation yet.` : 'Joining has closed.'} Ask {planner} if there’s still room.</p>}
+      {invite.dated && invite.rsvpOpen && <p>Already answered? Open this link on the device you answered from, or use your <strong>Manage my response</strong> link.</p>}
+    </div>
   );
 }
 
@@ -130,12 +155,9 @@ function InvitationScreen({ token }: { token: string }) {
             <p className="signin-hint">Ask whoever sent it for a new link.</p>
           </div>
         )}
-        {invite && <InviteCard invite={invite} />}
+        {invite && <InviteCard invite={invite} departed={!!closed} />}
         {invite && closed && (
-          <div className="signin-form invite-departed" role="status">
-            <h2>This Venture has departed.</h2>
-            <p>{closed.limit ? `All ${closed.limit} spots are filled.` : invite.state === 'not_open' ? `${planner} hasn’t opened this invitation yet.` : 'Joining has closed.'} Ask {planner} if there’s still room.</p>
-          </div>
+          <Departed invite={invite} limit={closed.limit} planner={planner} />
         )}
         {phase.kind === 'answered' && (
           <form className="signin-form" onSubmit={sendDays}>

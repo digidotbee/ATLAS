@@ -237,4 +237,67 @@ describe('The invitation page', () => {
     expect(await screen.findByText('This Venture has departed.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Count me in' })).toBeNull();
   });
+
+  it.each([
+    ['lock', 'This Venture has departed.', /^Maya has locked the date, so joining has closed\.$/],
+    ['cutoff', 'Nothing ventured, nothing gained…', /^The time to opt in has passed\. Ask Maya if there’s still room\.$/],
+  ] as const)('DATE-03 the departure screen says how joining closed: %s', async (closedReason, heading, line) => {
+    const repo = withInvite('closed');
+    Object.assign(repo.crew.get('g1')!.invitation, { closedReason, dated: { start: '2027-06-11', end: '2027-06-13' }, rsvpBy: '2027-05-28T06:59:00Z', rsvpOpen: true });
+    open(repo);
+    expect(await screen.findByRole('heading', { name: heading })).toBeTruthy();
+    expect(screen.getByText(line)).toBeTruthy();
+    expect(screen.getByText(/^Already answered\?/)).toBeTruthy();
+    expect(screen.queryByLabelText('Give Maya your name')).toBeNull();
+    // The card says the dates are set, without asking someone who can't join to RSVP.
+    expect(screen.getByText('The dates are set.')).toBeTruthy();
+    expect(screen.queryByText(/Count you in|Respond by|RSVP by/)).toBeNull();
+  });
+
+  /** The Planner locks June 11–13 while a page is open. */
+  function lockWhileOpen(repo: FakeRepo) {
+    const v = repo.crew.get('g1')!;
+    v.invitation = { ...v.invitation, state: 'closed', closedReason: 'lock', runs: [], dated: { start: '2027-06-11', end: '2027-06-13' }, rsvpBy: '2027-05-28T06:59:00Z', rsvpOpen: true };
+    repo.submitAvailability = async () => ({ outcome: 'closed' });
+    repo.joinVenture = async () => ({ outcome: 'closed' });
+  }
+
+  it('CREW-04 a first answer from a page left open meets a date locked before anyone answered, and can RSVP to it', async () => {
+    const repo = withInvite();
+    open(repo);
+    fireEvent.change(await screen.findByLabelText('Give Maya your name'), { target: { value: 'Noor' } });
+    lockWhileOpen(repo);
+    Object.assign(repo.crew.get('g1')!.invitation, { state: 'open', closedReason: null });
+    fireEvent.click(day(/^None of these work$/));
+    expect((await screen.findByRole('alert')).textContent).toBe('Maya locked the date, so your days weren’t saved. Can you make it?');
+    expect(screen.queryByText('This Venture has departed.')).toBeNull();
+    expect((screen.getByLabelText('Give Maya your name') as HTMLInputElement).value).toBe('Noor');
+    expect(screen.getByRole('button', { name: 'Count me in' })).toBeTruthy();
+  });
+
+  it('DATE-04 saving days from a page left open shows the locked date, and Count me in updates the same entry', async () => {
+    const repo = withInvite();
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    await screen.findByText('Responding as');
+    lockWhileOpen(repo);
+    fireEvent.click(day(/^None of these work$/));
+    expect((await screen.findByRole('alert')).textContent).toBe('Maya locked the date, so your new days weren’t saved. Can you make it?');
+    expect(screen.getByText('Fri, Jun 11 – Sun, Jun 13').querySelector('svg')).toBeTruthy();
+    expect(screen.getByText('The dates are set. RSVP by Thu, May 27')).toBeTruthy();
+    fireEvent.click(day(/^Count me in$/));
+    await screen.findByRole('button', { name: 'Count me in', pressed: true });
+    expect(repo.crew.get('g1')!.members).toHaveLength(1);
+    expect(repo.crew.get('g1')!.members[0].rsvp).toBe('in');
+  });
+
+  it('DATE-03 a first answer from a page left open after an early lock shows the departure screen', async () => {
+    const repo = withInvite();
+    open(repo);
+    fireEvent.change(await screen.findByLabelText('Give Maya your name'), { target: { value: 'Ben' } });
+    lockWhileOpen(repo);
+    fireEvent.click(day(/^None of these work$/));
+    expect(await screen.findByText('This Venture has departed.')).toBeTruthy();
+    expect(screen.getByText(/Maya has locked the date/)).toBeTruthy();
+  });
 });

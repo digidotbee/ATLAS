@@ -101,3 +101,8 @@ export function countsByDay(answers: string[][], proposed: string[]): Map<string
   for (const days of answers) for (const d of days) if (counts.has(d)) counts.set(d, (counts.get(d) ?? 0) + 1);
   return counts;
 }
+
+/** How full a day's count reads, from 0 (none) to 3 (most of the Crew): the heat map's three fills. */
+export function heatOf(count: number, total: number): 0 | 1 | 2 | 3 {
+  return count <= 0 || total <= 0 ? 0 : count / total <= 1 / 3 ? 1 : count / total <= 2 / 3 ? 2 : 3;
+}

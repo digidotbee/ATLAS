@@ -2,17 +2,37 @@ import { describe, expect, it } from 'vitest';
 import tokens from '../wildstrom/tokens.json';
 import { createTrip } from './factory';
 import { proposalAvailability } from './proposal';
-import { PREVIEW_LIMITS, cardDate, previewBarColor, cardFieldsOf, cardLayout, previewCardSvg, previewDates, previewLine, previewTitleLayout, runsInPlannerOrder, ventureCardSvg, type CardFields } from './ventureCard';
+import { INSET, LOCKED_SIZE, LOCK_GAP, LOCK_SIZE } from './card/layout';
+import { PREVIEW_LIMITS, cardDate, cardDescription, textWidth, previewBarColor, cardFieldsOf, cardLayout, previewCardSvg, previewDates, previewLine, previewTitleLayout, runsInPlannerOrder, ventureCardSvg, type CardFields } from './ventureCard';
 
 const base: CardFields = { title: 'Cabin weekend', planner: 'Maximiliana Rosa', runs: [{ start: '2027-06-09', end: '2027-06-11' }], dated: null, deadline: '2027-05-15', theme: 'storm', dateOrder: 'month_first' };
 const LONG = "Grandma Rosa's 90th birthday weekend at the lake house with everyone from both sides of the family";
 
 describe('The Venture card', () => {
-  it('CREW-07 reads Pick your dates by [Opt in by] before lock, and Count you in? Respond by: [RSVP by] for a fixed or locked date', () => {
+  it('CREW-07 reads Pick your dates by [Opt in by] before lock, and Count you in? Respond by: [RSVP by] for a fixed date', () => {
     expect(cardLayout(base).deadlineLines).toEqual(['Pick your dates by Sat, May 15']);
-    const locked = cardLayout({ ...base, runs: [], dated: { start: '2027-06-09', end: '2027-06-11' }, deadline: '2027-05-15' });
-    expect(locked.deadlineLines).toEqual(['Count you in?', 'Respond by: Sat, May 15']);
-    expect(locked.datesLine).toBe('Wed, Jun 9 – Fri, Jun 11');
+    const fixed = cardLayout({ ...base, runs: [], dated: { start: '2027-06-09', end: '2027-06-11' }, deadline: '2027-05-15' });
+    expect(fixed.deadlineLines).toEqual(['Count you in?', 'Respond by: Sat, May 15']);
+    expect(fixed.datesLine).toBe('Wed, Jun 9 – Fri, Jun 11');
+  });
+
+  it('DATE-03 a locked date shows a lock before the dates, says they are set and asks to RSVP by the deadline', () => {
+    const locked: CardFields = { ...base, runs: [], dated: { start: '2027-06-09', end: '2027-06-11' }, locked: true };
+    expect(cardLayout(locked).deadlineLines).toEqual(['The dates are set.', 'RSVP by Sat, May 15']);
+    expect(cardLayout({ ...locked, dated: { start: '2027-06-09', end: '2027-06-09' }, deadline: null }).deadlineLines).toEqual(['The date is set.']);
+    expect(cardDescription(locked)).toBe('From Maximiliana. Cabin weekend. Wed, Jun 9 – Fri, Jun 11. The dates are set. RSVP by Sat, May 15');
+    const LOCK = 'M7 11V7a5 5 0 0 1 10 0v4';
+    expect(ventureCardSvg(locked)).toContain(LOCK);
+    expect(ventureCardSvg({ ...locked, locked: undefined })).not.toContain(LOCK);
+    // The longest dates still fit beside the lock, inside the card's margins.
+    const wide = cardLayout({ ...locked, dated: { start: '2026-12-30', end: '2027-12-29' } });
+    expect(INSET + LOCK_SIZE + LOCK_GAP + textWidth(wide.datesLine!, LOCKED_SIZE, 'sans')).toBeLessThanOrEqual(1200 - INSET);
+    // Only an answered date question locks: a fixed-date launch keeps inviting.
+    const trip = createTrip({ name: 'Cabin weekend', destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 4, children: 0, flexibility: '', dateOptions: [] });
+    const dated = { ...trip, chosenDateId: 'd', dateOptions: [{ id: 'd', label: '', start: '2027-06-09', end: '2027-06-11', flightPerPerson: null, flightStatus: 'estimated' as const, notes: '', fixedDates: true }] };
+    const availability = proposalAvailability({ ranges: [{ start: '2027-06-09', end: '2027-06-20' }], struck: [] }, 2, '2027-05-15T18:00');
+    expect(cardFieldsOf({ ...dated, availability }, 'Dot', 'storm', 'month_first').locked).toBe(true);
+    expect(cardFieldsOf({ ...dated, availability: undefined }, 'Dot', 'storm', 'month_first')).not.toHaveProperty('locked');
   });
 
   it('CREW-07 uses short dates in the Planner\'s order, with years only when locked dates cross a year', () => {

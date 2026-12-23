@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { longDate, monthOfDay } from '../domain/calendarDays';
-import { daysOfRuns, tapDay, type Run } from '../domain/crewAnswer';
+import { daysOfRuns, heatOf, tapDay, type Run } from '../domain/crewAnswer';
 import { MonthCalendar, type DayLook } from './MonthCalendar';
 
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -65,6 +65,14 @@ export function CrewCalendar({ runs, selected, onChange, readOnly = false }: Cal
   );
 }
 
+/** The heat map's legend, shared with **Change the date** (D7). */
+export function HeatKeys() {
+  return <>
+    <span><span className="crew-key heat-1" aria-hidden="true" /><span className="crew-key heat-2" aria-hidden="true" /><span className="crew-key heat-3" aria-hidden="true" />Fewer to more of your Crew</span>
+    <span>The small number is how many people can make that day</span>
+  </>;
+}
+
 /**
  * Review dates' counts per day (M2 part 5, PRD *Date Lock-In*) on the same month grid, read-only:
  * each proposed day sits on the band with its count beneath the date, filled light, medium or solid
@@ -77,14 +85,13 @@ export function DayCounts({ runs, counts, total, ringed }: {
   const proposed = daysOfRuns(runs);
   const isProposed = new Set(proposed);
   const inRing = new Set(ringed?.days ?? []);
-  const heat = (c: number): DayLook['heat'] => (c <= 0 || total <= 0 ? 0 : c / total <= 1 / 3 ? 1 : c / total <= 2 / 3 ? 2 : 3);
   const look = (day: string): DayLook => {
     if (!isProposed.has(day)) return { kind: 'quiet', label: `${longDate(day)}, Not proposed` };
     const c = counts.get(day) ?? 0;
     const ring = inRing.has(day);
     return {
       kind: 'read', label: `${longDate(day)}, ${c} of ${total} can make it${ring ? ', in the ringed stretch' : ''}`,
-      band: true, heat: heat(c), sub: String(c), current: ring,
+      band: true, heat: heatOf(c, total), sub: String(c), current: ring,
     };
   };
   return (
@@ -92,8 +99,7 @@ export function DayCounts({ runs, counts, total, ringed }: {
       <div className="calendar-picker">
         <MonthCalendar months={monthsOf(proposed)} onlyWeeksWith={isProposed} look={look} />
         <p className="crew-legend">
-          <span><span className="crew-key heat-1" aria-hidden="true" /><span className="crew-key heat-2" aria-hidden="true" /><span className="crew-key heat-3" aria-hidden="true" />Fewer to more of your Crew</span>
-          <span>The small number is how many people can make that day</span>
+          <HeatKeys />
           {ringed && <span><span className="crew-key ringed" aria-hidden="true" />Ringed: {ringed.name}</span>}
         </p>
       </div>

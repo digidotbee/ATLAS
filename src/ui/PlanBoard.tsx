@@ -94,7 +94,6 @@ function Brief({ trip, update }: TabProps) {
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
   const { inAccount, members, reload } = useCrewRoster(trip);
   const filled = inAccount && members ? members.length : null;
-  const answered = members?.filter((m) => m.rsvp !== null).length ?? 0;
   const [changing, setChanging] = useState(false);
   const [dateSaved, setDateSaved] = useState(false);
   const changeLink = useRef<HTMLButtonElement>(null);
@@ -164,9 +163,9 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
       {/* One card holds the invite and the Venture's setup: Invite your Crew, the Venture card the Crew
           receives (CREW-07), then the budget, details, dates, headcount and brief (PRD v0.49). */}
       <header className="board-cover">
-        {editing ? <VentureDetails {...{ trip, update, answered }} crew={members?.length ?? 0} /> : changing ? <>
+        {editing ? <VentureDetails {...{ trip, update }} members={members ?? []} /> : changing ? <>
         <h1 className="board-title">{trip.name}</h1>
-        <ChangeDate trip={trip} crew={members?.length ?? 0} answered={answered} onClose={(saved) => {
+        <ChangeDate trip={trip} members={members ?? []} onClose={(saved) => {
           setChanging(false);
           setDateSaved(saved);
           // After a save, focus moves to Let your Crew know; otherwise back to Change the date.
@@ -175,11 +174,11 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         }} />
         </> : <>
         <h1 className="board-title">{trip.name}</h1>
-        {/* D7: after new dates are saved, sharing them comes first (Dot, December 23, 2026). */}
+        {/* After a new date is saved, sharing it comes first (D7; Dot, December 23, 2026). */}
         <LetCrewKnow trip={trip} update={update} focus={dateSaved} />
         {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card,
             above the panel's fields; then the note, then the budget and details last. */}
-        <InviteCrew trip={trip} update={update} afterCard={<>
+        <InviteCrew trip={trip} update={update} focus={dateSaved} afterCard={<>
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           {who && <strong>{who}</strong>}

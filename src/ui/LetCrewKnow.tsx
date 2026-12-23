@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { changeMessage } from '../domain/dateChange';
+import { awaitsShare, changeMessage, withShared } from '../domain/dateChange';
 import { dateOrderOf } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { useStoreActions } from '../state/store';
@@ -13,18 +13,19 @@ import { useInviteShare } from './useInviteShare';
  * **Let your Crew know** (D7, DATE-03), once a changed date or new proposed dates are saved and the
  * Crew may already have the link. **Share** sends the group link with a short message saying what
  * changed (Dot, December 23, 2026); the preview shows the new card. **Not now** leaves **Not
- * shared yet** on the Plan Board and **Who** until any share.
+ * shared yet** on the Plan Board and **Who** until any share. After **Lock this time** the card itself
+ * shows the locked dates, and **Share the date** sits above it instead (`InviteCrew`, DATE-03).
  */
 export function LetCrewKnow({ trip, update, focus = false }: TabProps & { focus?: boolean }) {
   const change = trip.unsharedChange;
-  if (!change || !trip.groupToken) return null;
+  if (!change || change.kind === 'locked' || !awaitsShare(trip)) return null;
   return <ShareStep key={trip.id} trip={trip} update={update} kind={change.kind} snoozed={!!change.snoozed} focus={focus} />;
 }
 
 function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'date' | 'proposed'; snoozed: boolean; focus: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (focus) heading.current?.focus(); }, [focus]);
-  const { saveInvitation } = useStoreActions();
+  const { saveInvitation, savePending } = useStoreActions();
   const [, , theme] = useThemePref();
   const [open, setOpen] = useState(false);
   const url = `${window.location.origin}${href({ page: 'invite', token: trip.groupToken! })}`;
@@ -32,7 +33,8 @@ function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'd
   const sharer = useInviteShare({
     title: trip.name, url, text: message, mailText: message, resetKey: trip.id,
     save: () => saveInvitation(trip, { cardTheme: theme, cardDateFormat: dateOrderOf() }),
-    onShared: () => update((t: Trip) => ({ ...t, unsharedChange: undefined })),
+    // Saved at once: the Planner often leaves for the chat right after sharing.
+    onShared: () => { update((t: Trip) => withShared(t)); void savePending(); },
   });
   const what = kind === 'date' ? 'New date' : 'New dates';
 

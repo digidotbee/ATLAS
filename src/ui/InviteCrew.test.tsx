@@ -12,7 +12,7 @@ let saved: Trip | null = null;
 function Harness({ start }: { start: Trip }) {
   const [trip, setTrip] = useState(start);
   saved = trip;
-  return <InvitePanel saveInvitation={async (_, settings) => setTrip(t => ({ ...t, ...settings }))} trip={trip} update={(fn) => setTrip((t) => fn(t))} />;
+  return <InvitePanel savePending={async () => {}} saveInvitation={async (_, settings) => setTrip(t => ({ ...t, ...settings }))} trip={trip} update={(fn) => setTrip((t) => fn(t))} />;
 }
 
 afterEach(() => {

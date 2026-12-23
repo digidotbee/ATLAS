@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { travelerCount } from '../domain/budget';
 import { answerLabel, daysOfRuns } from '../domain/crewAnswer';
+import { awaitsShare, isLockedDate } from '../domain/dateChange';
 import { proposedRuns } from '../domain/proposal';
 import { Field, NumberInput } from './common';
 import { InviteCrew } from './InviteCrew';
@@ -24,6 +25,9 @@ export function WhoTab({ trip, update }: TabProps) {
   // Attendance on a fixed or locked date counts apart from spots and availability (DATE-04).
   const going = members?.filter((m) => m.rsvp === 'in').length ?? 0;
   const out = members?.filter((m) => m.rsvp === 'out').length ?? 0;
+  // After a lock, everyone who offered days is asked again, and those days stay in view (D6).
+  const locked = isLockedDate(trip);
+  const pending = filled - going - out;
   const headcount = travelerCount(trip);
   const setLimit = (v: number | null) =>
     update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= Math.max(1, filled) ? Math.round(v) : t.maxCrewOptIns }));
@@ -37,13 +41,14 @@ export function WhoTab({ trip, update }: TabProps) {
       {inAccount && <>
         <div className="card stack-sm">
           <p className="who-spots">{limit ? `${filled} of ${limit} spots filled` : `${filled} ${filled === 1 ? 'person has' : 'people have'} opted in`}</p>
-          {going + out > 0 && <p className="small">{going} going · {out} can’t make it</p>}
+          {(going + out > 0 || (locked && filled > 0)) && <p className="small">{going} going · {out} can’t make it{locked && pending > 0 && ` · ${pending} yet to RSVP`}</p>}
           <p className="muted small">Your planning headcount is {headcount}.</p>
-          <Field label="Max crew opt-ins" hint="Raise it to make room for more people. It can't go below the spots already filled.">
+          {/* A lock closes joining, so more spots would change nothing. */}
+          {!locked && <Field label="Max crew opt-ins" hint="Raise it to make room for more people. It can't go below the spots already filled.">
             <NumberInput value={limit ?? null} min={Math.max(1, filled)} onChange={setLimit} aria-label="Max crew opt-ins" />
-          </Field>
+          </Field>}
         </div>
-        {trip.unsharedChange && trip.groupToken && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}
+        {awaitsShare(trip) && trip.unsharedChange?.kind !== 'locked' && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}
         <InviteCrew trip={trip} update={update} onWho />
         {error && <p className="muted" role="alert">{error}</p>}
         {members === null && !error && <p className="muted" role="status">Loading your Crew…</p>}
@@ -57,11 +62,12 @@ export function WhoTab({ trip, update }: TabProps) {
                 </span>
                 <span className="who-answer">
                   <strong>{m.name}</strong> · {m.rsvp === 'in' ? 'Going' : m.rsvp === 'out' ? 'Can’t make it'
-                    : m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
+                    : m.answered && !locked ? answerLabel(m.days, proposed) : 'No answer yet'}
+                  {locked && m.answered && <small className="who-offered">While voting: {answerLabel(m.days, proposed)}</small>}
                 </span>
                 {confirming === m.id ? (
                   <span className="who-confirm" role="group" aria-label={`Remove ${m.name}?`}>
-                    <span className="small">Remove {m.name} from the Crew? Their answer stops counting and their spot opens up.</span>
+                    <span className="small">Remove {m.name} from the Crew? {locked ? 'Their RSVP stops counting, and they can’t rejoin now that the date is locked.' : 'Their answer stops counting and their spot opens up.'}</span>
                     <button type="button" className="btn btn-small danger" onClick={() => { setConfirming(null); void remove(m.id); }}>Remove</button>
                     <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirming(null)}>Keep</button>
                   </span>

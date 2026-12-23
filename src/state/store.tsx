@@ -75,7 +75,7 @@ export function StoreProvider({
     updateProfile, saveClimate, replaceAll, resetCorruptLocal,
   } = useLocalData();
   const {
-    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
+    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, flushCloud,
     sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud,
   } = useAccount(repo, invalidConfig, googleProp);
   const { merged, importable, importOfferDismissed, importLocal, dismissImportOffer } =
@@ -123,6 +123,7 @@ export function StoreProvider({
     launchTrip,
     saveInvitation,
     saveChange,
+    savePending: flushCloud,
     sendCode,
     verifyCode,
     signInWithGoogle,
@@ -147,6 +148,7 @@ export function StoreProvider({
     launchTrip,
     saveInvitation,
     saveChange,
+    flushCloud,
     sendCode,
     verifyCode,
     signInWithGoogle,

@@ -60,6 +60,8 @@ export interface VentureRow extends VentureWrite {
   group_budget: number | string | null;
   /** The group link's token (M2 part 3); only the Planner reads it. */
   group_token?: string;
+  /** M4: locked before anyone answered, so new people still join by RSVP; the server sets it. */
+  open_after_lock?: boolean;
   launched_at: string | null;
   created_at: string;
   updated_at: string;
@@ -72,7 +74,7 @@ export interface VentureRow extends VentureWrite {
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
   'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,length_nights,' +
-  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,group_token,' +
+  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,group_token,open_after_lock,' +
   'launched_at,created_at,updated_at';
 
 /** Trip fields that live in their own columns, so `planning_data` leaves them out. */
@@ -89,6 +91,7 @@ const COLUMN_FIELDS = [
   'planningHeadcount',
   'maxCrewOptIns',
   'groupToken',
+  'openAfterLock',
   'contingencyPct',
   'createdAt',
   'updatedAt',
@@ -222,6 +225,7 @@ export function rowToTrip(row: VentureRow): Trip {
       ? undefined : row.planning_headcount,
     ...(row.max_opt_ins ? { maxCrewOptIns: row.max_opt_ins } : {}),
     ...(row.group_token ? { groupToken: row.group_token } : {}),
+    ...(row.open_after_lock ? { openAfterLock: true } : {}),
     currency: row.currency,
     budgetTotal: numberOrNull(row.group_budget),
     budgetBasis: perPerson ? 'perPerson' : 'total',

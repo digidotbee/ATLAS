@@ -280,17 +280,22 @@ export interface Trip {
   maxCrewOptIns?: number;
   /** The group link's token, from the server once launched with an account (M2 part 4). Read only. */
   groupToken?: string;
+  /** The date was locked before anyone answered, so new people still join, as for a fixed date. Set by the server. */
+  openAfterLock?: boolean;
   /** **RSVP by** for a fixed or locked date (CREW-08), as a wall time in the Venture time zone. */
   rsvpBy?: string;
   /** The theme and date order the Venture card is drawn in, saved when the Planner shares (CREW-07). */
   cardTheme?: 'storm' | 'daylight';
   cardDateFormat?: 'month_first' | 'day_first';
   /**
-   * New dates the Crew hasn't been sent yet (D7, DATE-03): a changed fixed or locked date, or new
-   * proposed dates. The Plan Board shows **Let your Crew know** until a share; `snoozed` after
-   * **Not now** shrinks it to the **Not shared yet** line. Planner-only, kept in planning_data.
+   * New dates the Crew hasn't been sent yet (D7, DATE-03): a date just locked, a changed fixed or
+   * locked date, or new proposed dates. The Plan Board shows **Share the date** or **Let your Crew
+   * know** until a share; `snoozed` after **Not now** shrinks it to the **Not shared yet** line.
+   * Planner-only, kept in planning_data.
    */
-  unsharedChange?: { kind: 'date' | 'proposed'; snoozed?: boolean };
+  unsharedChange?: { kind: 'locked' | 'date' | 'proposed'; snoozed?: boolean };
+  /** True once the locked date has been shared, so **Who** reads **Shared** (DATE-03). */
+  dateShared?: boolean;
   travelers: Travelers;
   /** Free-text description of how flexible dates are. */
   flexibility: string;

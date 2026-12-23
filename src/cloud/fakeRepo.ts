@@ -117,6 +117,9 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       if (when(existing) !== when(next)) {
         repo.rosters.set(trip.id, (repo.rosters.get(trip.id) ?? []).map((m) => ({ ...m, rsvp: null })));
       }
+      // Like ventures_lock: decided once, as a date decision locks.
+      next.open_after_lock = next.status === 'planning' && (existing.status === 'voting'
+        ? (repo.rosters.get(trip.id) ?? []).length === 0 : existing.open_after_lock);
       repo.rows.set(trip.id, next);
       return rowToTrip(repo.rows.get(trip.id)!);
     },

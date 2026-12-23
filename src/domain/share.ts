@@ -88,6 +88,8 @@ export function inviteMessage(trip: Trip, locale?: string): string {
       ? `${shortDate(dated.start, locale)} – ${shortDate(dated.end, locale)}`
       : shortDate(dated.start, locale);
     const by = trip.rsvpBy ? ` by ${shortDate(trip.rsvpBy, locale)}` : '';
+    // A date the Crew voted on is set, not proposed (DATE-03), as its card says.
+    if (trip.availability) return `The ${dated.end && dated.end !== dated.start ? 'dates are' : 'date is'} set for ${trip.name}: ${dates}.${by ? ` RSVP${by}.` : ''}`;
     return `${trip.name} is on: ${dates}. Count you in? Respond${by}.`;
   }
   const optInBy = trip.availability?.optInBy;
