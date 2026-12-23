@@ -48,7 +48,7 @@ export function WhoTab({ trip, update }: TabProps) {
             <NumberInput value={limit ?? null} min={Math.max(1, filled)} onChange={setLimit} aria-label="Max crew opt-ins" />
           </Field>}
         </div>
-        {awaitsShare(trip) && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}
+        {awaitsShare(trip) && trip.unsharedChange?.kind !== 'locked' && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}
         <InviteCrew trip={trip} update={update} onWho />
         {error && <p className="muted" role="alert">{error}</p>}
         {members === null && !error && <p className="muted" role="status">Loading your Crew…</p>}

@@ -249,6 +249,9 @@ describe('The invitation page', () => {
     expect(screen.getByText(line)).toBeTruthy();
     expect(screen.getByText(/^Already answered\?/)).toBeTruthy();
     expect(screen.queryByLabelText('Give Maya your name')).toBeNull();
+    // The card says the dates are set, without asking someone who can't join to RSVP.
+    expect(screen.getByText('The dates are set.')).toBeTruthy();
+    expect(screen.queryByText(/Count you in|Respond by|RSVP by/)).toBeNull();
   });
 
   /** The Planner locks June 11–13 while a page is open. */
@@ -280,7 +283,8 @@ describe('The invitation page', () => {
     lockWhileOpen(repo);
     fireEvent.click(day(/^None of these work$/));
     expect((await screen.findByRole('alert')).textContent).toBe('Maya locked the date, so your new days weren’t saved. Can you make it?');
-    expect(screen.getByText('Fri, Jun 11 – Sun, Jun 13')).toBeTruthy();
+    expect(screen.getByText('Fri, Jun 11 – Sun, Jun 13').querySelector('svg')).toBeTruthy();
+    expect(screen.getByText('The dates are set. RSVP by Thu, May 27')).toBeTruthy();
     fireEvent.click(day(/^Count me in$/));
     await screen.findByRole('button', { name: 'Count me in', pressed: true });
     expect(repo.crew.get('g1')!.members).toHaveLength(1);

@@ -174,11 +174,11 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         }} />
         </> : <>
         <h1 className="board-title">{trip.name}</h1>
-        {/* After a lock or new dates are saved, sharing them comes first (DATE-03, D7; Dot, December 23, 2026). */}
+        {/* After a new date is saved, sharing it comes first (D7; Dot, December 23, 2026). */}
         <LetCrewKnow trip={trip} update={update} focus={dateSaved} />
         {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card,
             above the panel's fields; then the note, then the budget and details last. */}
-        <InviteCrew trip={trip} update={update} afterCard={<>
+        <InviteCrew trip={trip} update={update} focus={dateSaved} afterCard={<>
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           {who && <strong>{who}</strong>}

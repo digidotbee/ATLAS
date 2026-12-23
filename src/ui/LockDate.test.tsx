@@ -75,7 +75,7 @@ describe('Lock this time (DATE-03)', () => {
     expect(panel.getByText('2 for all 3 days · 1 for Saturday only')).toBeTruthy();
     expect(panel.getByText('Locking closes voting. The 3 people who answered are asked to RSVP, and no one new can join.')).toBeTruthy();
     // CREW-08: seven days from today by default, three days before the start at the latest.
-    const by = panel.getByLabelText(/RSVP by/) as HTMLInputElement;
+    const by = panel.getByLabelText(/^RSVP by/) as HTMLInputElement;
     expect([by.value, by.max]).toEqual(['2026-12-30', '2027-01-19']);
 
     fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
@@ -85,8 +85,12 @@ describe('Lock this time (DATE-03)', () => {
     expect(row.rsvp_by).toBe('2026-12-31T07:59:00.000Z');
 
     go('plan');
-    expect(await screen.findByRole('heading', { name: 'The date is locked' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: /^Venture card preview: .*Fri, Jan 22 – Sun, Jan 24/ })).toBeTruthy();
+    // The card itself carries the locked dates: a lock and set-date wording, no longer an open question.
+    const card = await screen.findByRole('img', { name: /^Venture card preview: .*Fri, Jan 22 – Sun, Jan 24\. The dates are set\. RSVP by Wed, Dec 30$/ });
+    expect(card.textContent).not.toMatch(/Count you in|Respond by|Pick your dates/);
+    expect(card.querySelector('path[d^="M7 11V7"]')).toBeTruthy();
+    expect(screen.getByText('Not shared yet')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Let your Crew know' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Share the date' })).toHaveLength(1);
     // No one new can join, so the board stops inviting.
     expect(screen.queryByRole('button', { name: 'Invite your Crew' })).toBeNull();
@@ -135,7 +139,7 @@ describe('Lock this time (DATE-03)', () => {
     const trip = cabin();
     const { repo } = await show(trip);
     const panel = await openPanel();
-    fireEvent.change(panel.getByLabelText(/RSVP by/), { target: { value: '2027-01-20' } });
+    fireEvent.change(panel.getByLabelText(/^RSVP by/), { target: { value: '2027-01-20' } });
     fireEvent.submit(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
     expect(panel.getByRole('alert').textContent).toBe('Pick an RSVP by day from Wed, Dec 23 to Tue, Jan 19.');
     expect(repo.rows.get(trip.id)!.status).toBe('voting');
@@ -150,7 +154,7 @@ describe('Lock this time (DATE-03)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Lock this time' }));
     const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
     expect(panel.getByText('Sat, Jan 23 – Mon, Jan 25')).toBeTruthy();
-    expect(panel.getByLabelText(/RSVP by/)).toBeTruthy();
+    expect(panel.getByLabelText(/^RSVP by/)).toBeTruthy();
     expect(panel.getByText('No one has answered yet, so people can still join from your link and RSVP to this date.')).toBeTruthy();
   });
 
@@ -173,8 +177,8 @@ describe('Lock this time (DATE-03)', () => {
     } else {
       fireEvent.click(await screen.findByRole('button', { name: 'Invite your Crew' }));
       expect(screen.getByLabelText('Max crew opt-ins')).toBeTruthy();
-      expect(screen.getByLabelText(/RSVP by/)).toBeTruthy();
-      expect(screen.queryByRole('heading', { name: 'The date is locked' })).toBeNull();
+      expect(screen.getByLabelText(/^RSVP by/)).toBeTruthy();
+      expect(screen.queryByText('Not shared yet')).toBeNull();
     }
     go('who');
     if (limit) expect(await screen.findByLabelText('Max crew opt-ins')).toBeTruthy();
@@ -241,10 +245,12 @@ describe('Share the date (DATE-03)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share the date' }));
     // Email shows no card, so it carries the dates and the deadline.
     const mail = decodeURIComponent((await screen.findByRole('link', { name: 'Email' })).getAttribute('href')!);
-    expect(mail).toContain('Cabin weekend is on: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Wed, Dec 30.');
+    expect(mail).toContain('The dates are set for Cabin weekend: Fri, Jan 22 – Sun, Jan 24. RSVP by Wed, Dec 30.');
     fireEvent.click(screen.getByRole('button', { name: 'Copy invite' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/invite/g1`));
     expect(await screen.findByText('Shared')).toBeTruthy();
+    // What to do next stays on screen after the copy.
+    expect(screen.getByText('Invite copied. Paste it into your group chat.')).toBeTruthy();
     expect(screen.queryByText('Not shared yet')).toBeNull();
     expect(screen.getByRole('button', { name: 'Share again' })).toBeTruthy();
     expect(current(trip.id)).toMatchObject({ dateShared: true });
@@ -266,10 +272,8 @@ describe('Share the date (DATE-03)', () => {
       await waitFor(() => expect(share).toHaveBeenCalledWith({ title: 'Cabin weekend', url: `${window.location.origin}/invite/g1` }));
       expect(screen.getByText('Not shared yet')).toBeTruthy();
       expect(repo.rows.get(trip.id)!.status).toBe('planning');
-      // Not now shrinks it to one line that still shares.
+      // The same button shares again.
       await waitFor(() => expect((screen.getByRole('button', { name: 'Share the date' }) as HTMLButtonElement).disabled).toBe(false));
-      fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
-      expect(screen.queryByRole('heading', { name: 'The date is locked' })).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Share the date' }));
       await waitFor(() => expect(share).toHaveBeenCalledTimes(2));
     } finally {
@@ -283,13 +287,12 @@ describe('Share the date (DATE-03)', () => {
     const trip = locked();
     const { repo } = await show(trip, 'plan');
     expect(await screen.findByText('Not shared yet')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'The date is locked' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Share the date' }));
     expect(screen.queryByLabelText('Max crew opt-ins')).toBeNull();
     expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(/RSVP by/), { target: { value: '2027-01-10' } });
-    // With a deadline ahead again, Share the date leads as before.
-    expect(await screen.findByRole('heading', { name: 'The date is locked' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^RSVP by/), { target: { value: '2027-01-10' } });
+    // With a deadline ahead again, the panel can share.
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(false));
     expect(repo.rows.get(trip.id)!.schedule_start_date).toBe('2027-01-22');
   });
 
@@ -329,7 +332,8 @@ describe('Change the date after a lock (D7)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Select January 28, 2027/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Select January 29, 2027/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save new date' }));
-    expect(await screen.findByRole('heading', { name: 'The date is locked' })).toBeTruthy();
-    expect(document.querySelector('.let-crew-when')!.textContent).toMatch(/^Thu, Jan 28 – Fri, Jan 29RSVP by /);
+    expect(await screen.findByRole('img', { name: /Thu, Jan 28 – Fri, Jan 29\. The dates are set\. RSVP by / })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Let your Crew know' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Share the date' }));
   });
 });

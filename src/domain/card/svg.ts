@@ -4,7 +4,7 @@ import type { CardFields, CardTheme } from './fields';
 import { ellipsize } from './typography';
 import {
   BAND_HEIGHT, BAND_TOP, CARD_HEIGHT, CARD_WIDTH, CHIP_GAP, CHIP_HEIGHT, CHIP_PAD,
-  CHIP_SIZE, DEADLINE_LINE, DEADLINE_SIZE, INSET, LOCKED_SIZE, PREVIEW_BAND_HEIGHT,
+  CHIP_SIZE, DEADLINE_LINE, DEADLINE_SIZE, INSET, LOCKED_SIZE, LOCK_GAP, LOCK_SIZE, PREVIEW_BAND_HEIGHT,
   PREVIEW_BAND_TOP, TITLE_TOP, cardLayout, chipWidth, previewTitleLayout,
 } from './layout';
 
@@ -48,6 +48,9 @@ function waveBand(p: Palette, theme: CardTheme, id: string, top: number, height:
   out.push('</g></g>');
   return out.join('');
 }
+
+/** Lucide's lock (design system §7), for the SVG card. */
+const LOCK_PATH = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
 
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
 const SANS = "'DM Sans', 'Helvetica Neue', Arial, sans-serif";
@@ -93,9 +96,15 @@ export function ventureCardSvg(f: CardFields, id = 'vc'): string {
   // Dates: chips for proposed dates, one line for fixed or locked ones.
   if (L.datesLine) {
     const y = Math.round(L.datesTop + LOCKED_SIZE * 0.95);
-    const dates = (fill: string) => `<text x="${INSET}" y="${y}" font-family="${SANS}" font-weight="500" font-size="${LOCKED_SIZE}" fill="${fill}">${esc(L.datesLine!)}</text>`;
+    const datesX = INSET + (f.locked ? LOCK_SIZE + LOCK_GAP : 0);
+    const dates = (fill: string) => `<text x="${datesX}" y="${y}" font-family="${SANS}" font-weight="500" font-size="${LOCKED_SIZE}" fill="${fill}">${esc(L.datesLine!)}</text>`;
     if (storm) out.push(`<g filter="url(#${id}-glow)" opacity="0.3">${dates(glow)}</g>`);
     out.push(dates(dateInk));
+    if (f.locked) {
+      // Its drawing starts 3 units in and its middle sits on the middle of the capitals.
+      const scale = LOCK_SIZE / 24;
+      out.push(`<g transform="translate(${INSET - 2 * scale} ${Math.round(y - LOCKED_SIZE * 0.35 - 12 * scale)}) scale(${scale.toFixed(3)})" fill="none" stroke="${dateInk}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LOCK_PATH}</g>`);
+    }
   }
   let x = INSET;
   for (const chip of L.chips) {

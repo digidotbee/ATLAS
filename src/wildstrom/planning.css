@@ -48,7 +48,6 @@ ol.how > li > * + * {
 /* ---------- Who (M2 part 5, CREW-05, CREW-09) ---------- */
 /* Let your Crew know on Who (D7, December 23, 2026): the same message box as the Plan Board. */
 .who .let-crew-know h2 { margin: 0; font: 600 20px/1.25 var(--serif); outline: none; }
-.who .let-crew-when { margin: 0; }
 /* Share the date (DATE-03): the state beside its button, on Who and the Plan Board. */
 .invite-shared { color: var(--ink-soft); font: 600 14px/20px var(--sans); }
 .who-offered { display: block; color: var(--ink-soft); font: 400 13px/18px var(--sans); }

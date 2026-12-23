@@ -493,7 +493,7 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   await expect(page.getByLabel(/RSVP by/)).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
   await page.locator('.lock-date').getByRole('button', { name: 'Lock this time' }).click();
   await expect(page).toHaveURL(/\/plan$/);
-  await expect(page.getByRole('heading', { name: 'The date is locked' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Venture card preview: .*set\. RSVP by / })).toBeVisible();
   await page.getByRole('button', { name: 'Share the date' }).click();
   await page.getByRole('button', { name: 'Copy invite' }).click();
   await expect(page.getByRole('button', { name: 'Share again' })).toBeVisible();

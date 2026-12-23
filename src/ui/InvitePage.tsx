@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, Lock } from 'lucide-react';
 import type { Invitation, Rsvp } from '../cloud/crew';
+import { setDateText } from '../domain/card/words';
 import { useStoreActions } from '../state/store';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { CrewCalendar } from './CrewCalendar';
@@ -19,14 +20,18 @@ const rsvpDay = (iso: string, timeZone: string) =>
 const sentence = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 
 /** The Venture card on the page (PRD *The invitation page*); the share image arrives in M3. */
-function InviteCard({ invite }: { invite: Invitation }) {
+function InviteCard({ invite, departed }: { invite: Invitation; departed: boolean }) {
+  // Only a Venture that asked for dates has an Opt in by, so its date was locked, not fixed (DATE-03).
+  const locked = !!invite.dated && !!invite.optInBy;
   return (
     <section className="invite-card" aria-label="Invitation">
       <p className="invite-from">{invite.planner ? `${invite.planner} invited you to` : 'You’re invited to'}</p>
       <h1>{invite.title}</h1>
       {invite.dated ? <>
-        <p className="invite-dates">{runText(invite.dated)}</p>
-        {invite.rsvpBy && <p className="invite-deadline">Count you in? Respond by: {rsvpDay(invite.rsvpBy, invite.timeZone)}</p>}
+        <p className="invite-dates">{locked && <Lock size={18} aria-hidden />}{runText(invite.dated)}</p>
+        {locked ? <p className="invite-deadline">
+          {setDateText(invite.dated)}{invite.rsvpBy && !departed && ` RSVP by ${rsvpDay(invite.rsvpBy, invite.timeZone)}`}
+        </p> : invite.rsvpBy && <p className="invite-deadline">Count you in? Respond by: {rsvpDay(invite.rsvpBy, invite.timeZone)}</p>}
       </> : <>
         {invite.runs.length > 0 && <p className="invite-dates">{invite.runs.map(runText).join(' · ')}</p>}
         {invite.optInBy && <p className="invite-deadline">Pick your dates by {deadline(invite.optInBy)}</p>}
@@ -150,7 +155,7 @@ function InvitationScreen({ token }: { token: string }) {
             <p className="signin-hint">Ask whoever sent it for a new link.</p>
           </div>
         )}
-        {invite && <InviteCard invite={invite} />}
+        {invite && <InviteCard invite={invite} departed={!!closed} />}
         {invite && closed && (
           <Departed invite={invite} limit={closed.limit} planner={planner} />
         )}

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
 import { useCloud, useStoreActions, type StoreActions } from '../state/store';
@@ -21,14 +21,14 @@ import { useInviteShare } from './useInviteShare';
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
  * Planner's theme and date order, which the Venture card is drawn in (CREW-07).
  */
-type InviteProps = TabProps & { onWho?: boolean; afterCard?: ReactNode; children?: ReactNode };
+type InviteProps = TabProps & { onWho?: boolean; focus?: boolean; afterCard?: ReactNode; children?: ReactNode };
 
 export function InviteCrew(props: InviteProps) {
   const { saveInvitation, savePending } = useStoreActions();
   return <InvitePanel {...props} saveInvitation={saveInvitation} savePending={savePending} />;
 }
 
-export function InvitePanel({ trip, update, onWho = false, afterCard, children, saveInvitation, savePending }:
+export function InvitePanel({ trip, update, onWho = false, focus = false, afterCard, children, saveInvitation, savePending }:
   InviteProps & Pick<StoreActions, 'saveInvitation' | 'savePending'>) {
   const [expanded, setExpanded] = useState(false);
   const [, , theme] = useThemePref();
@@ -49,9 +49,9 @@ export function InvitePanel({ trip, update, onWho = false, afterCard, children, 
   // Chats get only the link, so they show just the preview (PRD v0.54); email keeps the details.
   const mailMessage = inviteMessage(shared);
   // After **Lock this time** no one new can join, so the panel shares the date instead of inviting
-  // (DATE-03): no spots to set, only RSVP by. While **Share the date** leads, it isn't offered twice.
+  // (DATE-03): no spots to set, only RSVP by. Until it's shared, **Share the date** shares in one tap.
   const locked = isLockedDate(trip);
-  const leads = trip.unsharedChange?.kind === 'locked' && awaitsShare(trip);
+  const leads = !expanded && trip.unsharedChange?.kind === 'locked' && awaitsShare(trip);
   const ready = (locked || !!limit) && rsvpReady && !!url;
 
   const sharer = useInviteShare({
@@ -61,6 +61,8 @@ export function InvitePanel({ trip, update, onWho = false, afterCard, children, 
     onShared: () => { if (trip.unsharedChange || (locked && !trip.dateShared)) { update(withShared); void savePending(); } },
   });
   const clearShare = sharer.clear;
+  const shareButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (focus && leads) shareButton.current?.focus(); }, [focus, leads]);
   const setLimit = (v: number | null) => {
     clearShare();
     update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= 1 ? Math.round(v) : undefined }));
@@ -77,22 +79,30 @@ export function InvitePanel({ trip, update, onWho = false, afterCard, children, 
   return (
     <div className={onWho ? 'card stack-sm invite-crew' : 'invite-crew'}>
       <div className="invite-head">
-        {locked && !leads && <span className="invite-shared">{trip.dateShared ? 'Shared' : 'Not shared yet'}</span>}
-        {!leads && <button type="button" className={toggle} aria-expanded={expanded} onClick={() => { clearShare(); setExpanded(!expanded); }}>
-          <Send size={17} aria-hidden />{!locked ? 'Invite your Crew' : trip.dateShared ? 'Share again' : 'Share the date'}
-        </button>}
+        <button type="button" ref={shareButton} className={leads ? 'btn btn-primary btn-small' : toggle}
+          aria-expanded={leads ? undefined : expanded} disabled={leads && sharer.saving} aria-busy={leads && sharer.saving}
+          onClick={() => {
+            if (leads) { void sharer.share(); return; }
+            clearShare();
+            setExpanded(!expanded);
+          }}>
+          <Send size={17} aria-hidden />{leads || (locked && !trip.dateShared) ? 'Share the date' : locked ? 'Share again' : 'Invite your Crew'}
+        </button>
+        {(locked || leads) && <span className="invite-shared">{trip.dateShared ? 'Shared' : 'Not shared yet'}</span>}
         {!onWho && limit && trip.groupToken && (
           <a className="board-link who-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })}>
             Who
           </a>
         )}
       </div>
+      {/* **Share the date**'s menu, which stays after the share so **Invite copied** can be read. */}
+      {!expanded && (sharer.menu || sharer.status || sharer.manual) && <div className="stack-sm"><ShareMenu sharer={sharer} /></div>}
       {/* On the Plan Board the card is the cover, always in view; on **Who** it opens with the panel. */}
       {!onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
       {!expanded && !onWho && limit && !locked && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
       {/* On the Plan Board, what belongs with inviting (the headcount) sits between the card and the panel. */}
       {afterCard && <div className="board-setup board-setup-invite">{afterCard}</div>}
-      {expanded && !leads && <div className="stack-sm invite-panel">
+      {expanded && <div className="stack-sm invite-panel">
         {onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
         {/* On **Who** the limit has its own field above, once it's set. */}
         {!(onWho && limit) && !locked && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">

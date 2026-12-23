@@ -68,6 +68,8 @@
 }
 .plan-board .board-brief { padding: 4px 0; }
 .plan-board .invite-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+/* Share the date is a filled button, so it stands clear of the card below it. */
+.plan-board .invite-head:has(> .btn-primary) { padding-top: 4px; margin-bottom: 12px; }
 .plan-board .board-brief .stack-sm { padding-bottom: var(--space-4); }
 .plan-board .board-day { border-top: 1px solid var(--line); }
 .plan-board .board-day h2 { margin: 0; }
@@ -270,7 +272,6 @@
 .plan-board .board-cover .change-date-when .board-local { display: inline-block; margin-top: 2px; }
 .plan-board .change-date .single-day-checkbox input { flex: none; width: 18px; height: 18px; }
 .plan-board .let-crew-know { padding: 4px 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
-.plan-board .board-cover .let-crew-when { margin: 4px 0 0; color: var(--ink); }
 .plan-board .board-cover .let-crew-message {
   margin: 8px 0 4px;
   padding: 12px 14px;

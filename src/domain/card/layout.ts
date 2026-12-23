@@ -1,4 +1,5 @@
 import { cardDate, crossesYear, rangeText, type CardFields } from './fields';
+import { setDateText } from './words';
 import { textWidth, ellipsize, wrap } from './typography';
 
 export const CARD_WIDTH = 1200;
@@ -16,6 +17,9 @@ const TITLE_MAX = CARD_WIDTH * 0.088;
 const TITLE_MIN = CARD_WIDTH * 0.043;
 export const CHIP_SIZE = CARD_WIDTH * 0.033;
 export const LOCKED_SIZE = CARD_WIDTH * 0.038;
+/** The lock before locked dates, and the clear space after it. */
+export const LOCK_SIZE = 44;
+export const LOCK_GAP = 14;
 export const CHIP_HEIGHT = Math.round(CHIP_SIZE * 1.6);
 export const CHIP_PAD = 22;
 export const CHIP_GAP = 16;
@@ -55,8 +59,9 @@ function chipsFor(f: CardFields): string[] {
 export function cardLayout(f: CardFields): CardLayout {
   const chips = f.dated ? [] : chipsFor(f);
   const datesLine = f.dated ? rangeText(f.dated, f.dateOrder, crossesYear(f.dated)) : null;
-  const deadlineLines = f.dated
-    ? ['Count you in?', ...(f.deadline ? [`Respond by: ${cardDate(f.deadline, f.dateOrder)}`] : [])]
+  const deadlineLines = f.dated && f.locked
+    ? [setDateText(f.dated), ...(f.deadline ? [`RSVP by ${cardDate(f.deadline, f.dateOrder)}`] : [])]
+    : f.dated ? ['Count you in?', ...(f.deadline ? [`Respond by: ${cardDate(f.deadline, f.dateOrder)}`] : [])]
     : f.deadline ? [`Pick your dates by ${cardDate(f.deadline, f.dateOrder)}`] : [];
   // The dates need the room: more than one proposed range, or locked dates across a year.
   const maxLines = f.runs.length > 1 && !f.dated ? 1 : f.dated && crossesYear(f.dated) ? 1 : 2;
