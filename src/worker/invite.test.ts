@@ -45,9 +45,9 @@ describe('invite link previews', () => {
     expect(previewFields({ ...open, availability: null }).runs).toEqual(open.runs);
   });
 
-  it('CREW-07 with the picture, which shows only the title, the chat\'s line says who invited you and the deadline, and the description has the dates', () => {
+  it('CREW-07 with the picture, which shows only the title, the chat\'s line gives the deadline, and the description has the dates', () => {
     const html = withPreview(SHELL, previewFields(open), `https://orivoir.com/invite/${TOKEN}`, 'https://img.test/card.png');
-    const line = 'Maya invited you to Cabin weekend. Pick your dates by Tue, Jun 1.';
+    const line = 'Pick your dates by\u00a0Tue,\u00a0Jun\u00a01.';
     expect(html).toContain(`<title>${line}</title>`);
     expect(html).toContain(`<meta property="og:title" content="${line}" />`);
     expect(html).toContain(`<meta name="twitter:title" content="${line}" />`);
@@ -62,7 +62,7 @@ describe('invite link previews', () => {
   it('CREW-07 a fixed or locked date\'s line names the date and RSVP by, so the description doesn\'t repeat it', () => {
     const fixed = previewFields({ ...open, dated: { start: '2027-06-28', end: '2027-06-28' }, deadline: '2027-06-17' });
     const html = withPreview(SHELL, fixed, 'https://orivoir.com/x', 'https://img.test/card.png');
-    expect(html).toContain('<meta property="og:title" content="Maya invited you to Cabin weekend on Mon, Jun 28. RSVP by Thu, Jun 17." />');
+    expect(html).toContain('<meta property="og:title" content="Mon,\u00a0Jun\u00a028. RSVP\u00a0by\u00a0Thu,\u00a0Jun\u00a017." />');
     expect(html).toContain('<meta property="og:description" content="ORIVOIR" />');
   });
 
@@ -137,7 +137,7 @@ describe('invite link previews', () => {
     expect(url).toMatch(new RegExp(`^https://orivoir.com/invite/${TOKEN}/card\\.png\\?v=[0-9a-z]+$`));
     expect(html).toContain(`<meta property="og:image" content="${url}" />`);
     expect(html).toContain('<meta property="og:image:width" content="1200" />');
-    expect(html).toContain('<meta property="og:title" content="Maya invited you to Cabin weekend. Pick your dates by Tue, Jun 1." />');
+    expect(html).toContain('<meta property="og:title" content="Pick your dates by\u00a0Tue,\u00a0Jun\u00a01." />');
     vi.unstubAllGlobals();
   });
 

@@ -75,8 +75,8 @@ const escapeAttr = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
- * The preview tags for a group link's page (PRD v0.54). The picture shows only the title; the chat's
- * line under it (`og:title`) says who invited you and the deadline, in the chat's own type, and
+ * The preview tags for a group link's page (PRD v0.54, v0.58). The picture shows only the title; the
+ * chat's line under it (`og:title`) says when and by when, in the chat's own type, and
  * the description carries the proposed dates (a fixed date is in the line, so it says ORIVOIR);
  * WhatsApp shows no preview without both
  * (https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/).
