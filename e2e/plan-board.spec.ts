@@ -184,10 +184,17 @@ test('Edit Venture keeps the dinner board visible, saves one change at a time an
   await page.getByRole('button', { name: /^Edit place · / }).click();
   await page.getByLabel('Place (optional)', { exact: true }).fill('Arts District');
   await save.click();
+  // A date or time changes only in Change the date (D7), which returns to the board after saving.
   await page.getByRole('button', { name: /^Edit schedule · / }).click();
-  await page.getByLabel('Starts', { exact: true }).fill('18:00');
-  await page.getByLabel('Ends', { exact: true }).fill('21:00');
-  await save.click();
+  await page.getByRole('button', { name: /^Change the date · / }).click();
+  await expect(page.getByRole('heading', { name: 'Change the date' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add times' }).click();
+  await page.getByLabel('Start time').selectOption('18:00');
+  await page.getByLabel('End time').selectOption('21:00');
+  await button('Save new date').click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByRole('heading', { name: 'Let your Crew know' })).toHaveCount(0);
+  await showDetails.click();
   await page.getByRole('button', { name: /^Edit planning headcount · / }).click();
   await expect(page.getByText(/Adults|Children/)).toHaveCount(0);
   await page.getByLabel('Planning headcount').fill('4');

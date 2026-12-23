@@ -97,6 +97,11 @@
   text-decoration: line-through;
   text-decoration-thickness: 2px;
 }
+/* Change the date (D7): the date being changed keeps a dashed ring, under any new selection. */
+.month-calendar .mc-day.was {
+  outline: 2px dashed var(--ink-muted);
+  outline-offset: -2px;
+}
 .month-calendar .mc-day.heat-1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface-100)); }
 .month-calendar .mc-day.heat-2 {
   background: color-mix(in srgb, var(--accent) 82%, var(--surface-100));

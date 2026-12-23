@@ -111,7 +111,13 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       }
       const existing = repo.rows.get(trip.id);
       if (!existing) throw new CloudError('Couldn’t save the Venture: it isn’t in your account any more.');
-      repo.rows.set(trip.id, toRow(trip, existing.launched_at, existing.created_at));
+      const next = toRow(trip, existing.launched_at, existing.created_at);
+      // Like the database (D7): a new fixed or locked date sends every RSVP back to pending.
+      const when = (r: typeof next) => [r.schedule_start_date, r.schedule_end_date, r.schedule_start_time, r.schedule_end_time].join('|');
+      if (when(existing) !== when(next)) {
+        repo.rosters.set(trip.id, (repo.rosters.get(trip.id) ?? []).map((m) => ({ ...m, rsvp: null })));
+      }
+      repo.rows.set(trip.id, next);
       return rowToTrip(repo.rows.get(trip.id)!);
     },
     async deleteVenture(id) {

@@ -13,6 +13,8 @@ interface CalendarPickerProps {
   end?: string;
   startLabel?: string;
   endLabel?: string;
+  /** The date being changed, ringed so it stays in view (Change the date, D7). */
+  was?: { start: string; end: string };
   onChange: (start: string, end?: string) => void;
 }
 
@@ -20,7 +22,7 @@ interface CalendarPickerProps {
  * Picks one day or a range on the shared month grid, starting at the selection's month (or this
  * month); see `useMonthWindow`. Past days can't be picked.
  */
-export function CalendarPicker({ label, showLabel = true, mode, start, end = '', startLabel = 'Start', endLabel = 'End', onChange }: CalendarPickerProps) {
+export function CalendarPicker({ label, showLabel = true, mode, start, end = '', startLabel = 'Start', endLabel = 'End', was, onChange }: CalendarPickerProps) {
   const today = todayISO();
   const [activePart, setActivePart] = useState<'start' | 'end'>(() => (mode === 'range' && start && !end ? 'end' : 'start'));
   const shown = useMonthWindow([start, end]);
@@ -46,11 +48,13 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
     const isStart = day === start;
     const isEnd = mode === 'range' && day === end;
     const inRange = mode === 'range' && Boolean(start && end && day >= start && day <= end);
+    const before = !!was && day >= was.start && day <= (was.end || was.start);
     return {
       kind: day < today ? 'past' : 'pick',
-      label: `Select ${dateWithYear(day)}`,
+      label: `Select ${dateWithYear(day)}${before ? ' (current date)' : ''}`,
       band: inRange && start !== end,
       solid: isStart || isEnd,
+      was: before,
     };
   };
 

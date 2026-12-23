@@ -51,6 +51,7 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 - Launch needs at least one proposed day, and the proposal spans at most 92 days. With a length set, at least one unbroken run of proposed days must hold a stretch of that length.
 - **Opt in by** is required. I can choose 24 hours, 3 days, or a custom deadline. The deadline appears on the invite preview.
 - Launching opens the Plan Board in **voting**, with **Review dates** available. The Venture card and the group link ask for availability by **Opt in by**.
+- After launch, **Change proposed dates** on **Review dates** edits the same proposal. When **Save proposed dates** changes the days, the length or **Opt in by**, I return to the Plan Board, where **Let your Crew know** shares the link with "[Title] has new dates to choose from. Pick the ones that work for you by [Opt in by]." if my Crew may already have the link; **Not now** leaves **New dates · Not shared yet** until I share (PRD v0.57). Answers already given are kept; asking again is [DATE-02](#date-02).
 
 <a id="launch-04"></a>
 
@@ -80,7 +81,7 @@ As a Planner, I want to invite people the way I start a group text so I can use 
 
 - **Invite your Crew** opens my phone's share menu with a short message and the Venture's group link. I pick any app I have, such as Messages, WhatsApp, Discord, Slack or Messenger, choose a group chat or people from my own contacts, and send it myself.
 - On a computer, ORIVOIR's own menu leads with **Copy invite**, which copies the message and link so I can paste them into any app. **More apps** opens my computer's share menu where it has one, and **Email** opens my own email app. ORIVOIR sends nothing and keeps no record of who I sent it to.
-- Chats get only the link, so they show just its preview: the title in the picture, and under it "[Planner] invited you to [Title]. Pick your dates by [deadline]." (PRD v0.54). **Email** keeps the dates and the deadline, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11.", because mail shows no card (PRD v0.51). I can share again at any time, and sharing uses no spot.
+- Chats get only the link, so they show just its preview: the title in the picture, and under it "[Planner] invited you to [Title]. Pick your dates by [deadline]." (PRD v0.54). **Email** keeps the dates and the deadline, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11.", because mail shows no card (PRD v0.51). I can share again at any time, and sharing uses no spot. Sharing new dates is the exception: **Let your Crew know** sends a short message saying what changed with the link (PRD v0.57).
 
 ## Join and manage the Crew
 
@@ -262,7 +263,7 @@ As a Planner, I want one explicit action to lock the dates so everyone can move 
 - Members who answered reach their own entry from it, including from the first invitation in the chat, and a new visitor sees the departure screen. The locked card uses a new image address, so a chat doesn't reuse the old card's picture.
 - An early lock immediately closes availability and new opt-ins. Submitting from a stale tab shows the current phase. Reopening the invite also loads the current state.
 - After an early lock, someone who never responded sees the departure screen with **This Venture has departed.**
-- Until the Venture starts, I can **Change the date** (D7) in the same panel, with a new **RSVP by** filled in under the same rules. Saving keeps memberships and availability and resets every RSVP to pending. Only after it’s saved, **Let your Crew know** opens the share menu with the new card and a date-change message, and **Who** shows **Not shared yet** until I share. A double tap changes it once, a failed save changes nothing, and a cancelled Venture doesn’t offer it. Side plans follow [CHILD-03](#child-03).
+- Until the Venture starts, I can **Change the date** (D7) of a fixed or locked date in the same panel, from the Plan Board's cover or **Edit Venture**, with a new **RSVP by** filled in under the same rules. The panel shows **Was [old dates]**, rings them on the calendar, and tells me how many people have answered and that everyone will be asked to RSVP again. A new time counts as a new date. Saving keeps memberships and availability and resets every RSVP to pending, on every save path. Only after it’s saved, **Let your Crew know** leads the cover: **Share** sends the new card with "[Title] has a new date: [dates]. Count you in? Respond by [RSVP by]." and the link, and **Not now** leaves **New date · Not shared yet** on the Plan Board and **Who** until I share (PRD v0.57). A Venture nobody has been sent skips that step. A double tap changes it once, a failed save changes nothing, a started Venture can't change its date, and a cancelled Venture doesn’t offer it. Side plans follow [CHILD-03](#child-03).
 
 <a id="date-04"></a>
 
