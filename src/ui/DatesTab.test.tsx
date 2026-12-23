@@ -38,6 +38,29 @@ const open = (repo: FakeRepo, trip: Trip) => render(<StoreProvider repo={repo}><
 afterEach(cleanup);
 
 describe('Review dates, the voting workspace (DATE-01)', () => {
+  it('DATE-01 Who can make it? opens into the card, heat map first, and See who opens the answers', async () => {
+    const trip = proposal(2);
+    open(withCrew(trip, [member('a', 'Ana', all), member('e', 'Eli', ['2027-06-12'])]), trip);
+    const title = await screen.findByRole('button', { name: /^Who can make it\?/ });
+    expect(title.textContent).toContain('2 answers so far.');
+    const card = document.getElementById(title.getAttribute('aria-controls')!)!;
+    expect(title.getAttribute('aria-expanded')).toBe('false');
+    expect(card.hasAttribute('inert')).toBe(true);
+    fireEvent.click(title);
+    expect(title.getAttribute('aria-expanded')).toBe('true');
+    expect(card.hasAttribute('inert')).toBe(false);
+    // The counts per day sit above the best stretches.
+    const calendar = card.querySelector('.day-counts')!;
+    const stretches = card.querySelector('.best-stretches')!;
+    expect(calendar.compareDocumentPosition(stretches) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const seeWho = within(card).getByRole('button', { name: 'See who' });
+    const answers = document.getElementById(seeWho.getAttribute('aria-controls')!)!;
+    expect(answers.hasAttribute('inert')).toBe(true);
+    fireEvent.click(seeWho);
+    expect(answers.hasAttribute('inert')).toBe(false);
+    expect(within(answers).getAllByRole('listitem').map((p) => p.textContent)).toEqual(['Ana · Friday–Sunday work', 'Eli · Saturday works']);
+  });
+
   it('DATE-01 shows each answer as a pill, a pending answer apart from None of these work, with the time left to opt in', async () => {
     const trip = proposal(2);
     open(withCrew(trip, [member('a', 'Ana', all), member('b', 'Ben', []), member('c', 'Cy', [], false)]), trip);
@@ -74,7 +97,8 @@ describe('Review dates, the voting workspace (DATE-01)', () => {
     expect(who.map((w) => w.textContent)).toEqual(['Ana · Saturday works', 'Ben · Friday works']);
     expect(screen.getByRole('img', { name: /June 11, 2027, 1 of 3 can make it, in the ringed stretch/ })).toBeTruthy();
     fireEvent.click(fri);
-    expect(screen.queryByRole('list', { name: /Who can make/ })).toBeNull();
+    expect(fri.getAttribute('aria-expanded')).toBe('false');
+    expect(document.getElementById(fri.getAttribute('aria-controls')!)?.hasAttribute('inert')).toBe(true);
     expect(screen.getByText(/^Ringed: /).textContent).toBe('Ringed: Sat, Jun 12 – Sun, Jun 13');
   });
 

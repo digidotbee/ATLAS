@@ -103,6 +103,83 @@ ol.how > li > * + * {
   }
 }
 
+/* Who can make it? on Review dates (DATE-01, Dot December 23, 2026): a title that opens into the
+   card, with See who and each stretch's names opening the same way. `.reveal` lets the height follow
+   the content through grid rows while the content slides down 8px and fades in; closed content is
+   hidden once it has closed. The 4px inset keeps focus rings and the day rings inside the clip. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.reveal[data-open] { grid-template-rows: 1fr; }
+.reveal > .reveal-inner {
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+  visibility: hidden;
+}
+.reveal[data-open] > .reveal-inner { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { transition: grid-template-rows 280ms cubic-bezier(.2, 0, .2, 1); }
+  .reveal > .reveal-inner {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 200ms ease, transform 280ms cubic-bezier(.2, 0, .2, 1), visibility 0s 280ms;
+  }
+  .reveal[data-open] > .reveal-inner {
+    opacity: 1;
+    transform: none;
+    transition: opacity 200ms ease 80ms, transform 280ms cubic-bezier(.2, 0, .2, 1), visibility 0s;
+  }
+  .reveal-toggle > svg,
+  .reveal-link > svg { transition: transform 200ms cubic-bezier(.2, 0, .2, 1); }
+}
+.who-can-make h3 { margin: 0; }
+.reveal-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.reveal-toggle small {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font: 500 13px/18px var(--sans);
+  text-align: right;
+}
+.reveal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font: 600 14px/20px var(--sans);
+  cursor: pointer;
+}
+.reveal-toggle:focus-visible,
+.reveal-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.reveal-toggle[aria-expanded='true'] > svg,
+.reveal-link[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.who-can-make-body { padding-top: 12px; }
+
 /* Review dates (DATE-01): each answer as a pill, a pending one dashed, and the best stretches as
    rows that open to show who can make which days. */
 .response-pills {

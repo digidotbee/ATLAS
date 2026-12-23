@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { chosenDate, nightsBetween } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
@@ -17,6 +18,7 @@ import type { CrewMember } from '../cloud/crew';
 import { useCrewRoster } from './useCrewRoster';
 import { OptInCountdown } from './OptInCountdown';
 import { BestStretches, stretchName } from './BestStretches';
+import { Reveal } from './Reveal';
 
 /** How many of the best stretches Review dates lists (Claude's call). */
 const STRETCHES_SHOWN = 3;
@@ -109,11 +111,15 @@ export function DatesTab({ trip, update }: TabProps) {
 }
 
 /**
- * The voting workspace (DATE-01, PRD *Date Lock-In*): the time left to opt in, each answer as a
- * pill (a pending answer reads **No answer yet**, an empty one **None of these work**), the best
- * stretches when a length is set, and the counts per day with the open stretch ringed.
+ * The voting workspace (DATE-01, PRD *Date Lock-In*), as **Who can make it?**: a title that opens
+ * into the card (Dot, December 23, 2026). Inside, the counts per day come first with the open
+ * stretch ringed, then the best stretches when a length is set, the time left to opt in, and
+ * **See who**, which opens each answer as a pill (a pending answer reads **No answer yet**, an
+ * empty one **None of these work**).
  */
 function WhoCanMake({ trip, runs, members }: { trip: Trip; runs: { start: string; end: string }[]; members: CrewMember[] }) {
+  const [cardOpen, setCardOpen] = useState(false);
+  const [whoOpen, setWhoOpen] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const proposed = daysOfRuns(runs);
   const length = trip.availability?.lengthNights;
@@ -121,25 +127,40 @@ function WhoCanMake({ trip, runs, members }: { trip: Trip; runs: { start: string
     : rankStretches(runs, length, members).filter((s) => s.all + s.part > 0).slice(0, STRETCHES_SHOWN);
   const ringed = best.find((s) => s.start === open) ?? best[0];
   return (
-    <div className="card stack-sm">
-      <h3>Who can make each day</h3>
-      <OptInCountdown trip={trip} className="small" />
-      <p className="muted small">
-        {members.length === 0 ? 'No answers yet.' : `${members.length} ${members.length === 1 ? 'answer' : 'answers'} so far.`}{' '}
-        <a href={href({ page: 'trip', id: trip.id, tab: 'who' })}>See who</a>
-      </p>
-      {members.length > 0 && (
-        <ul className="response-pills" aria-label="Answers">
-          {members.map((m) => (
-            <li key={m.id} className={m.answered ? undefined : 'pending'}>
-              <strong>{m.name}</strong> · {m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
-            </li>
-          ))}
-        </ul>
-      )}
-      <BestStretches stretches={best} oneDay={length === 0} open={open} onOpen={setOpen} />
-      <DayCounts runs={runs} total={members.length} counts={countsByDay(members.map((m) => m.days), proposed)}
-        ringed={ringed ? { days: ringed.days, name: stretchName(ringed) } : undefined} />
+    <div className="card who-can-make">
+      <h3>
+        <button type="button" className="reveal-toggle" aria-expanded={cardOpen} aria-controls="who-can-make"
+          onClick={() => setCardOpen((v) => !v)}>
+          <span>Who can make it?</span>
+          <small>{members.length === 0 ? 'No answers yet.' : `${members.length} ${members.length === 1 ? 'answer' : 'answers'} so far.`}</small>
+          <ChevronDown size={18} aria-hidden />
+        </button>
+      </h3>
+      <Reveal id="who-can-make" open={cardOpen}>
+        <div className="stack-sm who-can-make-body">
+          <DayCounts runs={runs} total={members.length} counts={countsByDay(members.map((m) => m.days), proposed)}
+            ringed={ringed ? { days: ringed.days, name: stretchName(ringed) } : undefined} />
+          <BestStretches stretches={best} oneDay={length === 0} open={open} onOpen={setOpen} />
+          <OptInCountdown trip={trip} className="small" />
+          {members.length > 0 && (
+            <div>
+              <button type="button" className="reveal-link" aria-expanded={whoOpen} aria-controls="who-answers"
+                onClick={() => setWhoOpen((v) => !v)}>
+                See who <ChevronDown size={16} aria-hidden />
+              </button>
+              <Reveal id="who-answers" open={whoOpen}>
+                <ul className="response-pills" aria-label="Answers">
+                  {members.map((m) => (
+                    <li key={m.id} className={m.answered ? undefined : 'pending'}>
+                      <strong>{m.name}</strong> · {m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </div>
+          )}
+        </div>
+      </Reveal>
     </div>
   );
 }
