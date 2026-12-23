@@ -1,15 +1,16 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { CalendarDays, Check, ChevronRight, MapPin, Pencil, UsersRound } from 'lucide-react';
-import { chosenDate, nightsBetween, travelerCount } from '../domain/budget';
-import { endsNextDay } from '../domain/newTrip';
+import { chosenDate, travelerCount } from '../domain/budget';
+import { canChangeDate } from '../domain/dateChange';
 import { timeZoneOptions, ventureTimeZone } from '../domain/timeZone';
 import { BudgetPill } from './BudgetTab';
 import { Field } from './common';
-import { href } from './router';
+import { ChangeDate } from './ChangeDate';
+import { go, href } from './router';
 import type { TabProps } from './TripView';
 import { whenText } from './VentureCard';
 
-type Part = 'place' | 'schedule' | 'crew';
+type Part = 'place' | 'schedule' | 'crew' | 'date';
 
 function ZonePicker({ zone, change }: { zone: string; change: (v: string) => void }) {
   const options = useMemo(() => timeZoneOptions(zone), [zone]);
@@ -22,7 +23,7 @@ function ZonePicker({ zone, change }: { zone: string; change: (v: string) => voi
   );
 }
 
-function Editor({ trip, update, part, close }: TabProps & { part: Part; close: () => void }) {
+function Editor({ trip, update, part, close, changeDate }: TabProps & { part: Part; close: () => void; changeDate: () => void }) {
   const [name, setName] = useState(trip.name);
   // Launch falls back to the setting for an unnamed Venture. Avoid making the
   // Planner type it twice, while preserving a real place when the title changes.
@@ -34,15 +35,8 @@ function Editor({ trip, update, part, close }: TabProps & { part: Part; close: (
   const [zone, setZone] = useState(ventureTimeZone(trip));
   const [editingZone, setEditingZone] = useState(false);
   const date = chosenDate(trip);
-  const fixed = date && !trip.availability && !date.fromWindowId;
-  const [start, setStart] = useState(date?.start ?? '');
-  const [end, setEnd] = useState(date?.end ?? '');
-  const [multi, setMulti] = useState(start !== end);
-  const [startTime, setStartTime] = useState(date?.startTime ?? '');
-  const [endTime, setEndTime] = useState(date?.endTime ?? '');
+  const dated = !!date && !date.fromWindowId;
   const [error, setError] = useState('');
-  const times = { start, end: multi ? end : start, startTime: startTime || undefined, endTime: endTime || undefined };
-
   function save(event: FormEvent) {
     event.preventDefault();
     if (part === 'place') {
@@ -57,11 +51,8 @@ function Editor({ trip, update, part, close }: TabProps & { part: Part; close: (
         return setError('Enter a whole number of people, including yourself.');
       update(t => ({ ...t, planningHeadcount: count, headcountSet: true }));
     } else {
-      if (fixed && nightsBetween(times.start, times.end) === null) return setError('Check the start and end dates.');
-      if (fixed && multi && endsNextDay(times)) return setError('Choose a later end date or switch to a single evening.');
-      update(t => ({ ...t, timeZone: zone,
-        dateOptions: t.dateOptions.map(d => fixed && d.id === date.id && d.id === t.chosenDateId
-          ? { ...d, ...times, fixedDates: true } : d) }));
+      // The dates change only through Change the date, which resets RSVPs (D7).
+      update(t => ({ ...t, timeZone: zone }));
     }
     close();
   }
@@ -85,21 +76,10 @@ function Editor({ trip, update, part, close }: TabProps & { part: Part; close: (
         </Field>
       </>}
       {part === 'schedule' && <>
-        {fixed ? <>
-          <div className="detail-pair">
-            <Field label={multi ? 'Start date' : 'Date'}><input autoFocus type="date" required value={start} onChange={e => setStart(e.target.value)} /></Field>
-            {multi && <Field label="End date"><input type="date" required min={start} value={end} onChange={e => setEnd(e.target.value)} /></Field>}
-          </div>
-          <label className="board-line"><input type="checkbox" checked={multi} onChange={e => {
-            setMulti(e.target.checked);
-            if (end < start) setEnd(start);
-          }} />More than one day</label>
-          <div className="detail-pair">
-            <Field label="Starts"><input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} /></Field>
-            <Field label="Ends"><input type="time" value={endTime} onChange={e => setEndTime(e.target.value)} /></Field>
-          </div>
-          {!multi && endsNextDay(times) && <p className="small">Ends the next day.</p>}
-        </> : <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Review dates</a>}
+        {canChangeDate(trip)
+          ? <button type="button" className="board-link" onClick={changeDate}>Change the date · {whenText(trip, 'board')}</button>
+          : dated ? <p className="small">The date can’t change once the Venture has started.</p>
+          : <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Review dates</a>}
         {editingZone ? <ZonePicker zone={zone} change={setZone} /> :
           <button type="button" className="board-link" onClick={() => setEditingZone(true)}>Change time zone · {zone.replaceAll('_', ' ')}</button>}
       </>}
@@ -112,7 +92,8 @@ function Editor({ trip, update, part, close }: TabProps & { part: Part; close: (
   );
 }
 
-export function VentureDetails({ trip, update }: TabProps) {
+/** Edit Venture (PRD v0.49). `crew` and `answered` count the Crew and its RSVPs, for Change the date. */
+export function VentureDetails({ trip, update, crew = 0, answered = 0 }: TabProps & { crew?: number; answered?: number }) {
   const [part, setPart] = useState<Part | null>(null);
   const returnLabel = useRef('');
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -142,7 +123,11 @@ export function VentureDetails({ trip, update }: TabProps) {
         <h1>{trip.name}</h1>
         {!part && <button type="button" className="board-tool" {...open('place', 'Rename Venture')}><Pencil size={17} aria-hidden /></button>}
       </div>
-      {part ? <Editor {...{ trip, update, part }} close={() => {
+      {part === 'date' ? <ChangeDate trip={trip} crew={crew} answered={answered} onClose={(saved) => {
+        // A new date is shared from the Plan Board, where Let your Crew know waits (D7).
+        if (saved) go({ page: 'trip', id: trip.id, tab: 'plan' });
+        else setPart('schedule');
+      }} /> : part ? <Editor {...{ trip, update, part }} changeDate={() => setPart('date')} close={() => {
         setPart(null);
         requestAnimationFrame(() => trigger.current?.focus());
       }} /> : <>

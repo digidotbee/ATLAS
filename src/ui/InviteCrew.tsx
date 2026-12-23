@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
 import { useCloud, useStoreActions, type StoreActions } from '../state/store';
@@ -8,11 +8,8 @@ import { Field, NumberInput } from './common';
 import { href } from './router';
 import { useThemePref } from './theme';
 import type { TabProps } from './TripView';
-
-/** A phone shares through its own menu; a computer gets ORIVOIR's (LAUNCH-06). */
-function sharesNatively(): boolean {
-  return typeof navigator.share === 'function' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
-}
+import { ShareMenu } from './ShareMenu';
+import { useInviteShare } from './useInviteShare';
 
 /**
  * **Invite your Crew** (LAUNCH-04, LAUNCH-06, PRD *Crew opt-in and sharing*), at the top of the
@@ -31,14 +28,7 @@ export function InviteCrew(props: InviteProps) {
 
 export function InvitePanel({ trip, update, onWho = false, afterCard, children, saveInvitation }:
   InviteProps & Pick<StoreActions, 'saveInvitation'>) {
-  const [saving, setSaving] = useState(false);
-  const attempt = useRef(0);
-  useEffect(() => () => { attempt.current++; }, [trip.id]);
   const [expanded, setExpanded] = useState(false);
-  const [menu, setMenu] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const [manual, setManual] = useState<string | null>(null);
-  const manualRef = useRef<HTMLTextAreaElement>(null);
   const [, , theme] = useThemePref();
   const { cloud } = useCloud();
   const planner = cloud.mode === 'on' ? cloud.account?.displayName ?? '' : '';
@@ -58,17 +48,13 @@ export function InvitePanel({ trip, update, onWho = false, afterCard, children, 
   const mailMessage = inviteMessage(shared);
   const ready = !!limit && rsvpReady && !!url;
 
-  useEffect(() => {
-    if (manual) manualRef.current?.select();
-  }, [manual]);
-
-  function clearShare() {
-    attempt.current++;
-    setSaving(false);
-    setMenu(false);
-    setManual(null);
-    setStatus(null);
-  }
+  const sharer = useInviteShare({
+    title: trip.name, url, text: '', mailText: mailMessage, resetKey: trip.id,
+    save: () => saveInvitation(trip, { ...(rsvpBy ? { rsvpBy } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() }),
+    // Any share sends the current card, so a changed date counts as shared too (D7).
+    onShared: () => { if (trip.unsharedChange) update((t) => ({ ...t, unsharedChange: undefined })); },
+  });
+  const clearShare = sharer.clear;
   const setLimit = (v: number | null) => {
     clearShare();
     update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= 1 ? Math.round(v) : undefined }));
@@ -80,50 +66,6 @@ export function InvitePanel({ trip, update, onWho = false, afterCard, children, 
     if (value) update((t) => ({ ...t, rsvpBy: value }));
   };
 
-  async function share() {
-    if (!ready || saving) return;
-    clearShare();
-    const id = attempt.current;
-    setSaving(true);
-    try {
-      await saveInvitation(trip, { ...(rsvpBy ? { rsvpBy } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() });
-    } catch (e) {
-      if (id === attempt.current) setStatus((e as Error).message);
-      return;
-    } finally {
-      if (id === attempt.current) setSaving(false);
-    }
-    if (id !== attempt.current) return;
-    // Slow saves may consume the browser's transient activation. More apps provides a fresh tap.
-    if (sharesNatively()) {
-      try {
-        await navigator.share({ title: trip.name, url });
-        return;
-      } catch (e) {
-        if (e instanceof DOMException && e.name === 'AbortError') return;
-        // The phone refused the share: offer ORIVOIR's own menu instead.
-      }
-    }
-    if (id === attempt.current) setMenu(true);
-  }
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setManual(null);
-      setStatus('Invite copied. Paste it into your group chat.');
-    } catch {
-      setStatus(null);
-      setManual(url);
-    }
-  }
-  async function moreApps() {
-    try {
-      await navigator.share({ title: trip.name, url });
-    } catch {
-      // Closing the computer's share menu changes nothing.
-    }
-  }
-  const mail = `mailto:?subject=${encodeURIComponent(trip.name)}&body=${encodeURIComponent(`${mailMessage}\n\n${url}`)}`;
   const toggle = onWho ? 'btn btn-small' : 'board-link';
 
   return (
@@ -159,22 +101,8 @@ export function InvitePanel({ trip, update, onWho = false, afterCard, children, 
         )}
         {!trip.groupToken
           ? <p className="board-local">Log in to share a group link.</p>
-          : <button type="button" className="btn btn-primary btn-small" disabled={!ready || saving} aria-busy={saving} onClick={() => void share()}>Share</button>}
-        {menu && ready && (
-          <div className="actions invite-menu" role="group" aria-label="Share your invite">
-            <button type="button" className="btn btn-small" onClick={() => void copy()}>Copy invite</button>
-            {typeof navigator.share === 'function' && (
-              <button type="button" className="btn btn-small btn-ghost" onClick={() => void moreApps()}>More apps</button>
-            )}
-            <a className="btn btn-small btn-ghost" href={mail}>Email</a>
-          </div>
-        )}
-        {status && <p className="board-local" role="status">{status}</p>}
-        {manual && (
-          <Field label="Copy this invite" hint="Your browser blocked copying. Copy the text yourself and paste it into your group chat.">
-            <textarea ref={manualRef} readOnly rows={3} value={manual} onFocus={(e) => e.currentTarget.select()} />
-          </Field>
-        )}
+          : <button type="button" className="btn btn-primary btn-small" disabled={!ready || sharer.saving} aria-busy={sharer.saving} onClick={() => { if (ready) void sharer.share(); }}>Share</button>}
+        <ShareMenu sharer={sharer} ready={ready} />
       </div>}
       {children && <div className="board-setup">{children}</div>}
     </div>

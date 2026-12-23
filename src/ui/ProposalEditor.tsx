@@ -17,7 +17,13 @@ function startingProposal(trip: Trip): Proposal {
  * nothing needs asking again yet; DATE-02's fresh answers apply once they do. `children` (choosing the
  * final date) shows only while the editor is closed, so one calendar is on screen at a time.
  */
-export function ProposalEditor({ trip, update, children }: { trip: Trip; update: (fn: (t: Trip) => Trip) => void; children?: ReactNode }) {
+export function ProposalEditor({ trip, update, children, onSaved }: {
+  trip: Trip;
+  update: (fn: (t: Trip) => Trip) => void;
+  children?: ReactNode;
+  /** After **Save proposed dates**; `changed` is false when the days, length and Opt in by are as before. */
+  onSaved?: (changed: boolean) => void;
+}) {
   const av = trip.availability;
   const [open, setOpen] = useState(false);
   const [proposal, setProposal] = useState<Proposal>(() => startingProposal(trip));
@@ -41,10 +47,13 @@ export function ProposalEditor({ trip, update, children }: { trip: Trip; update:
       setErrors(errs);
       return;
     }
+    const next = proposalAvailability(proposal, length, optInBy);
+    const changed = JSON.stringify(proposedRuns(next)) !== JSON.stringify(runs)
+      || next.optInBy !== (av?.optInBy ?? '') || (next.lengthNights ?? null) !== (av?.lengthNights ?? null);
     update((t) => ({
       ...t,
       availability: {
-        ...proposalAvailability(proposal, length, optInBy),
+        ...next,
         preferredRanges: t.availability?.preferredRanges ?? [],
         idealDuration: t.availability?.idealDuration,
       },
@@ -52,6 +61,7 @@ export function ProposalEditor({ trip, update, children }: { trip: Trip; update:
     }));
     setErrors([]);
     setOpen(false);
+    onSaved?.(changed);
   }
 
   if (!open) {

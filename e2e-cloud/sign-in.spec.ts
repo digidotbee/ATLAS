@@ -392,3 +392,57 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   await expect(page.locator('.who-row')).toContainText('Linda · Can’t make it');
   await guestContext.close();
 });
+
+test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let your Crew know shares the new date', async ({ page, browser, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const email = `planner-${Date.now()}@example.test`;
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await signInFromSettings(page, email);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination' }).fill('Lake dinner');
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
+  await page.getByRole('button', { name: /^set a date$/i }).click();
+  await page.locator('.mc-month').nth(1).locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('4');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy invite' }).click();
+  await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/^https?:\/\/\S+\/invite\/[A-Za-z0-9]{16}$/);
+
+  const guestContext = await browser.newContext();
+  const guest = await guestContext.newPage();
+  await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await guest.goto(link);
+  await guest.getByLabel(/^Give .* your name$/).fill('Linda');
+  await guest.getByRole('button', { name: 'Count me in' }).click();
+  await expect(guest.getByText('Responding as')).toBeVisible();
+
+  // One panel: the new date, a new RSVP by and the warning; the save resets the RSVP in the database.
+  await page.reload();
+  await page.getByRole('button', { name: 'Change the date' }).click();
+  await expect(page.getByText('1 person has answered. When you save, everyone is asked to RSVP again.')).toHaveCount(0);
+  await page.locator('.change-date .mc-month').nth(0).locator('button[aria-label^="Select "]:not([disabled]):not(.was)').nth(14).click();
+  await expect(page.getByText('1 person has answered. When you save, everyone is asked to RSVP again.')).toBeVisible();
+  await expect(page.getByLabel(/RSVP by/)).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  await page.getByRole('button', { name: 'Save new date' }).click();
+  await expect(page.getByRole('heading', { name: 'Let your Crew know' })).toBeVisible();
+  const message = (await page.getByLabel('Your message').textContent()) ?? '';
+  expect(message).toMatch(/^Lake dinner has a new date: .+\. Count you in\? Respond by .+\.$/);
+  await page.getByRole('button', { name: 'Share', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Copy invite' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Let your Crew know' })).toHaveCount(0);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${message}\n${link}`);
+
+  await guest.reload();
+  await expect(guest.getByRole('button', { name: 'Count me in', pressed: false })).toBeVisible();
+  await expect(guest.getByRole('button', { name: 'Can’t make it', pressed: false })).toBeVisible();
+  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await expect(page.locator('.who-row')).toContainText('Linda · No answer yet');
+  await expect(page.getByText('1 of 4 spots filled')).toBeVisible();
+  await guestContext.close();
+});

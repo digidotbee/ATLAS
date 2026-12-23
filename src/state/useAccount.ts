@@ -15,7 +15,7 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   const {
     cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
-    launchCloud, updateCloud, deleteCloud, saveInvitation,
+    launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
   } = useCloudVentures(repo, cloudUserRef);
 
   const loadAccount = useCallback(async () => {
@@ -107,7 +107,7 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, account, accountError, cloudLoading, cloudSaving, cloudError]);
 
   return {
-    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation,
+    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
     sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud,
   };
 }

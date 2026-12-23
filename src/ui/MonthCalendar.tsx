@@ -17,6 +17,8 @@ export interface DayLook {
   solid?: boolean;
   /** Struck out by the Planner: the run splits here. */
   struck?: boolean;
+  /** Part of the date being changed: a dashed ring, so the old date stays in view (D7). */
+  was?: boolean;
   /** How many people can make it, from 0 (none) to 3 (most), as a fill. */
   heat?: 0 | 1 | 2 | 3;
   /** A small line under the number, such as a count. */
@@ -90,7 +92,7 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
           const joinsBefore = l.band && col > 0 && cells[i - 1] !== null && look(addDays(day, -1)).band;
           const joinsAfter = l.band && col < 6 && cells[i + 1] !== null && look(addDays(day, 1)).band;
           const cell = ['mc-cell', l.band ? 'band' : '', l.band && !joinsBefore ? 'band-start' : '', l.band && !joinsAfter ? 'band-end' : ''].filter(Boolean).join(' ');
-          const cls = ['mc-day', l.solid ? 'solid' : '', l.struck ? 'struck' : '', l.kind === 'quiet' ? 'quiet' : '', l.heat ? `heat-${l.heat}` : '', l.current ? 'current' : '', day === today ? 'today' : ''].filter(Boolean).join(' ');
+          const cls = ['mc-day', l.solid ? 'solid' : '', l.struck ? 'struck' : '', l.was ? 'was' : '', l.kind === 'quiet' ? 'quiet' : '', l.heat ? `heat-${l.heat}` : '', l.current ? 'current' : '', day === today ? 'today' : ''].filter(Boolean).join(' ');
           const content = (
             <>
               <span className="mc-num">{Number(day.slice(8))}</span>

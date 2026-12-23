@@ -75,7 +75,7 @@ export function StoreProvider({
     updateProfile, saveClimate, replaceAll, resetCorruptLocal,
   } = useLocalData();
   const {
-    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation,
+    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
     sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud,
   } = useAccount(repo, invalidConfig, googleProp);
   const { merged, importable, importOfferDismissed, importLocal, dismissImportOffer } =
@@ -98,6 +98,10 @@ export function StoreProvider({
       trips: d.trips.map((t) => (t.id === id ? { ...withBudgetTotal(fn(t)), updatedAt: nowIso() } : t)),
     }));
   }, [mutate, updateCloud]);
+  const saveChange = useCallback(async (trip: Trip, fn: (t: Trip) => Trip) => {
+    if (await saveCloudChange(trip, fn)) return;
+    updateTrip(trip.id, fn);
+  }, [saveCloudChange, updateTrip]);
   const dispatchBoard = useCallback((id: string, action: BoardAction) => {
     updateTrip(id, trip => reduceBoard(trip, action));
   }, [updateTrip]);
@@ -118,6 +122,7 @@ export function StoreProvider({
     addTrip,
     launchTrip,
     saveInvitation,
+    saveChange,
     sendCode,
     verifyCode,
     signInWithGoogle,
@@ -141,6 +146,7 @@ export function StoreProvider({
     addTrip,
     launchTrip,
     saveInvitation,
+    saveChange,
     sendCode,
     verifyCode,
     signInWithGoogle,

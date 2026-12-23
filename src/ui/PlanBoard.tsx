@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
@@ -10,6 +10,9 @@ import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
 import { InviteCrew } from './InviteCrew';
+import { ChangeDate } from './ChangeDate';
+import { LetCrewKnow } from './LetCrewKnow';
+import { canChangeDate } from '../domain/dateChange';
 import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
@@ -111,8 +114,12 @@ function Brief({ trip, update }: TabProps) {
 }
 
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
-  const { inAccount, members } = useCrewRoster(trip);
+  const { inAccount, members, reload } = useCrewRoster(trip);
   const filled = inAccount && members ? members.length : null;
+  const answered = members?.filter((m) => m.rsvp !== null).length ?? 0;
+  const [changing, setChanging] = useState(false);
+  const [dateSaved, setDateSaved] = useState(false);
+  const changeLink = useRef<HTMLButtonElement>(null);
   const who = peopleLine(trip, filled);
   const place = [trip.destination !== trip.name && trip.destination, trip.region].filter(Boolean).join(' · ');
   const [extraDays, setExtraDays] = useState(0);
@@ -179,8 +186,19 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
       {/* One card holds the invite and the Venture's setup: Invite your Crew, the Venture card the Crew
           receives (CREW-07), then the budget, details, dates, headcount and brief (PRD v0.49). */}
       <header className="board-cover">
-        {editing ? <VentureDetails {...{ trip, update }} /> : <>
+        {editing ? <VentureDetails {...{ trip, update, answered }} crew={members?.length ?? 0} /> : changing ? <>
         <h1 className="board-title">{trip.name}</h1>
+        <ChangeDate trip={trip} crew={members?.length ?? 0} answered={answered} onClose={(saved) => {
+          setChanging(false);
+          setDateSaved(saved);
+          // After a save, focus moves to Let your Crew know; otherwise back to Change the date.
+          if (saved) void reload();
+          else requestAnimationFrame(() => changeLink.current?.focus());
+        }} />
+        </> : <>
+        <h1 className="board-title">{trip.name}</h1>
+        {/* D7: after new dates are saved, sharing them comes first (Dot, December 23, 2026). */}
+        <LetCrewKnow trip={trip} update={update} focus={dateSaved} />
         {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card,
             above the panel's fields; then the note, then the budget and details last. */}
         <InviteCrew trip={trip} update={update} afterCard={<>
@@ -195,6 +213,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
             <BudgetPill trip={trip} active={false} />
             <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
             {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
+            {canChangeDate(trip) && <button ref={changeLink} type="button" className="board-link" onClick={() => setChanging(true)}>Change the date</button>}
           </div>
         </InviteCrew>
         </>}

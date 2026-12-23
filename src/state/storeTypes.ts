@@ -94,6 +94,11 @@ export interface StoreActions {
   launchTrip(trip: Trip): Promise<void>;
   /** Resolve only after this invitation's settings are saved in the current account. */
   saveInvitation(trip: Trip, settings: Pick<Trip, 'rsvpBy' | 'cardTheme' | 'cardDateFormat'>): Promise<void>;
+  /**
+   * Applies `fn` to the Venture and resolves only once it's saved: in the account when the Venture
+   * is there, otherwise at once in this browser. Rejects with a CloudError the Planner can read.
+   */
+  saveChange(trip: Trip, fn: (t: Trip) => Trip): Promise<void>;
   sendCode(email: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<void>;
   /** Leaves for Google's sign-in; it returns to `redirectTo`, a full URL of this site. */

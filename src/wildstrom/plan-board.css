@@ -263,6 +263,23 @@
 .plan-board .detail-row svg:first-child,
 .plan-board .detail-row:is(:hover,:focus-visible) { color: var(--accent); }
 .plan-board .detail-edit { padding-top: 8px; }
+/* Change the date and Let your Crew know (D7, December 23, 2026): inside the cover, existing tokens only. */
+.plan-board :is(.change-date, .let-crew-know) h2 { font: 600 20px/1.25 var(--serif); margin: 0; outline: none; scroll-margin-block: 84px 109px; }
+.plan-board .change-date { padding-top: 8px; }
+.plan-board .board-cover .change-date-when { margin: 4px 0 0; color: var(--ink); }
+.plan-board .board-cover .change-date-when .board-local { display: inline-block; margin-top: 2px; }
+.plan-board .change-date .single-day-checkbox input { flex: none; width: 18px; height: 18px; }
+.plan-board .let-crew-know { padding: 4px 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.plan-board .board-cover .let-crew-message {
+  margin: 8px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+}
+.plan-board .board-cover .let-crew-reminder { margin: 0 0 12px; }
+.plan-board .let-crew-reminder .board-link { display: inline-flex; margin-left: 12px; vertical-align: baseline; }
 .plan-board .detail-edit h2 { font: 600 20px/1.25 var(--serif); margin: 0; }
 .plan-board .detail-edit summary { cursor: pointer; color: var(--accent); padding-block: 10px; }
 .plan-board .detail-edit input[type=checkbox] { flex: none; width: 18px; height: 18px; }

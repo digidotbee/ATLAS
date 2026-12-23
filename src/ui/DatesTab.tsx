@@ -3,7 +3,8 @@ import { endsNextDay } from '../domain/newTrip';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
 import type { Trip } from '../domain/types';
 import { Banner, formatDate, formatLocalTime, NEXT_DAY_SUFFIX } from './common';
-import { href } from './router';
+import { go, href } from './router';
+import { crewMayHaveLink } from '../domain/dateChange';
 import type { TabProps } from './TripView';
 import { ManualDates } from './ManualDates';
 import { ProposalEditor } from './ProposalEditor';
@@ -94,7 +95,11 @@ export function DatesTab({ trip, update }: TabProps) {
 
       {!locked && <div className="card stack-sm">
         {trip.availability ? (
-          <ProposalEditor trip={trip} update={update}>
+          <ProposalEditor trip={trip} update={update} onSaved={(changed) => {
+            // Back to the Plan Board, where Let your Crew know waits when the Crew may have the link (Dot, December 23, 2026).
+            if (changed && crewMayHaveLink(trip, members?.length ?? 0)) update((t) => ({ ...t, unsharedChange: { kind: 'proposed' } }));
+            go({ page: 'trip', id: trip.id, tab: 'plan' });
+          }}>
             <ManualDates key={String(trip.availability.lengthNights ?? null)} trip={trip} update={update} />
           </ProposalEditor>
         ) : (

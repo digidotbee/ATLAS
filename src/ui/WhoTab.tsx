@@ -4,6 +4,7 @@ import { answerLabel, daysOfRuns } from '../domain/crewAnswer';
 import { proposedRuns } from '../domain/proposal';
 import { Field, NumberInput } from './common';
 import { InviteCrew } from './InviteCrew';
+import { LetCrewKnow } from './LetCrewKnow';
 import type { TabProps } from './TripView';
 import { useCrewRoster } from './useCrewRoster';
 
@@ -42,6 +43,7 @@ export function WhoTab({ trip, update }: TabProps) {
             <NumberInput value={limit ?? null} min={Math.max(1, filled)} onChange={setLimit} aria-label="Max crew opt-ins" />
           </Field>
         </div>
+        {trip.unsharedChange && trip.groupToken && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}
         <InviteCrew trip={trip} update={update} onWho />
         {error && <p className="muted" role="alert">{error}</p>}
         {members === null && !error && <p className="muted" role="status">Loading your Crew…</p>}

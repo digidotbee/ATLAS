@@ -181,24 +181,44 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
     return true;
   }, [publish, scheduleCloudSave]);
 
+  // Save one change now and resolve only once the account holds it, through the same queue as
+  // any pending edit. A change made meanwhile, or a session change, rejects instead.
+  // With `undo`, a failed save puts the Venture back as it was before `fn`, still queued, so the
+  // next save sends that and the screen shows what the account most likely holds.
+  const saveNow = useCallback(async (trip: Trip, fn: (t: Trip) => Trip, messages: { changed: string; unsaved: string }, undo = false) => {
+    const session = dirtyIds.current;
+    const current = () => cloudTripsRef.current.find(t => t.id === trip.id);
+    if (current() !== trip) throw new CloudError(messages.changed);
+    updateCloud(trip.id, fn);
+    const submitted = current();
+    await flushCloud();
+    if (session !== dirtyIds.current || current() !== submitted) throw new CloudError(messages.changed);
+    if (session.has(trip.id) || inFlightIds.current.has(trip.id)) {
+      if (undo && !inFlightIds.current.has(trip.id)) publish(cloudTripsRef.current.map(t => t.id === trip.id ? trip : t));
+      throw new CloudError(messages.unsaved);
+    }
+  }, [updateCloud, flushCloud, publish]);
+
   // The share sheet may cause a message preview to be fetched immediately. Save the
   // displayed revision first, through the same queue as any pending capacity edit.
   const saveInvitation = useCallback<StoreActions['saveInvitation']>(async (trip, settings) => {
-    const session = dirtyIds.current;
-    const current = () => cloudTripsRef.current.find(t => t.id === trip.id);
-    if (!trip.groupToken || current() !== trip) {
-      throw new CloudError('This Venture changed. Review the invitation and try again.');
-    }
-    updateCloud(trip.id, t => ({ ...t, ...settings }));
-    const submitted = current();
-    await flushCloud();
-    if (session !== dirtyIds.current || current() !== submitted) {
-      throw new CloudError('This Venture changed. Review the invitation and try again.');
-    }
-    if (session.has(trip.id) || inFlightIds.current.has(trip.id)) {
-      throw new CloudError('Your invitation hasn’t saved. Please try again.');
-    }
-  }, [updateCloud, flushCloud]);
+    const changed = 'This Venture changed. Review the invitation and try again.';
+    if (!trip.groupToken) throw new CloudError(changed);
+    await saveNow(trip, t => ({ ...t, ...settings }), { changed, unsaved: 'Your invitation hasn’t saved. Please try again.' });
+  }, [saveNow]);
+
+  /**
+   * A change that must be saved before the screen moves on (Change the date): a failed save leaves
+   * the Venture as it was (D7). False when the Venture isn't in the account.
+   */
+  const saveCloudChange = useCallback(async (trip: Trip, fn: (t: Trip) => Trip): Promise<boolean> => {
+    if (!cloudTripsRef.current.some(t => t.id === trip.id)) return false;
+    await saveNow(trip, fn, {
+      changed: 'This Venture changed. Review it and try again.',
+      unsaved: 'Your change didn’t save. Check your connection and try again.',
+    }, true);
+    return true;
+  }, [saveNow]);
 
   const deleteCloud = useCallback((id: string) => {
     const pending = pendingDeletes.current;
@@ -235,6 +255,6 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   return {
     cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
-    launchCloud, updateCloud, deleteCloud, saveInvitation,
+    launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
   };
 }
