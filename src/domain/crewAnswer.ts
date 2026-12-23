@@ -76,6 +76,14 @@ export function runsOfDays(days: string[]): Run[] {
 export function answerLabel(days: string[], proposed: string[]): string {
   if (days.length === 0) return 'None of these work';
   if (proposed.length > 1 && proposed.every((d) => days.includes(d))) return 'Every day works';
+  return `${daysLabel(days, proposed)} ${days.length === 1 ? 'works' : 'work'}`;
+}
+
+/**
+ * Some of the proposed days in a few words, such as **Saturday** or **Friday–Sunday**: weekday
+ * names when every proposed day falls within one week, short dates otherwise.
+ */
+export function daysLabel(days: string[], proposed: string[]): string {
   const sorted = [...proposed].sort();
   const oneWeek = sorted.length > 0 && sorted[sorted.length - 1] <= addDays(sorted[0], 6);
   const name = (iso: string) => oneWeek ? dayName(iso, { weekday: 'long' }) : dayName(iso, { month: 'short', day: 'numeric' });
@@ -84,8 +92,7 @@ export function answerLabel(days: string[], proposed: string[]): string {
     if (!oneWeek && start.slice(0, 7) === end.slice(0, 7)) return `${name(start)}–${Number(end.slice(8))}`;
     return `${name(start)}–${name(end)}`;
   });
-  const shown = runs.length > 3 ? `${runs.slice(0, 3).join(', ')} +${runs.length - 3} more` : runs.join(', ');
-  return `${shown} ${days.length === 1 ? 'works' : 'work'}`;
+  return runs.length > 3 ? `${runs.slice(0, 3).join(', ')} +${runs.length - 3} more` : runs.join(', ');
 }
 
 /** How many members can make each proposed day (Review dates' counts per day). */

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { chosenDate, nightsBetween } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
@@ -9,9 +10,16 @@ import type { TabProps } from './TripView';
 import { ManualDates } from './ManualDates';
 import { ProposalEditor } from './ProposalEditor';
 import { DayCounts } from './CrewCalendar';
-import { countsByDay, daysOfRuns } from '../domain/crewAnswer';
+import { answerLabel, countsByDay, daysOfRuns } from '../domain/crewAnswer';
 import { proposedRuns } from '../domain/proposal';
+import { rankStretches } from '../domain/stretches';
+import type { CrewMember } from '../cloud/crew';
 import { useCrewRoster } from './useCrewRoster';
+import { OptInCountdown } from './OptInCountdown';
+import { BestStretches, stretchName } from './BestStretches';
+
+/** How many of the best stretches Review dates lists (Claude's call). */
+const STRETCHES_SHOWN = 3;
 
 /**
  * Unlock the Venture's dates. Dates locked from a saved travel window (the retired
@@ -81,17 +89,7 @@ export function DatesTab({ trip, update }: TabProps) {
         </div>
       )}
 
-      {!locked && inAccount && runs.length > 0 && members && (
-        <div className="card stack-sm">
-          <h3>Who can make each day</h3>
-          <p className="muted small">
-            {members.length === 0 ? 'No answers yet.' : `${members.length} ${members.length === 1 ? 'answer' : 'answers'} so far.`}{' '}
-            <a href={href({ page: 'trip', id: trip.id, tab: 'who' })}>See who</a>
-          </p>
-          <DayCounts runs={runs} total={members.length}
-            counts={countsByDay(members.map((m) => m.days), daysOfRuns(runs))} />
-        </div>
-      )}
+      {!locked && inAccount && runs.length > 0 && members && <WhoCanMake trip={trip} runs={runs} members={members} />}
 
       {!locked && <div className="card stack-sm">
         {trip.availability ? (
@@ -106,6 +104,42 @@ export function DatesTab({ trip, update }: TabProps) {
           <ManualDates trip={trip} update={update} />
         )}
       </div>}
+    </div>
+  );
+}
+
+/**
+ * The voting workspace (DATE-01, PRD *Date Lock-In*): the time left to opt in, each answer as a
+ * pill (a pending answer reads **No answer yet**, an empty one **None of these work**), the best
+ * stretches when a length is set, and the counts per day with the open stretch ringed.
+ */
+function WhoCanMake({ trip, runs, members }: { trip: Trip; runs: { start: string; end: string }[]; members: CrewMember[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const proposed = daysOfRuns(runs);
+  const length = trip.availability?.lengthNights;
+  const best = length === null || length === undefined ? []
+    : rankStretches(runs, length, members).filter((s) => s.all + s.part > 0).slice(0, STRETCHES_SHOWN);
+  const ringed = best.find((s) => s.start === open) ?? best[0];
+  return (
+    <div className="card stack-sm">
+      <h3>Who can make each day</h3>
+      <OptInCountdown trip={trip} className="small" />
+      <p className="muted small">
+        {members.length === 0 ? 'No answers yet.' : `${members.length} ${members.length === 1 ? 'answer' : 'answers'} so far.`}{' '}
+        <a href={href({ page: 'trip', id: trip.id, tab: 'who' })}>See who</a>
+      </p>
+      {members.length > 0 && (
+        <ul className="response-pills" aria-label="Answers">
+          {members.map((m) => (
+            <li key={m.id} className={m.answered ? undefined : 'pending'}>
+              <strong>{m.name}</strong> · {m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
+            </li>
+          ))}
+        </ul>
+      )}
+      <BestStretches stretches={best} oneDay={length === 0} open={open} onOpen={setOpen} />
+      <DayCounts runs={runs} total={members.length} counts={countsByDay(members.map((m) => m.days), proposed)}
+        ringed={ringed ? { days: ringed.days, name: stretchName(ringed) } : undefined} />
     </div>
   );
 }

@@ -68,16 +68,24 @@ export function CrewCalendar({ runs, selected, onChange, readOnly = false }: Cal
 /**
  * Review dates' counts per day (M2 part 5, PRD *Date Lock-In*) on the same month grid, read-only:
  * each proposed day sits on the band with its count beneath the date, filled light, medium or solid
- * for fewer to more of the Crew. Ranked stretches arrive in M4.
+ * for fewer to more of the Crew. With a length set, the stretch the Planner is looking at is ringed
+ * over the counts (DATE-01), and the legend names it.
  */
-export function DayCounts({ runs, counts, total }: { runs: Run[]; counts: Map<string, number>; total: number }) {
+export function DayCounts({ runs, counts, total, ringed }: {
+  runs: Run[]; counts: Map<string, number>; total: number; ringed?: { days: string[]; name: string };
+}) {
   const proposed = daysOfRuns(runs);
   const isProposed = new Set(proposed);
+  const inRing = new Set(ringed?.days ?? []);
   const heat = (c: number): DayLook['heat'] => (c <= 0 || total <= 0 ? 0 : c / total <= 1 / 3 ? 1 : c / total <= 2 / 3 ? 2 : 3);
   const look = (day: string): DayLook => {
     if (!isProposed.has(day)) return { kind: 'quiet', label: `${longDate(day)}, Not proposed` };
     const c = counts.get(day) ?? 0;
-    return { kind: 'read', label: `${longDate(day)}, ${c} of ${total} can make it`, band: true, heat: heat(c), sub: String(c) };
+    const ring = inRing.has(day);
+    return {
+      kind: 'read', label: `${longDate(day)}, ${c} of ${total} can make it${ring ? ', in the ringed stretch' : ''}`,
+      band: true, heat: heat(c), sub: String(c), current: ring,
+    };
   };
   return (
     <div className="proposed-dates crew-calendar day-counts stack-sm">
@@ -86,6 +94,7 @@ export function DayCounts({ runs, counts, total }: { runs: Run[]; counts: Map<st
         <p className="crew-legend">
           <span><span className="crew-key heat-1" aria-hidden="true" /><span className="crew-key heat-2" aria-hidden="true" /><span className="crew-key heat-3" aria-hidden="true" />Fewer to more of your Crew</span>
           <span>The small number is how many people can make that day</span>
+          {ringed && <span><span className="crew-key ringed" aria-hidden="true" />Ringed: {ringed.name}</span>}
         </p>
       </div>
     </div>

@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
 import { travelerCount } from '../domain/budget';
 import { peopleLine } from '../domain/budgetDisplay';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
-import type { Trip } from '../domain/types';
 import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
 import { DecisionCard } from './DecisionCard';
@@ -17,8 +16,7 @@ import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
 import { Field, formatDate, NumberInput } from './common';
-import { timeRemaining } from '../domain/coverText';
-import { instantOf, ventureTimeZone } from '../domain/timeZone';
+import { OptInCountdown } from './OptInCountdown';
 import { href } from './router';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
@@ -30,31 +28,11 @@ import { VentureDetails } from './VentureDetails';
  * It includes the Planner and people attending without a response. Leaving it closed blocks
  * nothing, and it never changes **Max crew opt-ins** or RSVPs.
  */
-/** The clock, once a minute, for the time left to opt in. */
-function useMinuteClock(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now;
-}
-
 /**
  * While the date is open (PRD v0.42): the proposed dates without the launch year, a dashed
  * pill that opens Review dates (**Decide which day and time** for a Venture of one day or evening,
  * **Decide which dates** otherwise; PRD v0.43), and the time left to opt in.
  */
-/** While dates are open, the time left to opt in (PRD v0.42); the card shows the deadline itself. */
-function OptInCountdown({ trip }: { trip: Trip }) {
-  const now = useMinuteClock();
-  const optInBy = trip.availability?.optInBy;
-  const instant = optInBy?.includes('T') ? instantOf(optInBy, ventureTimeZone(trip)) : null;
-  if (instant === null) return null;
-  const left = timeRemaining(instant - now);
-  return <p className="board-optin">{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>;
-}
-
 function Headcount({ trip, update }: TabProps) {
   const [expanded, setExpanded] = useState(false);
   const { adults, children } = trip.travelers;
