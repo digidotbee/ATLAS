@@ -16,4 +16,4 @@ if [[ -z "$api_url" || "$publishable_key" != sb_publishable_* ]]; then
 fi
 
 VITE_SUPABASE_URL="$api_url" VITE_SUPABASE_PUBLISHABLE_KEY="$publishable_key" npx vite build --outDir dist-cloud --emptyOutDir
-MAILPIT_URL="${mailpit_url:-http://127.0.0.1:54324}" npx playwright test -c "${PLAYWRIGHT_CLOUD_CONFIG:-playwright.cloud.config.ts}" "$@"
+MAILPIT_URL="${mailpit_url:-http://127.0.0.1:24324}" npx playwright test -c "${PLAYWRIGHT_CLOUD_CONFIG:-playwright.cloud.config.ts}" "$@"
