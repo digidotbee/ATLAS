@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Runs the database tests in supabase/tests/sql against DATABASE_URL.
-# Default: the local Supabase database that `supabase db start` runs on port 54322.
+# Default: the local Supabase database that `supabase db start` runs on port 24322.
 # Each test file runs in one transaction, rolls back, and prints "ok - <name>" per check.
 set -euo pipefail
 
-url="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+url="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:24322/postgres}"
 cd "$(dirname "$0")/.."
 
 status=0

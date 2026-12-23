@@ -4,7 +4,7 @@
 # The first answer holds its transaction open for a second, so the second arrives mid-join.
 set -euo pipefail
 
-url="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+url="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:24322/postgres}"
 psql_q() { psql "$url" -X -q -t -A -v ON_ERROR_STOP=1 "$@"; }
 
 planner='00000000-0000-4000-8000-0000000000e1'

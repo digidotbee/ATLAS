@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * M1 part 2 (implementation plan M1 *Verify*): sign-in with the draft restored, and launching
  * then reopening a Venture in another browser session. Needs scripts/e2e-cloud.sh's local Supabase.
  */
-const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
+const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:24324';
 
 /** The newest 6-digit code Mailpit caught for this address. */
 async function codeFor(email: string, after: number): Promise<string> {

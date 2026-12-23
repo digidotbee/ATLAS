@@ -268,6 +268,7 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 - **Dot sometimes merges on GitHub herself.** Check a PR's state and `origin/main` before acting on it.
 - **Some sandboxes can't delete remote branches.** Leave merged branches for Dot.
 - **The Supabase CLI is pinned at 2.122.1**, in CI and locally (`npx supabase@2.122.1`).
+- **Local Supabase ports are 243xx** (API 24321, database 24322, Mailpit 24324; `supabase/config.toml`), below Linux's ephemeral range (32768–60999), because CI's `supabase start` twice failed on a host port already in use (54322 on #104, 54324 on #123). A local `.env` that still points at 54321 needs the new port.
 - **No Docker?** `npm run test:db:local` starts a throwaway Postgres. It runs as the `postgres` user if you're root, and finds the binaries through `pg_config` or `/usr/lib/postgresql/*/bin`.
 - **If your sandbox can't reach the Supabase, Resend or Cloudflare APIs,** make hosted changes through a GitHub Actions workflow using secrets Dot enters, or ask her to make them in the dashboard.
 - **Playwright pins a Chromium build.** If yours differs, keep an untracked `playwright.local.config.ts` that spreads `./playwright.config` and sets `use.launchOptions.executablePath`, and list it in `.git/info/exclude`.

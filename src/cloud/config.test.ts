@@ -8,9 +8,9 @@ describe('M1 cloud settings', () => {
   });
 
   it('M1 accepts the project URL with its publishable key', () => {
-    expect(readCloudConfig({ VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_abc' })).toEqual({
+    expect(readCloudConfig({ VITE_SUPABASE_URL: 'http://127.0.0.1:24321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_abc' })).toEqual({
       state: 'on',
-      url: 'http://127.0.0.1:54321',
+      url: 'http://127.0.0.1:24321',
       publishableKey: 'sb_publishable_abc',
       google: false,
     });
