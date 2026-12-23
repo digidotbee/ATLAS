@@ -118,11 +118,17 @@ describe('The link-preview picture', () => {
     expect(previewTitleLayout({ ...base, title: LONG }).lines.at(-1)).toMatch(/…$/);
   });
 
-  it('CREW-07 the chat\'s line under it says who invited you and the deadline; the description has the dates', () => {
-    expect(previewLine(base)).toBe('Maximiliana invited you to Cabin weekend. Pick your dates by Sat, May 15.');
-    expect(previewLine({ ...base, runs: [], dated: { start: '2027-06-09', end: '2027-06-11' } })).toBe('Maximiliana invited you to Cabin weekend on Wed, Jun 9 – Fri, Jun 11. RSVP by Sat, May 15.');
+  it('CREW-07 the chat\'s line under it says when and the deadline in two short parts that each stay whole; the description has the dates', () => {
+    const nb = (s: string) => s.replace(/ /g, '\u00a0');
+    // Proposed dates: the deadline alone (Dot, PRD v0.58). The chat shows who sent it and the picture the title.
+    expect(previewLine(base)).toBe(`Pick your dates ${nb('by Sat, May 15.')}`);
+    // A fixed or locked date: the date, then RSVP by. Each date stays on one line; a range may break at its dash.
+    expect(previewLine({ ...base, runs: [], dated: { start: '2027-06-09', end: '2027-06-11' } })).toBe(`${nb('Wed, Jun 9')} – ${nb('Fri, Jun 11')}. ${nb('RSVP by Sat, May 15.')}`);
+    expect(previewLine({ ...base, planner: '', runs: [], dated: { start: '2027-06-09', end: '2027-06-09' } })).toBe(`${nb('Wed, Jun 9')}. ${nb('RSVP by Sat, May 15.')}`);
+    expect(previewLine({ ...base, runs: [], dated: { start: '2027-06-09', end: '2027-06-09' }, deadline: null })).toBe(nb('Wed, Jun 9') + '.');
+    // With neither a date nor a deadline, the line says what it is, as before.
+    expect(previewLine({ ...base, deadline: null })).toBe('Maximiliana invited you to Cabin weekend.');
     expect(previewLine({ ...base, planner: '', deadline: null })).toBe('You’re invited to Cabin weekend.');
-    expect(previewLine({ ...base, planner: '', runs: [], dated: { start: '2027-06-09', end: '2027-06-09' } })).toBe('You’re invited to Cabin weekend on Wed, Jun 9. RSVP by Sat, May 15.');
     expect(previewDates(base)).toBe('Wed, Jun 9 – Fri, Jun 11');
   });
 

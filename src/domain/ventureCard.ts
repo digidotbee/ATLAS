@@ -7,24 +7,29 @@ export { CARD_WIDTH, CARD_HEIGHT, PREVIEW_LIMITS, cardLayout, previewTitleLayout
 export { textWidth } from './card/typography';
 export { previewBarColor, previewCardSvg, ventureCardSvg } from './card/svg';
 
+/** Joins words with no-break spaces, so a chat never wraps inside a date or an RSVP by. */
+const whole = (s: string) => s.replace(/ /g, '\u00a0');
+
 /**
- * The chat's line under the preview picture (Dot, PRD v0.54), in the chat's own type, which grows
- * with the reader's text size: "Dot invited you to Blood on the Clocktower. Pick your dates by Sun,
- * Dec 20." It matches the invitation page's "[Planner] invited you to" (Dot chose it). For a fixed
- * or locked date it names the date and ends with the Planner's RSVP by: "Dot invited you to Cabin
- * weekend on Fri, Jan 22. RSVP by Sat, Dec 19." (Dot). With no Planner name it starts "You’re
- * invited to", as the page does.
+ * The chat's line under the preview picture, in the chat's own type, which grows with the
+ * reader's text size. It says when and by when, in at most two short lines (Dot, PRD v0.58): the
+ * chat already shows who sent the link and the picture shows the title, and the longer
+ * "[Planner] invited you to [Title]…" (PRD v0.54) was cut off before its date on her phone. A
+ * fixed or locked date: "Fri, Jan 22 – Sun, Jan 24. RSVP by Sat, Jan 16."; proposed dates: "Pick
+ * your dates by Sat, Dec 26." Each date and the RSVP by stay whole; a range may break at its dash.
+ * With neither a date nor a deadline it says who invited you to what, as the invitation page does.
  */
 export function previewLine(f: CardFields): string {
+  const when = f.dated ? cardLayout(f).datesLine : null;
+  const by = f.deadline ? cardDate(f.deadline, f.dateOrder) : null;
+  if (when) {
+    const dates = when.split(' – ').map(whole).join(' – ');
+    return by ? `${dates}. ${whole(`RSVP by ${by}.`)}` : `${dates}.`;
+  }
+  if (by) return `Pick your dates ${whole(`by ${by}.`)}`;
   const title = f.title.trim() || 'a Venture';
   const first = f.planner.trim().split(/\s+/)[0];
-  // A fixed or locked date says when, because chats such as Messages hide the description (Dot).
-  const when = f.dated ? cardLayout(f).datesLine : null;
-  const what = when ? `${title} on ${when}` : title;
-  const ask = first ? `${first} invited you to ${what}.` : `You’re invited to ${what}.`;
-  if (!f.deadline) return ask;
-  const by = cardDate(f.deadline, f.dateOrder);
-  return `${ask} ${f.dated ? 'RSVP' : 'Pick your dates'} by ${by}.`;
+  return first ? `${first} invited you to ${title}.` : `You’re invited to ${title}.`;
 }
 
 /** The dates in words, for the preview's description: chats such as WhatsApp show it under the line. */
