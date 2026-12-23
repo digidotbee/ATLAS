@@ -221,3 +221,18 @@ for (const width of [390, 1280]) {
     }
   });
 }
+
+test('the ⋯ menu stays on the screen under a long Venture title on a phone', async ({ page }) => {
+  const data = emptyData();
+  data.trips = [createTrip({
+    name: 'Tell Me About Your Goals', destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 4, children: 0, flexibility: '',
+    dateOptions: [{ label: '', start: '2030-06-15', end: '2030-06-15', flightPerPerson: null, flightStatus: 'estimated', notes: '' }],
+  })];
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addInitScript(value => localStorage.setItem('atlas:data:v1', JSON.stringify(value)), data);
+  await page.goto(`./ventures/${data.trips[0].id}/dates`);
+  await page.locator('.trip-header .more-btn').click();
+  const box = (await page.locator('.trip-menu-list').boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+});

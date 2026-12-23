@@ -487,7 +487,7 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   await page.reload();
   await page.getByRole('link', { name: 'Review dates', exact: true }).click();
   await page.getByRole('button', { name: /^Who can make it\?/ }).click();
-  await page.locator('.stretch-option').first().click();
+  await expect(page.locator('.stretch-option').first()).toHaveAttribute('aria-expanded', 'true');
   await page.locator('.stretch-list').getByRole('button', { name: 'Lock this time' }).first().click();
   await expect(page.getByText('1 can make it')).toBeVisible();
   await expect(page.getByLabel(/RSVP by/)).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);

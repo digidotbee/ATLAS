@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { scheduleText } from '../domain/dateChange';
 import type { Stretch } from '../domain/stretches';
 import { stretchSummary } from '../domain/stretches';
@@ -9,7 +10,8 @@ export const stretchName = (s: Stretch) => scheduleText({ start: s.start, end: s
 /**
  * The best stretches of the Planner's length (DATE-01, PRD *Date Lock-In*), best first, each with
  * its summary, such as **4 for all 3 days · 1 for Saturday only**. Tapping one opens who can make
- * which days, rings it on the calendar above and offers **Lock this time**.
+ * which days, rings it on the calendar above and offers **Lock this time**. A chevron says each row
+ * opens.
  */
 export function BestStretches({ stretches, oneDay, today, open, onOpen, onLock }: {
   stretches: Stretch[];
@@ -35,6 +37,7 @@ export function BestStretches({ stretches, oneDay, today, open, onOpen, onLock }
                 onClick={() => onOpen(expanded ? null : s.start)}>
                 <span className="stretch-dates" id={`${id}-dates`}>{stretchName(s)}</span>
                 <span className="stretch-summary">{stretchSummary(s)}</span>
+                <ChevronDown size={18} aria-hidden />
               </button>
               <Reveal id={id} open={expanded}>
                 <ul className="stretch-who" aria-label={`Who can make ${stretchName(s)}`}>

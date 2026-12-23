@@ -235,7 +235,7 @@ As anyone with an account, I want to delete it myself so ORIVOIR no longer holds
 
 As a Planner, I want to see who responded and which days work for them so I can choose a time that fits the crew.
 
-- Live response pills and a countdown show who answered and how much time remains. The calendars show two layers: how many people can make each day, and, when I set a length, the best stretches highlighted.
+- Live response pills and a countdown show who answered and how much time remains. The calendars show two layers: how many people can make each day, and, when I set a length, the best stretches highlighted. Each stretch is a row that opens, and the best one starts open with **Lock this time** in view (PRD v0.62).
 - Only successful opt-ins appear on the response roster. **None of these work** counts as a submitted response with no days selected. A pending response is distinguishable from that answer.
 - A stretch of my length can start on any proposed day but never crosses a day that isn't proposed. Stretches are ranked by how many people can make every day of them, then by how many can make part, then earliest first. Each person counts once per stretch.
 - With a length of 2 nights, four people who picked June 11–13 and one who picked only Saturday show **4 for all 3 days · 1 for Saturday only**. Saturday has five people available. When partial respondents picked different days, the summary reads **N for part**, and tapping the stretch shows who can make which days.

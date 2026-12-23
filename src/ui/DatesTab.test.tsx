@@ -91,7 +91,10 @@ describe('Review dates, the voting workspace (DATE-01)', () => {
     expect(sat.textContent).toContain('1 for both days · 1 for Sunday only');
     const fri = screen.getByRole('button', { name: /Fri, Jun 11 – Sat, Jun 12/ });
     expect(fri.textContent).toContain('2 for part');
+    // The best one starts open; opening another closes it.
+    expect(sat.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(fri);
+    expect(sat.getAttribute('aria-expanded')).toBe('false');
     expect(fri.getAttribute('aria-expanded')).toBe('true');
     const who = within(screen.getByRole('list', { name: 'Who can make Fri, Jun 11 – Sat, Jun 12' })).getAllByRole('listitem');
     expect(who.map((w) => w.textContent)).toEqual(['Ana · Saturday works', 'Ben · Friday works']);

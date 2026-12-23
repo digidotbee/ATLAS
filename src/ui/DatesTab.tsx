@@ -147,11 +147,13 @@ function WhoCanMake({ trip, runs, members, onLock }: {
 }) {
   const [cardOpen, setCardOpen] = useState(false);
   const [whoOpen, setWhoOpen] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
   const proposed = daysOfRuns(runs);
   const length = trip.availability?.lengthNights;
   const best = length === null || length === undefined ? []
     : rankStretches(runs, length, members).filter((s) => s.all + s.part > 0).slice(0, STRETCHES_SHOWN);
+  // The best one starts open, so **Lock this time** is in view as soon as the card opens (Dot didn't
+  // find it behind a closed row, December 23, 2026).
+  const [open, setOpen] = useState<string | null>(best[0]?.start ?? null);
   const ringed = best.find((s) => s.start === open) ?? best[0];
   return (
     <div className="card who-can-make">

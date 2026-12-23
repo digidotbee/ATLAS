@@ -48,7 +48,8 @@ async function show(trip: Trip, tab: TripTab = 'dates', members = crew) {
 
 async function openPanel() {
   fireEvent.click(await screen.findByRole('button', { name: /^Who can make it\?/ }));
-  fireEvent.click(screen.getByRole('button', { name: /Fri, Jan 22 – Sun, Jan 24/ }));
+  // The best stretch is already open, so Lock this time is in view without another tap.
+  expect(screen.getByRole('button', { name: /Fri, Jan 22 – Sun, Jan 24/ }).getAttribute('aria-expanded')).toBe('true');
   fireEvent.click(within(document.getElementById('stretch-2027-01-22')!).getByRole('button', { name: 'Lock this time' }));
   const heading = screen.getByRole('heading', { name: 'Lock this time' });
   expect(document.activeElement).toBe(heading);
@@ -203,7 +204,7 @@ describe('Lock this time (DATE-03)', () => {
     const trip = cabin({ availability: today });
     const { repo } = await show(trip, 'dates', [member('Ana', ['2026-12-23'])]);
     fireEvent.click(await screen.findByRole('button', { name: /^Who can make it\?/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Wed, Dec 23/ }));
+    expect(screen.getByRole('button', { name: /^Wed, Dec 23/ }).getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(within(document.getElementById('stretch-2026-12-23')!).getByRole('button', { name: 'Lock this time' }));
     const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
     expect(panel.queryByLabelText(/RSVP by/)).toBeNull();

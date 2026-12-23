@@ -138,6 +138,7 @@ ol.how > li > * + * {
     transition: opacity 200ms ease 80ms, transform 280ms cubic-bezier(.2, 0, .2, 1), visibility 0s;
   }
   .reveal-toggle > svg,
+  .stretch-option > svg,
   .reveal-link > svg { transition: transform 200ms cubic-bezier(.2, 0, .2, 1); }
 }
 .who-can-make h3 { margin: 0; }
@@ -182,6 +183,7 @@ ol.how > li > * + * {
   outline-offset: 2px;
 }
 .reveal-toggle[aria-expanded='true'] > svg,
+.stretch-option[aria-expanded='true'] > svg,
 .reveal-link[aria-expanded='true'] > svg { transform: rotate(180deg); }
 .who-can-make-body { padding-top: 12px; }
 
@@ -221,10 +223,10 @@ ol.how > li > * + * {
 }
 .stretch-list > li { border-bottom: 1px solid var(--hairline); }
 .stretch-option {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
   width: 100%;
   min-height: 44px;
   padding: 10px 0;
@@ -245,6 +247,7 @@ ol.how > li > * + * {
   color: var(--ink-soft);
   font: 500 14px/20px var(--sans);
 }
+.stretch-option > svg { grid-area: 1 / 2 / span 2; color: var(--accent); }
 .stretch-option[aria-expanded='true'] .stretch-dates { color: var(--accent); }
 .stretch-who {
   display: flex;
