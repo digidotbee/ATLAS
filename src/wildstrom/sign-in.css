@@ -506,6 +506,29 @@
 .invite-screen .signin-secondary { text-decoration: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 .invite-screen .invite-responding { margin: 0; color: var(--ink-soft); }
 .invite-screen .invite-responding strong { color: var(--ink); }
+/* The confirmation under the buttons once an answer saves; the accent ring sets it apart from the
+   private-link box below it. */
+.invite-screen .invite-saved {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 22px;
+  scroll-margin-block: 24px;
+}
+.invite-screen .invite-saved svg { flex: none; margin-top: 1px; color: var(--accent); }
+.invite-screen .invite-saved strong { font-weight: 600; }
+@keyframes invite-saved-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invite-screen .invite-saved { animation: invite-saved-in 200ms ease; }
+}
 .invite-screen .invite-departed h2 { margin: 0; font: 500 22px/28px var(--sans); }
 .invite-screen .invite-departed p { margin: 0; color: var(--ink-soft); }
 .invite-screen .invite-link {
