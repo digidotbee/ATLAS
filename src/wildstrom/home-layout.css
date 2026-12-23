@@ -3,7 +3,6 @@
   max-width: 1280px;
 }
 .hero-card {
-  border-radius: var(--radius-md);
   border: 1px solid var(--hairline);
   background: var(--surface-200);
   box-shadow: var(--button-shadow-raised);
@@ -113,13 +112,11 @@
   padding: 12px 12px 12px 20px;
   background: var(--surface-200);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-xs);
   box-shadow: none;
 }
 /* Hover: the WILDSTROM featured-card lift (gold glow, 35% accent border),
    with the glow tinted by the prism palette so a rainbow edge remains */
-.trip-row:hover,
-.trip-row.featured:hover {
+.trip-row:hover {
   border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25),
     0 0 28px rgba(223, 184, 75, 0.28), 12px 14px 32px rgba(0, 150, 173, 0.16),
@@ -127,9 +124,6 @@
 }
 /* Featured: the one organic card — radius-md + shadow-prism */
 .trip-row.featured {
-  border: 0;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-prism);
   min-height: 96px;
   padding: 16px 12px 16px 24px;
   margin-bottom: 12px;
@@ -202,6 +196,10 @@
 .trip-row-budget .meter {
   width: 100%;
 }
+span.trip-row-budget {
+  display: block;
+  white-space: nowrap;
+}
 /* status chips, mapped to the system's chip set */
 .chip-booked {
   background: var(--sunlit);
@@ -238,7 +236,6 @@
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: var(--radius-pill);
   display: grid;
   place-items: center;
   background: transparent;
@@ -269,6 +266,7 @@
   all: unset;
   box-sizing: border-box;
   padding: 9px 12px;
+  border-radius: 4px;
   font: 500 14px/20px var(--sans);
   color: var(--ink);
   cursor: pointer;
@@ -291,19 +289,8 @@
   display: none;
 }
 @media (max-width: 640px) {
-  .app-nav,
-  .app-header .sync-badge {
+  .app-nav {
     display: none;
-  }
-  .app-header {
-    flex-wrap: nowrap;
-    padding: 14px 16px;
-  }
-  .logo {
-    margin-right: auto;
-  }
-  .logo-word {
-    font-size: 36px;
   }
   .hero-card {
     flex-direction: column;
@@ -360,7 +347,6 @@
     right: 0;
     bottom: 0;
     z-index: 20;
-    background: color-mix(in srgb, var(--surface-200) 96%, transparent);
     /* Preserve the deployed #57 computed appearance on phones. */
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--line);
@@ -386,8 +372,6 @@
   }
   .bottom-nav a.active {
     color: var(--accent);
-    text-shadow: var(--shadow-glint);
-    box-shadow: var(--button-shadow-pressed);
   }
   .bottom-nav a.active::after {
     content: '';
@@ -398,6 +382,13 @@
     border-radius: var(--radius-pill);
     background: var(--accent);
   }
+}
+
+.bottom-nav {
+  background: var(--surface-200);
+}
+.page.home {
+  padding-bottom: 8px;
 }
 
 /* ---------- M1 part 3: the import offer above the Venture lists ---------- */

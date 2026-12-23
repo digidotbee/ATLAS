@@ -87,7 +87,6 @@
     #3ec4b0 80%,
     #3a7a9e 100%
   );
-  box-shadow: var(--shadow-sunlit);
   text-shadow: none;
 }
 .btn-cta-landscape:hover {
