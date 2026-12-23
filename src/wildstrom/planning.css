@@ -102,3 +102,153 @@ ol.how > li > * + * {
     margin-left: 52px;
   }
 }
+
+/* Who can make it? on Review dates (DATE-01, Dot December 23, 2026): a title that opens into the
+   card, with See who and each stretch's names opening the same way. `.reveal` lets the height follow
+   the content through grid rows while the content slides down 8px and fades in; closed content is
+   hidden once it has closed. The 4px inset keeps focus rings and the day rings inside the clip. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.reveal[data-open] { grid-template-rows: 1fr; }
+.reveal > .reveal-inner {
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+  visibility: hidden;
+}
+.reveal[data-open] > .reveal-inner { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { transition: grid-template-rows 280ms cubic-bezier(.2, 0, .2, 1); }
+  .reveal > .reveal-inner {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 200ms ease, transform 280ms cubic-bezier(.2, 0, .2, 1), visibility 0s 280ms;
+  }
+  .reveal[data-open] > .reveal-inner {
+    opacity: 1;
+    transform: none;
+    transition: opacity 200ms ease 80ms, transform 280ms cubic-bezier(.2, 0, .2, 1), visibility 0s;
+  }
+  .reveal-toggle > svg,
+  .reveal-link > svg { transition: transform 200ms cubic-bezier(.2, 0, .2, 1); }
+}
+.who-can-make h3 { margin: 0; }
+.reveal-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.reveal-toggle small {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font: 500 13px/18px var(--sans);
+  text-align: right;
+}
+.reveal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  font: 600 14px/20px var(--sans);
+  cursor: pointer;
+}
+.reveal-toggle:focus-visible,
+.reveal-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.reveal-toggle[aria-expanded='true'] > svg,
+.reveal-link[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.who-can-make-body { padding-top: 12px; }
+
+/* Review dates (DATE-01): each answer as a pill, a pending one dashed, and the best stretches as
+   rows that open to show who can make which days. */
+.response-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.response-pills li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-200);
+  color: var(--ink-soft);
+  font: 500 13px/18px var(--sans);
+}
+.response-pills li strong { color: var(--ink); font-weight: 700; }
+.response-pills li.pending {
+  border-style: dashed;
+  background: transparent;
+}
+.best-stretches h4 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 16px/22px var(--sans);
+}
+.stretch-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+.stretch-list > li { border-bottom: 1px solid var(--hairline); }
+.stretch-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: 600 15px/22px var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.stretch-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.stretch-option .stretch-summary {
+  color: var(--ink-soft);
+  font: 500 14px/20px var(--sans);
+}
+.stretch-option[aria-expanded='true'] .stretch-dates { color: var(--accent); }
+.stretch-who {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  font: 500 14px/20px var(--sans);
+}
+.stretch-who strong { color: var(--ink); }

@@ -8,6 +8,11 @@ import { ScheduleModeControl, type ScheduleMode } from '../ui/ScheduleModeContro
 import { CalendarPicker } from '../ui/CalendarPicker';
 import { ProposedDates } from '../ui/ProposedDates';
 import { CrewCalendar, DayCounts } from '../ui/CrewCalendar';
+import { BestStretches, stretchName } from '../ui/BestStretches';
+import { Reveal } from '../ui/Reveal';
+import { ChevronDown } from 'lucide-react';
+import { rankStretches } from '../domain/stretches';
+import { answerLabel, countsByDay, daysOfRuns } from '../domain/crewAnswer';
 import type { Proposal } from '../domain/proposal';
 import { addDays } from '../domain/calendarDays';
 import { todayISO } from '../ui/common';
@@ -25,12 +30,19 @@ const draft={...sample,id:'showcase-draft',name:'Botanical Gardens',dateOptions:
 const soon=(n:number)=>addDays(todayISO(),n);
 const crewRuns=[{start:soon(16),end:soon(19)},{start:soon(23),end:soon(24)}];
 const crewCounts=new Map([[soon(16),1],[soon(17),3],[soon(18),5],[soon(19),4],[soon(23),2],[soon(24),0]]);
+// Review dates with a length of 2 nights (DATE-01): five fictional answers and one still pending.
+const reviewCrew=[['Ana',[soon(16),soon(17),soon(18)]],['Ben',[soon(16),soon(17),soon(18)]],['Cy',[soon(17),soon(18),soon(19)]],['Dee',[soon(17),soon(18),soon(19)]],['Eli',[soon(18)]],['Fay',[]]].map(([name,days],i)=>({id:`r${i}`,name:name as string,answered:i<5,days:days as string[]}));
+const reviewStretches=rankStretches(crewRuns,2,reviewCrew).filter(s=>s.all+s.part>0).slice(0,3);
 function Showcase() {
   const [theme,setTheme]=useState('storm');
   const [mode,setMode]=useState<ScheduleMode>('date');
   const [date,setDate]=useState('');
   const [proposal,setProposal]=useState<Proposal>({ranges:[{start:soon(16),end:soon(19)},{start:soon(23),end:soon(24)}],struck:[soon(18)]});
   const [crewDays,setCrewDays]=useState<string[]>([soon(17),soon(19)]);
+  const [stretch,setStretch]=useState<string|null>(null);
+  const [cardOpen,setCardOpen]=useState(true);
+  const [whoOpen,setWhoOpen]=useState(false);
+  const ringed=reviewStretches.find(s=>s.start===stretch)??reviewStretches[0];
   const [amount,setAmount]=useState<number|null>(100);
   const [title,setTitle]=useState('Sunday Picnic');
   const [notice,setNotice]=useState('');
@@ -47,6 +59,7 @@ function Showcase() {
       <section className="card stack"><h2>Calendar · Planner proposes</h2><ProposedDates proposal={proposal} onChange={setProposal}/></section>
       <section className="card stack"><h2>Calendar · Crew picks</h2><CrewCalendar runs={crewRuns} selected={crewDays} onChange={setCrewDays}/></section>
       <section className="card stack"><h2>Calendar · Who can make each day</h2><DayCounts runs={crewRuns} counts={crewCounts} total={5}/></section>
+      <section className="card who-can-make"><h3><button type="button" className="reveal-toggle" aria-expanded={cardOpen} aria-controls="showcase-who-can-make" onClick={()=>setCardOpen(v=>!v)}><span>Who can make it?</span><small>5 answers so far.</small><ChevronDown size={18} aria-hidden/></button></h3><Reveal id="showcase-who-can-make" open={cardOpen}><div className="stack-sm who-can-make-body"><DayCounts runs={crewRuns} total={reviewCrew.length} counts={countsByDay(reviewCrew.map(m=>m.days),daysOfRuns(crewRuns))} ringed={ringed?{days:ringed.days,name:stretchName(ringed)}:undefined}/><BestStretches stretches={reviewStretches} oneDay={false} open={stretch} onOpen={setStretch}/><div><button type="button" className="reveal-link" aria-expanded={whoOpen} aria-controls="showcase-answers" onClick={()=>setWhoOpen(v=>!v)}>See who <ChevronDown size={16} aria-hidden/></button><Reveal id="showcase-answers" open={whoOpen}><ul className="response-pills" aria-label="Answers">{reviewCrew.map(m=><li key={m.id} className={m.answered?undefined:'pending'}><strong>{m.name}</strong> · {m.answered?answerLabel(m.days,daysOfRuns(crewRuns)):'No answer yet'}</li>)}</ul></Reveal></div></div></Reveal></section>
       <section className="card stack"><h2>Budget and feedback</h2><BudgetMeter summary={summarize(sample)} currency="USD"/><div className="actions"><PriceBadge status="verified"/><PriceBadge status="estimated"/></div><Banner tone="info">Illustrative example only.</Banner><Banner tone="warn">Review this decision.</Banner><Banner tone="error">Example error state.</Banner></section>
     </div>
   </main>;

@@ -101,4 +101,6 @@
 .proposed-dates .crew-key.heat-1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface-100)); }
 .proposed-dates .crew-key.heat-2 { background: color-mix(in srgb, var(--accent) 82%, var(--surface-100)); }
 .proposed-dates .crew-key + .crew-key { margin-left: -3px; }
+/* The ringed stretch on Review dates (DATE-01): the grid's ring for a day whose details show below. */
+.proposed-dates .crew-key.ringed { box-shadow: inset 0 0 0 2px var(--ink); }
 .proposed-dates.day-counts .calendar-picker { max-width: 360px; }
