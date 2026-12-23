@@ -11,6 +11,9 @@ type Phase =
 /** An availability answer (days, or none for **None of these work**) or an RSVP to a fixed or locked date. */
 type Answer = { days: string[] } | { rsvp: Rsvp };
 
+/** What this visit last saved, for the confirmation under the buttons; cleared by the next change. */
+export type SavedAnswer = 'days' | 'none' | Rsvp;
+
 function sendResponse(
   crew: CrewApi,
   identity: { groupToken: string; name: string; requestKey: string },
@@ -41,6 +44,7 @@ export function useInvitationResponse(token: string) {
   const [nameTaken, setNameTaken] = useState(false);
   const [busy, setBusy] = useState(false);
   const [departed, setDeparted] = useState<{ limit: number | null } | null>(null);
+  const [saved, setSaved] = useState<SavedAnswer | null>(null);
   const account = cloud.mode === 'on' ? cloud.account : null;
   const signedIn = cloud.mode === 'on' && cloud.user !== null;
 
@@ -90,6 +94,7 @@ export function useInvitationResponse(token: string) {
     if (!crew || phase.kind === 'loading' || phase.kind === 'missing') return;
     if (busy || (phase.kind === 'answered' && phase.changesClosed)) return;
     setError(null);
+    setSaved(null);
     const person = phase.kind === 'answered' ? phase.name : name.trim();
     const privateToken = phase.kind === 'answered' ? phase.token : null;
     if (!person) return setError('Add your name so the Planner knows who answered.');
@@ -106,6 +111,7 @@ export function useInvitationResponse(token: string) {
         if (saved) saveResponseToken(token, saved);
         if ('rsvp' in answer) setRsvp(answer.rsvp);
         setDraftDays(null);
+        setSaved('rsvp' in answer ? answer.rsvp : answer.days.length ? 'days' : 'none');
         setPhase({
           kind: 'answered', invite: phase.invite, name: person, token: saved,
           confirmedDays: 'days' in answer ? answer.days : [],
@@ -149,8 +155,13 @@ export function useInvitationResponse(token: string) {
     setName(value);
     setNameTaken(false);
   }
+  // A tap after saving makes a new draft, so the confirmation no longer describes the calendar.
+  function changeDays(value: string[]) {
+    setDraftDays(value);
+    setSaved(null);
+  }
   return {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed,
-    changeName, setDraftDays, submit,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved,
+    changeName, setDraftDays: changeDays, submit,
   };
 }

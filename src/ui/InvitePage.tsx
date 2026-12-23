@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CircleCheck } from 'lucide-react';
 import type { Invitation, Rsvp } from '../cloud/crew';
 import { useStoreActions } from '../state/store';
-import { useInvitationResponse } from './useInvitationResponse';
+import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { CrewCalendar } from './CrewCalendar';
 import { LitWaves } from './LitWaves';
 import { runText } from './ProposedDates';
@@ -52,6 +53,26 @@ function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabl
 }
 
 /**
+ * The confirmation under the buttons once an answer saves. ORIVOIR sends the Planner no message,
+ * so it says only what is true: the answer is saved where the Planner sees it (**Who**, **Review
+ * dates**). It scrolls into view because on a phone the first answer redraws the form above it.
+ */
+function SavedNote({ saved, planner }: { saved: SavedAnswer; planner: string }) {
+  const note = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    note.current?.scrollIntoView?.({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+  }, [saved]);
+  const what = saved === 'in' ? 'you’re in' : saved === 'out' ? 'you can’t make it' : 'your answer';
+  return (
+    <p ref={note} className="invite-saved" role="status">
+      <CircleCheck size={20} aria-hidden="true" />
+      <span><strong>Saved.</strong> {planner} can see {what}.</span>
+    </p>
+  );
+}
+
+/**
  * The page the group link opens (M2 part 4, CREW-01, CREW-02, CREW-04, CREW-06): the wordmark,
  * the Venture card, the account choices, **or just answer**, the name and the calendar. The first
  * answer joins; the private token it returns stays in this browser, and **Manage my response**
@@ -63,7 +84,7 @@ export function InvitePage({ token }: { token: string }) {
 
 function InvitationScreen({ token }: { token: string }) {
   const {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved,
     changeName, setDraftDays, submit,
   } = useInvitationResponse(token);
   const { signInWithGoogle } = useStoreActions();
@@ -128,6 +149,7 @@ function InvitationScreen({ token }: { token: string }) {
               <button type="submit" className="signin-primary" disabled={busy || phase.changesClosed}>{busy ? 'Saving…' : 'Save my answer'}</button>
               <button type="button" className="signin-secondary" disabled={busy || phase.changesClosed} onClick={() => void submit({ days: [] })}>None of these work</button>
             </>}
+            {saved && <SavedNote saved={saved} planner={invite?.planner || 'The Planner'} />}
             {phase.token && (
               <div className="signin-box">
                 <p>Keep this private link to change your answer on another device.</p>

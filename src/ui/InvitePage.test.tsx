@@ -57,6 +57,40 @@ describe('The invitation page', () => {
     expect(localStorage.getItem('atlas:response:g1')).toBe('t2');
   });
 
+  it('CREW-01 a saved answer shows Saved under the buttons until the next change', async () => {
+    const repo = withInvite();
+    open(repo);
+    fireEvent.change(await screen.findByLabelText('Give Maya your name'), { target: { value: 'Ben' } });
+    fireEvent.click(day(/June 5, 2027/));
+    fireEvent.click(day(/June 7, 2027/));
+    expect(screen.queryByText(/can see your answer/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Send my answer' }));
+    const note = (await screen.findByText(/Maya can see your answer\./)).closest('p')!;
+    expect(note.getAttribute('role')).toBe('status');
+    expect(note.textContent).toBe('Saved. Maya can see your answer.');
+    // Under the buttons, where a phone already is, and above the private link.
+    const after = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(after(screen.getByRole('button', { name: 'None of these work' }), note)).toBe(true);
+    expect(after(note, screen.getByRole('button', { name: 'Manage my response' }))).toBe(true);
+    // A new tap is a draft, so Saved goes until that change saves too.
+    fireEvent.click(day(/June 10, 2027/));
+    expect(screen.queryByText(/can see your answer/)).toBeNull();
+    fireEvent.click(day(/^None of these work$/));
+    expect(await screen.findByText(/Maya can see your answer\./)).toBeTruthy();
+    expect(repo.calls).toContain('submitAvailability ');
+  });
+
+  it('CREW-01 a save that fails shows no Saved', async () => {
+    const repo = withInvite();
+    localStorage.setItem('atlas:response:g1', 't0');
+    repo.submitAvailability = async () => ({ outcome: 'closed' });
+    open(repo);
+    await screen.findByText('Responding as');
+    fireEvent.click(day(/^None of these work$/));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/wasn’t saved/);
+    expect(screen.queryByText(/can see your answer/)).toBeNull();
+  });
+
   it('CREW-07 the browser tab names the Venture, though link previews get no title', async () => {
     document.title = '';
     open(withInvite());
@@ -155,6 +189,16 @@ describe('The invitation page', () => {
     expect(localStorage.getItem('atlas:response:g1')).toBe('t2');
     expect(screen.getByRole('button', { name: 'Count me in' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Can’t make it' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('DATE-04 Saved says what the Planner sees for each RSVP', async () => {
+    const repo = withDinner();
+    open(repo);
+    fireEvent.change(await screen.findByLabelText('Give Dot your name'), { target: { value: 'Ben' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Count me in' }));
+    expect((await screen.findByText(/Dot can see you’re in\./)).closest('p')!.textContent).toBe('Saved. Dot can see you’re in.');
+    fireEvent.click(screen.getByRole('button', { name: 'Can’t make it' }));
+    expect((await screen.findByText(/Dot can see you can’t make it\./)).closest('p')!.textContent).toBe('Saved. Dot can see you can’t make it.');
   });
 
   it('CREW-04 Can’t make it is an answer too, and needs a name first', async () => {
