@@ -70,9 +70,10 @@ export function withSchedule(trip: Trip, next: Schedule): Trip {
  * **Lock this time** (DATE-03): an open date decision with `next` as its locked date. Its status
  * becomes planning when it saves (`tripToRow`), in the same write as **RSVP by**. The proposal and
  * everyone's answers stay; the lock waits to be shared. `extra` keeps what **Review dates**' own
- * picker collected with the days, such as airfare.
+ * picker collected with the days, such as airfare. When `unanswered`, the date opens like a fixed
+ * one (Dot, December 23, 2026): the server decides that again as it saves.
  */
-export function withLock(trip: Trip, next: Schedule, rsvpBy: string | undefined, extra: Partial<DateOption> = {}): Trip {
+export function withLock(trip: Trip, next: Schedule, rsvpBy: string | undefined, extra: Partial<DateOption> = {}, unanswered = false): Trip {
   const end = next.end || next.start;
   const nights = nightsBetween(next.start, end) ?? 0;
   const option: DateOption = {
@@ -82,17 +83,18 @@ export function withLock(trip: Trip, next: Schedule, rsvpBy: string | undefined,
   };
   return {
     ...trip, dateOptions: [...trip.dateOptions, option], chosenDateId: option.id, rsvpBy,
-    // Without a proposal anyone can still join, so **Invite your Crew** does the sharing.
-    unsharedChange: trip.availability ? { kind: 'locked' } : undefined, dateShared: undefined,
+    openAfterLock: (!!trip.availability && unanswered) || undefined,
+    // When anyone can still join and the link was never set up, **Invite your Crew** does the sharing.
+    unsharedChange: trip.availability && !(unanswered && !trip.maxCrewOptIns) ? { kind: 'locked' } : undefined, dateShared: undefined,
   };
 }
 
 /**
- * A date the Planner locked after proposing dates, in an account: only people who answered can
+ * A date the Planner locked after someone answered, in an account: only people who answered can
  * RSVP, so it's shared with **Share the date**, not **Invite your Crew** (DATE-03).
  */
 export function isLockedDate(trip: Trip): boolean {
-  return !!trip.groupToken && !!trip.availability && chosenDate(trip) !== null;
+  return !!trip.groupToken && !!trip.availability && !trip.openAfterLock && chosenDate(trip) !== null;
 }
 
 /**

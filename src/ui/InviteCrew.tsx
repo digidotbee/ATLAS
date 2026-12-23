@@ -51,7 +51,7 @@ export function InvitePanel({ trip, update, onWho = false, afterCard, children, 
   // After **Lock this time** no one new can join, so the panel shares the date instead of inviting
   // (DATE-03): no spots to set, only RSVP by. While **Share the date** leads, it isn't offered twice.
   const locked = isLockedDate(trip);
-  const leads = locked && awaitsShare(trip);
+  const leads = trip.unsharedChange?.kind === 'locked' && awaitsShare(trip);
   const ready = (locked || !!limit) && rsvpReady && !!url;
 
   const sharer = useInviteShare({

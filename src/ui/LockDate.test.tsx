@@ -151,7 +151,46 @@ describe('Lock this time (DATE-03)', () => {
     const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
     expect(panel.getByText('Sat, Jan 23 – Mon, Jan 25')).toBeTruthy();
     expect(panel.getByLabelText(/RSVP by/)).toBeTruthy();
-    expect(panel.getByText('No one has answered yet. Once you lock the date, no one new can join from your link.')).toBeTruthy();
+    expect(panel.getByText('No one has answered yet, so people can still join from your link and RSVP to this date.')).toBeTruthy();
+  });
+
+  it.each([['never shared', undefined], ['shared before', 6]])('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed date: %s', async (_, limit) => {
+    const trip = cabin({ maxCrewOptIns: limit });
+    const { repo, go } = await show(trip, 'dates', []);
+    fireEvent.click(await screen.findByRole('button', { name: /January 23, 2027/ }));
+    fireEvent.click(screen.getByRole('button', { name: /January 25, 2027/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lock this time' }));
+    const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
+    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    await waitFor(() => expect(window.location.pathname).toBe(`/ventures/${trip.id}/plan`));
+    expect(repo.rows.get(trip.id)!.open_after_lock).toBe(true);
+    expect(current(trip.id)!.openAfterLock).toBe(true);
+    go('plan');
+    if (limit) {
+      // The chat has the link already, so the locked date is shared into it.
+      expect(await screen.findByRole('button', { name: 'Share the date' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Invite your Crew' })).toBeNull();
+    } else {
+      fireEvent.click(await screen.findByRole('button', { name: 'Invite your Crew' }));
+      expect(screen.getByLabelText('Max crew opt-ins')).toBeTruthy();
+      expect(screen.getByLabelText(/RSVP by/)).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: 'The date is locked' })).toBeNull();
+    }
+    go('who');
+    if (limit) expect(await screen.findByLabelText('Max crew opt-ins')).toBeTruthy();
+  });
+
+  it('DATE-03 someone answering while the panel is open closes joining, as the account decides', async () => {
+    const trip = cabin();
+    const { repo } = await show(trip, 'dates', []);
+    fireEvent.click(await screen.findByRole('button', { name: /January 23, 2027/ }));
+    fireEvent.click(screen.getByRole('button', { name: /January 25, 2027/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lock this time' }));
+    const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
+    repo.rosters.set(trip.id, [member('Ana', weekend)]);
+    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    await waitFor(() => expect(window.location.pathname).toBe(`/ventures/${trip.id}/plan`));
+    expect(current(trip.id)!.openAfterLock).toBeUndefined();
   });
 
   it('CREW-08 a date that starts today needs a start time still to come, and RSVP by is that start', async () => {

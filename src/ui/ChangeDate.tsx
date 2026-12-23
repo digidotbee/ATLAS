@@ -42,7 +42,7 @@ export function ChangeDate({ trip, members, onClose }: Props) {
   const [saving, setSaving] = useState(false);
   // A Venture that had proposed dates shows who can make each of those days; any day can be picked.
   const proposed = daysOfRuns(proposedRuns(trip.availability));
-  const counts = proposed.length > 0 && crew > 0
+  const counts = proposed.length > 0 && members.some((m) => m.answered)
     ? { byDay: countsByDay(members.map((m) => m.days), proposed), total: crew } : undefined;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);

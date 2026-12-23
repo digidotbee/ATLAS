@@ -259,6 +259,19 @@ describe('The invitation page', () => {
     repo.joinVenture = async () => ({ outcome: 'closed' });
   }
 
+  it('CREW-04 a first answer from a page left open meets a date locked before anyone answered, and can RSVP to it', async () => {
+    const repo = withInvite();
+    open(repo);
+    fireEvent.change(await screen.findByLabelText('Give Maya your name'), { target: { value: 'Noor' } });
+    lockWhileOpen(repo);
+    Object.assign(repo.crew.get('g1')!.invitation, { state: 'open', closedReason: null });
+    fireEvent.click(day(/^None of these work$/));
+    expect((await screen.findByRole('alert')).textContent).toBe('Maya locked the date, so your days weren’t saved. Can you make it?');
+    expect(screen.queryByText('This Venture has departed.')).toBeNull();
+    expect((screen.getByLabelText('Give Maya your name') as HTMLInputElement).value).toBe('Noor');
+    expect(screen.getByRole('button', { name: 'Count me in' })).toBeTruthy();
+  });
+
   it('DATE-04 saving days from a page left open shows the locked date, and Count me in updates the same entry', async () => {
     const repo = withInvite();
     localStorage.setItem('atlas:response:g1', 't0');

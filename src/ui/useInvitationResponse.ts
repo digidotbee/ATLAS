@@ -128,8 +128,10 @@ export function useInvitationResponse(token: string) {
         setError(`${fresh.planner || 'The Planner'} locked the date, so your new days weren’t saved. Can you make it?`);
         return;
       }
-      if (phase.kind === 'ready' && fresh && fresh.state !== 'open') {
+      if (phase.kind === 'ready' && fresh && (fresh.state !== 'open' || ('days' in answer && fresh.dated))) {
         setPhase({ kind: 'ready', invite: fresh });
+        // Nobody had answered, so the locked date still takes new people, with an RSVP.
+        if (fresh.state === 'open') setError(`${fresh.planner || 'The Planner'} locked the date, so your days weren’t saved. Can you make it?`);
         return;
       }
       if (phase.kind === 'ready') {

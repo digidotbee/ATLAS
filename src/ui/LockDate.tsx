@@ -27,7 +27,7 @@ export function LockDate({ trip, picked, members, onClose }: {
   /** Closes the panel; `saved` is true once the account has the lock. */
   onClose: (saved: boolean) => void;
 }) {
-  const { saveChange } = useStoreActions();
+  const { saveChange, refreshCloud } = useStoreActions();
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [draftDay, setDraftDay] = useState<string | null>(null);
@@ -56,7 +56,9 @@ export function LockDate({ trip, picked, members, onClose }: {
     setError('');
     setSaving(true);
     try {
-      await saveChange(trip, (t) => withLock(t, next, rsvpBy, picked));
+      await saveChange(trip, (t) => withLock(t, next, rsvpBy, picked, members !== null && answers === 0));
+      // Someone may have answered since this page loaded; the account knows whether joining closed.
+      await refreshCloud();
       onClose(true);
     } catch (e) {
       setError((e as Error).message);
@@ -76,7 +78,7 @@ export function LockDate({ trip, picked, members, onClose }: {
       {!multi && endsNextDay(next) && <p className="muted small" role="status">Ends {formatLocalTime(endTime)} the next day.</p>}
       <RsvpByField choice={choice} day={rsvpDay} onChange={(day) => { setDraftDay(day); setError(''); }} />
       {members && trip.availability && <p className="muted small">{answers === 0
-        ? 'No one has answered yet. Once you lock the date, no one new can join from your link.'
+        ? 'No one has answered yet, so people can still join from your link and RSVP to this date.'
         : `Locking closes voting. ${answers === 1 ? 'The 1 person who answered is' : `The ${answers} people who answered are`} asked to RSVP, and no one new can join.`}</p>}
       {error && <p role="alert">{error}</p>}
       <div className="actions">

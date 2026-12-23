@@ -523,3 +523,50 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   await expect(page.getByText('1 going · 0 can’t make it')).toBeVisible();
   await guestContext.close();
 });
+
+test('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed date: a newcomer joins from the invite', async ({ page, browser, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await signInFromSettings(page, `planner-${Date.now()}@example.test`);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination' }).fill('Quiet cove');
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
+  await page.getByRole('button', { name: /^set for date decision$/i }).click();
+  await page.getByRole('button', { name: 'One day or evening' }).click();
+  const days = page.locator('.proposal-calendar .mc-month').nth(1).locator('button.mc-day:not([disabled])');
+  await days.nth(13).click();
+  await days.nth(15).click();
+  await page.getByRole('button', { name: 'In 3 days' }).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+
+  await page.getByRole('link', { name: 'Review dates', exact: true }).click();
+  await page.locator('.mc-month').nth(1).locator('button.mc-day:not([disabled])').nth(13).click();
+  await page.getByRole('button', { name: 'Lock this time' }).click();
+  await expect(page.getByText('No one has answered yet, so people can still join from your link and RSVP to this date.')).toBeVisible();
+  await page.locator('.lock-date').getByRole('button', { name: 'Lock this time' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await page.reload();
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('4');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy invite' }).click();
+  await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  for (const name of ['Noor', 'Theo']) {
+    const guestContext = await browser.newContext();
+    const guest = await guestContext.newPage();
+    await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
+    await guest.goto(link);
+    await guest.getByLabel(/^Give .* your name$/).fill(name);
+    await guest.getByRole('button', { name: 'Count me in' }).click();
+    await expect(guest.getByText('Responding as')).toBeVisible();
+    await guestContext.close();
+  }
+  await page.reload();
+  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await expect(page.getByText('2 of 4 spots filled')).toBeVisible();
+  await expect(page.locator('.who-row').first()).toContainText('Noor · Going');
+});

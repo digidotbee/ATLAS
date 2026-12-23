@@ -74,6 +74,7 @@ begin
   insert into tests.saved values ('ana', r ->> 'token');
   r := public.join_venture((select value from tests.saved where name = 'v1'), 'Ben', '{}', gen_random_uuid());
   insert into tests.saved values ('ben', r ->> 'token');
+  perform public.join_venture((select value from tests.saved where name = 'v2'), 'Bo', array[current_date + 31], gen_random_uuid());
   perform public.join_venture((select value from tests.saved where name = 'v3'), 'Cy', array[current_date + 31], gen_random_uuid());
 end;
 $$;
@@ -95,7 +96,7 @@ select tests.ok((select status = 'planning' and schedule_start_date = current_da
       and rsvp_by = tests.day_end(current_date + 27) and locked_at is not null
     from public.ventures where id = '80000000-0000-4000-8000-000000000001'),
   'DATE-03 the dates, RSVP by and the move to planning save together, with the latest RSVP by allowed');
-select tests.ok((select count(*) from public.availability_days) = 2 and not exists (select from public.memberships where rsvp is not null),
+select tests.ok((select count(*) from public.availability_days) = 3 and not exists (select from public.memberships where rsvp is not null),
   'DATE-04 a lock keeps the days people offered and leaves every RSVP pending');
 
 -- Only the server sets locked_at.
