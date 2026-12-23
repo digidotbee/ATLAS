@@ -151,7 +151,7 @@ M3 per the plan, in three parts. Parts 1 and 2 merged (*M3 part 1, as built*; *M
 
 These happen outside the repo. Agents never ask for keys in chat: Dot enters secrets in GitHub, Supabase or Cloudflare herself.
 
-**To do before part 3 merges:** run two migrations on `orivoir-staging`, in this order, by pasting each file's contents into the SQL Editor: `20261223213000_m4_lock_this_time.sql`, then `20261223222000_m4_lock_before_answers.sql`. Both work with the current site, so they can run first. The new client reads a column the second one adds, so it can't load Ventures until both have run.
+**Done:** Dot ran the two **Lock this time** migrations (`20261223213000_m4_lock_this_time.sql`, then `20261223222000_m4_lock_before_answers.sql`) on `orivoir-staging` (December 23). Any other database needs both, in that order, before its client deploys: the client reads a column the second one adds.
 
 **Done:** Dot ran the change-the-date migration (`20261223170000_m4_change_date.sql`) on `orivoir-staging` (December 23). It adds the trigger that resets RSVPs when a launched Venture's date changes.
 
