@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canChangeDate, changeMessage, crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, withSchedule } from './dateChange';
+import { canChangeDate, canLetBackIn, changeMessage, crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, withSchedule } from './dateChange';
 import { createTrip } from './factory';
 import type { Trip } from './types';
 
@@ -43,6 +43,16 @@ describe('Change the date (D7)', () => {
     expect(canChangeDate(trip, Date.parse('2027-01-15T07:59:00Z'))).toBe(true);
     expect(canChangeDate(trip, Date.parse('2027-01-15T08:00:00Z'))).toBe(false);
     expect(canChangeDate({ ...trip, chosenDateId: null }, Date.parse('2026-12-23T00:00:00Z'))).toBe(false);
+  });
+
+  it('CREW-08 offers Let back in until the start, or through the first day without a start time', () => {
+    const at = (iso: string) => Date.parse(iso);
+    // 2027-01-15 23:59 in Los Angeles is 07:59 UTC the next day.
+    expect(canLetBackIn(weekend(), at('2027-01-16T07:58:00Z'))).toBe(true);
+    expect(canLetBackIn(weekend(), at('2027-01-16T07:59:00Z'))).toBe(false);
+    const dinner = withSchedule(weekend(), { start: '2027-01-15', end: '2027-01-15', startTime: '19:00' });
+    expect(canLetBackIn(dinner, at('2027-01-16T02:59:00Z'))).toBe(true);
+    expect(canLetBackIn(dinner, at('2027-01-16T03:00:00Z'))).toBe(false);
   });
 
   it('DATE-03 asks to share only when the Crew may have the link: shared before, or someone joined', () => {

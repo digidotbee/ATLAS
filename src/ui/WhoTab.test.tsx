@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
-import { createTrip } from '../domain/factory';
+import { blankDateOption, createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
 import { StoreProvider } from '../state/store';
 import { WhoTab } from './WhoTab';
@@ -81,6 +81,51 @@ describe('Who', () => {
     fireEvent.click(within(linda).getByRole('button', { name: 'Remove' }));
     expect(await screen.findByText('1 of 3 spots filled')).toBeTruthy();
     expect(repo.calls).toContain('removeFromCrew m1');
+  });
+
+  /** Locked for a weekend far ahead, RSVP by passed: Linda going, Marcus never answered. */
+  function lateCrew(): { repo: FakeRepo; trip: Trip } {
+    const base = weekend();
+    const trip: Trip = { ...base, chosenDateId: 'd1', rsvpBy: '2026-01-01T23:59',
+      dateOptions: [{ ...blankDateOption(), id: 'd1', start: '2096-06-04', end: '2096-06-06', fixedDates: true }] };
+    const repo = fakeRepo();
+    repo.rosters.set(trip.id, [
+      { id: 'm2', name: 'Marcus', loggedIn: true, photoUrl: null, answered: true, days: ['2027-06-05'], rsvp: null, lapsed: true },
+      { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: true, days: ['2027-06-05'], rsvp: 'in' },
+    ]);
+    return { repo, trip };
+  }
+
+  it('CREW-08 after RSVP by, someone who never answered is listed last as Didn’t respond and holds no spot', async () => {
+    const { repo, trip } = lateCrew();
+    open(repo, trip);
+    const rows = await screen.findAllByRole('listitem');
+    expect(rows.map((r) => r.querySelector('.who-answer strong')?.textContent)).toEqual(['Linda', 'Marcus']);
+    expect(rows[1].textContent).toContain('Marcus · Didn’t respond');
+    expect(rows[1].textContent).toContain('While voting: Saturday works');
+    expect(screen.getByText('1 of 3 spots filled')).toBeTruthy();
+    expect(screen.getByText('1 going · 0 can’t make it · 1 didn’t respond')).toBeTruthy();
+  });
+
+  it('CREW-08 Let back in restores the entry and its earlier answer, and says the link works again', async () => {
+    const { repo, trip } = lateCrew();
+    open(repo, trip);
+    fireEvent.click(await screen.findByRole('button', { name: 'Let Marcus back in' }));
+    expect(await screen.findByText('2 of 3 spots filled')).toBeTruthy();
+    const marcus = screen.getAllByRole('listitem').find((r) => r.textContent?.includes('Marcus'))!;
+    expect(marcus.textContent).toContain('Marcus · No answer yet');
+    expect(marcus.textContent).toContain('While voting: Saturday works');
+    expect(marcus.textContent).toContain('Let them know: their link works again until the Venture starts.');
+    expect(repo.calls).toContain('letBackIn m2');
+  });
+
+  it('CREW-08 Let back in says when every spot is filled', async () => {
+    const { repo, trip } = lateCrew();
+    repo.letBackIn = async () => ({ outcome: 'full', limit: 3 });
+    open(repo, trip);
+    fireEvent.click(await screen.findByRole('button', { name: 'Let Marcus back in' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('All 3 spots are filled. Raise Max crew opt-ins to let Marcus back in.');
+    expect(screen.getByText('1 of 3 spots filled')).toBeTruthy();
   });
 
   it('CREW-05 the Planner can raise the limit, but not below the spots filled', async () => {

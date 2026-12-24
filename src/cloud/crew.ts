@@ -32,7 +32,9 @@ export interface Invitation {
   /** Whether the dated Venture still takes RSVPs. */
   rsvpOpen: boolean;
   /** The signed-in account's own entry, if it has one. */
-  mine: { name: string; days: string[]; rsvp: Rsvp | null } | null;
+  mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean } | null;
+  /** The signed-in account missed RSVP by, and the Planner hasn't let it back in (CREW-08). */
+  lapsed?: boolean;
 }
 
 export type JoinResult =
@@ -40,6 +42,7 @@ export type JoinResult =
   | { outcome: 'updated'; membershipId: string }
   | { outcome: 'full'; limit: number }
   | { outcome: 'closed' }
+  | { outcome: 'lapsed' }
   | { outcome: 'not_open' };
 
 export interface MyResponse {
@@ -47,9 +50,12 @@ export interface MyResponse {
   status: 'active' | 'removed' | 'lapsed';
   days: string[];
   rsvp: Rsvp | null;
+  /** Whether this person can still RSVP; someone let back in can until the start (CREW-08). */
+  rsvpOpen?: boolean;
+  letBackIn?: boolean;
 }
 
-/** One active member as the Planner sees them on **Who** (CREW-05, CREW-09). */
+/** One member as the Planner sees them on **Who** (CREW-05, CREW-09). */
 export interface CrewMember {
   id: string;
   /** The account's own name for members who logged in, otherwise the name they entered. */
@@ -62,7 +68,14 @@ export interface CrewMember {
   days: string[];
   /** The member's RSVP to a fixed or locked date, or null while pending. */
   rsvp: Rsvp | null;
+  /** **Didn't respond**: RSVP by passed without an answer, so they hold no spot (CREW-08). */
+  lapsed?: boolean;
+  /** The Planner let them back in after RSVP by; they can RSVP until the start. */
+  letBackIn?: boolean;
 }
+
+/** **Let back in**: done, no spot free under Max crew opt-ins, or the Venture has started. */
+export type LetBackInResult = { outcome: 'let_in' } | { outcome: 'full'; limit: number } | { outcome: 'started' };
 
 export interface CrewApi {
   invitation(groupToken: string): Promise<Invitation | null>;
@@ -72,12 +85,14 @@ export interface CrewApi {
   /** A first RSVP from the group link joins, as a first answer does (DATE-04, CREW-04). */
   rsvpVenture(input: { groupToken: string; name: string; answer: Rsvp; requestKey: string }): Promise<JoinResult>;
   /** A later RSVP with the private response token. */
-  submitRsvp(token: string, answer: Rsvp): Promise<{ outcome: 'updated' | 'closed' | 'removed' }>;
+  submitRsvp(token: string, answer: Rsvp): Promise<{ outcome: 'updated' | 'closed' | 'lapsed' | 'removed' }>;
   myResponse(token: string): Promise<MyResponse | null>;
-  /** The Planner's Crew list: members who logged in first, then everyone else, by when they joined. */
+  /** The Planner's Crew list, people who didn't respond included: members who logged in first, then by when they joined. */
   crewRoster(ventureId: string): Promise<CrewMember[]>;
   /** Frees the member's spot and revokes their private response access (CREW-05). */
   removeFromCrew(memberId: string): Promise<void>;
+  /** Makes a lapsed member active again with their earlier answers and private access (CREW-08). */
+  letBackIn(memberId: string): Promise<LetBackInResult>;
   /** Spots filled on each of the signed-in Planner's Ventures, by Venture ID. */
   crewCounts(): Promise<Record<string, number>>;
 }
@@ -103,7 +118,7 @@ export const rsvpFrom = (value: unknown): Rsvp | null => (value === 'in' || valu
 
 export function invitationFrom(raw: Record<string, unknown> | null): Invitation | null {
   if (!raw) return null;
-  const mine = raw.mine as { name: string; days: string[]; rsvp?: unknown } | null;
+  const mine = raw.mine as { name: string; days: string[]; rsvp?: unknown; rsvp_open?: unknown; let_back_in?: unknown } | null;
   const dated = raw.dated as { start: string; end: string } | null | undefined;
   return {
     title: String(raw.title ?? ''),
@@ -118,7 +133,9 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     dated: dated ? { start: dated.start, end: dated.end ?? dated.start } : null,
     rsvpBy: typeof raw.rsvp_by === 'string' ? raw.rsvp_by : null,
     rsvpOpen: raw.rsvp_open === true,
-    mine: mine ? { name: mine.name, days: mine.days ?? [], rsvp: rsvpFrom(mine.rsvp) } : null,
+    mine: mine ? { name: mine.name, days: mine.days ?? [], rsvp: rsvpFrom(mine.rsvp),
+      ...(typeof mine.rsvp_open === 'boolean' ? { rsvpOpen: mine.rsvp_open } : {}), letBackIn: mine.let_back_in === true } : null,
+    lapsed: raw.lapsed === true,
   };
 }
 
@@ -128,6 +145,7 @@ export function joinResultFrom(raw: Record<string, unknown>): JoinResult {
     case 'updated': return { outcome: 'updated', membershipId: String(raw.membership_id) };
     case 'full': return { outcome: 'full', limit: Number(raw.limit) };
     case 'closed': return { outcome: 'closed' };
+    case 'lapsed': return { outcome: 'lapsed' };
     default: return { outcome: 'not_open' };
   }
 }

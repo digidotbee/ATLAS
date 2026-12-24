@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CrewMember } from '../cloud/crew';
 import type { Trip } from '../domain/types';
 import { useCloud } from '../state/store';
@@ -6,17 +6,20 @@ import { useCloud } from '../state/store';
 /**
  * The Planner's Crew list for a Venture in their account (CREW-05, CREW-09). Loads on open and
  * again whenever the tab comes back into view, so new answers appear without a reload.
- * `members` is null while loading, or when the Venture isn't in an account.
+ * `members` holds the active Crew, and is null while loading or when the Venture isn't in an account.
+ * People who missed RSVP by are apart in `lapsed`, so they stay out of every count (CREW-08).
  */
 export function useCrewRoster(trip: Trip) {
   const { crew } = useCloud();
   const inAccount = !!crew && !!trip.groupToken;
-  const [members, setMembers] = useState<CrewMember[] | null>(null);
+  const [roster, setRoster] = useState<CrewMember[] | null>(null);
+  const members = useMemo(() => roster?.filter((m) => !m.lapsed) ?? null, [roster]);
+  const lapsed = useMemo(() => roster?.filter((m) => m.lapsed) ?? [], [roster]);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!crew || !trip.groupToken) return;
     try {
-      setMembers(await crew.crewRoster(trip.id));
+      setRoster(await crew.crewRoster(trip.id));
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -32,13 +35,25 @@ export function useCrewRoster(trip: Trip) {
     if (!crew) return;
     try {
       await crew.removeFromCrew(id);
-      setMembers((list) => list?.filter((m) => m.id !== id) ?? null);
+      setRoster((list) => list?.filter((m) => m.id !== id) ?? null);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
   };
-  return { inAccount, members, error, reload, remove };
+  /** **Let back in** (CREW-08): the entry is active again with its earlier answers. */
+  const letBackIn = async (member: CrewMember) => {
+    if (!crew) return;
+    try {
+      const result = await crew.letBackIn(member.id);
+      await reload();
+      if (result.outcome === 'full') setError(`All ${result.limit} spots are filled. Raise Max crew opt-ins to let ${member.name} back in.`);
+      if (result.outcome === 'started') setError(`The Venture has started, so ${member.name} can’t RSVP any more.`);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return { inAccount, members, lapsed, error, reload, remove, letBackIn };
 }
 
 /** Spots filled on each of the Planner's Ventures, for the Venture cards; empty when signed out. */
