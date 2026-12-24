@@ -72,6 +72,36 @@ export function rankStretches(runs: Run[], lengthNights: number, members: Stretc
 }
 
 /**
+ * What tapping a proposed day on **Review dates** chooses to lock (DATE-03): the stretch of the
+ * length starting that day, moved earlier when it would run past the end of the proposed run. Null
+ * when the day isn't proposed, its run is too short, or the stretch would start before `today`.
+ */
+export function stretchAt(runs: Run[], lengthNights: number, day: string, today: string): Run | null {
+  const size = stretchDays(lengthNights);
+  const run = runs.find((r) => r.start <= day && day <= r.end);
+  if (!run) return null;
+  const latest = addDays(run.end, 1 - size);
+  const start = day < latest ? day : latest;
+  return start < run.start || start < today ? null : { start, end: addDays(start, size - 1) };
+}
+
+/**
+ * The day or stretch most people can make, for the Plan Board (**Tue, Dec 29 works for all 3**);
+ * single days without a length. Null until someone can make all of one still to come.
+ */
+export function leadingStretch(runs: Run[], lengthNights: number | null | undefined, members: StretchMember[], today: string): Stretch | null {
+  const best = rankStretches(runs, lengthNights ?? 0, members).find((s) => s.start >= today);
+  return best && best.all > 0 ? best : null;
+}
+
+/** Who a stretch works for, of everyone who answered: **works for all 3**, **works for 2 of 3**, or the one name. */
+export function worksFor(s: Stretch, members: StretchMember[]): string {
+  const answered = members.filter((m) => m.answered).length;
+  if (answered === 1) return `works for ${s.who[0].name}`;
+  return s.all < answered ? `works for ${s.all} of ${answered}` : answered === 2 ? 'works for both' : `works for all ${answered}`;
+}
+
+/**
  * A stretch in a few words: **4 for all 3 days · 1 for Saturday only** when every partial answer
  * picked the same single day, **N for part** otherwise, **N can make it** for a one-day length.
  */

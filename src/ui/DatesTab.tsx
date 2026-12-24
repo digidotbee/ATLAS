@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Lock } from 'lucide-react';
 import { chosenDate, nightsBetween } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
 import { plannerZoneSuffix, ventureTimeZone, wallTimeAt } from '../domain/timeZone';
@@ -8,17 +8,17 @@ import { Banner, formatDate, formatLocalTime, NEXT_DAY_SUFFIX } from './common';
 import { go, href } from './router';
 import { canChangeDate, crewMayHaveLink } from '../domain/dateChange';
 import type { TabProps } from './TripView';
-import { LockDate, type Locking } from './LockDate';
+import { LockDate, lockLabel, type Locking } from './LockDate';
 import { ManualDates } from './ManualDates';
 import { ProposalEditor } from './ProposalEditor';
 import { DayCounts } from './CrewCalendar';
-import { answerLabel, countsByDay, daysOfRuns } from '../domain/crewAnswer';
+import { answerLabel, countsByDay, daysOfRuns, type Run } from '../domain/crewAnswer';
 import { proposedRuns } from '../domain/proposal';
-import { rankStretches } from '../domain/stretches';
+import { rankStretches, stretchAt, stretchDays, stretchOf, stretchSummary } from '../domain/stretches';
 import type { CrewMember } from '../cloud/crew';
 import { useCrewRoster } from './useCrewRoster';
 import { OptInCountdown } from './OptInCountdown';
-import { BestStretches, stretchName } from './BestStretches';
+import { BestStretches } from './BestStretches';
 import { Reveal } from './Reveal';
 
 /** How many of the best stretches Review dates lists (Claude's call). */
@@ -45,9 +45,12 @@ export function DatesTab({ trip, update }: TabProps) {
   // unlocking would reopen voting without telling the Crew. Travel-window dates keep their own path.
   const keepsLock = !!trip.groupToken && !!locked && !locked.fromWindowId;
   const legacy = trip.dateOptions.filter((d) => d.legacyAvailability);
-  const { inAccount, members } = useCrewRoster(trip);
+  const { inAccount, members, error } = useCrewRoster(trip);
   const runs = proposedRuns(trip.availability);
-  // The dates in the open **Lock this time** panel (DATE-03). It stays until the account has the lock.
+  // In an account, a proposed date is locked from the counts per day, the only calendar here (Dot,
+  // December 23, 2026). A date nobody proposed goes through **Change proposed dates** first.
+  const locksFromCounts = inAccount && runs.length > 0;
+  // The dates in the open lock panel (DATE-03). It stays until the account has the lock.
   const [locking, setLocking] = useState<Locking | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const startLock = (picked: Locking) => {
@@ -116,7 +119,9 @@ export function DatesTab({ trip, update }: TabProps) {
         </div>
       )}
 
-      {!locked && inAccount && runs.length > 0 && members && <WhoCanMake trip={trip} runs={runs} members={members} onLock={startLock} />}
+      {!locked && locksFromCounts && (members
+        ? <WhoCanMake trip={trip} runs={runs} members={members} onLock={startLock} />
+        : <p className="muted" role={error ? 'alert' : 'status'}>{error ?? 'Loading your Crew…'}</p>)}
 
       {!locked && <div className="card stack-sm">
         {trip.availability ? (
@@ -125,7 +130,7 @@ export function DatesTab({ trip, update }: TabProps) {
             if (changed && crewMayHaveLink(trip, members?.length ?? 0)) update((t) => ({ ...t, unsharedChange: { kind: 'proposed' } }));
             go({ page: 'trip', id: trip.id, tab: 'plan' });
           }}>
-            <ManualDates key={String(trip.availability.lengthNights ?? null)} trip={trip} update={update} onLock={onLock} />
+            {!locksFromCounts && <ManualDates key={String(trip.availability.lengthNights ?? null)} trip={trip} update={update} onLock={onLock} />}
           </ProposalEditor>
         ) : (
           <ManualDates trip={trip} update={update} onLock={onLock} />
@@ -137,22 +142,49 @@ export function DatesTab({ trip, update }: TabProps) {
 
 /**
  * The voting workspace (DATE-01, PRD *Date Lock-In*), as **Who can make it?**: a title that opens
- * into the card (Dot, December 23, 2026). Inside, the counts per day come first with the open
- * stretch ringed, then the best stretches when a length is set, the time left to opt in, and
- * **See who**, which opens each answer as a pill (a pending answer reads **No answer yet**, an
- * empty one **None of these work**).
+ * and closes the card (Dot, December 23, 2026). The counts per day are the one calendar here, and
+ * the Planner locks from it (DATE-03; Dot, December 23): with a length, the best stretch is already
+ * chosen; tapping another proposed day chooses that one, and the button always names the dates it
+ * would lock. Then the best stretches, the time left to opt in, and **See who**, which opens each
+ * answer as a pill (a pending answer reads **No answer yet**, an empty one **None of these work**).
  */
 function WhoCanMake({ trip, runs, members, onLock }: {
-  trip: Trip; runs: { start: string; end: string }[]; members: CrewMember[]; onLock: (picked: Locking) => void;
+  trip: Trip; runs: Run[]; members: CrewMember[]; onLock: (picked: Locking) => void;
 }) {
-  const [cardOpen, setCardOpen] = useState(false);
+  const [cardOpen, setCardOpen] = useState(true);
   const [whoOpen, setWhoOpen] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const [tapped, setTapped] = useState<Run | null>(null);
+  // Without a length, the first tap may be the start of a range.
+  const [from, setFrom] = useState<string | null>(null);
   const proposed = daysOfRuns(runs);
-  const length = trip.availability?.lengthNights;
-  const best = length === null || length === undefined ? []
-    : rankStretches(runs, length, members).filter((s) => s.all + s.part > 0).slice(0, STRETCHES_SHOWN);
-  const ringed = best.find((s) => s.start === open) ?? best[0];
+  const today = wallTimeAt(Date.now(), ventureTimeZone(trip)).slice(0, 10);
+  const length = trip.availability?.lengthNights ?? null;
+  const ranked = length === null ? [] : rankStretches(runs, length, members).filter((s) => s.all + s.part > 0);
+  const best = ranked.slice(0, STRETCHES_SHOWN);
+  const canPick = (day: string) => length === null ? day >= today : stretchAt(runs, length, day, today) !== null;
+
+  // A tap made before the proposed dates or the length changed may not fit them any more.
+  const fits = tapped && tapped.start >= today && runs.some((r) => r.start <= tapped.start && tapped.end <= r.end)
+    && (length === null || daysOfRuns([tapped]).length === stretchDays(length));
+  const chosen = fits ? tapped : ranked.find((s) => s.start >= today) ?? null;
+
+  const choose = (run: Run) => { setTapped({ start: run.start, end: run.end }); setFrom(null); };
+  const tap = (day: string) => {
+    setOpenRow(null);
+    if (length !== null) {
+      const run = stretchAt(runs, length, day, today);
+      if (run) choose(run);
+    } else if (from && from < day && runs.some((r) => r.start <= from && day <= r.end)) {
+      choose({ start: from, end: day });
+    } else {
+      setTapped({ start: day, end: day });
+      setFrom(day);
+    }
+  };
+  const hint = length === null ? 'Tap the day to lock, or the first and last day.'
+    : length === 0 ? 'Tap a day to choose it.' : 'Tap the first day to choose different dates.';
+
   return (
     <div className="card who-can-make">
       <h3>
@@ -165,10 +197,19 @@ function WhoCanMake({ trip, runs, members, onLock }: {
       </h3>
       <Reveal id="who-can-make" open={cardOpen}>
         <div className="stack-sm who-can-make-body">
+          {proposed.some(canPick) && <p className="muted small">{hint}</p>}
           <DayCounts runs={runs} total={members.length} counts={countsByDay(members.map((m) => m.days), proposed)}
-            ringed={ringed ? { days: ringed.days, name: stretchName(ringed) } : undefined} />
-          <BestStretches stretches={best} oneDay={length === 0} today={wallTimeAt(Date.now(), ventureTimeZone(trip)).slice(0, 10)} open={open} onOpen={setOpen}
-            onLock={(s) => onLock({ start: s.start, end: s.end })} />
+            chosen={chosen ? daysOfRuns([chosen]) : []} canPick={canPick} onTap={tap} />
+          {chosen && (
+            <div className="lock-choice">
+              {members.length > 0 && <p className="muted small" role="status">{stretchSummary(stretchOf(chosen, members))}</p>}
+              <button type="button" className="btn btn-primary" onClick={() => onLock({ start: chosen.start, end: chosen.end })}>
+                <Lock size={17} aria-hidden />{lockLabel(chosen)}
+              </button>
+            </div>
+          )}
+          <BestStretches stretches={best} oneDay={length === 0} chosen={chosen?.start ?? null} open={openRow}
+            onOpen={(s) => { setOpenRow(s?.start ?? null); if (s && s.start >= today) choose(s); }} />
           <OptInCountdown trip={trip} className="small" />
           {members.length > 0 && (
             <div>

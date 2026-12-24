@@ -86,6 +86,21 @@
   border-radius: var(--radius-md);
 }
 
+/* Share, in the header on a Venture's pages once its link is set up (LAUNCH-06) */
+.header-share { flex: 0 0 auto; }
+.header-share > .btn { gap: 6px; min-height: 40px; padding-inline: 12px; }
+.header-share-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+}
+
 /* Home hero: landscape anchored to the card's lower-right edge */
 .hero-card {
   position: relative;
@@ -171,4 +186,12 @@
 /* Hero subtitle: the same soft ink as the venture card dates */
 .hero-subtitle {
   color: var(--ink-soft);
+}
+@media (max-width: 379px) {
+  .header-share > .btn span { display: none; }
+}
+@media (max-width: 640px) {
+  /* The menu hangs from the button, left of the icons, so it lines up with the screen's edge. */
+  .header-share { position: static; }
+  .header-share-menu { right: 16px; top: calc(100% + 4px); }
 }

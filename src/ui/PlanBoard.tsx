@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
+import { CalendarCheck, ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
-import { travelerCount } from '../domain/budget';
+import { chosenDate, travelerCount } from '../domain/budget';
 import { peopleLine } from '../domain/budgetDisplay';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import { BoardComposer } from './BoardComposer';
@@ -18,6 +18,10 @@ import { LegPanel } from './LegPanel';
 import { Field, formatDate, NumberInput } from './common';
 import { OptInCountdown } from './OptInCountdown';
 import { href } from './router';
+import { stretchName } from './BestStretches';
+import { proposedRuns } from '../domain/proposal';
+import { leadingStretch, worksFor } from '../domain/stretches';
+import { ventureTimeZone, wallTimeAt } from '../domain/timeZone';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
 import type { TabProps } from './TripView';
@@ -98,6 +102,10 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
   const [dateSaved, setDateSaved] = useState(false);
   const changeLink = useRef<HTMLButtonElement>(null);
   const who = peopleLine(trip, filled);
+  // While voting is open, the board says which date is winning and opens it, ready to lock (Dot, December 23, 2026).
+  const leading = !chosenDate(trip) && inAccount && members
+    ? leadingStretch(proposedRuns(trip.availability), trip.availability?.lengthNights, members, wallTimeAt(Date.now(), ventureTimeZone(trip)).slice(0, 10))
+    : null;
   const place = [trip.destination !== trip.name && trip.destination, trip.region].filter(Boolean).join(' · ');
   const [extraDays, setExtraDays] = useState(0);
   const { itinerary, fixed, dayCount, oneDay, overflow, sections, empty, canAddDay, showWhole } =
@@ -182,6 +190,9 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           {who && <strong>{who}</strong>}
+          {leading && <a className="board-link board-leading" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>
+            <CalendarCheck size={17} aria-hidden />{stretchName(leading)} {worksFor(leading, members!)}
+          </a>}
           {!fixed && trip.availability && <OptInCountdown trip={trip} />}
           <Headcount trip={trip} update={update} />
         </>}>

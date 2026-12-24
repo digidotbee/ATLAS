@@ -13,7 +13,7 @@ import { useInviteShare } from './useInviteShare';
  * **Let your Crew know** (D7, DATE-03), once a changed date or new proposed dates are saved and the
  * Crew may already have the link. **Share** sends the group link with a short message saying what
  * changed (Dot, December 23, 2026); the preview shows the new card. **Not now** leaves **Not
- * shared yet** on the Plan Board and **Who** until any share. After **Lock this time** the card itself
+ * shared yet** on the Plan Board and **Who** until any share. After **Lock this date** the card itself
  * shows the locked dates, and **Share the date** sits above it instead (`InviteCrew`, DATE-03).
  */
 export function LetCrewKnow({ trip, update, focus = false }: TabProps & { focus?: boolean }) {

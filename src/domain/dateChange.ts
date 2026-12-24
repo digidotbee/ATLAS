@@ -67,7 +67,7 @@ export function withSchedule(trip: Trip, next: Schedule): Trip {
 }
 
 /**
- * **Lock this time** (DATE-03): an open date decision with `next` as its locked date. Its status
+ * **Lock this date** (DATE-03): an open date decision with `next` as its locked date. Its status
  * becomes planning when it saves (`tripToRow`), in the same write as **RSVP by**. The proposal and
  * everyone's answers stay; the lock waits to be shared. `extra` keeps what **Review dates**' own
  * picker collected with the days, such as airfare. When `unanswered`, the date opens like a fixed

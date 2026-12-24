@@ -46,11 +46,10 @@ async function show(trip: Trip, tab: TripTab = 'dates', members = crew) {
   return { repo, go };
 }
 
-async function openPanel() {
-  fireEvent.click(await screen.findByRole('button', { name: /^Who can make it\?/ }));
-  fireEvent.click(screen.getByRole('button', { name: /Fri, Jan 22 – Sun, Jan 24/ }));
-  fireEvent.click(within(document.getElementById('stretch-2027-01-22')!).getByRole('button', { name: 'Lock this time' }));
-  const heading = screen.getByRole('heading', { name: 'Lock this time' });
+/** The lock panel, opened from the button that names the chosen dates. */
+async function openPanel(dates = 'Fri, Jan 22 – Sun, Jan 24') {
+  fireEvent.click(await screen.findByRole('button', { name: `Lock ${dates}` }));
+  const heading = screen.getByRole('heading', { name: /^Lock (this date|these dates)$/ });
   expect(document.activeElement).toBe(heading);
   return within(heading.closest('form')!);
 }
@@ -66,7 +65,7 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'clipboard');
 });
 
-describe('Lock this time (DATE-03)', () => {
+describe('Lock the date (DATE-03)', () => {
   it('DATE-03 locks a best stretch with RSVP by in one save, then the Plan Board leads with Share the date', async () => {
     const trip = cabin();
     const { repo, go } = await show(trip);
@@ -78,7 +77,7 @@ describe('Lock this time (DATE-03)', () => {
     const by = panel.getByLabelText(/^RSVP by/) as HTMLInputElement;
     expect([by.value, by.max]).toEqual(['2026-12-30', '2027-01-19']);
 
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
     await waitFor(() => expect(window.location.pathname).toBe(`/ventures/${trip.id}/plan`));
     const row = repo.rows.get(trip.id)!;
     expect([row.schedule_mode, row.status, row.schedule_start_date, row.schedule_end_date]).toEqual(['decision', 'planning', '2027-01-22', '2027-01-24']);
@@ -104,7 +103,7 @@ describe('Lock this time (DATE-03)', () => {
     const { repo } = await show(trip);
     const panel = await openPanel();
     repo.failNext = true;
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
     expect((await panel.findByRole('alert')).textContent).toBe('Your change didn’t save. Check your connection and try again.');
     expect(current(trip.id)!.chosenDateId).toBeNull();
     expect(repo.rows.get(trip.id)!.status).toBe('voting');
@@ -114,11 +113,11 @@ describe('Lock this time (DATE-03)', () => {
     const held = new Promise<void>((resolve) => { finish = resolve; });
     repo.calls.length = 0;
     repo.saveVenture = async (t) => { await held; return save(t); };
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
     await act(async () => {});
     // Still the panel, not the locked card, until the save is confirmed.
-    expect(screen.getByRole('heading', { name: 'Lock this time' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Lock these dates' })).toBeTruthy();
     expect(screen.queryByText('Venture dates in use')).toBeNull();
     await act(async () => finish());
     await waitFor(() => expect(repo.rows.get(trip.id)!.status).toBe('planning'));
@@ -131,7 +130,7 @@ describe('Lock this time (DATE-03)', () => {
     const { repo } = await show(trip);
     const panel = await openPanel();
     fireEvent.click(panel.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('heading', { name: 'Lock this time' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Lock these dates' })).toBeNull();
     expect(repo.rows.get(trip.id)!.status).toBe('voting');
   });
 
@@ -140,20 +139,19 @@ describe('Lock this time (DATE-03)', () => {
     const { repo } = await show(trip);
     const panel = await openPanel();
     fireEvent.change(panel.getByLabelText(/^RSVP by/), { target: { value: '2027-01-20' } });
-    fireEvent.submit(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
+    fireEvent.submit(screen.getByRole('heading', { name: 'Lock these dates' }).closest('form')!);
     expect(panel.getByRole('alert').textContent).toBe('Pick an RSVP by day from Wed, Dec 23 to Tue, Jan 19.');
     expect(repo.rows.get(trip.id)!.status).toBe('voting');
   });
 
-  it('DATE-03 the Planner’s own pick opens the same panel, so no lock skips RSVP by', async () => {
+  it('DATE-03 before anyone answers, tapping a proposed day chooses it, and the panel says people can still join', async () => {
     const trip = cabin();
     await show(trip, 'dates', []);
-    fireEvent.click(await screen.findByRole('button', { name: /January 23, 2027/ }));
-    fireEvent.click(screen.getByRole('button', { name: /January 25, 2027/ }));
-    expect(screen.queryByRole('button', { name: 'Use these dates' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Lock this time' }));
-    const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
-    expect(panel.getByText('Sat, Jan 23 – Mon, Jan 25')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /January 23, 2027/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Lock / })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /January 23, 2027/ }));
+    const panel = await openPanel();
+    expect(panel.getByText('Fri, Jan 22 – Sun, Jan 24')).toBeTruthy();
     expect(panel.getByLabelText(/^RSVP by/)).toBeTruthy();
     expect(panel.getByText('No one has answered yet, so people can still join from your link and RSVP to this date.')).toBeTruthy();
   });
@@ -162,10 +160,8 @@ describe('Lock this time (DATE-03)', () => {
     const trip = cabin({ maxCrewOptIns: limit });
     const { repo, go } = await show(trip, 'dates', []);
     fireEvent.click(await screen.findByRole('button', { name: /January 23, 2027/ }));
-    fireEvent.click(screen.getByRole('button', { name: /January 25, 2027/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lock this time' }));
-    const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    const panel = await openPanel();
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
     await waitFor(() => expect(window.location.pathname).toBe(`/ventures/${trip.id}/plan`));
     expect(repo.rows.get(trip.id)!.open_after_lock).toBe(true);
     expect(current(trip.id)!.openAfterLock).toBe(true);
@@ -188,11 +184,9 @@ describe('Lock this time (DATE-03)', () => {
     const trip = cabin();
     const { repo } = await show(trip, 'dates', []);
     fireEvent.click(await screen.findByRole('button', { name: /January 23, 2027/ }));
-    fireEvent.click(screen.getByRole('button', { name: /January 25, 2027/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lock this time' }));
-    const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
+    const panel = await openPanel();
     repo.rosters.set(trip.id, [member('Ana', weekend)]);
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
     await waitFor(() => expect(window.location.pathname).toBe(`/ventures/${trip.id}/plan`));
     expect(current(trip.id)!.openAfterLock).toBeUndefined();
   });
@@ -202,16 +196,13 @@ describe('Lock this time (DATE-03)', () => {
       proposedRanges: [{ start: '2026-12-23', end: '2026-12-24' }], struckDays: [], lengthNights: 0, optInBy: '2026-12-23T11:00' };
     const trip = cabin({ availability: today });
     const { repo } = await show(trip, 'dates', [member('Ana', ['2026-12-23'])]);
-    fireEvent.click(await screen.findByRole('button', { name: /^Who can make it\?/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Wed, Dec 23/ }));
-    fireEvent.click(within(document.getElementById('stretch-2026-12-23')!).getByRole('button', { name: 'Lock this time' }));
-    const panel = within(screen.getByRole('heading', { name: 'Lock this time' }).closest('form')!);
+    const panel = await openPanel('Wed, Dec 23');
     expect(panel.queryByLabelText(/RSVP by/)).toBeNull();
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
     expect(panel.getByRole('alert').textContent).toMatch(/Add a start time/);
     fireEvent.click(panel.getByRole('button', { name: 'Add times' }));
     fireEvent.click(panel.getByRole('button', { name: /^Evening/ }));
-    fireEvent.click(panel.getByRole('button', { name: 'Lock this time' }));
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
     await waitFor(() => expect(repo.rows.get(trip.id)!.status).toBe('planning'));
     expect(repo.rows.get(trip.id)!.rsvp_by).toBe('2026-12-24T02:00:00.000Z');
   });
@@ -225,7 +216,7 @@ describe('Lock this time (DATE-03)', () => {
   });
 });
 
-/** The same Venture after **Lock this time**, not shared yet. */
+/** The same Venture after **Lock this date**, not shared yet. */
 function locked(patch: Partial<Trip> = {}): Trip {
   const trip = cabin();
   return {

@@ -1,5 +1,5 @@
 import { useCrewCounts } from './useCrewRoster';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { chosenDate } from '../domain/budget';
 import { duplicateTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
@@ -26,6 +26,12 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
+  // The menu opens leftward from its button. When a long title pushes the button to the left edge on
+  // a phone, it opens rightward instead, so it never leaves the screen.
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (open && list.current && list.current.getBoundingClientRect().left < 0) list.current.classList.add('from-left');
+  }, [open]);
   return (
     <div className="trip-menu" ref={ref}>
       <button type="button" className="more-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`Actions for ${t.name}`} onClick={() => setOpen((o) => !o)}>
@@ -36,7 +42,7 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
         </svg>
       </button>
       {open && (
-        <div className="trip-menu-list" role="menu">
+        <div className="trip-menu-list" role="menu" ref={list}>
           {workspace ? (
             <>
               <a role="menuitem" href={href({ page: 'trip', id: t.id, tab: 'setup' })}>Edit Venture</a>

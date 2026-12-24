@@ -2,7 +2,7 @@ import { shortDate, type RsvpByChoice } from '../domain/share';
 import { Field } from './common';
 
 /**
- * **RSVP by** under CREW-08's rules, wherever the Planner sets it: **Lock this time**, **Change the
+ * **RSVP by** under CREW-08's rules, wherever the Planner sets it: **Lock this date**, **Change the
  * date** and **Invite your Crew**. When the Venture starts too soon to pick a day, it says so.
  */
 export function RsvpByField({ choice, day, onChange }: { choice: RsvpByChoice; day: string; onChange: (day: string) => void }) {

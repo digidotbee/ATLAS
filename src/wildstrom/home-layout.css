@@ -261,6 +261,7 @@ span.trip-row-budget {
   flex-direction: column;
   z-index: 30;
 }
+.trip-menu-list.from-left { right: auto; left: 0; }
 .trip-menu-list a,
 .trip-menu-list button {
   all: unset;

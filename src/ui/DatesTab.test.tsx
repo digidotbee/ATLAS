@@ -38,16 +38,17 @@ const open = (repo: FakeRepo, trip: Trip) => render(<StoreProvider repo={repo}><
 afterEach(cleanup);
 
 describe('Review dates, the voting workspace (DATE-01)', () => {
-  it('DATE-01 Who can make it? opens into the card, heat map first, and See who opens the answers', async () => {
+  it('DATE-01 Who can make it? starts open, heat map first, and closes; See who opens the answers', async () => {
     const trip = proposal(2);
     open(withCrew(trip, [member('a', 'Ana', all), member('e', 'Eli', ['2027-06-12'])]), trip);
     const title = await screen.findByRole('button', { name: /^Who can make it\?/ });
     expect(title.textContent).toContain('2 answers so far.');
     const card = document.getElementById(title.getAttribute('aria-controls')!)!;
-    expect(title.getAttribute('aria-expanded')).toBe('false');
+    expect(title.getAttribute('aria-expanded')).toBe('true');
+    expect(card.hasAttribute('inert')).toBe(false);
+    fireEvent.click(title);
     expect(card.hasAttribute('inert')).toBe(true);
     fireEvent.click(title);
-    expect(title.getAttribute('aria-expanded')).toBe('true');
     expect(card.hasAttribute('inert')).toBe(false);
     // The counts per day sit above the best stretches.
     const calendar = card.querySelector('.day-counts')!;
@@ -70,44 +71,51 @@ describe('Review dates, the voting workspace (DATE-01)', () => {
     expect(screen.getByText(/^Remaining time to opt in: /)).toBeTruthy();
   });
 
-  it('DATE-01 lists the best stretches of the length with the story’s summary, and rings the best on the calendar', async () => {
+  it('DATE-01 lists the best stretches of the length with the story’s summary, and chooses the best on the calendar', async () => {
     const trip = proposal(2);
     open(withCrew(trip, [
       member('a', 'Ana', all), member('b', 'Ben', all), member('c', 'Cy', all), member('d', 'Dee', all), member('e', 'Eli', ['2027-06-12']),
     ]), trip);
-    const best = await screen.findByRole('button', { name: /Fri, Jun 11 – Sun, Jun 13/ });
+    const best = await screen.findByRole('button', { name: /^Fri, Jun 11 – Sun, Jun 13/ });
     expect(best.textContent).toContain('4 for all 3 days · 1 for Saturday only');
     // June 15–16 is too short for three days, so the first run holds the only stretch.
     expect(screen.getAllByRole('button', { name: /for all|for part|only/ })).toHaveLength(1);
-    expect(screen.getByRole('img', { name: /June 12, 2027, 5 of 5 can make it, in the ringed stretch/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /June 12, 2027, 5 of 5 can make it, chosen/, pressed: true })).toBeTruthy();
     expect(screen.getByRole('img', { name: /June 15, 2027, 0 of 5 can make it$/ })).toBeTruthy();
-    expect(screen.getByText(/^Ringed: /).textContent).toBe('Ringed: Fri, Jun 11 – Sun, Jun 13');
+    expect(screen.getByText('Your pick')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Lock Fri, Jun 11 – Sun, Jun 13' })).toBeTruthy();
   });
 
-  it('DATE-01 tapping a stretch shows who can make which days and rings it; tapping again closes it', async () => {
+  it('DATE-01 tapping a stretch chooses it and shows who can make which days; tapping again closes it', async () => {
     const trip = proposal(1);
     open(withCrew(trip, [member('a', 'Ana', ['2027-06-12', '2027-06-13']), member('b', 'Ben', ['2027-06-11']), member('c', 'Cy', ['2027-06-13'])]), trip);
-    const sat = await screen.findByRole('button', { name: /Sat, Jun 12 – Sun, Jun 13/ });
+    const sat = await screen.findByRole('button', { name: /^Sat, Jun 12 – Sun, Jun 13/ });
     expect(sat.textContent).toContain('1 for both days · 1 for Sunday only');
-    const fri = screen.getByRole('button', { name: /Fri, Jun 11 – Sat, Jun 12/ });
+    const fri = screen.getByRole('button', { name: /^Fri, Jun 11 – Sat, Jun 12/ });
     expect(fri.textContent).toContain('2 for part');
+    // The best one is chosen without opening; opening another chooses that one.
+    expect([sat.getAttribute('aria-current'), sat.getAttribute('aria-expanded')]).toEqual(['true', 'false']);
+    expect(screen.getByRole('button', { name: 'Lock Sat, Jun 12 – Sun, Jun 13' })).toBeTruthy();
     fireEvent.click(fri);
+    expect(sat.getAttribute('aria-current')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Lock Fri, Jun 11 – Sat, Jun 12' })).toBeTruthy();
     expect(fri.getAttribute('aria-expanded')).toBe('true');
     const who = within(screen.getByRole('list', { name: 'Who can make Fri, Jun 11 – Sat, Jun 12' })).getAllByRole('listitem');
     expect(who.map((w) => w.textContent)).toEqual(['Ana · Saturday works', 'Ben · Friday works']);
-    expect(screen.getByRole('img', { name: /June 11, 2027, 1 of 3 can make it, in the ringed stretch/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /June 11, 2027, 1 of 3 can make it, chosen/ })).toBeTruthy();
     fireEvent.click(fri);
     expect(fri.getAttribute('aria-expanded')).toBe('false');
     expect(document.getElementById(fri.getAttribute('aria-controls')!)?.hasAttribute('inert')).toBe(true);
-    expect(screen.getByText(/^Ringed: /).textContent).toBe('Ringed: Sat, Jun 12 – Sun, Jun 13');
+    // Closing the names keeps the choice.
+    expect(screen.getByRole('button', { name: 'Lock Fri, Jun 11 – Sat, Jun 12' })).toBeTruthy();
   });
 
   it('DATE-01 without a length, Review dates shows counts per day and no stretches', async () => {
     const trip = proposal(null);
     open(withCrew(trip, [member('a', 'Ana', all)]), trip);
-    expect(await screen.findByRole('img', { name: /June 11, 2027, 1 of 1 can make it$/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /June 11, 2027, 1 of 1 can make it$/ })).toBeTruthy();
     expect(screen.queryByText('Best stretches')).toBeNull();
-    expect(screen.queryByText(/^Ringed: /)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Lock / })).toBeNull();
   });
 
   it('DATE-01 lists no stretch before anyone can make a day', async () => {
@@ -115,5 +123,42 @@ describe('Review dates, the voting workspace (DATE-01)', () => {
     open(withCrew(trip, [member('b', 'Ben', [])]), trip);
     await screen.findByRole('list', { name: 'Answers' });
     expect(screen.queryByText('Best stretches')).toBeNull();
+  });
+
+  it('DATE-03 the counts are the only calendar, and the lock button follows the day that’s tapped', async () => {
+    const trip = proposal(2);
+    open(withCrew(trip, [member('a', 'Ana', all)]), trip);
+    await screen.findByRole('button', { name: 'Lock Fri, Jun 11 – Sun, Jun 13' });
+    expect(document.querySelectorAll('.month-calendar')).toHaveLength(1);
+    expect(screen.queryByText('Single day / evening')).toBeNull();
+    // June 13 is the run's last day, so the three days that hold it are chosen; June 15–16 is too short.
+    fireEvent.click(screen.getByRole('button', { name: /June 13, 2027/ }));
+    expect(screen.getByRole('button', { name: 'Lock Fri, Jun 11 – Sun, Jun 13' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /June 15, 2027/ })).toBeNull();
+  });
+
+  it('DATE-03 for one day or evening, any proposed day can be chosen, and its count follows', async () => {
+    const trip = proposal(0);
+    open(withCrew(trip, [member('a', 'Ana', all), member('b', 'Ben', ['2027-06-12'])]), trip);
+    await screen.findByRole('button', { name: 'Lock Sat, Jun 12' });
+    fireEvent.click(screen.getByRole('button', { name: /June 16, 2027/ }));
+    const lock = screen.getByRole('button', { name: 'Lock Wed, Jun 16' });
+    expect(lock.parentElement!.textContent).toContain('No one yet');
+    expect(screen.queryByRole('button', { name: 'Lock Sat, Jun 12' })).toBeNull();
+    fireEvent.click(lock);
+    expect(screen.getByRole('heading', { name: 'Lock this date' })).toBeTruthy();
+  });
+
+  it('DATE-03 without a length, one tap chooses a day and a second extends it inside the same run', async () => {
+    const trip = proposal(null);
+    open(withCrew(trip, [member('a', 'Ana', all)]), trip);
+    fireEvent.click(await screen.findByRole('button', { name: /June 11, 2027/ }));
+    expect(screen.getByRole('button', { name: 'Lock Fri, Jun 11' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /June 13, 2027/ }));
+    expect(screen.getByRole('button', { name: 'Lock Fri, Jun 11 – Sun, Jun 13' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /June 13, 2027/ }));
+    fireEvent.click(screen.getByRole('button', { name: /June 15, 2027/ }));
+    // The days between June 13 and 15 weren't all proposed, so this starts over.
+    expect(screen.getByRole('button', { name: 'Lock Tue, Jun 15' })).toBeTruthy();
   });
 });
