@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CircleCheck, Lock } from 'lucide-react';
-import type { Invitation, Rsvp } from '../cloud/crew';
+import { setAsking, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 import { setDateText } from '../domain/card/words';
+import { allSpotsFilled } from '../domain/crewAnswer';
 import { useStoreActions } from '../state/store';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { CrewCalendar } from './CrewCalendar';
@@ -42,21 +43,81 @@ function InviteCard({ invite, showDeadline }: { invite: Invitation; showDeadline
 }
 
 /**
- * The departure screen, saying how joining closed (PRD *Date Lock-In*): full, Opt in by passed
- * (**Nothing ventured, nothing gained…**), **RSVP by** passed without this person's answer
- * (CREW-08), or an early lock, where someone who answered on another
- * device is pointed to their own link.
+ * What a visitor sees once joining has closed, saying how (PRD *Date Lock-In*): a full Venture
+ * (**This Venture is full.**), Opt in by passed (**Nothing ventured, nothing gained…**), **RSVP by**
+ * passed without this person's answer (CREW-08), or an early lock. A full Venture that would
+ * otherwise take people offers **Ask for a spot** (`children`, CREW-04).
  */
-function Departed({ invite, limit, lapsed, planner }: { invite: Invitation; limit: number | null; lapsed?: boolean; planner: string }) {
+function Departed({ invite, limit, lapsed, planner, children }:
+  { invite: Invitation; limit: number | null; lapsed?: boolean; planner: string; children?: ReactNode }) {
   const reason = limit || lapsed || invite.state !== 'closed' ? null : invite.closedReason;
   return (
-    <div className="signin-form invite-departed" role="status">
-      <h2>{reason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.'}</h2>
-      {lapsed ? <p>RSVPs closed before you answered. Ask {planner} to let you back in.</p>
-        : reason === 'lock' ? <p>{sentence(planner)} has locked the date, so joining has closed.</p>
-        : reason === 'cutoff' ? <p>The time to opt in has passed. Ask {planner} if there’s still room.</p>
-        : <p>{limit ? `All ${limit} spots are filled.` : invite.state === 'not_open' ? `${sentence(planner)} hasn’t opened this invitation yet.` : 'Joining has closed.'} Ask {planner} if there’s still room.</p>}
-      {!lapsed && invite.dated && invite.rsvpOpen && <p>Already answered? Open this link on the device you answered from, or use your <strong>Manage my response</strong> link.</p>}
+    <div className="signin-form invite-departed">
+      <div className="invite-departed-why" role="status">
+        <h2>{limit ? 'This Venture is full.' : reason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.'}</h2>
+        {lapsed ? <p>RSVPs closed before you answered. Ask {planner} to let you back in.</p>
+          : reason === 'lock' ? <p>{sentence(planner)} has locked the date, so joining has closed.</p>
+          : reason === 'cutoff' ? <p>The time to opt in has passed. Ask {planner} if there’s still room.</p>
+          : limit ? <p>{allSpotsFilled(limit)}{!children && !invite.ventureId && ` Ask ${planner} if there’s still room.`}</p>
+          : <p>{invite.state === 'not_open' ? `${sentence(planner)} hasn’t opened this invitation yet.` : 'Joining has closed.'} Ask {planner} if there’s still room.</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * **Ask for a spot** (CREW-04), which needs an account. Signed out, logging in or signing up asks;
+ * signed in, one tap does. `login` is null once they're signed in with a name.
+ */
+function AskForSpot({ planner, busy, error, login, onGoogle, onLogin, onAsk }: {
+  planner: string; busy: boolean; error: string | null; login: string | null; onGoogle: (() => void) | null; onLogin: () => void; onAsk: () => void;
+}) {
+  return (
+    <div className="signin-form">
+      <p>{login ? `Want in? Log in or sign up, and we’ll ask ${planner} for a spot.` : `Want in? Ask ${planner} for a spot.`}</p>
+      {error && <p className="signin-error" role="alert">{error}</p>}
+      {login ? <>
+        {onGoogle && <button type="button" className="signin-secondary" disabled={busy} onClick={onGoogle}>
+          <span className="signin-g" aria-hidden="true">G</span>Continue with Google
+        </button>}
+        <a className="signin-primary" href={login} onClick={onLogin}>Log in or sign up with email</a>
+      </> : <button type="button" className="signin-primary" disabled={busy} onClick={onAsk}>{busy ? 'Asking…' : 'Ask for a spot'}</button>}
+    </div>
+  );
+}
+
+/**
+ * After asking (CREW-04): **[Planner] has been notified.** and the choice to be emailed if there's
+ * room. When ORIVOIR couldn't email the Planner, it says only that they can see the request.
+ */
+function AskedForSpot({ spot, planner, email, busy, error, onEmailMe }: {
+  spot: SpotRequest; planner: string; email: string; busy: boolean; error: string | null; onEmailMe: (wanted: boolean) => void;
+}) {
+  return (
+    <div className="signin-form">
+      <p className="invite-saved" role="status">
+        <CircleCheck size={20} aria-hidden="true" />
+        {spot.notified
+          ? <span><strong>{sentence(planner)} has been notified.</strong> You asked for a spot.</span>
+          : <span><strong>You asked for a spot.</strong> {sentence(planner)} can see your request. Open this link again to find out if there’s room.</span>}
+      </p>
+      {error && <p className="signin-error" role="alert">{error}</p>}
+      {spot.notified && (spot.emailMe ? <div className="signin-box" role="status">
+        <p>We’ll email {email} if {planner} makes room.</p>
+        <button type="button" className="invite-link" disabled={busy} onClick={() => onEmailMe(false)}>Don’t email me</button>
+      </div> : <button type="button" className="signin-primary" disabled={busy} onClick={() => onEmailMe(true)}>Email me if there’s room</button>)}
+    </div>
+  );
+}
+
+/** The way back for someone who already answered: their account, their device, or their private link. */
+function AlreadyAnswered({ login }: { login: string | null }) {
+  return (
+    <div className="signin-box">
+      <p>Already answered?</p>
+      {login && <a href={login}>Log in</a>}
+      <p>{login ? 'Without an account, open' : 'Open'} this link on the device you answered from, or use your <strong>Manage my response</strong> link.</p>
     </div>
   );
 }
@@ -111,8 +172,8 @@ export function InvitePage({ token }: { token: string }) {
 
 function InvitationScreen({ token }: { token: string }) {
   const {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved,
-    changeName, setDraftDays, submit,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot,
+    changeName, setDraftDays, submit, askForSpot, emailMe,
   } = useInvitationResponse(token);
   const { signInWithGoogle } = useStoreActions();
   const [copied, setCopied] = useState(false);
@@ -127,6 +188,13 @@ function InvitationScreen({ token }: { token: string }) {
   }, [title]);
 
   const letBackIn = phase.kind === 'answered' && !!phase.invite.letBackIn && phase.invite.rsvpOpen;
+
+  const google = () => void signInWithGoogle(`${window.location.origin}${href({ page: 'login', next: back })}`);
+  const account = cloud.mode === 'on' ? cloud.account : null;
+  // An account that never finished signing up goes through the log in screen, which asks its name.
+  const needsLogin = !signedIn || account === null || (!!account && !account.displayName);
+  const asked = spot?.status === 'asked';
+  const canAsk = !!closed?.limit && !!invite?.canAsk && !invite.ventureId;
 
   function sendDays(event: FormEvent) {
     event.preventDefault();
@@ -160,8 +228,24 @@ function InvitationScreen({ token }: { token: string }) {
           </div>
         )}
         {invite && <InviteCard invite={invite} showDeadline={!closed && !letBackIn} />}
+        {invite?.ventureId && (
+          <div className="signin-box">
+            <p>This is your Venture.</p>
+            <a href={href({ page: 'trip', id: invite.ventureId, tab: 'plan' })}>Open Plan Board</a>
+          </div>
+        )}
         {invite && closed && (
-          <Departed invite={invite} limit={closed.limit} lapsed={closed.lapsed} planner={planner} />
+          <Departed invite={invite} limit={closed.limit} lapsed={closed.lapsed} planner={planner}>
+            {asked ? <AskedForSpot spot={spot} planner={planner} email={(cloud.mode === 'on' && cloud.user?.email) || 'you'} busy={busy} error={error}
+              onEmailMe={(wanted) => void emailMe(wanted)} />
+              : canAsk && <AskForSpot planner={planner} busy={busy} error={error}
+                login={needsLogin ? href({ page: 'login', next: back }) : null}
+                onGoogle={!signedIn && cloud.mode === 'on' && cloud.google ? () => { setAsking(token, true); google(); } : null}
+                onLogin={() => setAsking(token, true)} onAsk={() => void askForSpot()} />}
+          </Departed>
+        )}
+        {invite && closed && !closed.lapsed && !invite.ventureId && invite.state !== 'not_open' && !asked && (
+          <AlreadyAnswered login={cloud.mode === 'on' && !signedIn && !canAsk ? href({ page: 'login', next: back }) : null} />
         )}
         {phase.kind === 'answered' && (
           <form className="signin-form" onSubmit={sendDays}>
@@ -189,10 +273,16 @@ function InvitationScreen({ token }: { token: string }) {
         )}
         {phase.kind === 'ready' && !closed && (
           <form className="signin-form" onSubmit={sendDays} noValidate>
+            {spot?.status === 'ready' && (
+              <p className="invite-saved" role="status">
+                <CircleCheck size={20} aria-hidden="true" />
+                <span><strong>There’s room for you.</strong> {sentence(planner)} made a spot. Answer to take it.</span>
+              </p>
+            )}
             {!signedIn && <>
               {cloud.mode === 'on' && cloud.google && (
                 <button type="button" className="signin-secondary" disabled={busy}
-                  onClick={() => void signInWithGoogle(`${window.location.origin}${href({ page: 'login', next: back })}`)}>
+                  onClick={google}>
                   <span className="signin-g" aria-hidden="true">G</span>Continue with Google
                 </button>
               )}

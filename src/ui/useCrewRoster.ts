@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { CrewMember } from '../cloud/crew';
+import type { CrewMember, CrewSpotRequests } from '../cloud/crew';
+import { allSpotsFilled } from '../domain/crewAnswer';
 import type { Trip } from '../domain/types';
 import { useCloud } from '../state/store';
 
@@ -7,7 +8,8 @@ import { useCloud } from '../state/store';
  * The Planner's Crew list for a Venture in their account (CREW-05, CREW-09). Loads on open and
  * again whenever the tab comes back into view, so new answers appear without a reload.
  * `members` holds the active Crew, and is null while loading or when the Venture isn't in an account.
- * People who missed RSVP by are apart in `lapsed`, so they stay out of every count (CREW-08).
+ * People who missed RSVP by are apart in `lapsed`, so they stay out of every count (CREW-08), and
+ * `asking` holds whoever asked for a spot in a full Venture, who isn't in the Crew yet (CREW-05).
  */
 export function useCrewRoster(trip: Trip) {
   const { crew } = useCloud();
@@ -15,11 +17,14 @@ export function useCrewRoster(trip: Trip) {
   const [roster, setRoster] = useState<CrewMember[] | null>(null);
   const members = useMemo(() => roster?.filter((m) => !m.lapsed) ?? null, [roster]);
   const lapsed = useMemo(() => roster?.filter((m) => m.lapsed) ?? [], [roster]);
+  const [asking, setAsking] = useState<CrewSpotRequests>({ open: false, requests: [] });
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!crew || !trip.groupToken) return;
     try {
-      setRoster(await crew.crewRoster(trip.id));
+      const [people, spots] = await Promise.all([crew.crewRoster(trip.id), crew.crewSpotRequests(trip.id)]);
+      setRoster(people);
+      setAsking(spots);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -47,13 +52,13 @@ export function useCrewRoster(trip: Trip) {
     try {
       const result = await crew.letBackIn(member.id);
       await reload();
-      if (result.outcome === 'full') setError(`All ${result.limit} spots are filled. Raise Max crew opt-ins to let ${member.name} back in.`);
+      if (result.outcome === 'full') setError(`${allSpotsFilled(result.limit)} Raise Max crew opt-ins to let ${member.name} back in.`);
       if (result.outcome === 'started') setError(`The Venture has started, so ${member.name} can’t RSVP any more.`);
     } catch (e) {
       setError((e as Error).message);
     }
   };
-  return { inAccount, members, lapsed, error, reload, remove, letBackIn };
+  return { inAccount, members, lapsed, asking, error, reload, remove, letBackIn };
 }
 
 /** Spots filled on each of the Planner's Ventures, for the Venture cards; empty when signed out. */

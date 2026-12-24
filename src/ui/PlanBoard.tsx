@@ -11,6 +11,7 @@ import { DecisionCard } from './DecisionCard';
 import { InviteCrew } from './InviteCrew';
 import { ChangeDate } from './ChangeDate';
 import { LetCrewKnow } from './LetCrewKnow';
+import { SpotRequests } from './SpotRequests';
 import { canChangeDate } from '../domain/dateChange';
 import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
@@ -114,7 +115,8 @@ function PeopleCount({ trip, spots }: { trip: Trip; spots: number | null }) {
 }
 
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
-  const { inAccount, members, reload } = useCrewRoster(trip);
+  const roster = useCrewRoster(trip);
+  const { inAccount, members, reload } = roster;
   const filled = inAccount && members ? members.length : null;
   const [changing, setChanging] = useState(false);
   const [dateSaved, setDateSaved] = useState(false);
@@ -201,6 +203,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <h1 className="board-title">{trip.name}</h1>
         {/* After a new date is saved, sharing it comes first (D7; Dot, December 23, 2026). */}
         <LetCrewKnow trip={trip} update={update} focus={dateSaved} />
+        <SpotRequests update={update} roster={roster} />
         {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card,
             above the panel's fields; then the note, then the budget and details last. */}
         <InviteCrew trip={trip} update={update} focus={dateSaved} afterCard={<>

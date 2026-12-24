@@ -35,7 +35,23 @@ export interface Invitation {
   mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean } | null;
   /** The signed-in account missed RSVP by, and the Planner hasn't let it back in (CREW-08). */
   lapsed?: boolean;
+  /** The Venture is full, but joining is otherwise open, so a visitor can ask for a spot (CREW-04). */
+  canAsk?: boolean;
+  /** Set only for the Planner's own account, which gets **Open Plan Board**. */
+  ventureId?: string | null;
 }
+
+/**
+ * Where an account's **Ask for a spot** stands: `ready` once the Planner has made room for them.
+ * `notified` says ORIVOIR emailed the Planner; `emailMe` is this person's choice to hear back.
+ */
+export interface SpotRequest { status: 'asked' | 'ready'; notified: boolean; emailMe: boolean }
+
+/** Someone who asked for a spot, as the Planner sees them; `made` once **Make room** holds one, `emailed` if they were told. */
+export interface CrewSpotRequest { id: string; name: string; made: boolean; emailed: boolean }
+
+/** Who asked, first come first, and whether joining is still open, so room can be made (CREW-05). */
+export interface CrewSpotRequests { open: boolean; requests: CrewSpotRequest[] }
 
 export type JoinResult =
   | { outcome: 'joined'; membershipId: string; token: string }
@@ -93,6 +109,17 @@ export interface CrewApi {
   removeFromCrew(memberId: string): Promise<void>;
   /** Makes a lapsed member active again with their earlier answers and private access (CREW-08). */
   letBackIn(memberId: string): Promise<LetBackInResult>;
+  /** **Ask for a spot** (CREW-04), signed in: `open` when there is room for this person after all. It takes no spot. */
+  askForSpot(groupToken: string): Promise<{ outcome: 'asked' | 'open' | 'closed' }>;
+  /** This account's request, or null. */
+  spotRequest(groupToken: string): Promise<SpotRequest | null>;
+  /** **Email me if there’s room**, or taking that back. */
+  emailMeAboutSpot(groupToken: string, wanted: boolean): Promise<void>;
+  crewSpotRequests(ventureId: string): Promise<CrewSpotRequests>;
+  /** **Make room** (CREW-05): holds a spot for this person, raising the limit by one unless one is free. */
+  makeRoom(requestId: string): Promise<{ outcome: 'made'; limit: number } | { outcome: 'closed' }>;
+  /** **Not now**, or taking back a held spot; returns the limit, lower again if **Make room** raised it. */
+  dismissSpotRequest(requestId: string): Promise<{ limit: number }>;
   /** Spots filled on each of the signed-in Planner's Ventures, by Venture ID. */
   crewCounts(): Promise<Record<string, number>>;
 }
@@ -111,6 +138,27 @@ export const saveResponseToken = (groupToken: string, token: string): void => {
     localStorage.setItem(KEY(groupToken), token);
   } catch {
     // Private browsing can refuse storage; the Manage my response link still works.
+  }
+};
+
+/**
+ * Set when someone taps a log in choice under **This Venture is full.**, so coming back signed in
+ * asks for the spot without another tap (CREW-04). It lasts only for this tab.
+ */
+const ASKING = (groupToken: string) => `atlas:asking:${groupToken}`;
+export const isAsking = (groupToken: string): boolean => {
+  try {
+    return sessionStorage.getItem(ASKING(groupToken)) !== null;
+  } catch {
+    return false;
+  }
+};
+export const setAsking = (groupToken: string, asking: boolean): void => {
+  try {
+    if (asking) sessionStorage.setItem(ASKING(groupToken), '1');
+    else sessionStorage.removeItem(ASKING(groupToken));
+  } catch {
+    // Without storage, they tap Ask for a spot once they're back.
   }
 };
 
@@ -136,6 +184,8 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     mine: mine ? { name: mine.name, days: mine.days ?? [], rsvp: rsvpFrom(mine.rsvp),
       ...(typeof mine.rsvp_open === 'boolean' ? { rsvpOpen: mine.rsvp_open } : {}), letBackIn: mine.let_back_in === true } : null,
     lapsed: raw.lapsed === true,
+    canAsk: raw.can_ask === true,
+    ventureId: typeof raw.venture_id === 'string' ? raw.venture_id : null,
   };
 }
 

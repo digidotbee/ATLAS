@@ -68,3 +68,16 @@ end;
 $$;
 
 grant execute on function storage.foldername(text) to anon, authenticated, service_role;
+
+-- Stand-ins for Supabase Vault and pg_net, which send_email uses (20261224213000_m4_ask_for_a_spot.sql):
+-- secrets in plain text, and a queue nothing ever sends.
+create schema vault;
+create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text not null);
+create view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
+create function vault.create_secret(new_secret text, new_name text) returns uuid
+language sql as $$ insert into vault.secrets (name, secret) values (new_name, new_secret) returning id; $$;
+create schema net;
+create table net.http_request_queue (id bigserial primary key, method text, url text, headers jsonb, body bytea);
+create function net.http_post(url text, body jsonb default '{}', headers jsonb default '{}') returns bigint
+language sql as $$ insert into net.http_request_queue (method, url, headers, body)
+  values ('POST', url, headers, convert_to(body::text, 'UTF8')) returning id; $$;

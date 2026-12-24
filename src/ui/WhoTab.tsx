@@ -6,6 +6,7 @@ import { proposedRuns } from '../domain/proposal';
 import { Field, NumberInput } from './common';
 import { InviteCrew } from './InviteCrew';
 import { LetCrewKnow } from './LetCrewKnow';
+import { SpotRequests } from './SpotRequests';
 import type { TabProps } from './TripView';
 import { useCrewRoster } from './useCrewRoster';
 
@@ -15,10 +16,12 @@ import { useCrewRoster } from './useCrewRoster';
  * the Planner can raise **Max crew opt-ins** or **Remove from Crew**, which frees the spot and
  * revokes that member's private response access. ORIVOIR can't list people who got the link but
  * haven't answered. Whoever missed **RSVP by** is listed last as **Didn’t respond**, holds no spot,
- * and can be **Let back in** until the Venture starts (CREW-08).
+ * and can be **Let back in** until the Venture starts (CREW-08). Whoever asked for a spot in a full
+ * Venture leads the page, with **Make room** (`SpotRequests`).
  */
 export function WhoTab({ trip, update }: TabProps) {
-  const { inAccount, members, lapsed, error, remove, letBackIn } = useCrewRoster(trip);
+  const roster = useCrewRoster(trip);
+  const { inAccount, members, lapsed, asking, error, remove, letBackIn } = roster;
   const [confirming, setConfirming] = useState<string | null>(null);
   const [letting, setLetting] = useState<string | null>(null);
   const limit = trip.maxCrewOptIns;
@@ -32,8 +35,10 @@ export function WhoTab({ trip, update }: TabProps) {
   const pending = filled - going - out;
   const canLet = canLetBackIn(trip);
   const headcount = travelerCount(trip);
+  // A spot held by Make room counts too, so lowering the limit can't take it from that person.
+  const least = Math.max(1, filled + asking.requests.filter((r) => r.made).length);
   const setLimit = (v: number | null) =>
-    update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= Math.max(1, filled) ? Math.round(v) : t.maxCrewOptIns }));
+    update((t) => ({ ...t, maxCrewOptIns: v !== null && v >= least ? Math.round(v) : t.maxCrewOptIns }));
 
   return (
     <div className="stack who">
@@ -42,13 +47,14 @@ export function WhoTab({ trip, update }: TabProps) {
       </div>
       {!inAccount && <p className="muted">Log in to see who has answered.</p>}
       {inAccount && <>
+        <SpotRequests update={update} roster={roster} onWho />
         <div className="card stack-sm">
           <p className="who-spots">{limit ? `${filled} of ${limit} spots filled` : `${filled} ${filled === 1 ? 'person has' : 'people have'} opted in`}</p>
           {(going + out + lapsed.length > 0 || (locked && filled > 0)) && <p className="small">{going} going · {out} can’t make it{locked && pending > 0 && ` · ${pending} yet to RSVP`}{lapsed.length > 0 && ` · ${lapsed.length} didn’t respond`}</p>}
           <p className="muted small">Your planning headcount is {headcount}.</p>
           {/* A lock closes joining, so more spots would change nothing. */}
           {!locked && <Field label="Max crew opt-ins" hint="Raise it to make room for more people. It can't go below the spots already filled.">
-            <NumberInput value={limit ?? null} min={Math.max(1, filled)} onChange={setLimit} aria-label="Max crew opt-ins" />
+            <NumberInput value={limit ?? null} min={least} onChange={setLimit} aria-label="Max crew opt-ins" />
           </Field>}
         </div>
         {awaitsShare(trip) && trip.unsharedChange?.kind !== 'locked' && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}

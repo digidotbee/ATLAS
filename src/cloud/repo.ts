@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type LetBackInResult } from './crew';
+import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewSpotRequests, type LetBackInResult, type SpotRequest } from './crew';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
@@ -306,6 +306,41 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const { data, error } = await client.rpc('let_back_in', { membership: memberId });
       if (error) fail("Couldn't let them back in", error);
       return data as LetBackInResult;
+    },
+    async askForSpot(groupToken) {
+      const client = await db();
+      const { data, error } = await client.rpc('ask_for_spot', { group_token: groupToken });
+      if (error) fail("Couldn't ask for a spot", error);
+      return data as { outcome: 'asked' | 'open' | 'closed' };
+    },
+    async spotRequest(groupToken) {
+      const client = await db();
+      const { data, error } = await client.rpc('spot_request', { group_token: groupToken });
+      if (error) fail("Couldn't check on your spot", error);
+      return data ? { status: data.status, notified: data.notified, emailMe: data.email_me } as SpotRequest : null;
+    },
+    async emailMeAboutSpot(groupToken, wanted) {
+      const client = await db();
+      const { error } = await client.rpc('email_me_about_spot', { group_token: groupToken, wanted });
+      if (error) fail("Couldn't save that", error);
+    },
+    async crewSpotRequests(ventureId) {
+      const client = await db();
+      const { data, error } = await client.rpc('crew_spot_requests', { venture: ventureId });
+      if (error) fail("Couldn't check who asked for a spot", error);
+      return data as CrewSpotRequests;
+    },
+    async makeRoom(requestId) {
+      const client = await db();
+      const { data, error } = await client.rpc('make_room', { request: requestId });
+      if (error) fail("Couldn't make room", error);
+      return data as { outcome: 'made'; limit: number } | { outcome: 'closed' };
+    },
+    async dismissSpotRequest(requestId) {
+      const client = await db();
+      const { data, error } = await client.rpc('dismiss_spot_request', { request: requestId });
+      if (error) fail("Couldn't change that request", error);
+      return data as { limit: number };
     },
     async importVentures(trips) {
       if (trips.length === 0) return { confirmedIds: [], added: 0 };

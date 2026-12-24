@@ -63,6 +63,14 @@ ol.how > li > * + * {
   background: var(--paper);
   color: var(--ink);
 }
+/* People asking for a spot in a full Venture, on the Plan Board's cover and Who (CREW-05). */
+.spot-requests ul { list-style: none; margin: 0; padding: 0; }
+.spot-requests li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; }
+.spot-requests li p, .plan-board .board-cover .spot-requests li p { flex: 1 1 200px; margin: 0; color: var(--ink); }
+.spot-requests .spot-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.spot-requests .btn { min-height: 44px; }
+.spot-requests > p { margin: 4px 0 0; }
+.plan-board .spot-requests { padding: 4px 0 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
 .who-spots {
   margin: 0;
   font: 600 18px/24px var(--sans);

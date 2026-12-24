@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useCloud } from '../state/store';
-import { saveResponseToken, savedResponseToken, type CrewApi, type Invitation, type Rsvp } from '../cloud/crew';
+import { isAsking, saveResponseToken, savedResponseToken, setAsking, type CrewApi, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 
 type Phase =
   | { kind: 'loading' }
@@ -44,6 +44,10 @@ export function useInvitationResponse(token: string) {
   const days = draftDays ?? (phase.kind === 'answered' ? phase.confirmedDays : []);
   const [rsvp, setRsvp] = useState<Rsvp | null>(null);
   const [requestKey] = useState(() => crypto.randomUUID());
+  /** This account's request for a spot in a full Venture (CREW-04). */
+  const [spot, setSpot] = useState<SpotRequest | null>(null);
+  const [visit, setVisit] = useState(0);
+  const reload = () => setVisit((n) => n + 1);
   const [error, setError] = useState<string | null>(null);
   const [nameTaken, setNameTaken] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -84,14 +88,48 @@ export function useInvitationResponse(token: string) {
           return setPhase({ kind: 'answered', invite: forMember(invite, invite.mine), name: invite.mine.name, token: null, confirmedDays: invite.mine.days });
         }
         // Missed RSVP by (CREW-08): the departure screen, even while new people can still join.
-        if (mine?.status === 'lapsed' || invite.lapsed) setDeparted({ limit: null, lapsed: true });
-        setPhase({ kind: 'ready', invite });
+        const lapsed = mine?.status === 'lapsed' || !!invite.lapsed;
+        if (lapsed) setDeparted({ limit: null, lapsed: true });
+        const full = invite.state === 'full' && !lapsed && signedIn;
+        let asked = full ? await crew.spotRequest(token) : null;
+        // They logged in from this page to ask, so ask now. A page closed meanwhile sends nothing.
+        if (live && full && !asked && isAsking(token) && invite.canAsk && !invite.ventureId) {
+          setAsking(token, false);
+          try {
+            const { outcome } = await crew.askForSpot(token);
+            if (outcome !== 'asked') return reload();
+            asked = await crew.spotRequest(token);
+          } catch (err) {
+            // The page still opens, with Ask for a spot to try again.
+            if (live) setError((err as Error).message);
+          }
+        }
+        if (!live) return;
+        if (signedIn) setAsking(token, false);
+        setSpot(asked);
+        // Room was made for this person, so the invitation is open to them though full to everyone else.
+        setPhase({ kind: 'ready', invite: asked?.status === 'ready' ? { ...invite, state: 'open' } : invite });
       } catch (err) {
         if (live) setError((err as Error).message);
       }
     })();
     return () => { live = false; };
-  }, [crew, token, signedIn]);
+  }, [crew, token, signedIn, requestKey, visit]);
+
+  const waiting = spot?.status === 'asked';
+  // The Planner may make room while this page waits in another tab: look again when it comes back.
+  useEffect(() => {
+    if (!waiting) return;
+    const onShow = () => { if (document.visibilityState === 'visible') reload(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [waiting]);
+
+  // Back here still signed out: they left the log in screen, so a later sign-in doesn't ask by itself.
+  const settledOut = cloud.mode === 'on' && !cloud.checking && !cloud.user;
+  useEffect(() => {
+    if (settledOut) setAsking(token, false);
+  }, [settledOut, token]);
 
   useEffect(() => {
     if (account?.displayName && !name) setName(account.displayName);
@@ -116,6 +154,7 @@ export function useInvitationResponse(token: string) {
       if (result.outcome === 'joined' || result.outcome === 'updated') {
         const saved = result.outcome === 'joined' ? result.token : privateToken;
         if (saved) saveResponseToken(token, saved);
+        setSpot(null);
         if ('rsvp' in answer) setRsvp(answer.rsvp);
         setDraftDays(null);
         setSaved('rsvp' in answer ? answer.rsvp : answer.days.length ? 'days' : 'none');
@@ -177,6 +216,23 @@ export function useInvitationResponse(token: string) {
     }
   }
 
+  /** Runs one step about the spot, then shows where things stand: asked, room for them, or closed. */
+  async function aboutSpot(step: (api: CrewApi) => Promise<unknown>) {
+    if (!crew || busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await step(crew);
+      reload();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const askForSpot = () => aboutSpot((api) => api.askForSpot(token));
+  const emailMe = (wanted: boolean) => aboutSpot((api) => api.emailMeAboutSpot(token, wanted));
+
   const invite = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite : null;
   const planner = invite?.planner || 'the Planner';
   const closed: { limit: number | null; lapsed?: boolean } | null = departed ?? (invite && phase.kind === 'ready' && invite.state !== 'open' ? { limit: invite.state === 'full' ? invite.limit : null } : null);
@@ -190,7 +246,7 @@ export function useInvitationResponse(token: string) {
     setSaved(null);
   }
   return {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved,
-    changeName, setDraftDays: changeDays, submit,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot,
+    changeName, setDraftDays: changeDays, submit, askForSpot, emailMe,
   };
 }

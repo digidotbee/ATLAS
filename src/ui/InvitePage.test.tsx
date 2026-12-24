@@ -36,6 +36,7 @@ const day = (name: RegExp) => screen.getByRole('button', { name });
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe('The invitation page', () => {
@@ -166,11 +167,141 @@ describe('The invitation page', () => {
     expect((screen.getByRole('button', { name: 'Count me in', pressed: true }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('CREW-04 a full Venture shows the departure screen', async () => {
+  it('CREW-04 a full Venture that no longer takes people says it is full, with nothing to ask for', async () => {
     open(withInvite('full', 6));
-    expect(await screen.findByText('This Venture has departed.')).toBeTruthy();
-    expect(screen.getByText(/All 6 spots are filled/)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'This Venture is full.' })).toBeTruthy();
+    expect(screen.getByText('All 6 spots are filled. Ask Maya if there’s still room.')).toBeTruthy();
     expect(screen.queryByLabelText('Give Maya your name')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask for a spot' })).toBeNull();
+  });
+
+  /** Full, with joining otherwise open. */
+  function withFull(limit = 6): FakeRepo {
+    const repo = withInvite('full', limit);
+    repo.crew.get('g1')!.invitation.canAsk = true;
+    return repo;
+  }
+
+  const signIn = async (repo: FakeRepo, name = 'Ben') => {
+    repo.profiles.set('u1', { displayName: name, photoUrl: null });
+    await repo.verifyCode('ben@example.test', '123456');
+  };
+  function signedInRepo(repo: FakeRepo) {
+    repo.nextUser = { id: 'u1' };
+    return repo;
+  }
+
+  it('CREW-04 asking for a spot takes an account, and logging in from the full screen asks by itself', async () => {
+    const repo = signedInRepo(withFull(1));
+    open(repo);
+    expect(await screen.findByText('Want in? Log in or sign up, and we’ll ask Maya for a spot.')).toBeTruthy();
+    expect(screen.getByText('The only spot is filled.')).toBeTruthy();
+    expect(screen.queryByLabelText('Give Maya your name')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask for a spot' })).toBeNull();
+    const login = screen.getByRole('link', { name: 'Log in or sign up with email' });
+    expect(login.getAttribute('href')).toContain('/login?next=%2Finvite%2Fg1');
+    login.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(login);
+    expect(repo.calls).not.toContain('askForSpot');
+    // Back from the log in screen, signed in.
+    cleanup();
+    await signIn(repo);
+    open(repo);
+    expect((await screen.findByText('Maya has been notified.')).closest('p')!.textContent).toBe('Maya has been notified. You asked for a spot.');
+    expect(repo.spots.get('g1')!.requests.map((r) => r.name)).toEqual(['Ben']);
+    // Coming back before the Planner answers says the same thing and sends nothing more.
+    cleanup();
+    open(repo);
+    expect(await screen.findByText('Maya has been notified.')).toBeTruthy();
+    expect(repo.calls.filter((c) => c === 'askForSpot')).toHaveLength(1);
+  });
+
+  it('CREW-04 someone already signed in, or who left the log in screen, asks only with a tap', async () => {
+    const repo = signedInRepo(withFull());
+    open(repo);
+    const login = await screen.findByRole('link', { name: 'Log in or sign up with email' });
+    login.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(login);
+    cleanup();
+    open(repo); // Back, still signed out.
+    await screen.findByRole('link', { name: 'Log in or sign up with email' });
+    cleanup();
+    await signIn(repo);
+    open(repo);
+    const ask = await screen.findByRole('button', { name: 'Ask for a spot' });
+    expect(repo.calls).not.toContain('askForSpot');
+    fireEvent.click(ask);
+    expect(await screen.findByText('Maya has been notified.')).toBeTruthy();
+  });
+
+  it('CREW-04 after asking, the person can choose to be emailed if there’s room, and take it back', async () => {
+    const repo = signedInRepo(withFull());
+    await signIn(repo);
+    open(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask for a spot' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Email me if there’s room' }));
+    expect(await screen.findByText('We’ll email ben@example.test if Maya makes room.')).toBeTruthy();
+    expect(repo.spots.get('g1')!.requests[0].emailMe).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Don’t email me' }));
+    expect(await screen.findByRole('button', { name: 'Email me if there’s room' })).toBeTruthy();
+    expect(repo.spots.get('g1')!.requests[0].emailMe).toBe(false);
+  });
+
+  it('CREW-04 when no email could be sent, the page doesn’t say the Planner was notified or offer an email', async () => {
+    const repo = signedInRepo(withFull());
+    repo.emailOff = true;
+    await signIn(repo);
+    open(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask for a spot' }));
+    expect((await screen.findByText('You asked for a spot.')).closest('p')!.textContent)
+      .toBe('You asked for a spot. Maya can see your request. Open this link again to find out if there’s room.');
+    expect(screen.queryByText(/has been notified/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Email me if there’s room' })).toBeNull();
+  });
+
+  it('CREW-04 once the Planner makes room, the same page opens the invitation to that person', async () => {
+    const repo = signedInRepo(withFull());
+    await signIn(repo);
+    open(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask for a spot' }));
+    await screen.findByText('Maya has been notified.');
+    repo.spots.get('g1')!.requests[0].made = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(await screen.findByText('There’s room for you.')).toBeTruthy();
+    expect((screen.getByLabelText('Give Maya your name') as HTMLInputElement).value).toBe('Ben');
+    // The database lets this account into the spot held for it, though the Venture is full to others.
+    repo.joinVenture = async () => ({ outcome: 'joined', membershipId: 'm9', token: 't9' });
+    fireEvent.click(day(/June 5, 2027/));
+    fireEvent.click(day(/June 5, 2027/));
+    fireEvent.click(screen.getByRole('button', { name: 'Send my answer' }));
+    expect(await screen.findByText('Responding as')).toBeTruthy();
+    expect(screen.queryByText('There’s room for you.')).toBeNull();
+  });
+
+  it('CREW-04 asking when a spot has just opened shows the invitation instead', async () => {
+    const repo = signedInRepo(withFull());
+    await signIn(repo);
+    open(repo);
+    const ask = await screen.findByRole('button', { name: 'Ask for a spot' });
+    repo.crew.get('g1')!.invitation.state = 'open';
+    fireEvent.click(ask);
+    expect(await screen.findByRole('button', { name: 'Send my answer' })).toBeTruthy();
+  });
+
+  it('CREW-02 a full Venture past asking still offers Log in to someone who already answered with an account', async () => {
+    open(withInvite('full'));
+    expect((await screen.findByRole('link', { name: 'Log in' })).getAttribute('href')).toContain('/login?next=%2Finvite%2Fg1');
+    expect(screen.getByText('Already answered?')).toBeTruthy();
+    expect(screen.getByText('Manage my response')).toBeTruthy();
+  });
+
+  it.each(['full', 'open'] as const)('CREW-04 the Planner opening their own %s link gets Open Plan Board', async (state) => {
+    const repo = withInvite(state);
+    Object.assign(repo.crew.get('g1')!.invitation, { canAsk: state === 'full', ventureId: 'v1' });
+    open(repo);
+    expect((await screen.findByRole('link', { name: 'Open Plan Board' })).getAttribute('href')).toBe('/ventures/v1/plan');
+    expect(screen.queryByRole('button', { name: 'Ask for a spot' })).toBeNull();
+    expect(screen.queryByText('Already answered?')).toBeNull();
   });
 
   it('DATE-04 a fixed date shows its date and RSVP by on the card, and Count me in joins with a name', async () => {
