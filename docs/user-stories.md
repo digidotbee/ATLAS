@@ -169,7 +169,7 @@ As an invitee, I want the link in my group chat to show what the Venture is so I
 
 As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan.
 
-- **Lock this date**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start.
+- **Lock this date**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start, or the end of the first day when there's no start time (PRD v0.64). If the deadline has passed, **Invite your Crew** says why **Share** is off.
 - The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
 - When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP.
 

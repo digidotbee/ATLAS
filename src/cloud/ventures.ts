@@ -19,6 +19,7 @@ import { budgetBasisOf, chosenDate, enteredBudget, travelerCount, withBudgetTota
 import { migrateTrip, dropChildDetails } from '../domain/migrate';
 import { instantOf, ventureTimeZone } from '../domain/timeZone';
 import { proposedRuns } from '../domain/proposal';
+import { lastRsvpTime } from '../domain/share';
 import type { Trip } from '../domain/types';
 
 /** The columns this client writes. `planner_id` comes from the session (`auth.uid()`). */
@@ -125,14 +126,14 @@ function optInInstant(wallTime: string | undefined, zone: string): string | null
 }
 
 /**
- * **RSVP by** as an exact moment, kept no later than the start, so an earlier start saved in
- * **Edit Venture** can't break the row's check (the start is then the deadline).
+ * **RSVP by** as an exact moment, kept no later than the start (without a start time, the end of the
+ * first day), so an earlier start saved in **Edit Venture** can't break the row's check.
  */
 function rsvpInstant(wallTime: string | undefined, startDay: string, startTime: string | undefined, zone: string): string | null {
   const deadline = optInInstant(wallTime, zone);
-  const start = optInInstant(`${startDay.slice(0, 10)}T${startTime || '00:00'}`, zone);
-  if (deadline === null || start === null) return null;
-  return deadline > start ? start : deadline;
+  const last = optInInstant(lastRsvpTime(startDay, startTime), zone);
+  if (deadline === null || last === null) return null;
+  return deadline > last ? last : deadline;
 }
 
 function lengthNightsOf(value: number | null | undefined): number | null {

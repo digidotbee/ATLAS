@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
 import { useCloud, useStoreActions, type StoreActions } from '../state/store';
-import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, shortDate } from '../domain/share';
+import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, rsvpClosedReason, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
 import { href } from './router';
@@ -45,6 +45,8 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
   const rsvpBy = choice?.atStart && trip.rsvpBy ? trip.rsvpBy : rsvpByFor(trip, rsvpDay) ?? undefined;
   const shared: Trip = asksRsvp ? { ...trip, rsvpBy } : trip;
   const rsvpReady = !asksRsvp || rsvpBySettled(shared);
+  // When the Venture starts too soon to pick a day, nothing here can reopen a closed link: say why.
+  const closed = choice?.atStart ? rsvpClosedReason(shared) : null;
   const url = trip.groupToken ? `${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}` : '';
   // Chats get only the link, so they show just the preview (PRD v0.54); email keeps the details.
   const mailMessage = inviteMessage(shared);
@@ -108,7 +110,8 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
         {!(onWho && limit) && !locked && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
           <NumberInput value={limit ?? null} min={1} onChange={setLimit} aria-label="Max crew opt-ins" />
         </Field>}
-        {asksRsvp && choice && <RsvpByField choice={choice} day={rsvpDay} onChange={setRsvp} />}
+        {closed && <p className="board-local" role="status">{closed}</p>}
+        {asksRsvp && choice && !closed && <RsvpByField choice={choice} day={rsvpDay} onChange={setRsvp} />}
         {asksRsvp && choice && !choice.atStart && !rsvpReady && rsvpDay && (
           <p className="board-local" role="alert">Pick a day from {shortDate(choice.today)} to {shortDate(choice.latest)}.</p>
         )}

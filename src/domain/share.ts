@@ -28,6 +28,14 @@ export function needsRsvpBy(trip: Trip): boolean {
   return datedSchedule(trip) !== null;
 }
 
+/**
+ * The latest clock time a Venture can take RSVPs: its start time or, when it has none, the end of
+ * its first day. A date without a time means that whole day, not midnight as it begins.
+ */
+export function lastRsvpTime(start: string, startTime?: string): string {
+  return `${start.slice(0, 10)}T${startTime || '23:59'}`;
+}
+
 export interface RsvpByChoice {
   /** The date the field offers first: seven days from today, kept within the latest allowed. */
   suggested: string;
@@ -37,6 +45,8 @@ export interface RsvpByChoice {
   today: string;
   /** True when the Venture starts too soon for a day to pick: the deadline is the start itself. */
   atStart: boolean;
+  /** False when the Venture has no start time, so that deadline is the end of its first day. */
+  timed: boolean;
 }
 
 /**
@@ -50,19 +60,19 @@ export function rsvpByChoice(trip: Trip, now = Date.now()): RsvpByChoice | null 
   const latest = addDays(dated.start, -3);
   const atStart = latest < today;
   const week = addDays(today, 7);
-  return { today, latest, atStart, suggested: atStart ? dated.start : week < latest ? week : latest };
+  return { today, latest, atStart, timed: !!dated.startTime, suggested: atStart ? dated.start : week < latest ? week : latest };
 }
 
 /**
  * The saved **RSVP by** for a picked date, as a wall time in the Venture time zone: the end of that
  * day, or the Venture's start when it starts too soon to pick one (Claude's reading of "the
- * deadline is the start"). Null when the date is outside what CREW-08 allows.
+ * deadline is the start"; without a start time, the end of the first day). Null when the date is outside what CREW-08 allows.
  */
 export function rsvpByFor(trip: Trip, day: string, now = Date.now()): string | null {
   const choice = rsvpByChoice(trip, now);
   const dated = datedSchedule(trip);
   if (!choice || !dated) return null;
-  if (choice.atStart) return `${dated.start}T${dated.startTime || '00:00'}`;
+  if (choice.atStart) return lastRsvpTime(dated.start, dated.startTime);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < choice.today || day > choice.latest) return null;
   return `${day}T23:59`;
 }
@@ -73,8 +83,22 @@ export function rsvpBySettled(trip: Trip, now = Date.now()): boolean {
   const dated = datedSchedule(trip);
   const zone = ventureTimeZone(trip);
   const deadline = instantOf(trip.rsvpBy, zone);
-  const start = dated ? instantOf(`${dated.start}T${dated.startTime || '00:00'}`, zone) : null;
-  return deadline !== null && start !== null && deadline > now && deadline <= start;
+  const last = dated ? instantOf(lastRsvpTime(dated.start, dated.startTime), zone) : null;
+  return deadline !== null && last !== null && deadline > now && deadline <= last;
+}
+
+/**
+ * Why the link no longer takes RSVPs, or null while it still can: the Venture has started, or
+ * **RSVP by** passed before it did. Share is off then, so the panel says why.
+ */
+export function rsvpClosedReason(trip: Trip, now = Date.now()): string | null {
+  const dated = datedSchedule(trip);
+  if (!dated || !trip.rsvpBy || rsvpBySettled(trip, now)) return null;
+  const zone = ventureTimeZone(trip);
+  const last = instantOf(lastRsvpTime(dated.start, dated.startTime), zone);
+  if (last !== null && last <= now) return 'This Venture has started, so its link no longer takes answers.';
+  const deadline = instantOf(trip.rsvpBy, zone);
+  return deadline !== null && deadline <= now ? `RSVP by was ${shortDate(trip.rsvpBy)}, so the link no longer takes answers.` : null;
 }
 
 /**
