@@ -6,7 +6,7 @@ type Phase =
   | { kind: 'loading' }
   | { kind: 'missing' }
   | { kind: 'ready'; invite: Invitation }
-  | { kind: 'answered'; invite: Invitation; name: string; token: string | null; confirmedDays: string[]; changesClosed?: boolean };
+  | { kind: 'answered'; invite: Invitation & { letBackIn?: boolean }; name: string; token: string | null; confirmedDays: string[]; changesClosed?: boolean };
 
 /** An availability answer (days, or none for **None of these work**) or an RSVP to a fixed or locked date. */
 type Answer = { days: string[] } | { rsvp: Rsvp };
@@ -30,6 +30,10 @@ function sendResponse(
     : crew.joinVenture({ ...identity, days: answer.days });
 }
 
+/** Someone let back in can RSVP after RSVP by, when the invitation itself no longer can (CREW-08). */
+const forMember = (invite: Invitation, me: { rsvpOpen?: boolean; letBackIn?: boolean }): Invitation & { letBackIn?: boolean } =>
+  ({ ...invite, rsvpOpen: me.rsvpOpen ?? invite.rsvpOpen, letBackIn: me.letBackIn });
+
 // Each invite has a separate request key, draft, confirmed answer and manage link.
 export function useInvitationResponse(token: string) {
   const { crew, cloud } = useCloud();
@@ -43,7 +47,7 @@ export function useInvitationResponse(token: string) {
   const [error, setError] = useState<string | null>(null);
   const [nameTaken, setNameTaken] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [departed, setDeparted] = useState<{ limit: number | null } | null>(null);
+  const [departed, setDeparted] = useState<{ limit: number | null; lapsed?: boolean } | null>(null);
   const [saved, setSaved] = useState<SavedAnswer | null>(null);
   const account = cloud.mode === 'on' ? cloud.account : null;
   const signedIn = cloud.mode === 'on' && cloud.user !== null;
@@ -68,16 +72,19 @@ export function useInvitationResponse(token: string) {
         const saved = savedResponseToken(token);
         const mine = saved ? await crew.myResponse(saved) : null;
         if (!live) return;
+        setDeparted(null);
         if (mine && mine.status === 'active') {
           setDraftDays(null);
           setRsvp(mine.rsvp);
-          return setPhase({ kind: 'answered', invite, name: mine.name, token: saved, confirmedDays: mine.days });
+          return setPhase({ kind: 'answered', invite: forMember(invite, mine), name: mine.name, token: saved, confirmedDays: mine.days });
         }
         if (invite.mine) {
           setDraftDays(null);
           setRsvp(invite.mine.rsvp);
-          return setPhase({ kind: 'answered', invite, name: invite.mine.name, token: null, confirmedDays: invite.mine.days });
+          return setPhase({ kind: 'answered', invite: forMember(invite, invite.mine), name: invite.mine.name, token: null, confirmedDays: invite.mine.days });
         }
+        // Missed RSVP by (CREW-08): the departure screen, even while new people can still join.
+        if (mine?.status === 'lapsed' || invite.lapsed) setDeparted({ limit: null, lapsed: true });
         setPhase({ kind: 'ready', invite });
       } catch (err) {
         if (live) setError((err as Error).message);
@@ -116,6 +123,12 @@ export function useInvitationResponse(token: string) {
           kind: 'answered', invite: phase.invite, name: person, token: saved,
           confirmedDays: 'days' in answer ? answer.days : [],
         });
+        return;
+      }
+      // This page was open when RSVP by passed without an answer.
+      if (result.outcome === 'lapsed') {
+        setDeparted({ limit: null, lapsed: true });
+        setPhase({ kind: 'ready', invite: phase.invite });
         return;
       }
       // Submitting from a page left open shows the current phase (DATE-03): why joining closed, or
@@ -166,7 +179,7 @@ export function useInvitationResponse(token: string) {
 
   const invite = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite : null;
   const planner = invite?.planner || 'the Planner';
-  const closed = departed ?? (invite && phase.kind === 'ready' && invite.state !== 'open' ? { limit: invite.state === 'full' ? invite.limit : null } : null);
+  const closed: { limit: number | null; lapsed?: boolean } | null = departed ?? (invite && phase.kind === 'ready' && invite.state !== 'open' ? { limit: invite.state === 'full' ? invite.limit : null } : null);
   function changeName(value: string) {
     setName(value);
     setNameTaken(false);

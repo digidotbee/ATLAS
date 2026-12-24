@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -567,4 +568,84 @@ test('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed d
   await page.getByRole('link', { name: 'Who', exact: true }).click();
   await expect(page.getByText('2 of 4 spots filled')).toBeVisible();
   await expect(page.locator('.who-row').first()).toContainText('Noor · Going');
+});
+
+/** Moves a Venture's RSVP by into the past, because a test can't wait days for it. */
+function passRsvpBy(inviteLink: string) {
+  const token = /\/invite\/([A-Za-z0-9]{16})$/.exec(inviteLink)?.[1];
+  if (!token) throw new Error(`No group token in ${inviteLink}`);
+  execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
+    `update public.ventures set rsvp_by = now() - interval '1 minute' where group_token = '${token}'`]);
+}
+
+test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back in lets them RSVP from the same link', async ({ page, browser, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await signInFromSettings(page, `planner-${Date.now()}@example.test`);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination' }).fill('Lake days');
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
+  await page.getByRole('button', { name: /^set for date decision$/i }).click();
+  await page.getByRole('button', { name: 'One day or evening' }).click();
+  const days = page.locator('.proposal-calendar .mc-month').nth(1).locator('button.mc-day:not([disabled])');
+  await days.nth(13).click();
+  await days.nth(15).click();
+  await page.getByRole('button', { name: 'In 3 days' }).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('4');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy invite' }).click();
+  await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  const guests: Record<string, Page> = {};
+  for (const name of ['Linda', 'Marcus']) {
+    const guest = await (await browser.newContext()).newPage();
+    await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
+    await guest.goto(link);
+    await guest.getByLabel(/^Give .* your name$/).fill(name);
+    const second = guest.locator('.crew-calendar button.mc-day').nth(1);
+    await second.click();
+    await second.click();
+    await guest.getByRole('button', { name: 'Send my answer' }).click();
+    await expect(guest.getByText('Responding as')).toBeVisible();
+    guests[name] = guest;
+  }
+  await page.reload();
+  await page.getByRole('link', { name: /works for both$/ }).click();
+  await page.getByRole('button', { name: /^Lock / }).click();
+  await page.locator('.lock-date').getByRole('button', { name: /^Lock / }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await guests.Linda.reload();
+  await guests.Linda.getByRole('button', { name: 'Count me in' }).click();
+  await expect(guests.Linda.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+  await guests.Marcus.reload();
+  await expect(guests.Marcus.getByRole('button', { name: 'Count me in' })).toBeVisible();
+
+  passRsvpBy(link);
+  // Marcus still has the page open, and taps too late.
+  await guests.Marcus.getByRole('button', { name: 'Count me in' }).click();
+  await expect(guests.Marcus.getByRole('heading', { name: 'This Venture has departed.' })).toBeVisible();
+  await guests.Marcus.reload();
+  await expect(guests.Marcus.getByText(/^RSVPs closed before you answered\. Ask .+ to let you back in\.$/)).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await expect(page.getByText('1 of 4 spots filled')).toBeVisible();
+  const marcus = page.locator('.who-row', { hasText: 'Marcus' });
+  await expect(marcus).toContainText('Marcus · Didn’t respond');
+  await marcus.getByRole('button', { name: 'Let Marcus back in' }).click();
+  await expect(page.getByText('2 of 4 spots filled')).toBeVisible();
+  await expect(marcus).toContainText('Marcus · No answer yet');
+
+  await guests.Marcus.reload();
+  await expect(guests.Marcus.getByText(/ let you back in\. You can answer until it starts\.$/)).toBeVisible();
+  await guests.Marcus.getByRole('button', { name: 'Count me in' }).click();
+  await expect(guests.Marcus.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+  await page.reload();
+  await expect(marcus).toContainText('Marcus · Going');
+  for (const guest of Object.values(guests)) await guest.context().close();
 });

@@ -17,7 +17,7 @@ export interface FakeRepo extends CloudRepo {
   /** What the next code sign-in returns, to stand in for a Google account's suggestions. */
   nextUser: Partial<CloudUser> | null;
   /** Invitations by group token, with the members who joined through them. */
-  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null }[] }>;
+  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean }[] }>;
   /** The Planner's Crew list by Venture ID. */
   rosters: Map<string, CrewMember[]>;
 }
@@ -115,7 +115,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       // Like the database (D7): a new fixed or locked date sends every RSVP back to pending.
       const when = (r: typeof next) => [r.schedule_start_date, r.schedule_end_date, r.schedule_start_time, r.schedule_end_time].join('|');
       if (when(existing) !== when(next)) {
-        repo.rosters.set(trip.id, (repo.rosters.get(trip.id) ?? []).map((m) => ({ ...m, rsvp: null })));
+        repo.rosters.set(trip.id, (repo.rosters.get(trip.id) ?? []).map((m) => ({ ...m, rsvp: null, letBackIn: false })));
       }
       // Like ventures_lock: decided once, as a date decision locks.
       next.open_after_lock = next.status === 'planning' && (existing.status === 'voting'
@@ -162,6 +162,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       const v = repo.crew.get(groupToken);
       if (!v) throw new CloudError("Couldn't send your answer: Invitation not found");
       const again = v.members.find((m) => m.requestKey === requestKey);
+      if (again?.lapsed) return { outcome: 'lapsed' };
       if (again) { again.rsvp = answer; return { outcome: 'joined', membershipId: again.id, token: again.token }; }
       if (v.invitation.state !== 'open') return v.invitation.state === 'full'
         ? { outcome: 'full', limit: v.invitation.limit ?? 0 } : { outcome: v.invitation.state };
@@ -176,7 +177,8 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
         if (m) {
-          if (!v.invitation.rsvpOpen) return { outcome: 'closed' };
+          if (m.lapsed) return { outcome: 'lapsed' };
+          if (!v.invitation.rsvpOpen && !m.letBackIn) return { outcome: 'closed' };
           m.rsvp = answer;
           return { outcome: 'updated' };
         }
@@ -186,7 +188,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async myResponse(token) {
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
-        if (m) return { name: m.name, status: 'active', days: m.days, rsvp: m.rsvp ?? null };
+        if (m) return { name: m.name, status: m.lapsed ? 'lapsed' : 'active', days: m.days, rsvp: m.rsvp ?? null, rsvpOpen: !m.lapsed && (v.invitation.rsvpOpen || !!m.letBackIn), letBackIn: !!m.letBackIn };
       }
       return null;
     },
@@ -195,11 +197,21 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       return [...(repo.rosters.get(ventureId) ?? [])];
     },
     async crewCounts() {
-      return Object.fromEntries([...repo.rosters].map(([id, list]) => [id, list.length]));
+      return Object.fromEntries([...repo.rosters].map(([id, list]) => [id, list.filter((m) => !m.lapsed).length]));
     },
     async removeFromCrew(memberId) {
       repo.calls.push(`removeFromCrew ${memberId}`);
       for (const [id, list] of repo.rosters) repo.rosters.set(id, list.filter((m) => m.id !== memberId));
+    },
+    async letBackIn(memberId) {
+      repo.calls.push(`letBackIn ${memberId}`);
+      for (const [id, list] of repo.rosters) {
+        if (!list.some((m) => m.id === memberId)) continue;
+        const limit = repo.rows.get(id)?.max_opt_ins ?? null;
+        if (limit !== null && list.filter((m) => !m.lapsed).length >= limit) return { outcome: 'full', limit };
+        repo.rosters.set(id, list.map((m) => (m.id === memberId ? { ...m, lapsed: false, letBackIn: true } : m)));
+      }
+      return { outcome: 'let_in' };
     },
     async importVentures(trips) {
       repo.calls.push(`importVentures ${trips.length}`);

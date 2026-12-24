@@ -54,6 +54,16 @@ export function canChangeDate(trip: Trip, now = Date.now()): boolean {
   return start !== null && now < start;
 }
 
+/**
+ * Whether **Let back in** still helps (CREW-08): until the start, or through the first day when the
+ * date has no start time, as the server's last chance to RSVP does.
+ */
+export function canLetBackIn(trip: Trip, now = Date.now()): boolean {
+  const chosen = chosenDate(trip);
+  const last = chosen ? instantOf(`${chosen.start}T${chosen.startTime || '23:59'}`, ventureTimeZone(trip)) : null;
+  return last !== null && now < last;
+}
+
 /** The Venture with its fixed or locked date moved to `next`. */
 export function withSchedule(trip: Trip, next: Schedule): Trip {
   const chosen = chosenDate(trip);

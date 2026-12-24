@@ -238,6 +238,51 @@ describe('The invitation page', () => {
     expect(screen.queryByRole('button', { name: 'Count me in' })).toBeNull();
   });
 
+  it('CREW-08 after RSVP by, someone who never answered sees the departure screen, even while new people can join', async () => {
+    const repo = withDinner('open');
+    Object.assign(repo.crew.get('g1')!.members[0], { rsvp: null, lapsed: true });
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    expect(await screen.findByRole('heading', { name: 'This Venture has departed.' })).toBeTruthy();
+    expect(screen.getByText('RSVPs closed before you answered. Ask Dot to let you back in.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Count me in' })).toBeNull();
+    expect(screen.queryByText(/Count you in|Already answered/)).toBeNull();
+  });
+
+  it('CREW-08 a signed-in member who missed RSVP by sees the same screen from the group link', async () => {
+    const repo = withDinner('open');
+    repo.crew.get('g1')!.invitation.lapsed = true;
+    open(repo);
+    expect(await screen.findByText('RSVPs closed before you answered. Ask Dot to let you back in.')).toBeTruthy();
+  });
+
+  it('CREW-08 answering from a page left open past RSVP by shows the departure screen', async () => {
+    const repo = withDinner();
+    const linda = repo.crew.get('g1')!.members[0];
+    linda.rsvp = null;
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    const yes = await screen.findByRole('button', { name: 'Count me in' });
+    Object.assign(linda, { lapsed: true });
+    fireEvent.click(yes);
+    expect(await screen.findByText('This Venture has departed.')).toBeTruthy();
+    expect(linda.rsvp).toBeNull();
+  });
+
+  it('CREW-08 someone let back in can RSVP from their own link after RSVP by', async () => {
+    const repo = withDinner('closed', false);
+    const linda = repo.crew.get('g1')!.members[0];
+    Object.assign(linda, { rsvp: null, letBackIn: true });
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    expect(await screen.findByText('Dot let you back in. You can answer until it starts.')).toBeTruthy();
+    // The card's deadline has passed, so it isn't shown to them.
+    expect(screen.queryByText(/Respond by/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Count me in' }));
+    await screen.findByRole('button', { name: 'Count me in', pressed: true });
+    expect(linda.rsvp).toBe('in');
+  });
+
   it.each([
     ['lock', 'This Venture has departed.', /^Maya has locked the date, so joining has closed\.$/],
     ['cutoff', 'Nothing ventured, nothing gained…', /^The time to opt in has passed\. Ask Maya if there’s still room\.$/],

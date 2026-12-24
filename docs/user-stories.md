@@ -171,7 +171,8 @@ As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan
 
 - **Lock this date**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start, or the end of the first day when there's no start time (PRD v0.64). If the deadline has passed, **Invite your Crew** says why **Share** is off.
 - The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
-- When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP.
+- When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP, until the Venture starts.
+- **Let back in** is refused when **Max crew opt-ins** is full or the Venture has started. After **Change the date**, someone who lapsed stays lapsed until I let them back in.
 
 <a id="crew-09"></a>
 
