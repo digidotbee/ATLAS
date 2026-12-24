@@ -92,7 +92,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
         </button>
         {(locked || leads) && <span className="invite-shared">{trip.dateShared ? 'Shared' : 'Not shared yet'}</span>}
         {!onWho && (
-          <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>
+          <a className="board-link edit-venture" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>
             <Pencil size={17} aria-hidden />Edit Venture
           </a>
         )}
