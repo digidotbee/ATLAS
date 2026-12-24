@@ -52,6 +52,9 @@
 .plan-board .board-setup.board-setup-invite { margin-top: 0; }
 .plan-board .board-setup-invite + .board-setup { margin-top: -4px; }
 .plan-board .board-setup > strong { display: block; margin-bottom: 4px; }
+/* The last part of the count opens Who; its 44px tap target brings its own space. */
+.plan-board .board-setup > .board-people { display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; margin-bottom: 0; }
+.plan-board .board-people .board-link { font-size: inherit; line-height: inherit; }
 .plan-board .board-setup > p { margin: 4px 0; color: var(--ink-soft); }
 .plan-board .board-setup .board-optin { margin-top: 4px; }
 .plan-board .board-setup .board-actions { margin: 8px 0 4px; gap: 16px; }
@@ -68,6 +71,8 @@
 }
 .plan-board .board-brief { padding: 4px 0; }
 .plan-board .invite-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+/* Edit Venture ends at the Venture card's right edge, on its own line too when the row wraps. */
+.plan-board .invite-head .edit-venture { margin-left: auto; }
 /* Share the date is a filled button, so it stands clear of the card below it. */
 .plan-board .invite-head:has(> .btn-primary) { padding-top: 4px; margin-bottom: 12px; }
 .plan-board .board-brief .stack-sm { padding-bottom: var(--space-4); }

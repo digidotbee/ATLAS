@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Send } from 'lucide-react';
+import { Pencil, Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
 import { useCloud, useStoreActions, type StoreActions } from '../state/store';
 import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, rsvpClosedReason, shortDate } from '../domain/share';
@@ -91,9 +91,9 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
           <Send size={17} aria-hidden />{leads || (locked && !trip.dateShared) ? 'Share the date' : locked ? 'Share again' : 'Invite your Crew'}
         </button>
         {(locked || leads) && <span className="invite-shared">{trip.dateShared ? 'Shared' : 'Not shared yet'}</span>}
-        {!onWho && limit && trip.groupToken && (
-          <a className="board-link who-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })}>
-            Who
+        {!onWho && (
+          <a className="board-link edit-venture" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>
+            <Pencil size={17} aria-hidden />Edit Venture
           </a>
         )}
       </div>

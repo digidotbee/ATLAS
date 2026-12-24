@@ -6,14 +6,19 @@ import type { Trip } from './types';
  * once the group link has a limit, and the planning headcount only after the Planner sets it.
  * `spots` is null when the count isn't known (a browser-only Venture, or still loading).
  */
-export function peopleLine(trip: Trip, spots: number | null): string {
+export function peopleParts(trip: Trip, spots: number | null): string[] {
   const parts: string[] = [];
   if (trip.maxCrewOptIns && spots !== null) parts.push(`${spots} of ${trip.maxCrewOptIns} spots filled`);
   if (trip.headcountSet || trip.planningHeadcount !== undefined) {
     const n = travelerCount(trip);
     parts.push(`${n} ${n === 1 ? 'person' : 'people'}`);
   }
-  return parts.join(' · ');
+  return parts;
+}
+
+/** The same count as one line, for Venture cards. */
+export function peopleLine(trip: Trip, spots: number | null): string {
+  return peopleParts(trip, spots).join(' · ');
 }
 
 /**

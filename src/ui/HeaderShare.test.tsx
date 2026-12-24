@@ -80,6 +80,35 @@ describe('Share in the header (LAUNCH-06)', () => {
   });
 });
 
+describe('The way to Who and Edit Venture (CREW-05)', () => {
+  it('CREW-05 the headcount opens Who, after the spots filled', async () => {
+    const trip = party({ headcountSet: true });
+    await show(trip, [member('Ana', [])], true);
+    const link = await screen.findByRole('link', { name: '4 people, see who' });
+    expect(link.getAttribute('href')).toContain(`/ventures/${trip.id}/who`);
+    expect(link.parentElement!.textContent).toBe('1 of 6 spots filled ·4 people');
+    expect(screen.queryByRole('link', { name: 'Who' })).toBeNull();
+  });
+
+  it('CREW-05 the spots filled open Who until a headcount is set', async () => {
+    const trip = party();
+    await show(trip, [member('Ana', [])], true);
+    const link = await screen.findByRole('link', { name: '1 of 6 spots filled, see who' });
+    expect(link.getAttribute('href')).toContain(`/ventures/${trip.id}/who`);
+  });
+
+  it('LAUNCH-04 Edit Venture appears once, beside Invite your Crew, even before the link is set up', async () => {
+    const trip = party({ maxCrewOptIns: undefined, headcountSet: true });
+    await show(trip, [], true);
+    const edit = await screen.findByRole('link', { name: 'Edit Venture' });
+    expect(edit.parentElement).toBe(screen.getByRole('button', { name: 'Invite your Crew' }).parentElement);
+    expect(edit.querySelector('svg')).toBeTruthy();
+    // No link to Who yet: there is no Crew to see.
+    expect(screen.queryByRole('link', { name: /see who/ })).toBeNull();
+    expect(screen.getByText('4 people')).toBeTruthy();
+  });
+});
+
 describe('The leading date on the Plan Board (DATE-01)', () => {
   it('DATE-01 names the day most people can make and opens Review dates', async () => {
     const trip = party();

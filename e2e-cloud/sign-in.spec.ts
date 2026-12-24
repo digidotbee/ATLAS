@@ -324,7 +324,7 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   // CREW-05 / CREW-09: the Planner sees Linda beside her answer, and the spots filled.
   await page.reload();
   await expect(page.locator('.board-cover')).toContainText('1 of 6 spots filled');
-  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await page.getByRole('link', { name: /, see who$/ }).click();
   await expect(page).toHaveURL(/\/who$/);
   await expect(page.getByText('1 of 6 spots filled')).toBeVisible();
   await expect(page.getByRole('listitem')).toContainText(/Linda · .+ work/);
@@ -387,7 +387,7 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
 
   // Can't make it still takes a spot; Who shows the RSVP and the attendance apart from spots.
   await page.reload();
-  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await page.getByRole('link', { name: /, see who$/ }).click();
   await expect(page.getByText('1 of 4 spots filled')).toBeVisible();
   await expect(page.getByText('0 going · 1 can’t make it')).toBeVisible();
   await expect(page.locator('.who-row')).toContainText('Linda · Can’t make it');
@@ -442,7 +442,7 @@ test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let
   await guest.reload();
   await expect(guest.getByRole('button', { name: 'Count me in', pressed: false })).toBeVisible();
   await expect(guest.getByRole('button', { name: 'Can’t make it', pressed: false })).toBeVisible();
-  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await page.getByRole('link', { name: /, see who$/ }).click();
   await expect(page.locator('.who-row')).toContainText('Linda · No answer yet');
   await expect(page.getByText('1 of 4 spots filled')).toBeVisible();
   await guestContext.close();
@@ -516,7 +516,7 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   await newcomerContext.close();
 
   await page.reload();
-  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await page.getByRole('link', { name: /, see who$/ }).click();
   await expect(page.getByText('Shared', { exact: true })).toBeVisible();
   await expect(page.locator('.who-row')).toContainText('Linda · Going');
   await expect(page.getByText('1 going · 0 can’t make it')).toBeVisible();
@@ -565,7 +565,7 @@ test('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed d
     await guestContext.close();
   }
   await page.reload();
-  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await page.getByRole('link', { name: /, see who$/ }).click();
   await expect(page.getByText('2 of 4 spots filled')).toBeVisible();
   await expect(page.locator('.who-row').first()).toContainText('Noor · Going');
 });
@@ -633,7 +633,7 @@ test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back
   await expect(guests.Marcus.getByText(/^RSVPs closed before you answered\. Ask .+ to let you back in\.$/)).toBeVisible();
 
   await page.reload();
-  await page.getByRole('link', { name: 'Who', exact: true }).click();
+  await page.getByRole('link', { name: /, see who$/ }).click();
   await expect(page.getByText('1 of 4 spots filled')).toBeVisible();
   const marcus = page.locator('.who-row', { hasText: 'Marcus' });
   await expect(marcus).toContainText('Marcus · Didn’t respond');
