@@ -153,6 +153,26 @@ describe('Invite your Crew', () => {
     expect(saved?.rsvpBy).toBe('2030-03-03T23:59');
   });
 
+  it('CREW-08 a Venture today with no start time can be shared until the day ends', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2030-03-06T14:27:00Z'));
+    const share = vi.fn(async () => {});
+    phone(share);
+    const trip = fixedDate({ maxCrewOptIns: 2 });
+    renderPanel({ ...trip, dateOptions: trip.dateOptions.map((d) => ({ ...d, startTime: undefined })) });
+    expect(screen.getByText(/^Your Crew can respond until the end of the day, /)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(share).toHaveBeenCalledOnce());
+    expect(saved?.rsvpBy).toBe('2030-03-06T23:59');
+  });
+
+  it('CREW-08 once the start time passes, the panel says why Share is off', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2030-03-06T19:30:00Z'));
+    renderPanel(fixedDate({ maxCrewOptIns: 2 }));
+    expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('This Venture has started, so its link no longer takes answers.')).toBeTruthy();
+    expect(screen.queryByText(/^Your Crew can respond until/)).toBeNull();
+  });
+
   it('LAUNCH-06 without an account there is no group link to share', () => {
     renderPanel(launched({ maxCrewOptIns: 6, groupToken: undefined }));
     expect(screen.getByText('Log in to share a group link.')).toBeTruthy();

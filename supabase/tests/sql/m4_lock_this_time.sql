@@ -150,6 +150,14 @@ select tests.ok((select rsvp_by = (tests.today() + 2 + time '19:00') at time zon
     from public.ventures where id = '80000000-0000-4000-8000-000000000004'),
   'CREW-08 with a start less than three days away, RSVP by is the start');
 
+-- Venture 6 is locked for tomorrow without a start time: RSVP by is the end of that day.
+insert into public.ventures (id, planner_id, title, time_zone, schedule_mode, status, launched_at, max_opt_ins, opt_in_by, planning_data)
+  values ('80000000-0000-4000-8000-000000000006', '00000000-0000-4000-8000-00000000000a', 'Venture 6',
+    'America/Los_Angeles', 'decision', 'voting', now(), 5, now() + interval '1 hour', '{}');
+select tests.lock(6, tests.today() + 1, tests.today() + 1, tests.day_end(tests.today() + 1));
+select tests.ok((select rsvp_by = tests.day_end(tests.today() + 1) from public.ventures where id = '80000000-0000-4000-8000-000000000006'),
+  'CREW-08 without a start time, a date too soon to pick a day takes RSVPs until it ends');
+
 -- A tab open since before this release locks without RSVP by; it still saves.
 update public.ventures set status = 'planning', schedule_start_date = current_date + 30, schedule_end_date = current_date + 30
   where id = '80000000-0000-4000-8000-000000000005';

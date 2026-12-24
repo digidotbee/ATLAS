@@ -51,6 +51,9 @@ insert into public.ventures (id, planner_id, title, time_zone, schedule_mode, st
   ('60000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-00000000000a', 'Too late', 'America/Los_Angeles',
     'fixed', 'planning', now(), 3, current_date + 10, current_date + 10, null, now() - interval '1 hour',
     '', '', '{}'),
+  ('60000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-00000000000a', 'Tonight', 'America/Los_Angeles',
+    'fixed', 'planning', now(), 3, (now() at time zone 'America/Los_Angeles')::date, (now() at time zone 'America/Los_Angeles')::date, null,
+    ((now() at time zone 'America/Los_Angeles')::date + time '23:59') at time zone 'America/Los_Angeles', '', '', '{}'),
   ('60000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-00000000000a', 'Shared early', 'America/Los_Angeles',
     'fixed', 'planning', now(), 3, '2027-01-22', '2027-01-24', null, null, '', '', '{}');
 insert into public.ventures (id, planner_id, title, time_zone, schedule_mode, status, launched_at, max_opt_ins, opt_in_by)
@@ -59,6 +62,7 @@ insert into public.ventures (id, planner_id, title, time_zone, schedule_mode, st
 insert into tests.saved select 'dinner', group_token from public.ventures where id = '60000000-0000-4000-8000-000000000001';
 insert into tests.saved select 'late', group_token from public.ventures where id = '60000000-0000-4000-8000-000000000002';
 insert into tests.saved select 'early', group_token from public.ventures where id = '60000000-0000-4000-8000-000000000003';
+insert into tests.saved select 'today', group_token from public.ventures where id = '60000000-0000-4000-8000-000000000005';
 insert into tests.saved select 'june', group_token from public.ventures where id = '60000000-0000-4000-8000-000000000004';
 
 set local role anon;
@@ -141,10 +145,12 @@ begin
     'DATE-04 past RSVP by, the invitation is closed');
   perform tests.ok(public.rsvp_venture((select value from tests.saved where name = 'late'), 'Dee', 'in', gen_random_uuid()) ->> 'outcome' = 'closed',
     'DATE-04 past RSVP by, the server refuses an RSVP');
+  perform tests.ok(public.rsvp_venture((select value from tests.saved where name = 'today'), 'Eve', 'in', gen_random_uuid()) ->> 'outcome' = 'joined',
+    'DATE-04 a Venture today with no start time still takes RSVPs');
   perform tests.ok(
     (public.invitation((select value from tests.saved where name = 'early')) ->> 'rsvp_by')::timestamptz
-      = timestamptz '2027-01-22 00:00 America/Los_Angeles',
-    'DATE-04 without RSVP by, RSVPs close when the Venture starts');
+      = timestamptz '2027-01-22 23:59 America/Los_Angeles',
+    'DATE-04 without RSVP by or a start time, RSVPs close as the first day ends');
 end;
 $$;
 
