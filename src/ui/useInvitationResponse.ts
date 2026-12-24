@@ -90,13 +90,14 @@ export function useInvitationResponse(token: string) {
         // Missed RSVP by (CREW-08): the departure screen, even while new people can still join.
         const lapsed = mine?.status === 'lapsed' || !!invite.lapsed;
         if (lapsed) setDeparted({ limit: null, lapsed: true });
-        const full = invite.state === 'full' && !lapsed && signedIn;
-        let asked = full ? await crew.spotRequest(token) : null;
+        // Someone who missed RSVP by asks to come back the same way (CREW-08).
+        const mayAsk = signedIn && (lapsed || invite.state === 'full');
+        let asked = mayAsk ? await crew.spotRequest(token) : null;
         // They logged in from this page to ask, so ask now. A page closed meanwhile sends nothing.
-        if (live && full && !asked && isAsking(token) && invite.canAsk && !invite.ventureId) {
+        if (live && mayAsk && !asked && isAsking(token) && (lapsed ? invite.canAskBack : invite.canAsk) && !invite.ventureId) {
           setAsking(token, false);
           try {
-            const { outcome } = await crew.askForSpot(token);
+            const { outcome } = await crew.askForSpot(token, saved);
             if (outcome !== 'asked') return reload();
             asked = await crew.spotRequest(token);
           } catch (err) {
@@ -230,7 +231,7 @@ export function useInvitationResponse(token: string) {
       setBusy(false);
     }
   }
-  const askForSpot = () => aboutSpot((api) => api.askForSpot(token));
+  const askForSpot = () => aboutSpot((api) => api.askForSpot(token, savedResponseToken(token)));
   const emailMe = (wanted: boolean) => aboutSpot((api) => api.emailMeAboutSpot(token, wanted));
 
   const invite = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite : null;

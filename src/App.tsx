@@ -5,6 +5,7 @@ import { downloadJson } from './storage/local';
 import { Banner } from './ui/common';
 import { href, parsePath, stripBase, useRoute, type Route } from './ui/router';
 import { useThemePref } from './ui/theme';
+import { noticeCount, NoticesProvider, useNotices } from './ui/Notices';
 import { MainNav, type NavLink } from './ui/MainNav';
 import { FamilyIcon, SettingsIcon, StormIcon, SunIcon } from './ui/headerIcons';
 
@@ -49,7 +50,7 @@ export function App() {
   }
 
   return (
-    <>
+    <NoticesProvider at={JSON.stringify(route)}>
       {!isPrint && (
         <header className="app-header no-print">
           <a className="logo" href={href({ page: 'trips' })} aria-label="ORIVOIR home">
@@ -109,7 +110,7 @@ export function App() {
       {!isPrint && (
         <AppNav route={route} className="bottom-nav no-print" label="Main" icons />
       )}
-    </>
+    </NoticesProvider>
   );
 }
 
@@ -119,12 +120,13 @@ export function App() {
  */
 function AppNav({ route, className, label, icons }: { route: Route; className: string; label?: string; icons?: boolean }) {
   const { data } = useVentures();
+  const { notices } = useNotices();
   // Stay with the active Venture even if a different one was edited more recently.
   const latest = [...data.trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   const current = route.page === 'trip' ? route.id : latest?.id;
   const plannerHref = current ? href({ page: 'trip', id: current, tab: 'plan' }) : href({ page: 'new' });
   const links: NavLink[] = [
-    { label: 'Home', href: href({ page: 'trips' }), active: route.page === 'trips', icon: 'home' },
+    { label: 'Home', href: href({ page: 'trips' }), active: route.page === 'trips', icon: 'home', count: noticeCount(notices) },
     { label: 'Ventures', href: href({ page: 'all' }), active: route.page === 'all', icon: 'ventures' },
     { label: 'Planner', href: plannerHref, active: route.page === 'trip' || route.page === 'new', icon: 'planner' },
   ];

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Browser, type BrowserContext } from '@playwright/test';
 
 /**
  * M1 part 2 (implementation plan M1 *Verify*): sign-in with the draft restored, and launching
@@ -578,7 +578,8 @@ function passRsvpBy(inviteLink: string) {
     `update public.ventures set rsvp_by = now() - interval '1 minute' where group_token = '${token}'`]);
 }
 
-test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back in lets them RSVP from the same link', async ({ page, browser, context }) => {
+/** A Venture for four whose date locks after Linda and Marcus answer as guests. The Planner ends on the Plan Board. */
+async function lockedWithTwoGuests(page: Page, browser: Browser, context: BrowserContext) {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
@@ -619,6 +620,11 @@ test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back
   await page.getByRole('button', { name: /^Lock / }).click();
   await page.locator('.lock-date').getByRole('button', { name: /^Lock / }).click();
   await expect(page).toHaveURL(/\/plan$/);
+  return { link, guests };
+}
+
+test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back in lets them RSVP from the same link', async ({ page, browser, context }) => {
+  const { link, guests } = await lockedWithTwoGuests(page, browser, context);
   await guests.Linda.reload();
   await guests.Linda.getByRole('button', { name: 'Count me in' }).click();
   await expect(guests.Linda.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
@@ -630,7 +636,7 @@ test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back
   await guests.Marcus.getByRole('button', { name: 'Count me in' }).click();
   await expect(guests.Marcus.getByRole('heading', { name: 'This Venture has departed.' })).toBeVisible();
   await guests.Marcus.reload();
-  await expect(guests.Marcus.getByText(/^RSVPs closed before you answered\. Ask .+ to let you back in\.$/)).toBeVisible();
+  await expect(guests.Marcus.getByText(/^Want back in\? Log in or sign up, and we’ll ask .+ to let you back in\.$/)).toBeVisible();
 
   await page.reload();
   await page.getByRole('link', { name: /, see who$/ }).click();
@@ -750,4 +756,49 @@ test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, t
   await expect(page.getByText('Omar asked to join.')).toBeVisible();
   // SHOT page 7-who
   for (const guest of [cora, coraAgain, priya, omar]) await guest.context().close();
+});
+
+test('CREW-08 / CREW-05 someone who missed RSVP by asks to come back, and both people see it on Home', async ({ page, browser, context }) => {
+  const { link, guests: { Linda, Marcus } } = await lockedWithTwoGuests(page, browser, context);
+  await Linda.context().close();
+  passRsvpBy(link);
+  await Marcus.reload();
+  await expect(Marcus.getByText('RSVPs closed before you answered.')).toBeVisible();
+  // SHOT Marcus 1-missed
+  await Marcus.getByRole('link', { name: 'Log in or sign up with email' }).click();
+  await signIn(Marcus, `marcus-${Date.now()}@example.test`, true, 'Marcus Lee');
+  await expect(Marcus.getByText('You asked to come back.')).toBeVisible();
+  // Without an email key nothing is sent; with one, the page says so (the database tests check the email).
+  await expect(Marcus.getByText(/has been notified/)).toHaveCount(0);
+  execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
+    `update public.spot_requests r set planner_emailed = true from public.ventures v where v.id = r.venture_id and v.group_token = '${new URL(link).pathname.split('/').pop()}'`]);
+  await Marcus.reload();
+  await expect(Marcus.getByText(/has been notified\.$/)).toBeVisible();
+  // SHOT Marcus 2-notified
+
+  // The Planner opens ORIVOIR and sees it on Home, by the name Marcus answered with.
+  await page.goto('./');
+  await expect(page.getByRole('link', { name: 'Home, 1 waiting on you' }).first()).toBeVisible();
+  await expect(page.getByText('Marcus asked to come back to Lake days.')).toBeVisible();
+  // SHOT page 3-home-planner
+  await page.getByRole('link', { name: 'Review requests for Lake days' }).click();
+  await expect(page.getByText('Marcus missed RSVP by and asked to come back.')).toBeVisible();
+  // SHOT page 4-board
+  await page.getByRole('button', { name: 'Let Marcus back in' }).click();
+  await expect(page.getByText(/^Marcus is back in\./)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home', exact: true }).first()).toBeVisible();
+  // SHOT page 5-board-back
+
+  // Marcus opens ORIVOIR, not the link, and answers from there.
+  await Marcus.goto('./');
+  await expect(Marcus.getByText(/ let you back into Lake days\.$/)).toBeVisible();
+  // SHOT Marcus 6-home-marcus
+  await Marcus.getByRole('link', { name: 'Answer the invitation to Lake days' }).click();
+  await expect(Marcus.getByText(/ let you back in\. You can answer until it starts\.$/)).toBeVisible();
+  await Marcus.getByRole('button', { name: 'Count me in' }).click();
+  await expect(Marcus.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+  await Marcus.goto('./');
+  await expect(Marcus.getByRole('link', { name: 'Start a Venture' })).toBeVisible();
+  await expect(Marcus.getByLabel('Waiting on you')).toHaveCount(0);
+  await Marcus.context().close();
 });

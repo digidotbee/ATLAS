@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewSpotRequests, type LetBackInResult, type SpotRequest } from './crew';
+import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
@@ -290,6 +290,13 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
         photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
       }));
     },
+    async myNotices() {
+      const client = await db();
+      const { data, error } = await client.rpc('my_notices');
+      if (error) fail("Couldn't check for notices", error);
+      const { asked, let_in } = data as { asked: { venture_id: string; title: string; count: number; name: string; back: boolean }[]; let_in: Notices['letIn'] };
+      return { asked: asked.map(({ venture_id, ...a }) => ({ ventureId: venture_id, ...a })), letIn: let_in };
+    },
     async crewCounts() {
       const client = await db();
       const { data, error } = await client.rpc('crew_counts');
@@ -307,9 +314,9 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       if (error) fail("Couldn't let them back in", error);
       return data as LetBackInResult;
     },
-    async askForSpot(groupToken) {
+    async askForSpot(groupToken, responseToken = null) {
       const client = await db();
-      const { data, error } = await client.rpc('ask_for_spot', { group_token: groupToken });
+      const { data, error } = await client.rpc('ask_for_spot', { group_token: groupToken, response_token: responseToken });
       if (error) fail("Couldn't ask for a spot", error);
       return data as { outcome: 'asked' | 'open' | 'closed' };
     },
@@ -334,7 +341,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { data, error } = await client.rpc('make_room', { request: requestId });
       if (error) fail("Couldn't make room", error);
-      return data as { outcome: 'made'; limit: number } | { outcome: 'closed' };
+      return data as { outcome: 'made'; limit: number; emailed?: boolean } | { outcome: 'closed' };
     },
     async dismissSpotRequest(requestId) {
       const client = await db();

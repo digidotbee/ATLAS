@@ -71,6 +71,13 @@ ol.how > li > * + * {
 .spot-requests .btn { min-height: 44px; }
 .spot-requests > p { margin: 4px 0 0; }
 .plan-board .spot-requests { padding: 4px 0 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+/* What's waiting on this person, at the top of Home (CREW-04, CREW-05, CREW-08). */
+.home .notices { margin-bottom: 16px; }
+.notices ul { list-style: none; margin: 0; padding: 0; }
+.notices li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.notices li + li { border-top: 1px solid var(--line); }
+.notices p { margin: 0; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.notices .btn { flex: none; min-height: 44px; }
 .who-spots {
   margin: 0;
   font: 600 18px/24px var(--sans);

@@ -5,6 +5,7 @@ import { duplicateTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
 import { useVentures, useCloud, useStoreActions } from '../state/store';
 import { ImportOffer } from './ImportOffer';
+import { NoticeList } from './Notices';
 import { Landscape } from './Landscape';
 import { VentureCard } from './VentureCard';
 import { go, href } from './router';
@@ -106,6 +107,7 @@ export function TripList() {
   const [next, ...laterTrips] = upcoming;
   return (
     <div className="page home">
+      <NoticeList />
       <section className="hero-card">
         <Landscape />
         <div className="hero-copy">

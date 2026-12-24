@@ -127,6 +127,7 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 - With five active members and six spots, two simultaneous first submissions from the group link produce exactly one new member with one response. The other submission gets the departure screen.
 - A new visitor to a full Venture sees **This Venture is full.** and “All [limit] spots are filled.”, or “The only spot is filled.” when there is one.
 - While joining is otherwise open, I log in or sign up to ask for a spot, and coming back signed in sends the request. Already signed in, I tap **Ask for a spot**. The page says **[Planner] has been notified.** once ORIVOIR has emailed them, and shows it again when I return. Asking twice is one request and one email, takes no spot and gives no access. With a spot free, I get the invitation instead.
+- Once the Planner makes room, **Home** says **There’s room for you in [Title].** with **Answer**, until I answer (PRD v0.68).
 - After asking, I can choose **Email me if there’s room**, or take it back. If I chose it, I’m emailed once when the Planner makes room.
 - Once the Planner makes room, the same link shows me, logged in, **There’s room for you.** and my answer takes that spot. Anyone else with the link still sees a full Venture.
 - As the Planner, logged in, I see **This is your Venture.** and **Open Plan Board** on my own group link instead of being asked for a name.
@@ -141,6 +142,7 @@ As a Planner, I want to see the active Crew and manage capacity so the roster an
 - **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). On the cover, that headcount opens **Who**, or the spots filled do until I set one (PRD v0.66). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
 - The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
 - When someone asks for a spot, I get one email with a link to the Plan Board, and the Plan Board’s cover and **Who** show **[Name] asked to join.** **Make room** raises **Max crew opt-ins** by one, unless a spot is free, and holds it for that person; tapping twice raises it once. I can’t lower the limit under a held spot, and **Let back in** can’t use it.
+- **Home** shows who asked, for each of my Ventures, and the number beside **Home** in the menu counts them, until I answer (PRD v0.68).
 - After **Make room**, the screen says whether ORIVOIR emailed the person or I should let them know.
 - **Not now** clears a request without telling the person. **Take back the spot** releases a held spot nobody has used and lowers the limit again if **Make room** raised it. Once joining closes, requests stay on **Who** without **Make room**. Only I can see or answer requests.
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
@@ -179,7 +181,9 @@ As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan
 - **Lock this date**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start, or the end of the first day when there's no start time (PRD v0.64). If the deadline has passed, **Invite your Crew** says why **Share** is off.
 - The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
 - When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP, until the Venture starts.
-- **Let back in** is refused when **Max crew opt-ins** is full or the Venture has started. After **Change the date**, someone who lapsed stays lapsed until I let them back in.
+- Someone who missed it can ask to come back until the Venture starts, by logging in or signing up. They see **[Planner] has been notified.** and can choose to be emailed. I get one email, and see **[Name] missed RSVP by and asked to come back.** on the Plan Board’s cover and **Who**, with **Let back in**, which raises **Max crew opt-ins** by one if every spot is taken, and **Not now** (PRD v0.68).
+- A guest who asks needs the private link their browser holds, and their entry is then linked to their account. Nobody else can claim it.
+- Without a request, **Let back in** is refused when **Max crew opt-ins** is full. It is always refused once the Venture has started. After **Change the date**, someone who lapsed stays lapsed until I let them back in.
 
 <a id="crew-09"></a>
 

@@ -400,6 +400,44 @@ describe('The invitation page', () => {
     expect(linda.rsvp).toBeNull();
   });
 
+  it('CREW-08 a guest who missed RSVP by logs in, which asks to come back, and can choose to be emailed', async () => {
+    const repo = withDinner('closed', false);
+    Object.assign(repo.crew.get('g1')!.members[0], { rsvp: null, lapsed: true });
+    repo.crew.get('g1')!.invitation.canAskBack = true;
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    expect(await screen.findByText('Want back in? Log in or sign up, and we’ll ask Dot to let you back in.')).toBeTruthy();
+    expect(screen.getByText('RSVPs closed before you answered.')).toBeTruthy();
+    const login = screen.getByRole('link', { name: 'Log in or sign up with email' });
+    login.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(login);
+    cleanup();
+    repo.nextUser = { id: 'u1' };
+    repo.profiles.set('u1', { displayName: 'Linda', photoUrl: null });
+    await repo.verifyCode('linda@example.test', '123456');
+    open(repo);
+    expect((await screen.findByText('Dot has been notified.')).closest('p')!.textContent).toBe('Dot has been notified. You asked to come back.');
+    // Their earlier entry goes with the request.
+    expect(repo.calls.filter((c) => c.startsWith('askForSpot'))).toEqual(['askForSpot t0']);
+    fireEvent.click(screen.getByRole('button', { name: 'Email me if I’m back in' }));
+    expect(await screen.findByText('We’ll email linda@example.test if Dot lets you back in.')).toBeTruthy();
+    // The Planner lets them back in while the page waits.
+    Object.assign(repo.crew.get('g1')!.members[0], { lapsed: false, letBackIn: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(await screen.findByText('Dot let you back in. You can answer until it starts.')).toBeTruthy();
+  });
+
+  it('CREW-08 a signed-in member who missed RSVP by asks to come back with one tap', async () => {
+    const repo = withDinner('closed', false);
+    Object.assign(repo.crew.get('g1')!.invitation, { lapsed: true, canAskBack: true });
+    repo.nextUser = { id: 'u1' };
+    repo.profiles.set('u1', { displayName: 'Cora', photoUrl: null });
+    await repo.verifyCode('cora@example.test', '123456');
+    open(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask to come back' }));
+    expect(await screen.findByText('Dot has been notified.')).toBeTruthy();
+  });
+
   it('CREW-08 someone let back in can RSVP from their own link after RSVP by', async () => {
     const repo = withDinner('closed', false);
     const linda = repo.crew.get('g1')!.members[0];
