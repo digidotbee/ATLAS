@@ -3,7 +3,7 @@ import { CalendarCheck, ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound 
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
 import { chosenDate, travelerCount } from '../domain/budget';
-import { peopleLine } from '../domain/budgetDisplay';
+import { peopleParts } from '../domain/budgetDisplay';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
@@ -24,6 +24,7 @@ import { leadingStretch, worksFor } from '../domain/stretches';
 import { ventureTimeZone, wallTimeAt } from '../domain/timeZone';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
+import type { Trip } from '../domain/types';
 import type { TabProps } from './TripView';
 import { VentureDetails } from './VentureDetails';
 
@@ -95,13 +96,29 @@ function Brief({ trip, update }: TabProps) {
   );
 }
 
+/**
+ * The people count under the card. Its last part opens **Who** (Dot, December 24, 2026): the
+ * headcount once it's set, otherwise the spots filled, so **Who** is always one tap away.
+ */
+function PeopleCount({ trip, spots }: { trip: Trip; spots: number | null }) {
+  const parts = peopleParts(trip, spots);
+  const last = parts.pop();
+  if (!last) return null;
+  if (!trip.maxCrewOptIns || !trip.groupToken) return <strong>{[...parts, last].join(' · ')}</strong>;
+  return (
+    <strong className="board-people">
+      {parts.length > 0 && <span>{parts.join(' · ')} ·</span>}
+      <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })} aria-label={`${last}, see who`}>{last}</a>
+    </strong>
+  );
+}
+
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
   const { inAccount, members, reload } = useCrewRoster(trip);
   const filled = inAccount && members ? members.length : null;
   const [changing, setChanging] = useState(false);
   const [dateSaved, setDateSaved] = useState(false);
   const changeLink = useRef<HTMLButtonElement>(null);
-  const who = peopleLine(trip, filled);
   // While voting is open, the board says which date is winning and opens it, ready to lock (Dot, December 23, 2026).
   const leading = !chosenDate(trip) && inAccount && members
     ? leadingStretch(proposedRuns(trip.availability), trip.availability?.lengthNights, members, wallTimeAt(Date.now(), ventureTimeZone(trip)).slice(0, 10))
@@ -189,7 +206,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <InviteCrew trip={trip} update={update} focus={dateSaved} afterCard={<>
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
-          {who && <strong>{who}</strong>}
+          <PeopleCount trip={trip} spots={filled} />
           {leading && <a className="board-link board-leading" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>
             <CalendarCheck size={17} aria-hidden />{stretchName(leading)} {worksFor(leading, members!)}
           </a>}
@@ -199,7 +216,6 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
           <Brief trip={trip} update={update} />
           <div className="board-actions">
             <BudgetPill trip={trip} active={false} />
-            <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Edit Venture</a>
             {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
             {canChangeDate(trip) && <button ref={changeLink} type="button" className="board-link" onClick={() => setChanging(true)}>Change the date</button>}
           </div>

@@ -52,6 +52,9 @@
 .plan-board .board-setup.board-setup-invite { margin-top: 0; }
 .plan-board .board-setup-invite + .board-setup { margin-top: -4px; }
 .plan-board .board-setup > strong { display: block; margin-bottom: 4px; }
+/* The last part of the count opens Who; its 44px tap target brings its own space. */
+.plan-board .board-setup > .board-people { display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; margin-bottom: 0; }
+.plan-board .board-people .board-link { font-size: inherit; line-height: inherit; }
 .plan-board .board-setup > p { margin: 4px 0; color: var(--ink-soft); }
 .plan-board .board-setup .board-optin { margin-top: 4px; }
 .plan-board .board-setup .board-actions { margin: 8px 0 4px; gap: 16px; }

@@ -61,7 +61,7 @@ As a Planner, I want to distinguish how many people can opt in from how many I e
 
 - **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. The limit is required before the group link is first shared or copied, because the link can be forwarded beyond the people I meant. **Invite your Crew** asks for it the first time; launch doesn’t.
 - On the Plan Board, **Add adults and children**, collapsed under **Invite your Crew**, sets the optional planning headcount, which includes me and people attending without a response. Leaving it closed blocks nothing. A named roster is optional.
-- On the board, **Edit Venture** keeps the title, optional place and area, schedule, headcount and budget together. The time zone opens on request. I can change the headcount without losing stored household counts or changing capacity and RSVPs.
+- On the board, **Edit Venture**, beside **Invite your Crew**, keeps the title, optional place and area, schedule, headcount and budget together. The time zone opens on request. I can change the headcount without losing stored household counts or changing capacity and RSVPs.
 
 <a id="launch-05"></a>
 
@@ -134,7 +134,7 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 
 As a Planner, I want to see the active Crew and manage capacity so the roster and date results reflect the people taking part.
 
-- **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
+- **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). On the cover, that headcount opens **Who**, or the spots filled do until I set one (PRD v0.66). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
 - The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.
