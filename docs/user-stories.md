@@ -103,7 +103,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 
 As an Attendee, I want to return to the response I submitted so I can update it even if someone else has my name.
 
-- Reopening the group link in the same browser restores my Crew entry and shows **Responding as [name]**. My private **Manage my response** link restores access on another device.
+- Reopening the group link in the same browser restores my Crew entry and shows **Responding as [name]**. My private **Manage my response** link restores access on another device. If joining has closed or the Venture is full, logging in from that page brings back an answer I gave with an account.
 - Two people with the same display name can join separately. Editing requires the matching private credential and is limited to that member’s own responses and eligible support votes.
 - An active membership has one current availability response and one current RSVP. Editing a response keeps the same spot.
 
@@ -125,7 +125,11 @@ As an Attendee, I want to become a Collaborator so I can suggest ideas or organi
 As an invitee responding to a nearly full Venture, I want to know whether I got the last spot so I can make plans accordingly.
 
 - With five active members and six spots, two simultaneous first submissions from the group link produce exactly one new member with one response. The other submission gets the departure screen.
-- A new visitor to a full Venture sees **This Venture has departed. All [limit] spots are filled.**
+- A new visitor to a full Venture sees **This Venture is full.** and “All [limit] spots are filled.”, or “The only spot is filled.” when there is one.
+- While joining is otherwise open, I log in or sign up to ask for a spot, and coming back signed in sends the request. Already signed in, I tap **Ask for a spot**. The page says **[Planner] has been notified.** once ORIVOIR has emailed them, and shows it again when I return. Asking twice is one request and one email, takes no spot and gives no access. With a spot free, I get the invitation instead.
+- After asking, I can choose **Email me if there’s room**, or take it back. If I chose it, I’m emailed once when the Planner makes room.
+- Once the Planner makes room, the same link shows me, logged in, **There’s room for you.** and my answer takes that spot. Anyone else with the link still sees a full Venture.
+- As the Planner, logged in, I see **This is your Venture.** and **Open Plan Board** on my own group link instead of being asked for a name.
 - Filling the last spot leaves date selection with the Planner. Existing members can still edit availability while voting is open and return to RSVP after Date Lock-In.
 
 <a id="crew-05"></a>
@@ -136,6 +140,9 @@ As a Planner, I want to see the active Crew and manage capacity so the roster an
 
 - **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). On the cover, that headcount opens **Who**, or the spots filled do until I set one (PRD v0.66). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
 - The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
+- When someone asks for a spot, I get one email with a link to the Plan Board, and the Plan Board’s cover and **Who** show **[Name] asked to join.** **Make room** raises **Max crew opt-ins** by one, unless a spot is free, and holds it for that person; tapping twice raises it once. I can’t lower the limit under a held spot, and **Let back in** can’t use it.
+- After **Make room**, the screen says whether ORIVOIR emailed the person or I should let them know.
+- **Not now** clears a request without telling the person. **Take back the spot** releases a held spot nobody has used and lowers the limit again if **Make room** raised it. Once joining closes, requests stay on **Who** without **Make room**. Only I can see or answer requests.
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.
 

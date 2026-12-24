@@ -106,3 +106,7 @@ export function countsByDay(answers: string[][], proposed: string[]): Map<string
 export function heatOf(count: number, total: number): 0 | 1 | 2 | 3 {
   return count <= 0 || total <= 0 ? 0 : count / total <= 1 / 3 ? 1 : count / total <= 2 / 3 ? 2 : 3;
 }
+
+/** Why a full Venture takes no one else, as the invitation and **Who** say it (CREW-04). */
+export const allSpotsFilled = (limit: number): string =>
+  limit === 1 ? 'The only spot is filled.' : `All ${limit} spots are filled.`;

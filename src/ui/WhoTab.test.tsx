@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
@@ -126,6 +126,56 @@ describe('Who', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Let Marcus back in' }));
     expect((await screen.findByRole('alert')).textContent).toBe('All 3 spots are filled. Raise Max crew opt-ins to let Marcus back in.');
     expect(screen.getByText('1 of 3 spots filled')).toBeTruthy();
+  });
+
+  /** Two people in a Venture for two, and Priya asking to join. */
+  function askedToJoin(): { repo: FakeRepo; trip: Trip } {
+    const trip = { ...weekend(), maxCrewOptIns: 2 };
+    const repo = withCrew(trip);
+    repo.rows.set(trip.id, { max_opt_ins: 2 } as never);
+    repo.spots.set('g1', { venture: trip.id, requests: [{ id: 's1', name: 'Priya', made: false, account: 'u2', emailed: false }] });
+    return { repo, trip };
+  }
+
+  it('CREW-05 Make room says ORIVOIR emailed someone who chose that', async () => {
+    const { repo, trip } = askedToJoin();
+    repo.spots.get('g1')!.requests[0].emailMe = true;
+    open(repo, trip);
+    fireEvent.click(await screen.findByRole('button', { name: 'Make room for Priya' }));
+    expect((await screen.findByText(/We emailed them the link/)).textContent).toBe('There’s room for Priya now. We emailed them the link.');
+  });
+
+  it('CREW-05 Make room raises the limit by one for someone who asked, and says to tell them', async () => {
+    const { repo, trip } = askedToJoin();
+    open(repo, trip);
+    expect((await screen.findByText('Priya')).closest('p')!.textContent).toBe('Priya asked to join.');
+    fireEvent.click(screen.getByRole('button', { name: 'Make room for Priya' }));
+    expect(await screen.findByText(/There’s room for/)).toBeTruthy();
+    expect(screen.getByText('2 of 3 spots filled')).toBeTruthy();
+    // This screen's copy takes the new limit, or the next autosave would put the old one back.
+    expect(saved?.maxCrewOptIns).toBe(3);
+    // The held spot counts, so the limit can't drop under it.
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Max crew opt-ins' }), { target: { value: '2' } });
+    expect(saved?.maxCrewOptIns).toBe(3);
+    fireEvent.click(await screen.findByRole('button', { name: 'Take back Priya’s spot' }));
+    expect(await screen.findByText('2 of 2 spots filled')).toBeTruthy();
+    expect(screen.queryByText(/Priya/)).toBeNull();
+  });
+
+  it('CREW-05 Not now clears the request and leaves the limit', async () => {
+    const { repo, trip } = askedToJoin();
+    open(repo, trip);
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now, Priya' }));
+    await waitFor(() => expect(screen.queryByText('Priya')).toBeNull());
+    expect(saved?.maxCrewOptIns).toBe(2);
+  });
+
+  it('CREW-05 once joining closes, a request stays listed without Make room', async () => {
+    const { repo, trip } = askedToJoin();
+    repo.spots.get('g1')!.open = false;
+    open(repo, trip);
+    expect(await screen.findByText('Joining has closed, so there’s no room to make.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Make room for Priya' })).toBeNull();
   });
 
   it('CREW-05 the Planner can raise the limit, but not below the spots filled', async () => {

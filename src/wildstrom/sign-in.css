@@ -504,7 +504,8 @@
 .invite-card .invite-dates { color: var(--ink); font-weight: 600; }
 .invite-card .invite-dates svg { margin-right: 8px; vertical-align: -3px; color: var(--accent); }
 .invite-card .invite-waves { position: absolute; inset: auto 0 0; height: 80px; z-index: -1; }
-.invite-screen .signin-secondary { text-decoration: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.invite-screen .signin-secondary,
+.invite-screen a.signin-primary { text-decoration: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 .invite-screen .invite-responding { margin: 0; color: var(--ink-soft); }
 .invite-screen .invite-responding strong { color: var(--ink); }
 /* The confirmation under the buttons once an answer saves; the accent ring sets it apart from the
@@ -532,6 +533,8 @@
 }
 .invite-screen .invite-departed h2 { margin: 0; font: 500 22px/28px var(--sans); }
 .invite-screen .invite-departed p { margin: 0; color: var(--ink-soft); }
+.invite-screen .invite-departed .invite-saved { color: var(--ink); }
+.invite-departed-why { display: flex; flex-direction: column; gap: 8px; }
 .invite-screen .invite-link {
   min-height: 44px;
   padding: 0;

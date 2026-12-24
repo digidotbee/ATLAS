@@ -30,7 +30,7 @@ async function codeFor(email: string, after: number): Promise<string> {
 const CODE_GAP_MS = 1500;
 
 /** A new account meets the sign-up step, What should we call you? (M2), and gives its name; a returning one doesn't. */
-async function signIn(page: Page, email: string, newAccount = true) {
+async function signIn(page: Page, email: string, newAccount = true, name = 'Dot') {
   const asked = Date.now() - 1000;
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
@@ -39,8 +39,8 @@ async function signIn(page: Page, email: string, newAccount = true) {
   await page.getByRole('button', { name: 'Log in' }).click();
   if (newAccount) {
     await expect(page.getByRole('heading', { name: 'What should we call you?' })).toBeVisible();
-    await page.getByLabel('Display name').fill('Dot');
-    await page.getByRole('button', { name: /^(Save and continue|Return to my Venture|Continue)$/ }).click();
+    await page.getByLabel('Display name').fill(name);
+    await page.getByRole('button', { name: /^(Save and continue|Return to my Venture|Return to invitation|Continue)$/ }).click();
   }
 }
 
@@ -648,4 +648,106 @@ test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back
   await page.reload();
   await expect(marcus).toContainText('Marcus · Going');
   for (const guest of Object.values(guests)) await guest.context().close();
+});
+
+test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, the Planner makes room, and only that person gets in from the same link', async ({ page, browser, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.goto('./settings');
+  await signInFromSettings(page, `planner-${Date.now()}@example.test`);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination' }).fill('Dim Sum');
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
+  await page.getByRole('button', { name: /^set a date$/i }).click();
+  await page.locator('.mc-month').nth(1).locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('1');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy invite' }).click();
+  await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Saving to your account…')).toHaveCount(0);
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  const visit = async () => {
+    const guest = await (await browser.newContext()).newPage();
+    await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
+    await guest.goto(link);
+    return guest;
+  };
+
+  // Cora answers with an account and takes the only spot.
+  const coraEmail = `cora-${Date.now()}@example.test`;
+  const cora = await visit();
+  await cora.getByRole('link', { name: 'Log in or sign up with email' }).click();
+  await signIn(cora, coraEmail);
+  await cora.getByRole('button', { name: 'Count me in' }).click();
+  await expect(cora.getByText('Responding as')).toBeVisible();
+
+  // Priya finds it full and asks. Coming back before the Planner answers says the same thing.
+  const priya = await visit();
+  await expect(priya.getByRole('heading', { name: 'This Venture is full.' })).toBeVisible();
+  await expect(priya.getByText('The only spot is filled.')).toBeVisible();
+  // SHOT priya 1-full
+  await priya.getByRole('link', { name: 'Log in or sign up with email' }).click();
+  await signIn(priya, `priya-${Date.now()}@example.test`, true, 'Priya');
+  // Without an email key nothing is sent, so the page doesn't say the Planner was notified.
+  await expect(priya.getByText('You asked for a spot.')).toBeVisible();
+  await expect(priya.getByText(/has been notified/)).toHaveCount(0);
+  // With one, it does (the database tests check the email itself), and she can choose to hear back.
+  execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
+    `update public.spot_requests r set planner_emailed = true from public.ventures v where v.id = r.venture_id and v.group_token = '${new URL(link).pathname.split('/').pop()}'`]);
+  await priya.reload();
+  await expect(priya.getByText(/has been notified\.$/)).toBeVisible();
+  // SHOT priya 2-notified
+  await priya.getByRole('button', { name: 'Email me if there’s room' }).click();
+  await expect(priya.getByText(/^We’ll email priya-.* makes room\.$/)).toBeVisible();
+  // SHOT priya 3-email-me
+
+  // On a new device, Cora logs in from the full screen and is back at her answer (CREW-02).
+  const coraAgain = await visit();
+  await coraAgain.getByRole('link', { name: 'Log in or sign up with email' }).click();
+  await signIn(coraAgain, coraEmail, false);
+  await expect(coraAgain.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+
+  // The Planner's own link knows them and opens the Plan Board, where Priya is waiting.
+  await page.goto(link);
+  await expect(page.getByRole('heading', { name: 'This Venture is full.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ask for a spot' })).toHaveCount(0);
+  // SHOT page 3-planner-own-link
+  await page.getByRole('link', { name: 'Open Plan Board' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByText('Priya asked to join.')).toBeVisible();
+  // SHOT page 4-board-asked
+  await page.getByRole('button', { name: 'Make room for Priya' }).click();
+  await expect(page.getByText(/^There’s room for Priya now\./)).toBeVisible();
+  await expect(page.locator('.board-cover')).toContainText('1 of 2 spots filled');
+  // SHOT page 5-board-made
+  // The new limit survives the board's own autosave and a reload.
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await expect(page.locator('.board-cover')).toContainText('1 of 2 spots filled');
+
+  // The spot is Priya's: someone else with the link still finds the Venture full.
+  const omar = await visit();
+  await expect(omar.getByRole('heading', { name: 'This Venture is full.' })).toBeVisible();
+  await priya.reload();
+  await expect(priya.getByText('There’s room for you.')).toBeVisible();
+  // SHOT priya 6-room
+  await priya.getByRole('button', { name: 'Count me in' }).click();
+  await expect(priya.getByText('Responding as')).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('link', { name: /, see who$/ }).click();
+  await expect(page.getByText('2 of 2 spots filled')).toBeVisible();
+  await expect(page.locator('.who-row', { hasText: 'Priya' })).toContainText('Priya · Going');
+  await expect(page.getByLabel('Asking for a spot')).toHaveCount(0);
+  await omar.getByRole('link', { name: 'Log in or sign up with email' }).click();
+  await signIn(omar, `omar-${Date.now()}@example.test`, true, 'Omar');
+  await expect(omar.getByText('You asked for a spot.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Omar asked to join.')).toBeVisible();
+  // SHOT page 7-who
+  for (const guest of [cora, coraAgain, priya, omar]) await guest.context().close();
 });
