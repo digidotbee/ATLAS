@@ -13,8 +13,11 @@ import { TimeRangePicker } from './TimeRangePicker';
 /** The days to lock, from a best stretch or the Planner's own pick (with its airfare, if any). */
 export type Locking = Partial<DateOption> & { start: string; end: string };
 
+/** The button names the dates it locks: **Lock Tue, Dec 29** (Dot, December 23, 2026). */
+export const lockLabel = (d: { start: string; end: string }) => `Lock ${scheduleText({ start: d.start, end: d.end })}`;
+
 /**
- * **Lock this time** (DATE-03, CREW-08): the chosen dates with who can make them, optional times
+ * **Lock this date** (DATE-03, CREW-08): the chosen dates with who can make them, optional times
  * (adding one later counts as a new date and asks everyone again) and **RSVP by**, already filled
  * in. Saving puts the dates, the deadline and the move to planning in the account together; the
  * screen moves on only once they're saved, and a failed save changes nothing.
@@ -69,7 +72,7 @@ export function LockDate({ trip, picked, members, onClose }: {
   return (
     <form className="card lock-date stack-sm" aria-labelledby={`lock-date-${trip.id}`} onSubmit={(e) => void save(e)}
       onKeyDown={(e) => { if (e.key === 'Escape' && !saving) onClose(false); }}>
-      <h2 id={`lock-date-${trip.id}`} ref={heading} tabIndex={-1}>Lock this time</h2>
+      <h2 id={`lock-date-${trip.id}`} ref={heading} tabIndex={-1}>{multi ? 'Lock these dates' : 'Lock this date'}</h2>
       <p className="lock-date-when">
         <strong>{scheduleText(next)}</strong>
         {members && answers > 0 && <><br /><span className="muted small">{stretchSummary(stretchOf(picked, members))}</span></>}
@@ -82,7 +85,7 @@ export function LockDate({ trip, picked, members, onClose }: {
         : `Locking closes voting. ${answers === 1 ? 'The 1 person who answered is' : `The ${answers} people who answered are`} asked to RSVP, and no one new can join.`}</p>}
       {error && <p role="alert">{error}</p>}
       <div className="actions">
-        <button className="btn btn-primary btn-small" type="submit" disabled={saving} aria-busy={saving}>Lock this time</button>
+        <button className="btn btn-primary btn-small" type="submit" disabled={saving} aria-busy={saving}>{lockLabel(next)}</button>
         <button className="btn btn-ghost btn-small" type="button" disabled={saving} onClick={() => onClose(false)}>Cancel</button>
       </div>
     </form>

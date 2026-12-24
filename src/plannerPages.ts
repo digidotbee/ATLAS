@@ -6,3 +6,4 @@ export { PrintView } from './ui/PrintView';
 export { ProfilePage } from './ui/ProfilePage';
 export { SettingsPage } from './ui/SettingsPage';
 export { TripView } from './ui/TripView';
+export { HeaderShare } from './ui/HeaderShare';

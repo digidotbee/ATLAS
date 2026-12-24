@@ -48,7 +48,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
   const url = trip.groupToken ? `${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}` : '';
   // Chats get only the link, so they show just the preview (PRD v0.54); email keeps the details.
   const mailMessage = inviteMessage(shared);
-  // After **Lock this time** no one new can join, so the panel shares the date instead of inviting
+  // After **Lock this date** no one new can join, so the panel shares the date instead of inviting
   // (DATE-03): no spots to set, only RSVP by. Until it's shared, **Share the date** shares in one tap.
   const locked = isLockedDate(trip);
   const leads = !expanded && trip.unsharedChange?.kind === 'locked' && awaitsShare(trip);

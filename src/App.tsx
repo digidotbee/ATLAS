@@ -17,6 +17,7 @@ const NewTrip = lazy(() => loadPlanner().then((m) => ({ default: m.NewTrip })));
 const ProfilePage = lazy(() => loadPlanner().then((m) => ({ default: m.ProfilePage })));
 const SettingsPage = lazy(() => loadPlanner().then((m) => ({ default: m.SettingsPage })));
 const TripView = lazy(() => loadPlanner().then((m) => ({ default: m.TripView })));
+const HeaderShare = lazy(() => loadPlanner().then((m) => ({ default: m.HeaderShare })));
 const PrintView = lazy(() => loadPlanner().then((m) => ({ default: m.PrintView })));
 const SignInScreen = lazy(() => import('./ui/SignIn').then((m) => ({ default: m.SignInScreen })));
 const InvitePage = lazy(() => import('./ui/InvitePage').then((m) => ({ default: m.InvitePage })));
@@ -60,6 +61,7 @@ export function App() {
             </span>
           </a>
           <AppNav route={route} className="app-nav" />
+          {route.page === 'trip' && <Suspense fallback={null}><HeaderShare key={route.id} id={route.id} /></Suspense>}
           <div className="header-actions">
             <button
               type="button"

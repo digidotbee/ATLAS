@@ -75,7 +75,7 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.month-calendar button.mc-day:hover:not(:disabled):not(.solid) {
+.month-calendar button.mc-day:hover:not(:disabled):not(.solid):not([class*='heat-']) {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 .month-calendar .mc-day:disabled {

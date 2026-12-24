@@ -76,7 +76,7 @@ Decided December 11, 2026 (D22, PRD [Cancelling a Venture](prd.md#cancelling-a-v
 
 ## Placement
 
-M4, beside **Lock this time** and **RSVP by**, since that is where the dates and deadlines it carries are built. It adds a Worker route to M4 and a test pass on real devices.
+M4, beside **Lock this date** and **RSVP by**, since that is where the dates and deadlines it carries are built. It adds a Worker route to M4 and a test pass on real devices.
 
 ## What must be tested on real devices before it’s promised
 

@@ -4,11 +4,13 @@ import { blankDateOption } from '../domain/factory';
 import type { DateOption } from '../domain/types';
 import { Field, NumberInput } from './common';
 import { CalendarPicker } from './CalendarPicker';
+import { lockLabel } from './LockDate';
 import type { TabProps } from './TripView';
 
 /**
- * The Planner's own pick of the final dates, proposed or not. In an account it opens **Lock this
- * time** (`onLock`, DATE-03), so no lock skips **RSVP by**; a Venture saved only in this browser has
+ * The Planner's own pick of the final dates, for a Venture without proposed dates or saved only in
+ * this browser; proposed dates in an account lock from **Who can make it?** instead. In an account it
+ * opens the lock panel (`onLock`, DATE-03), so no lock skips **RSVP by**; a Venture saved only in this browser has
  * no Crew to ask and uses the dates at once.
  */
 export function ManualDates({ trip, update, onLock }: TabProps & { onLock?: (picked: DateOption) => void }) {
@@ -48,7 +50,7 @@ export function ManualDates({ trip, update, onLock }: TabProps & { onLock?: (pic
           setD(blankDateOption());
         }}
       >
-        {onLock ? 'Lock this time' : 'Use these dates'}
+        {!onLock ? 'Use these dates' : n === null ? 'Lock this date' : lockLabel({ start: d.start, end: d.end || d.start })}
       </button>
     </div>
   );

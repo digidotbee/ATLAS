@@ -81,7 +81,7 @@ As a Planner, I want to invite people the way I start a group text so I can use 
 
 - **Invite your Crew** opens my phone's share menu with a short message and the Venture's group link. I pick any app I have, such as Messages, WhatsApp, Discord, Slack or Messenger, choose a group chat or people from my own contacts, and send it myself.
 - On a computer, ORIVOIR's own menu leads with **Copy invite**, which copies the message and link so I can paste them into any app. **More apps** opens my computer's share menu where it has one, and **Email** opens my own email app. ORIVOIR sends nothing and keeps no record of who I sent it to.
-- Chats get only the link, so they show just its preview: the title in the picture, and under it "Pick your dates by [deadline]." (PRD v0.58). **Email** keeps the dates and the deadline, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11.", because mail shows no card (PRD v0.51). I can share again at any time, and sharing uses no spot. Sharing new dates is the exception: **Let your Crew know** sends a short message saying what changed with the link (PRD v0.57).
+- Chats get only the link, so they show just its preview: the title in the picture, and under it "Pick your dates by [deadline]." (PRD v0.58). **Email** keeps the dates and the deadline, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11.", because mail shows no card (PRD v0.51). Once the link is set up, **Share** stays in the header on every page of the Venture (PRD v0.63). I can share again at any time, and sharing uses no spot. Sharing new dates is the exception: **Let your Crew know** sends a short message saying what changed with the link (PRD v0.57).
 
 ## Join and manage the Crew
 
@@ -169,7 +169,7 @@ As an invitee, I want the link in my group chat to show what the Venture is so I
 
 As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan.
 
-- **Lock this time**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start.
+- **Lock this date**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start.
 - The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
 - When it passes, a member who hasn't RSVPed sees **This Venture has departed.** with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP.
 
@@ -235,7 +235,7 @@ As anyone with an account, I want to delete it myself so ORIVOIR no longer holds
 
 As a Planner, I want to see who responded and which days work for them so I can choose a time that fits the crew.
 
-- Live response pills and a countdown show who answered and how much time remains. The calendars show two layers: how many people can make each day, and, when I set a length, the best stretches highlighted. Each stretch is a row that opens, and the best one starts open with **Lock this time** in view (PRD v0.62).
+- Live response pills and a countdown show who answered and how much time remains. The calendars show two layers: how many people can make each day, and, when I set a length, the best stretches highlighted. Each stretch is a row that opens, and tapping it chooses it on the calendar. The Plan Board names the leading date, such as **Tue, Dec 29 works for all 3**, and opens **Review dates** (PRD v0.63).
 - Only successful opt-ins appear on the response roster. **None of these work** counts as a submitted response with no days selected. A pending response is distinguishable from that answer.
 - A stretch of my length can start on any proposed day but never crosses a day that isn't proposed. Stretches are ranked by how many people can make every day of them, then by how many can make part, then earliest first. Each person counts once per stretch.
 - With a length of 2 nights, four people who picked June 11–13 and one who picked only Saturday show **4 for all 3 days · 1 for Saturday only**. Saturday has five people available. When partial respondents picked different days, the summary reads **N for part**, and tapping the stretch shows who can make which days.
@@ -258,7 +258,8 @@ As a Planner, I want to review the results or give the crew another chance to re
 
 As a Planner, I want one explicit action to lock the dates so everyone can move on to planning around the same date.
 
-- **Lock this time** saves the chosen stretch or day with its **RSVP by** date ([CREW-08](#crew-08)) and moves the Venture to **planning** together. The existing board maps its outline onto the locked dates.
+- I lock from the counts per day, the only calendar on **Review dates**. The best date is already chosen, tapping another proposed day chooses that one, and the button names what it locks, such as **Lock Tue, Dec 29** (PRD v0.63).
+- **Lock this date** saves the chosen stretch or day with its **RSVP by** date ([CREW-08](#crew-08)) and moves the Venture to **planning** together. The existing board maps its outline onto the locked dates.
 - Only after the lock is saved do I see the locked card and one main button, **Share the date**, in the row above it. The card says the date is set, so no other message repeats it. It opens the share menu with the group link, whose preview shows the title and, under it, "[dates]. RSVP by [RSVP by]." (PRD v0.58); **Email** also carries the dates, such as "The dates are set for Cabin weekend: Fri, Jan 22 – Sun, Jan 24. RSVP by Sat, Dec 19." (PRD v0.61). I type nothing, so the dates can't disagree. It uses the original group URL, so I can send it to the same chat.
 - A double tap locks once, and a failed save changes nothing and asks me to try again. Until I've shared once, **Who** shows **Not shared yet** with **Share the date**; closing the share menu keeps that reminder, and the date stays locked. After a share it reads **Shared**, with **Share again**.
 - Members who answered reach their own entry from it, including from the first invitation in the chat, and a new visitor sees the departure screen. The locked card uses a new image address, so a chat doesn't reuse the old card's picture.

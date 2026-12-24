@@ -9,19 +9,16 @@ export const stretchName = (s: Stretch) => scheduleText({ start: s.start, end: s
 
 /**
  * The best stretches of the Planner's length (DATE-01, PRD *Date Lock-In*), best first, each with
- * its summary, such as **4 for all 3 days · 1 for Saturday only**. Tapping one opens who can make
- * which days, rings it on the calendar above and offers **Lock this time**. A chevron says each row
- * opens.
+ * its summary, such as **4 for all 3 days · 1 for Saturday only**. Tapping one chooses it on the
+ * calendar above, so the lock button names it, and opens who can make which days.
  */
-export function BestStretches({ stretches, oneDay, today, open, onOpen, onLock }: {
+export function BestStretches({ stretches, oneDay, chosen, open, onOpen }: {
   stretches: Stretch[];
   oneDay: boolean;
-  /** Today where the Venture happens, not where the Planner is. */
-  today: string;
+  /** The first day of what's chosen on the calendar, whether or not its row is open. */
+  chosen: string | null;
   open: string | null;
-  onOpen: (start: string | null) => void;
-  /** Opens **Lock this time** for a stretch (DATE-03); a stretch that has begun doesn't offer it. */
-  onLock: (s: Stretch) => void;
+  onOpen: (s: Stretch | null) => void;
 }) {
   if (stretches.length === 0) return null;
   return (
@@ -34,8 +31,8 @@ export function BestStretches({ stretches, oneDay, today, open, onOpen, onLock }
           return (
             <li key={s.start}>
               <button type="button" className="stretch-option" aria-expanded={expanded} aria-controls={id}
-                onClick={() => onOpen(expanded ? null : s.start)}>
-                <span className="stretch-dates" id={`${id}-dates`}>{stretchName(s)}</span>
+                aria-current={chosen === s.start || undefined} onClick={() => onOpen(expanded ? null : s)}>
+                <span className="stretch-dates">{stretchName(s)}</span>
                 <span className="stretch-summary">{stretchSummary(s)}</span>
                 <ChevronDown size={18} aria-hidden />
               </button>
@@ -43,8 +40,6 @@ export function BestStretches({ stretches, oneDay, today, open, onOpen, onLock }
                 <ul className="stretch-who" aria-label={`Who can make ${stretchName(s)}`}>
                   {s.who.map((w) => <li key={w.id}><strong>{w.name}</strong> · {w.label}</li>)}
                 </ul>
-                {s.start >= today && <button type="button" className="btn btn-primary btn-small stretch-lock"
-                  aria-describedby={`${id}-dates`} onClick={() => onLock(s)}>Lock this time</button>}
               </Reveal>
             </li>
           );

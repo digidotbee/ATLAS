@@ -56,7 +56,7 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
   const weekdays = weekdayNames();
   const grids = months.map((month) => ({ month, weeks: monthWeeks(month, onlyWeeksWith) }));
   const pickable = grids.flatMap((g) => g.weeks.flat()).filter((d): d is string => d !== null && look(d).kind === 'pick');
-  const preferred = pickable.find((d) => look(d).solid) ?? pickable.find((d) => d >= today) ?? pickable[0];
+  const preferred = pickable.find((d) => look(d).solid || look(d).pressed) ?? pickable.find((d) => d >= today) ?? pickable[0];
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const tabStop = focusDay && pickable.includes(focusDay) ? focusDay : preferred;
 

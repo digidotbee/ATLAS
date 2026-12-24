@@ -248,7 +248,7 @@ ol.how > li > * + * {
   font: 500 14px/20px var(--sans);
 }
 .stretch-option > svg { grid-area: 1 / 2 / span 2; color: var(--accent); }
-.stretch-option[aria-expanded='true'] .stretch-dates { color: var(--accent); }
+.stretch-option:is([aria-expanded='true'], [aria-current]) .stretch-dates { color: var(--accent); }
 .stretch-who {
   display: flex;
   flex-direction: column;
@@ -261,8 +261,9 @@ ol.how > li > * + * {
 }
 .stretch-who strong { color: var(--ink); }
 
-/* Lock this time on Review dates (DATE-03): a short panel in the card's own type. */
+/* Lock this date on Review dates (DATE-03): a short panel in the card's own type. */
 .lock-date h2 { margin: 0; font: 600 20px/1.25 var(--serif); outline: none; scroll-margin-block: 84px 109px; }
 .lock-date-when { margin: 4px 0 0; color: var(--ink); }
 .lock-date .board-local { margin: 0; color: var(--ink-soft); font: 400 13px/19px var(--sans); }
-.stretch-lock { margin: 0 0 16px; }
+.lock-choice .btn { width: 100%; min-height: 44px; gap: 8px; }
+.lock-choice p { margin: 0 0 8px; }

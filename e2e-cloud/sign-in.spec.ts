@@ -483,15 +483,13 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   await guest.getByRole('button', { name: 'Send my answer' }).click();
   await expect(guest.getByText('Responding as')).toBeVisible();
 
-  // Lock this time on the best day: RSVP by is filled in, and the board follows only after the save.
+  // The board names the best day, already chosen on Review dates: RSVP by is filled in, and the board follows only after the save.
   await page.reload();
-  await page.getByRole('link', { name: 'Review dates', exact: true }).click();
-  await page.getByRole('button', { name: /^Who can make it\?/ }).click();
-  await expect(page.locator('.stretch-option').first()).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('.stretch-list').getByRole('button', { name: 'Lock this time' }).first().click();
-  await expect(page.getByText('1 can make it')).toBeVisible();
+  await page.getByRole('link', { name: /works for Linda$/ }).click();
+  await page.getByRole('button', { name: /^Lock / }).click();
+  await expect(page.locator('.lock-date').getByText('1 can make it')).toBeVisible();
   await expect(page.getByLabel(/RSVP by/)).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
-  await page.locator('.lock-date').getByRole('button', { name: 'Lock this time' }).click();
+  await page.locator('.lock-date').getByRole('button', { name: /^Lock / }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await expect(page.getByRole('img', { name: /^Venture card preview: .*set\. RSVP by / })).toBeVisible();
   await page.getByRole('button', { name: 'Share the date' }).click();
@@ -542,10 +540,10 @@ test('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed d
   await expect(page).toHaveURL(/\/plan$/);
 
   await page.getByRole('link', { name: 'Review dates', exact: true }).click();
-  await page.locator('.mc-month').nth(1).locator('button.mc-day:not([disabled])').nth(13).click();
-  await page.getByRole('button', { name: 'Lock this time' }).click();
+  await page.locator('.day-counts button.mc-day').first().click();
+  await page.getByRole('button', { name: /^Lock / }).click();
   await expect(page.getByText('No one has answered yet, so people can still join from your link and RSVP to this date.')).toBeVisible();
-  await page.locator('.lock-date').getByRole('button', { name: 'Lock this time' }).click();
+  await page.locator('.lock-date').getByRole('button', { name: /^Lock / }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await page.reload();
   await page.getByRole('button', { name: 'Invite your Crew' }).click();

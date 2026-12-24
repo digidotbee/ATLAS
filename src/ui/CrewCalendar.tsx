@@ -74,33 +74,37 @@ export function HeatKeys() {
 }
 
 /**
- * Review dates' counts per day (M2 part 5, PRD *Date Lock-In*) on the same month grid, read-only:
- * each proposed day sits on the band with its count beneath the date, filled light, medium or solid
- * for fewer to more of the Crew. With a length set, the stretch the Planner is looking at is ringed
- * over the counts (DATE-01), and the legend names it.
+ * Review dates' counts per day (M2 part 5, PRD *Date Lock-In*) on the same month grid: each proposed
+ * day sits on the band with its count beneath the date, filled light, medium or solid for fewer to
+ * more of the Crew. It's also where the Planner chooses what to lock (DATE-03, PRD v0.63): days that
+ * `canPick` allows are buttons, and the chosen days are ringed over the counts.
  */
-export function DayCounts({ runs, counts, total, ringed }: {
-  runs: Run[]; counts: Map<string, number>; total: number; ringed?: { days: string[]; name: string };
+export function DayCounts({ runs, counts, total, chosen = [], canPick, onTap }: {
+  runs: Run[]; counts: Map<string, number>; total: number;
+  /** The days about to be locked. */
+  chosen?: string[];
+  canPick?: (day: string) => boolean;
+  onTap?: (day: string) => void;
 }) {
   const proposed = daysOfRuns(runs);
   const isProposed = new Set(proposed);
-  const inRing = new Set(ringed?.days ?? []);
+  const picked = new Set(chosen);
   const look = (day: string): DayLook => {
     if (!isProposed.has(day)) return { kind: 'quiet', label: `${longDate(day)}, Not proposed` };
     const c = counts.get(day) ?? 0;
-    const ring = inRing.has(day);
+    const on = picked.has(day);
     return {
-      kind: 'read', label: `${longDate(day)}, ${c} of ${total} can make it${ring ? ', in the ringed stretch' : ''}`,
-      band: true, heat: heatOf(c, total), sub: String(c), current: ring,
+      kind: onTap && canPick?.(day) ? 'pick' : 'read', label: `${longDate(day)}, ${c} of ${total} can make it${on ? ', chosen' : ''}`,
+      band: true, heat: heatOf(c, total), sub: String(c), current: on, pressed: on,
     };
   };
   return (
     <div className="proposed-dates crew-calendar day-counts stack-sm">
       <div className="calendar-picker">
-        <MonthCalendar months={monthsOf(proposed)} onlyWeeksWith={isProposed} look={look} />
+        <MonthCalendar months={monthsOf(proposed)} onlyWeeksWith={isProposed} look={look} onTap={onTap} />
         <p className="crew-legend">
           <HeatKeys />
-          {ringed && <span><span className="crew-key ringed" aria-hidden="true" />Ringed: {ringed.name}</span>}
+          {chosen.length > 0 && <span><span className="crew-key ringed" aria-hidden="true" />Your pick</span>}
         </p>
       </div>
     </div>

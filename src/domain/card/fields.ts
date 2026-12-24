@@ -13,7 +13,7 @@ export interface CardFields {
   runs: DateRange[];
   /** Fixed or locked dates. */
   dated: { start: string; end: string } | null;
-  /** The dates were chosen with **Lock this time**, so the card shows a lock and says they're set (DATE-03). */
+  /** The dates were chosen with **Lock this date**, so the card shows a lock and says they're set (DATE-03). */
   locked?: boolean;
   /** The wall date of **Opt in by** (open dates) or **RSVP by** (fixed or locked), YYYY-MM-DD. */
   deadline: string | null;
