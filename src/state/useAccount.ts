@@ -63,17 +63,17 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   }, [repo, enterSession, setCloudError]);
 
   const sendCode = useCallback(async (email: string) => {
-    if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
+    if (!repo) throw new CloudError('This version of ifcancan has no account sign-in.');
     await repo.sendCode(email);
   }, [repo]);
 
   const verifyCode = useCallback(async (email: string, code: string) => {
-    if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
+    if (!repo) throw new CloudError('This version of ifcancan has no account sign-in.');
     await enterSession(await repo.verifyCode(email, code));
   }, [repo, enterSession]);
 
   const signInWithGoogle = useCallback(async (redirectTo: string) => {
-    if (!repo) throw new CloudError('This version of ORIVOIR has no account sign-in.');
+    if (!repo) throw new CloudError('This version of ifcancan has no account sign-in.');
     await repo.signInWithGoogle(redirectTo);
   }, [repo]);
 

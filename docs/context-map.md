@@ -1,6 +1,6 @@
 # Find what you need
 
-Welcome to ORIVOIR. Start with AGENTS.md and the current handoff. Reuse current text already loaded. Check origin, open PRs and lane ownership before touching files. Flag overlaps or conflicting instructions to Dot. Follow any private project instructions separately. Never copy private notes into GitHub.
+Welcome to ifcancan. Start with AGENTS.md and the current handoff. Reuse current text already loaded. Check origin, open PRs and lane ownership before touching files. Flag overlaps or conflicting instructions to Dot. Follow any private project instructions separately. Never copy private notes into GitHub.
 
 ## Choose the reading for the job
 

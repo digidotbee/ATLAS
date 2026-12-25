@@ -2,7 +2,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo } from '../cloud/fakeRepo';
 import { StoreProvider } from '../state/store';
-import { TripList } from './TripList';
+import { createTrip } from '../domain/factory';
+import { inOrder, TripList } from './TripList';
 import { App } from '../App';
 import { NoticesProvider } from './Notices';
 
@@ -12,6 +13,18 @@ afterEach(() => {
 });
 
 describe('Homepage', () => {
+  it('LAUNCH-01 puts the soonest Venture first, then open dates, then the ones that are over', () => {
+    const trip = (name: string, start = '', end = start) => createTrip({
+      name, destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 1, children: 0, flexibility: '',
+      dateOptions: start ? [{ label: '', start, end, flightPerPerson: null, flightStatus: 'estimated', notes: '' }] : [],
+    });
+    const all = [trip('Long over', '2027-01-02'), trip('Later', '2027-06-01'), trip('Undecided'), trip('Under way', '2027-03-01', '2027-03-05'), trip('Just over', '2027-03-01', '2027-03-02')];
+    const { next, rest } = inOrder(all, '2027-03-03');
+    expect(next?.name).toBe('Under way');
+    expect(rest.map((t) => t.name)).toEqual(['Later', 'Undecided', 'Just over', 'Long over']);
+    expect(inOrder([all[0]], '2027-03-03')).toEqual({ next: null, rest: [all[0]] });
+  });
+
   it('LAUNCH-05 signed out, offers Log in beside Start a Venture', async () => {
     render(<StoreProvider repo={fakeRepo()}><TripList /></StoreProvider>);
     await act(async () => {});

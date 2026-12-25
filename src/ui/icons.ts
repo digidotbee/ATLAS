@@ -1,8 +1,8 @@
 /**
- * ORIVOIR Icon Registry
+ * ifcancan Icon Registry
  *
- * Single source of truth for all ORIVOIR semantic icon names.
- * Maps ORIVOIR names → Lucide React components, with metadata
+ * Single source of truth for all ifcancan semantic icon names.
+ * Maps ifcancan names → Lucide React components, with metadata
  * for documentation, tooling, and icon-picker UIs.
  *
  * Usage:
@@ -57,7 +57,7 @@ import {
 export type IconCategory = 'Navigation' | 'Activity' | 'Food/Social' | 'Utility';
 
 export interface IconDefinition {
-  /** ORIVOIR semantic name used in <Icon name="…" /> */
+  /** ifcancan semantic name used in <Icon name="…" /> */
   name: string;
   /** Functional group for filtering and documentation */
   category: IconCategory;
@@ -124,10 +124,10 @@ export const ICON_REGISTRY: IconDefinition[] = [
 // Derived exports — built from the registry so they stay in sync
 // ---------------------------------------------------------------------------
 
-/** Union of all valid ORIVOIR icon name strings */
+/** Union of all valid ifcancan icon name strings */
 export type IconName = (typeof ICON_REGISTRY)[number]['name'];
 
-/** Record mapping every ORIVOIR icon name to its Lucide component */
+/** Record mapping every ifcancan icon name to its Lucide component */
 export const ICON_MAP = Object.fromEntries(
   ICON_REGISTRY.map(({ name, component }) => [name, component])
 ) as Record<IconName, LucideIcon>;

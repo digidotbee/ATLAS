@@ -1,8 +1,8 @@
-# ORIVOIR user stories
+# ifcancan user stories
 
 **Journey 1 · MVP v1.0 · December 12, 2026**
 
-The 51 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ORIVOIR Living PRD v0.40, December 12, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 51 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ifcancan Living PRD v0.40, December 12, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
@@ -27,9 +27,10 @@ The wizard follows **Set the Scene → Schedule**, then launches to the Plan Boa
 
 As a Planner, I want to start with a place or a vibe so I can bring people together while the details are still open.
 
-- The illustrated homepage shows **Good things await.** and “Gather your people. Pick a date. Plan something worth looking forward to together.” Below the hero, I see my Ventures or an empty state.
+- Before my first Venture, **Home** shows a printed picture, **Good things await.** and “Gather your people. Pick a date. Plan something together.” Under them, **Your Ventures** says none are here yet. Once I have Ventures, **Home** opens with the next one’s slide and **Open it** (PRD v0.74).
 - **Start a Venture** opens **Set the Scene**. I can enter a destination, a spot, or a vibe. The Venture title and broader area are optional.
-- Venture rows are compact, and only the next Venture has the butter frame. What's chosen is sky. See the [design system](design-system.md).
+- The masthead moves until I tap it, and stands still when my device asks for less motion.
+- **Your Ventures** lists the others as rows with a small printed picture, soonest first; **View all** opens **Ventures**, where each row has its actions menu. What's chosen is sky. See the [design system](design-system.md).
 
 <a id="launch-02"></a>
 
@@ -80,7 +81,7 @@ As a Planner, I want to launch as soon as I know what and when, so I can invite 
 As a Planner, I want to invite people the way I start a group text so I can use the chats my Crew already has.
 
 - **Invite your Crew** opens my phone's share menu with a short message and the Venture's group link. I pick any app I have, such as Messages, WhatsApp, Discord, Slack or Messenger, choose a group chat or people from my own contacts, and send it myself.
-- On a computer, ORIVOIR's own menu leads with **Copy invite**, which copies the message and link so I can paste them into any app. **More apps** opens my computer's share menu where it has one, and **Email** opens my own email app. ORIVOIR sends nothing and keeps no record of who I sent it to.
+- On a computer, ifcancan's own menu leads with **Copy invite**, which copies the message and link so I can paste them into any app. **More apps** opens my computer's share menu where it has one, and **Email** opens my own email app. ifcancan sends nothing and keeps no record of who I sent it to.
 - Chats get only the link, so they show just its preview: the title in the picture, and under it "Pick your dates by [deadline]." (PRD v0.58). **Email** keeps the dates and the deadline, for example "Cabin weekend? Pick the dates that work for you by Fri, Dec 11.", because mail shows no card (PRD v0.51). Once the link is set up, **Share** stays in the header on every page of the Venture (PRD v0.63). I can share again at any time, and sharing uses no spot. Sharing new dates is the exception: **Let your Crew know** sends a short message saying what changed with the link (PRD v0.57).
 
 ## Join and manage the Crew
@@ -93,7 +94,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Opt in by** deadline when one applies.
 - While joining is open, I enter my name under **Give [Planner] your name** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. Instead, I can tap **Log in or sign up** under the answer, which opens the log in or sign up screen with **Continue with Google** and email (PRD v0.71); signing up asks for my name and an optional photo, filled in from Google when I used it, and I can change both. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
-- The invitation uses my date format. It shows the ORIVOIR wordmark, then the Venture’s slide, **Can you make it?** or **Which dates work?**, one sentence with **[Planner] invited you.**, the dates and the deadline, then the name field with the RSVP actions or calendar, then **Log in or sign up** (PRD v0.71). A title too long for the slide is whole in the sentence. Answering without a name moves me to the name field, with the message tied to it. **Opt in by** is in the Venture time zone, so its day matches the chat preview, and names the zone when mine differs.
+- The invitation uses my date format. It shows the ifcancan wordmark, then the Venture’s slide, **Can you make it?** or **Which dates work?**, one sentence with **[Planner] invited you.**, the dates and the deadline, then the name field with the RSVP actions or calendar, then **Log in or sign up** (PRD v0.71). A title too long for the slide is whole in the sentence. Answering without a name moves me to the name field, with the message tied to it. **Opt in by** is in the Venture time zone, so its day matches the chat preview, and names the zone when mine differs.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 - Once an answer or RSVP saves, I see **Saved. [Planner] can see your answer.** under the buttons, or **…can see you’re in.** or **…can see you can’t make it.** for an RSVP, scrolled into view on a phone. A failed save shows its error instead, and my next tap on the calendar clears it until that change saves.
 
@@ -115,7 +116,7 @@ As an Attendee, I want to become a Collaborator so I can suggest ideas or organi
 
 - I sign in or create an account with **Continue with Google** or an email one-time code, from the invitation or later. Google and the code reach the same account for the same email address. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
 - After I answer while logged in, I see **Send [Planner] a request to be a Collaborator?** One tap sends it and shows **Collaborator request sent**. I can send one request per Venture.
-- The Planner sees **[Name] wants to be a Collaborator** at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, and I see **You’re a Collaborator now.** the next time I open the Venture. **Not now** leaves the request on my row, where **Approve** stays available, and I’m not told. ORIVOIR sends no message either way.
+- The Planner sees **[Name] wants to be a Collaborator** at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, and I see **You’re a Collaborator now.** the next time I open the Venture. **Not now** leaves the request on my row, where **Approve** stays available, and I’m not told. ifcancan sends no message either way.
 - I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
 
 <a id="crew-04"></a>
@@ -126,7 +127,7 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 
 - With five active members and six spots, two simultaneous first submissions from the group link produce exactly one new member with one response. The other submission gets the departure screen.
 - A new visitor to a full Venture sees **This Venture is full.** and “All [limit] spots are filled.”, or “The only spot is filled.” when there is one.
-- While joining is otherwise open, I log in or sign up to ask for a spot, and coming back signed in sends the request. Already signed in, I tap **Ask for a spot**. The page says **[Planner] has been notified.** once ORIVOIR has emailed them, and shows it again when I return. Asking twice is one request and one email, takes no spot and gives no access. With a spot free, I get the invitation instead.
+- While joining is otherwise open, I log in or sign up to ask for a spot, and coming back signed in sends the request. Already signed in, I tap **Ask for a spot**. The page says **[Planner] has been notified.** once ifcancan has emailed them, and shows it again when I return. Asking twice is one request and one email, takes no spot and gives no access. With a spot free, I get the invitation instead.
 - Once the Planner makes room, **Home** says **There’s room for you in [Title].** with **Answer**, until I answer (PRD v0.68).
 - After asking, I can choose **Email me if there’s room**, or take it back. If I chose it, I’m emailed once when the Planner makes room.
 - Once the Planner makes room, the same link shows me, logged in, **There’s room for you.** and my answer takes that spot. Anyone else with the link still sees a full Venture.
@@ -143,7 +144,7 @@ As a Planner, I want to see the active Crew and manage capacity so the roster an
 - The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
 - When someone asks for a spot, I get one email with a link to the Plan Board, and the Plan Board’s cover and **Who** show **[Name] asked to join.** **Make room** raises **Max crew opt-ins** by one, unless a spot is free, and holds it for that person; tapping twice raises it once. I can’t lower the limit under a held spot, and **Let back in** can’t use it.
 - **Home** shows who asked, for each of my Ventures, and the number beside **Home** in the menu counts them, until I answer (PRD v0.68).
-- After **Make room**, the screen says whether ORIVOIR emailed the person or I should let them know.
+- After **Make room**, the screen says whether ifcancan emailed the person or I should let them know.
 - **Not now** clears a request without telling the person. **Take back the spot** releases a held spot nobody has used and lowers the limit again if **Make room** raised it. Once joining closes, requests stay on **Who** without **Make room**. Only I can see or answer requests.
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.
@@ -192,18 +193,18 @@ As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan
 As a Planner, I want each person's name beside their answer so I can see at a glance who is available and who is coming.
 
 - My **Who** view shows the name each person entered beside their latest answer. For example, **Linda · Saturday works** becomes **Linda · Going** when Linda confirms the locked date, with the days Linda offered on the line below. Between the lock and Linda’s RSVP it reads **Linda · No answer yet**. Members who logged in are listed first, with their account photo when they have one, then everyone else.
-- ORIVOIR keeps no phone numbers, email addresses or contact photos from my phone for the Crew; a member who logged in shows their own account name and photo. It can't list people who received the message but haven't answered.
+- ifcancan keeps no phone numbers, email addresses or contact photos from my phone for the Crew; a member who logged in shows their own account name and photo. It can't list people who received the message but haven't answered.
 - Availability and attendance have separate statuses and counts.
 
 <a id="crew-11"></a>
 
 ### CREW-11 · Get reminders in my own calendar
 
-As an invitee, I want the Venture's deadlines and dates in my own calendar so my phone reminds me without ORIVOIR messaging me.
+As an invitee, I want the Venture's deadlines and dates in my own calendar so my phone reminds me without ifcancan messaging me.
 
 - As soon as I open the invitation, before I answer, I see **Get a reminder before [Opt in by]** below the main action. It offers **Subscribe** first and **Add to calendar**. Tapping it creates no entry, takes no spot and records nothing about me.
 - My calendar gets the **Opt in by** deadline with an alarm one day before. With **Subscribe**, the locked dates (alarms one day and two hours before; two hours only when times are set) and **RSVP by** (one day before) appear after the lock, and later changes follow, when my calendar app next refreshes. With **Add to calendar**, I can add the dates and **RSVP by** again from the locked card's page or the Plan Board.
-- Events show only what the Venture card shows, in the Venture time zone, with the group link: no location, Crew names, private links or contact details. ORIVOIR sends me no email, text or push.
+- Events show only what the Venture card shows, in the Venture time zone, with the group link: no location, Crew names, private links or contact details. ifcancan sends me no email, text or push.
 
 <a id="crew-12"></a>
 
@@ -212,7 +213,7 @@ As an invitee, I want the Venture's deadlines and dates in my own calendar so my
 As a Planner, I want a reminder and a ready-made message so I can nudge my group chat before a deadline without writing it myself.
 
 - My own calendar feed adds **Check in with your Crew** two days before **Opt in by** and before **RSVP by**, opening the Venture. The Crew's feed doesn't hold these events.
-- In those two days the Venture shows a card, such as "5 have answered. Opt in by is Friday.", with **Send a reminder**. It offers two or three fixed messages with the deadline and the group link, and opens the same share menu as **Invite your Crew**. I pick the group chat and send it myself; ORIVOIR fills in no recipients and keeps no phone numbers.
+- In those two days the Venture shows a card, such as "5 have answered. Opt in by is Friday.", with **Send a reminder**. It offers two or three fixed messages with the deadline and the group link, and opens the same share menu as **Invite your Crew**. I pick the group chat and send it myself; ifcancan fills in no recipients and keeps no phone numbers.
 - Before the lock it is one reminder to the whole group. Before **RSVP by**, the card names members who opted in but haven't RSVPed, such as "Sam and Priya haven't confirmed."
 - When I change a locked date (D7), **Let your Crew know** offers the message already written. I can dismiss any of these cards.
 
@@ -232,7 +233,7 @@ As a Planner, I want to cancel a Venture that isn’t happening so my Crew knows
 
 ### CREW-14 · Delete my account
 
-As anyone with an account, I want to delete it myself so ORIVOIR no longer holds my email and name.
+As anyone with an account, I want to delete it myself so ifcancan no longer holds my email and name.
 
 - **Delete account** is in my account settings. A confirmation says what goes and that it can't be undone, with **Delete account** and **Keep it**. A double tap deletes once; a failed delete changes nothing.
 - If I plan a launched Venture that hasn't ended or been cancelled, the confirmation lists it and asks me to cancel it first ([CREW-13](#crew-13)).
@@ -347,7 +348,7 @@ As a Collaborator, I want to suggest a place by name or with a link I already ha
 
 - The Planner and signed-in Collaborators use one editable **Add Idea** form for manual entry, a provider link, or supported provider JSON. Recognized fields populate the form. An unfamiliar link can still be saved as the source.
 - Only the title is required. An option can carry a note, place, source URL, proposed time, and estimated cost with currency and basis.
-- Each option records its origin without asking anyone: `search` (added through **Found something? Add it here** after an ORIVOIR-built search), `pasted`, `manual` or `ai`. Origin never changes the carousel order, support counts or the locked choice.
+- Each option records its origin without asking anyone: `search` (added through **Found something? Add it here** after an ifcancan-built search), `pasted`, `manual` or `ai`. Origin never changes the carousel order, support counts or the locked choice.
 - Each decision has one horizontally scrolling carousel of options. A proposed time and quoted price belong to the option they describe.
 
 <a id="board-03"></a>
@@ -357,7 +358,7 @@ As a Collaborator, I want to suggest a place by name or with a link I already ha
 As a Collaborator looking for dinner, I want to use the date and spending limit already on the decision so I can find places that fit without asking the crew again.
 
 - The decision carries forward applicable dates and limits from Date Lock-In and Budget. A whole-Venture target provides context until a decision-specific spending limit is set.
-- A **Food → Eat out** decision shows **Find a table** to the Planner and signed-in Collaborators. ORIVOIR builds the link: an OpenTable search for the broad area with, where OpenTable supports them, the locked date, the decision's time window and the planning headcount as party size. Before date lock it searches by area alone. It carries no names, contact details, Venture title, brief or invite links, and manual entry stays available beside it, never below it.
+- A **Food → Eat out** decision shows **Find a table** to the Planner and signed-in Collaborators. ifcancan builds the link: an OpenTable search for the broad area with, where OpenTable supports them, the locked date, the decision's time window and the planning headcount as party size. Before date lock it searches by area alone. It carries no names, contact details, Venture title, brief or invite links, and manual entry stays available beside it, never below it.
 - Opening **Find a table** records one D15 **search opened** event with only the decision ID, the decision kind, the provider, my member or account ID and the time.
 - When I return to the board, the dinner card offers **Found something? Add it here** with **Add Idea** open. An idea added there is saved with origin `search`.
 - Dinner starts with provider links such as OpenTable. Where the provider supports date or budget constraints they are passed through. Otherwise, available comparison data can be used to rank or flag results.
@@ -390,7 +391,7 @@ As a Planner, I want the itinerary card to carry the details of the option I cho
 
 - The card shows the exact time if known, otherwise the existing window, then **Time TBD** if neither exists. I can add or edit the exact time on the card.
 - The location appears as text with **Open in Maps**. With coordinates, **Show map** opens a map with the pin. Nothing map-related loads until someone taps **Show map** or **Drop a pin**.
-- When the provider gave no coordinates, **Drop a pin** opens the map so I can place the pin or confirm where it sits. ORIVOIR calls a geocoder only if neither the provider nor I set a location, and the option records whether its coordinates came from the provider, my pin or the geocoder.
+- When the provider gave no coordinates, **Drop a pin** opens the map so I can place the pin or confirm where it sits. ifcancan calls a geocoder only if neither the provider nor I set a location, and the option records whether its coordinates came from the provider, my pin or the geocoder.
 - A Viewer sees no map or coordinates for a redacted home address.
 - I can mark the option **Booked** on the card. I handle reservations and cancellations with the provider. Switching away from a booked option gives me one reminder to check that reservation. The booking status stays with its original option.
 
@@ -516,7 +517,7 @@ As a Collaborator, I want to organize a side plan from the main Plan Board so I 
 
 As a child Planner, I want to invite just the main Crew members interested in my activity so I can coordinate with the people who intend to come.
 
-- I choose invitees only from the main Crew. I can launch to that subgroup before the main Planner approves itinerary placement. They open the side plan from the main Plan Board, where they're already recognized. ORIVOIR sends them nothing.
+- I choose invitees only from the main Crew. I can launch to that subgroup before the main Planner approves itinerary placement. They open the side plan from the main Plan Board, where they're already recognized. ifcancan sends them nothing.
 - RSVPs belong to their respective Ventures. If six people confirm for a cabin weekend and four join kayaking, the main Venture still shows six and kayaking shows four.
 - If someone leaves or is removed from the main Crew, their side-plan membership ends too.
 
@@ -550,8 +551,8 @@ As a Planner, I want to control whether Collaborators can use my Gemini connecti
 As a Collaborator whom the Planner has enabled, I want dinner ideas that fit the plan so I can review them before suggesting anything to the crew.
 
 - On an open venue decision, **Find dinner ideas** works for the connected Planner or an enabled, signed-in Collaborator, including one whose RSVP is pending.
-- ORIVOIR sends the locked date and time, broad area, known budget, and preferences the requester adds. The preferences field starts with the [Venture brief](#board-08)’s feel and avoid lines, and the requester can edit or clear it before sending. Automatically included context excludes Crew names, contact details, private addresses and their coordinates, minors’ details, and invite links.
-- ORIVOIR validates the provider’s JSON against the expected schema before showing private draft cards to the requester. Each card gives the name, location, reason it fits, and details to check.
+- ifcancan sends the locked date and time, broad area, known budget, and preferences the requester adds. The preferences field starts with the [Venture brief](#board-08)’s feel and avoid lines, and the requester can edit or clear it before sending. Automatically included context excludes Crew names, contact details, private addresses and their coordinates, minors’ details, and invite links.
+- ifcancan validates the provider’s JSON against the expected schema before showing private draft cards to the requester. Each card gives the name, location, reason it fits, and details to check.
 
 <a id="pilot-03"></a>
 
@@ -616,10 +617,10 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 | Area | Where v0.31 leaves the decision |
 |---|---|
 | Post-lock guest visibility | Decided December 11, 2026 (D6): one RSVP covers the whole Venture, and opted-in members see the full Plan Board and itinerary, minus the Planner’s private contact data. RSVPing for some days is in the PRD *Icebox*. |
-| Messages from ORIVOIR | ORIVOIR sends no Crew or Viewer invitations. Reminders come from each person's own calendar app (CREW-11, CREW-12). Messages a person asks for themselves could come later, with consent recorded. Where **Past Crew** sits beside **Invite your Crew** is decided before M8. |
+| Messages from ifcancan | ifcancan sends no Crew or Viewer invitations. Reminders come from each person's own calendar app (CREW-11, CREW-12). Messages a person asks for themselves could come later, with consent recorded. Where **Past Crew** sits beside **Invite your Crew** is decided before M8. |
 | Transit | Chained Plane, Car, Ship/Cruise, and Train/Bus legs and the 90-minute Shared Transfer Window remain in ideation. |
 | Provider expansion | Deeper provider integrations depend on supported access. Easier AI setup, additional providers, and extending suggestions to lodging or activities are future work. |
-| Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ORIVOIR-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
+| Paid links | Dining joined lodging and activities as a paid-link category in v0.28, with **Find a table** as an ifcancan-built link. When to turn them on (D17), the route (D18), links people paste (D19) and the payee (D20) are open in the [implementation plan](implementation-plan.md#4-decisions-needed). |
 
 **Icebox.** The PRD parks *Roll the dice for a date*, *Count me in for some days* and *Photos on Past Ventures* for later consideration.
 
@@ -631,19 +632,19 @@ These stories record the rules in [Paid booking links](prd.md#paid-booking-links
 
 <a id="paid-01"></a>
 
-### PAID-01 · Know when a link pays ORIVOIR
+### PAID-01 · Know when a link pays ifcancan
 
-As a crew member, I want to know when ORIVOIR earns a commission from a link so I can decide how to book with that in mind.
+As a crew member, I want to know when ifcancan earns a commission from a link so I can decide how to book with that in mind.
 
-- A paid link appears only on a link ORIVOIR builds on a Plan Board decision, such as **Find a table** on a **Food → Eat out** decision, or as the booking link on an option in a decision for dining (**Food → Eat out**), lodging (**Stay**) or an activity. Invite cards, group cards, Date Decision, Viewer emails and every message ORIVOIR sends carry no paid link.
-- Every option card with a paid link shows a plain label next to the link, such as “Paid link · ORIVOIR earns a commission if you book through it.” The label never says “affiliate link” on its own. The print one-sheet shows the same label beside the same link.
+- A paid link appears only on a link ifcancan builds on a Plan Board decision, such as **Find a table** on a **Food → Eat out** decision, or as the booking link on an option in a decision for dining (**Food → Eat out**), lodging (**Stay**) or an activity. Invite cards, group cards, Date Decision, Viewer emails and every message ifcancan sends carry no paid link.
+- Every option card with a paid link shows a plain label next to the link, such as “Paid link · ifcancan earns a commission if you book through it.” The label never says “affiliate link” on its own. The print one-sheet shows the same label beside the same link.
 - A paid link’s tracking parameters carry only an opaque click ID, with no names, emails, phone numbers, Venture titles, dates or destination text. The privacy policy names every commission partner.
 
 <a id="paid-02"></a>
 
 ### PAID-02 · Trust the order of ideas
 
-As a crew member, I want ideas ordered by what the crew chooses, not by what pays ORIVOIR, so the plan reflects our decisions.
+As a crew member, I want ideas ordered by what the crew chooses, not by what pays ifcancan, so the plan reflects our decisions.
 
 - A paid link never changes the carousel order, support counts, the locked choice, or budget math.
 - A paid link never changes which provider a search button opens.
@@ -653,8 +654,8 @@ As a crew member, I want ideas ordered by what the crew chooses, not by what pay
 
 ### PAID-03 · Keep the link I pasted as I pasted it
 
-As a Planner or Collaborator, I want a link I paste to stay exactly as I pasted it so ORIVOIR never swaps in its own tracking.
+As a Planner or Collaborator, I want a link I paste to stay exactly as I pasted it so ifcancan never swaps in its own tracking.
 
-- ORIVOIR never rewrites a link a Planner or Collaborator pasted. It opens exactly the URL that was saved, with no parameters added or changed.
-- Paid links appear only where ORIVOIR builds the link itself, such as **Find a table** on a **Food → Eat out** decision or a **Find stays** button on a lodging decision.
-- A pasted link never shows the paid-link label, because it never pays ORIVOIR.
+- ifcancan never rewrites a link a Planner or Collaborator pasted. It opens exactly the URL that was saved, with no parameters added or changed.
+- Paid links appear only where ifcancan builds the link itself, such as **Find a table** on a **Food → Eat out** decision or a **Find stays** button on a lodging decision.
+- A pasted link never shows the paid-link label, because it never pays ifcancan.

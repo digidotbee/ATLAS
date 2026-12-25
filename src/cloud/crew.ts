@@ -45,7 +45,7 @@ export interface Invitation {
 
 /**
  * Where an account's **Ask for a spot** stands: `ready` once the Planner has made room for them.
- * `notified` says ORIVOIR emailed the Planner; `emailMe` is this person's choice to hear back.
+ * `notified` says ifcancan emailed the Planner; `emailMe` is this person's choice to hear back.
  */
 export interface SpotRequest { status: 'asked' | 'ready'; notified: boolean; emailMe: boolean }
 

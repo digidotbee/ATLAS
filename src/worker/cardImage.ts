@@ -40,7 +40,7 @@ export async function cardPng(fields: CardFields, wasm: WebAssembly.Module | Buf
 }
 
 /** Changes whenever the picture's design does, so cached pictures of an older design are left behind. */
-const PICTURE_DESIGN = 4;
+const PICTURE_DESIGN = 5;
 
 /** A short, stable version for the card's image address, so a changed card gets a new one. */
 export function cardVersion(fields: CardFields): string {

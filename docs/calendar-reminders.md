@@ -4,11 +4,11 @@
 
 ## Idea
 
-Reminders come from each person’s own calendar app, the way a calendar invitation’s do. ORIVOIR puts the Venture and its deadlines in the person’s calendar with alarms, and their phone or computer reminds them. ORIVOIR sends no email, text or push for this, needs no app install, and learns no contact details, so it fits D4.
+Reminders come from each person’s own calendar app, the way a calendar invitation’s do. ifcancan puts the Venture and its deadlines in the person’s calendar with alarms, and their phone or computer reminds them. ifcancan sends no email, text or push for this, needs no app install, and learns no contact details, so it fits D4.
 
-## What a calendar invitation does that ORIVOIR can’t
+## What a calendar invitation does that ifcancan can’t
 
-A calendar invitation from Google or Outlook arrives by email to an address the organizer typed, and the calendar adds it and keeps it updated. ORIVOIR doesn’t know who received the group link and sends no invitation email (D4), so it can’t place anything in someone’s calendar unasked. The person takes one tap, in one of two ways:
+A calendar invitation from Google or Outlook arrives by email to an address the organizer typed, and the calendar adds it and keeps it updated. ifcancan doesn’t know who received the group link and sends no invitation email (D4), so it can’t place anything in someone’s calendar unasked. The person takes one tap, in one of two ways:
 
 | | **Add to calendar** (a file) | **Subscribe** (a calendar feed) |
 | --- | --- | --- |
@@ -48,13 +48,13 @@ The button wording is Claude’s and Dot may revise it.
 
 ## Planner nudges
 
-ORIVOIR still sends nothing. It reminds the Planner, and the Planner sends the follow-up from their own phone.
+ifcancan still sends nothing. It reminds the Planner, and the Planner sends the follow-up from their own phone.
 
 - **The Planner’s own calendar.** The Planner’s feed is separate from the Crew’s, with its own token, and adds Planner-only events: **Check in with your Crew** two days before **Opt in by** and two days before **RSVP by**, each opening the Venture. The Crew’s feed never holds them.
 - **A nudge card on the Venture.** In the two days before **Opt in by** or **RSVP by**, the Planner sees a card such as “5 have answered. Opt in by is Friday.” with **Send a reminder**.
 - **Fixed messages.** **Send a reminder** offers two or three short messages, such as a friendly heads-up and a last call, each with the deadline and the group link. Claude drafts them and Dot approves them; no AI writes or picks them. The Planner can edit the text in their messaging app before sending.
-- **Same share menu.** It opens the share menu **Invite your Crew** uses. A web page can fill in the text but not the recipients, and ORIVOIR never learns who got the first message, so the Planner picks the group chat again. On most phones it appears among the first suggestions; that is **unconfirmed** until real-device tests.
-- **One group reminder before the lock** (Dot, December 10). ORIVOIR can’t tell who never opened the link, so the reminder goes to the whole group. It never asks for or keeps phone numbers to target people.
+- **Same share menu.** It opens the share menu **Invite your Crew** uses. A web page can fill in the text but not the recipients, and ifcancan never learns who got the first message, so the Planner picks the group chat again. On most phones it appears among the first suggestions; that is **unconfirmed** until real-device tests.
+- **One group reminder before the lock** (Dot, December 10). ifcancan can’t tell who never opened the link, so the reminder goes to the whole group. It never asks for or keeps phone numbers to target people.
 - **Names after the lock.** Before **RSVP by**, the card names members who opted in but haven’t RSVPed, such as “Sam and Priya haven’t confirmed.” These are names the Planner already sees on **Who**.
 - **After a change.** When the Planner changes a locked date (D7), a **Let your Crew know** card offers the message already written, because subscribed calendars can take hours to refresh. When the Planner cancels the Venture (D22), the same card opens with cancel messages ([CREW-13](user-stories.md#crew-13)).
 - The Planner can dismiss a card. Sending or dismissing it records nothing beyond the D15 tap event.
@@ -88,4 +88,4 @@ First-party events with IDs and timestamps only (D15): taps on **Subscribe**, **
 
 ## Not part of this
 
-Email, texts and push reminders from ORIVOIR, filling in recipients or a named group chat, storing the Crew’s phone numbers, and native iOS and Android apps.
+Email, texts and push reminders from ifcancan, filling in recipients or a named group chat, storing the Crew’s phone numbers, and native iOS and Android apps.

@@ -1,10 +1,10 @@
-# ORIVOIR project instructions
+# ifcancan project instructions
 
 ## Welcome
 
-Welcome to ORIVOIR. We're glad you're here.
+Welcome to ifcancan. We're glad you're here.
 
-ORIVOIR helps people make time for each other: a dinner, a weekend away, a trip they've talked about for years. Everything you build here should feel the way a good plan with friends feels: calm, clear and kind.
+ifcancan helps people make time for each other: a dinner, a weekend away, a trip they've talked about for years. Everything you build here should feel the way a good plan with friends feels: calm, clear and kind.
 
 You don't have to know everything to start. The docs below will catch you up, and Dot, the founder, would rather hear a good question than see a confident guess. Read first, build carefully, say what you're unsure of, and leave things a little clearer than you found them. Work well and we'll build something people are glad to use.
 
@@ -16,7 +16,7 @@ For build order, milestone scope, open decisions and the definition of done, fol
 
 For the Venture creation wizard and the four MVP roles, follow [Venture launch](docs/venture-launch.md). Update that document when an agreed launch decision changes.
 
-For **Invite your Crew**, the Venture card, account-free responses, Date Lock-In and **RSVP by**, follow [Crew invitations](docs/crew-invitations.md). ORIVOIR sends no Crew invitations; the Planner shares the group link from their own phone. The guide includes the data contract, acceptance scenarios, and source references with licenses.
+For **Invite your Crew**, the Venture card, account-free responses, Date Lock-In and **RSVP by**, follow [Crew invitations](docs/crew-invitations.md). ifcancan sends no Crew invitations; the Planner shares the group link from their own phone. The guide includes the data contract, acceptance scenarios, and source references with licenses.
 
 For WILDSTROM, read [the design system](docs/design-system.md) before any UI change. Edit canonical tokens in `src/wildstrom/tokens.json`, regenerate with `npm run sync:design`, and add component rules to their owning stylesheet rather than a new global override layer. `npm run check:design` must pass. Use the developer-only `/wildstrom.html` showcase and verify desktop and phone widths. There is one look for everyone, with no themes. Dot is redesigning the app as ifcancan in steps (design system, top): keep the jobs of its colors (coral primary buttons and links, sky chosen, butter for notice) and keep Fraunces to the headline moments it names. Every Venture is drawn as one 35 mm slide (design system §9). Any view that needs waves reuses the **lit waves** in design system §9; never redraw them. On the Venture card, no shape crosses or touches text.
 

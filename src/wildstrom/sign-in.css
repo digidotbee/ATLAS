@@ -1,5 +1,5 @@
 /* The log in or sign up screen (PRD v0.40, src/ui/SignIn.tsx): one focused page with the
-   wordmark on top, one column, and the lit waves at its foot. Existing tokens only. */
+   wordmark on top, one column, and the printed sea at its foot. Existing tokens only. */
 .signin-screen {
   position: relative;
   min-height: 100vh;
@@ -7,7 +7,7 @@
   overflow: hidden;
   color: var(--ink);
   font: 400 15px/22px var(--sans);
-  /* Room for the waves (128px, 172px from 720px wide) plus 40px, so no wave touches the form. */
+  /* Room for the waves (128px, 172px from 720px wide) plus 40px, so the picture never touches the form. */
   padding-bottom: 168px;
   box-sizing: border-box;
 }
@@ -30,9 +30,10 @@
   text-decoration: none;
 }
 .signin-word {
-  font: 400 32px/1 var(--wordmark);
-  letter-spacing: 0.02em;
-  color: var(--sky);
+  display: block;
+  height: 34px;
+  width: auto;
+  fill: var(--sky);
 }
 .signin-sub {
   font: 400 11px/16px var(--mono);
@@ -182,9 +183,6 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 20px 16px;
-  border-radius: var(--radius-md);
-  background: var(--surface-200);
   text-align: center;
 }
 .signin-box p {
@@ -195,15 +193,15 @@
 }
 .signin-screen .signin-box a,
 .signin-screen .signin-box-actions button {
-  min-height: 32px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   padding: 0;
   border: 0;
   background: none;
   color: var(--accent);
-  font: 500 16px/22px var(--sans);
-  text-decoration: none;
+  font: 700 17px/24px var(--sans);
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 .signin-box a:hover,
@@ -214,32 +212,19 @@
   display: flex;
   gap: 24px;
 }
-/* Phones keep the waves' proportions (1440 × 320 at 0.4, centred and cropped at the sides);
-   wider screens stretch the whole band across the page, as design system §9 draws it. */
-.signin-waves {
+/* The printed sea along the foot of the page. */
+.signin-sea {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 576px;
+  inset: auto 0 0;
   height: 128px;
-  transform: translateX(-50%);
+  border-top: 2px solid var(--ink);
 }
+.signin-sea > svg { display: block; width: 100%; height: 100%; }
 @media (min-width: 720px) {
-  .signin-screen {
-    padding-bottom: 212px;
-  }
-  .signin-waves {
-    left: 0;
-    width: 100%;
-    height: 172px;
-    transform: none;
-  }
-  .signin-head {
-    padding: 0 40px;
-  }
-  .signin-main {
-    margin-top: 56px;
-  }
+  .signin-screen { padding-bottom: 212px; }
+  .signin-sea { height: 172px; }
+  .signin-head { padding: 0 40px; }
+  .signin-main { margin-top: 56px; }
 }
 
 /* The name and photo (M2): Finish signing up, and Your account in Settings
@@ -375,15 +360,15 @@
   color: var(--ink);
   font: 850 44px/1 var(--headline);
 }
-/* No name and no photo yet (Dot, December 14): a wave gradient in the lit waves' landscape colors (design system §9), not a letter. */
+/* No name and no photo yet (Dot, December 14): a wave gradient in the sea's own blues (design system §9), not a letter. */
 .profile-avatar.is-blank,
 .profile-preview-avatar.is-blank {
   border: 1px solid var(--hairline);
   background:
-    radial-gradient(120% 52% at 22% 112%, var(--landscape-ridge-front-3) 0 66%, transparent 69%),
-    radial-gradient(110% 50% at 88% 100%, var(--landscape-ridge-middle-2) 0 66%, transparent 69%),
-    radial-gradient(130% 50% at 30% 84%, var(--landscape-ridge-top-2) 0 66%, transparent 69%),
-    radial-gradient(120% 46% at 85% 70%, var(--landscape-ridge-back-2) 0 66%, transparent 69%),
+    radial-gradient(120% 52% at 22% 112%, var(--deep) 0 66%, transparent 69%),
+    radial-gradient(110% 50% at 88% 100%, var(--reef) 0 66%, transparent 69%),
+    radial-gradient(130% 50% at 30% 84%, color-mix(in srgb, var(--sky) 55%, var(--reef)) 0 66%, transparent 69%),
+    radial-gradient(120% 46% at 85% 70%, var(--sky) 0 66%, transparent 69%),
     var(--surface-200);
 }
 .profile-preview-avatar img {

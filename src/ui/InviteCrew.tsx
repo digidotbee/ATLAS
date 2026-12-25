@@ -16,7 +16,7 @@ import { useInviteShare } from './useInviteShare';
  * **Invite your Crew** (LAUNCH-04, LAUNCH-06, PRD *Crew opt-in and sharing*), at the top of the
  * Plan Board and on **Who**. The panel asks, the first time, for **Max crew opt-ins** and, for a
  * fixed date, **RSVP by**; later shares show them filled in. **Share** opens the phone's share menu,
- * or on a computer ORIVOIR's own: **Copy invite**, **More apps** where the computer has a share
+ * or on a computer ifcancan's own: **Copy invite**, **More apps** where the computer has a share
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
  * Planner's date order, which the Venture card is drawn in (CREW-07).
  */

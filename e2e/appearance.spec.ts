@@ -85,42 +85,63 @@ test('the busy sync dot pulses only when motion is allowed', async ({ page }) =>
   await expect(dot).toHaveCSS('animation-name', 'pulse');
 });
 
+for (const width of [320, 390, 1280]) {
+  test(`LAUNCH-01: the masthead moves, stops on a tap and stands still on request at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('./');
+    const track = page.locator('.masthead-track');
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await page.getByRole('button', { name: 'Pause the moving title' }).click();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    // It stays stopped on the way to another page and back.
+    await page.getByRole('link', { name: 'Ventures', exact: true }).filter({ visible: true }).click();
+    await expect(page.locator('.masthead')).toHaveCount(0);
+    await page.getByRole('link', { name: 'ifcancan home' }).click();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(track).toHaveCSS('animation-name', 'none');
+    const saying = (await track.locator('svg').first().boundingBox())!;
+    expect(saying.x).toBeGreaterThanOrEqual(0);
+    expect(saying.x + saying.width).toBeLessThanOrEqual(width);
+    await expect(page.getByRole('heading', { name: 'Good things await.' })).toBeVisible();
+    await expect.poll(() => page.locator('.welcome-picture img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  });
+}
+
 for (const width of [390, 1280]) {
-  test(`LAUNCH-01: compact Venture cards and one marked next Venture at ${width}px`, async ({ page }, testInfo) => {
+  test(`LAUNCH-01: the next Venture's slide, then the others in rows at ${width}px`, async ({ page }, testInfo) => {
     const data = emptyData();
-    data.trips = ['Sunday Picnic', 'Ridge to Cove'].map((name, index) => createTrip({
+    data.trips = ['Ridge to Cove', 'Sunday Picnic', 'Harvest Table'].map((name, index) => createTrip({
       name, destination: name, region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: 100,
       adults: 4, children: 0, flexibility: '',
-      dateOptions: [{ label: '', start: `2030-06-${15 + index}`, end: `2030-06-${15 + index}`, flightPerPerson: null, flightStatus: 'estimated', notes: '' }],
+      dateOptions: [{ label: '', start: `2030-06-${17 - index}`, end: `2030-06-${17 - index}`, flightPerPerson: null, flightStatus: 'estimated', notes: '' }],
     }));
     await page.addInitScript(value => localStorage.setItem('atlas:data:v1', JSON.stringify(value)), data);
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
-    const cards = page.locator('.trip-row');
-    await expect(cards).toHaveCount(2);
-    const featured = page.locator('.trip-row.featured');
-    await expect(featured).toHaveCount(1);
-    await expect(featured).toContainText('Next Venture');
-    for (const card of [cards.first(), cards.last()]) {
-      await expect(card.locator('h3')).toHaveCSS('font-size', '22px');
-      await expect(card.locator('h3')).toHaveCSS('font-weight', '700');
-    }
-    await expect(featured).toHaveCSS('border-top-color', 'rgb(255, 227, 160)');
-    await expect(featured).toHaveCSS('transition-duration', '0s');
-    await expect(cards.last()).not.toHaveCSS('border-top-color', 'rgb(255, 227, 160)');
-    await expect(page.locator('.hero-card .btn-primary')).toHaveCSS('background-color', 'rgb(240, 172, 157)');
+    await expect(page.getByRole('heading', { level: 1, name: 'Next: Harvest Table' })).toBeAttached();
+    await expect(page.locator('.next-venture .venture-slide > svg')).toBeVisible();
+    const rows = page.locator('.venture-row');
+    await expect(rows.locator('h3')).toHaveText(['Sunday Picnic', 'Ridge to Cove']);
+    await expect(rows.first().locator('.venture-thumb > svg')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`home-${width}.png`), fullPage: true });
+
+    await page.getByRole('link', { name: 'View all' }).click();
+    await expect(rows).toHaveCount(3);
     const menu = page.getByRole('button', { name: 'Actions for Sunday Picnic' });
     await expect(menu).toHaveCSS('width', '44px');
     await menu.click();
     await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menu')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`home-${width}.png`), fullPage: true });
-    await page.getByRole('link', { name: /View all/ }).click();
-    await expect(page.locator('.trip-row')).toHaveCount(2);
-    await expect(page.locator('.trip-row.featured')).toHaveCount(0);
+    // The whole row opens the Venture.
+    await rows.nth(1).click({ position: { x: 40, y: 40 } });
+    await expect(page).toHaveURL(/\/ventures\/[^/]+\/plan$/);
   });
 }
 

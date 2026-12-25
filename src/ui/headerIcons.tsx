@@ -1,20 +1,9 @@
 /**
- * The app frame's own line icons: the header's Family profile and Settings buttons and the
+ * The app frame's own line icons: the header's Settings button and the
  * phone's bottom bar. Drawn by hand before WILDSTROM adopted Lucide (design system §7); kept as they
  * are so the header looks the same. Each is decorative: its link or button carries the name.
  */
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, 'aria-hidden': true } as const;
-
-export function FamilyIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
-      <circle cx="9" cy="8" r="3.2" />
-      <path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5" />
-      <circle cx="16.5" cy="7.5" r="2.6" />
-      <path d="M16 12.6c2.6 0 4.5 1.5 5 4.4" />
-    </svg>
-  );
-}
 
 export function SettingsIcon() {
   return (

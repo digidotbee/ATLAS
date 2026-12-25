@@ -127,7 +127,7 @@ export function useGistSync({ data, merged, setData, skipPersist, gistExportOnly
     try {
       await verifyToken(fetch, token);
       if (id !== operation.current) return;
-      setSync({ state: 'working', label: 'Looking for your ORIVOIR Gist…' });
+      setSync({ state: 'working', label: 'Looking for your ifcancan Gist…' });
       const existing = await findAtlasGist(fetch, token);
       if (id !== operation.current) return;
       if (gistExportOnly) {

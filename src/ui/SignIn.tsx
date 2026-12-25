@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { markJustSignedIn } from '../storage/local';
 import { useCloud, useStoreActions } from '../state/store';
 import { AccountProfileForm } from './AccountProfileForm';
-import { LitWaves } from './LitWaves';
+import { seaSvg } from '../domain/card/svg';
+import { Wordmark } from './Masthead';
 import { BASE, goToPath, href } from './router';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -17,7 +18,7 @@ function contextFor(next: string): { lead?: string; back: string; done: string }
 }
 
 /**
- * ORIVOIR's log in or sign up screen (PRD v0.40, M1 part 2's sign-in on its own page). An email
+ * ifcancan's log in or sign up screen (PRD v0.40, M1 part 2's sign-in on its own page). An email
  * 6-digit code, with **Continue with Google** under it when the build offers it. Cancelling and
  * signing in both return to `next`. Signing in shares and launches nothing. A new account first
  * meets **Finish signing up**, its name and optional photo (M2), then returns.
@@ -128,7 +129,7 @@ export function SignInScreen({ next }: { next: string }) {
     <div className="signin-screen">
       <header className="signin-head">
         <span className="signin-wordmark">
-          <span className="signin-word">ORIVOIR</span>
+          <Wordmark className="signin-word" />
           <span className="signin-sub">Adventure planner</span>
         </span>
       </header>
@@ -138,7 +139,7 @@ export function SignInScreen({ next }: { next: string }) {
             <h1 ref={headingRef} tabIndex={-1}>
               Log in or sign up
             </h1>
-            <p className="signin-note">This version of ORIVOIR saves Ventures in this browser and has no account sign-in.</p>
+            <p className="signin-note">This version of ifcancan saves Ventures in this browser and has no account sign-in.</p>
             <div className="signin-box">
               <a href={backHref}>{ctx.back}</a>
             </div>
@@ -280,7 +281,7 @@ export function SignInScreen({ next }: { next: string }) {
           </form>
         )}
       </main>
-      <LitWaves className="signin-waves" lightX={520} />
+      <div className="signin-sea" aria-hidden="true" dangerouslySetInnerHTML={{ __html: seaSvg('sea') }} />
     </div>
   );
 }

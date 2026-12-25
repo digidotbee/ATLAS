@@ -11,8 +11,9 @@ const svg = readFileSync('public/favicon.svg', 'utf8');
 const png = (size) => new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng();
 
 writeFileSync('public/icon-192.png', png(192));
-// iPhones fill a see-through corner with black, so the home-screen icon gets the dark ground.
-const filled = svg.replace(/(<svg[^>]*>)/, '$1<rect width="32" height="32" fill="#1b2026"/>');
+// iPhones fill a see-through corner with black, so the home-screen icon keeps its corners square.
+const filled = svg.replace(' rx="7"', '').replace('V25a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7Z', 'V32H0Z');
+if (filled.includes('a7 7')) throw new Error('favicon.svg changed its corners: update this script');
 writeFileSync('public/apple-touch-icon.png', new Resvg(filled, { fitTo: { mode: 'width', value: 180 } }).render().asPng());
 
 // favicon.ico: one 48px PNG inside the ICO container, for fetchers that only try /favicon.ico.

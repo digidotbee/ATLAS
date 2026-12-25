@@ -22,7 +22,7 @@ export interface CloudUser {
 /** The name and optional photo the person chose at sign up (M2, `profiles`). */
 export interface AccountProfile {
   displayName: string;
-  /** A short-lived signed address of the photo in ORIVOIR's storage, never Google's. */
+  /** A short-lived signed address of the photo in ifcancan's storage, never Google's. */
   photoUrl: string | null;
 }
 

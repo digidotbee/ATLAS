@@ -1,7 +1,7 @@
 # WILDSTROM Design System
-### Source of Truth — ORIVOIR Adventure Planner
+### Source of Truth — ifcancan Adventure Planner
 
-> **The look changed on December 25, 2026.** Dot is redesigning the app as **ifcancan**, in six steps. Step 1, the foundation (this document), sets the colors, type, buttons, fields, header and phone bar for every screen. Later steps bring the slide, paper calendars and each screen's new layout. The name stays ORIVOIR until step 6.
+> **The look changed on December 25, 2026.** Dot is redesigning the app as **ifcancan**, in six steps. Step 1, the foundation (this document), sets the colors, type, buttons, fields, header and phone bar for every screen. Step 2 brought the slide and the invitation; step 3, with the new name, brought **Home**, **Ventures**, log in and the launch steps. The Plan Board and the remaining screens follow.
 >
 > `src/wildstrom/tokens.json` is the canonical token source; `tokens.generated.css` is generated and must not be hand edited. `src/theme.css` is the ordered entry point, and component rules live in the modules it imports. Every UI change updates its module, the tokens if affected and this document in the same pull request, and adds a line to the change log (§13).
 
@@ -20,9 +20,9 @@ The [Plan Board](plan-board.md) uses a single column. The **Plan Board** label a
 
 ## 1. Brand
 
-The product is **ORIVOIR**, becoming **ifcancan** at `ifcancan.app` with the redesign. Until then the header sets the current name in the title font, in sky, as a stand-in for the new masthead. The feel is a vintage surf magazine that is still plainly an app (Dot, December 25, 2026): a worn teal cover, stitched frames, fun type, flat shapes. Dot approved this look from their own page, which wins where the earlier mockup PDF differs.
+The product is **ifcancan** (it was ORIVOIR until PRD v0.74). It stays at `orivoir.com` until the move to `ifcancan.app`, just before the R1 pilot. Always lowercase, also at the start of a sentence. The feel is a vintage surf magazine that is still plainly an app (Dot, December 25, 2026): a worn teal cover, stitched frames, fun type, flat shapes. Dot approved this look from their own page, which wins where the earlier mockup PDF differs.
 
-The masthead (ifcancan prominent, ifnocan and nocan dimmed, **VOL.** showing the app version, **ADVENTURE PLANNER** centered) arrives with the new Home.
+The name is drawn, never typed in a font: `src/brand/wordmark.ts` holds its outlines, the two quiet words of the masthead and the small mark (sun over waves on butter), which is also the site icon.
 
 ## 2. Color
 
@@ -34,12 +34,13 @@ The masthead (ifcancan prominent, ifnocan and nocan dimmed, **VOL.** showing the
 | Panel | `--surface-200` | `#203E46` | Menus and the invitation card, where something must cover the page |
 | Coral | `--coral` | `#F0AC9D` | The primary button, page titles, links, the current tab, errors |
 | Sky | `--sky` | `#B0D4DF` | Section headings, what's chosen (`--selected`), focus rings, verified amounts |
-| Butter | `--butter` | `#FFE3A0` | The next Venture's frame, estimates, notices |
+| Butter | `--butter` | `#FFE3A0` | The name in the masthead, estimates, notices |
 | Frame | `--frame-color` | light type at 72% | The stitched frame and the header's rule |
 | Paper, brick | `--paper`, `--brick` | see `tokens.json` | The slide (§9); calendars from step 4 |
+| Sun | `--sun` | see `tokens.json` | The sun in the mark |
 | Reef | `--reef` | see `tokens.json` | Settled state behind light text |
 
-Coral says *go here or do this*, sky says *chosen*, butter says *notice this*. Don't use one for another's job. The 28 `--landscape-*` colors belong to the wave art (§9), not to interface states.
+Coral says *go here or do this*, sky says *chosen*, butter says *notice this*. Don't use one for another's job.
 
 **The worn page:** two fixed layers sit behind everything on screen, `wear.svg` at 7.2% and `grain.svg` at 8.3% (`primitives.css`). They lift the page to about `#2C4249`; the header, phone bar and fields stay solid. Print has neither.
 
@@ -79,7 +80,7 @@ No custom SVG files. No generator script. Import and render directly.
 
 - **Package:** `lucide-react`
 - **React component:** `src/ui/Icon.tsx`
-- **Icon count:** 37 ORIVOIR semantic names → 37 Lucide components (all verified 24×24)
+- **Icon count:** 37 semantic names → 37 Lucide components (all verified 24×24)
 
 ### Usage
 
@@ -135,7 +136,7 @@ import { Icon } from '@/ui/Icon';
 | cruise        | Navigation  | `Ship`             | Passenger liner silhouette       |
 | activities    | Activity    | `Dumbbell`         | Footprints used below for hiking |
 | nature        | Activity    | `TreePine`         | Cleaner than Trees               |
-| beach         | Activity    | `Palmtree`         | Better ORIVOIR vibe than Umbrella|
+| beach         | Activity    | `Palmtree`         | Better ifcancan vibe than Umbrella|
 | mountains     | Activity    | `Mountain`         | —                                |
 | city          | Activity    | `Building2`        | —                                |
 | road-trip     | Activity    | `Car`              | Route is alt                     |
@@ -167,25 +168,25 @@ import { Icon } from '@/ui/Icon';
 - **Fields:** deep teal fill, 1px `--control-border` outline, 48px tall, bold 14px label above.
 - **One choice of two or three** (`.segmented`): a deep track, the chosen part sky.
 - **Chips:** outlined with 3px corners; chosen is sky. Status chips use the `--status-*` pairs: dates set is sky, in planning butter on slate, draft plain, booked butter.
-- **The stitched frame** (`.card`, `.trip-row`, `.empty`, the Plan Board's cards): a 2px `--frame-color` line with a 1px dashed line 5px inside it, on the bare page, with no fill. One rule in `primitives.css` draws it; a new panel joins that list. The next Venture's outer line is butter. The Plan Board's cover sits between two plain rules, because the Venture card inside it has its own edge.
+- **The stitched frame** (`.card`, `.empty`, the Plan Board's cards): a 2px `--frame-color` line with a 1px dashed line 5px inside it, on the bare page, with no fill. One rule in `primitives.css` draws it; a new panel joins that list. The Plan Board's cover sits between two plain rules, because the Venture card inside it has its own edge.
 - **Calendars:** chosen days are solid sky, the proposed band a sky tint, counts three steps of sky.
 - **Budget:** verified sky, estimated butter, cushion coral, always with their words.
 - **The one-sheet:** ink on white with brick headings, on screen and in print.
 
-## 9. Header, hero and waves
+## 9. Masthead, Home, header and waves
 
-- **Header:** a deep teal bar, 68px (64px on phones), with the name in sky at the left and text links, Family profile and Settings at the right.
+- **Masthead (Home only, `src/ui/Masthead.tsx`):** the saying repeats across a deep teal band and moves one turn in 12 seconds, fading at both edges. **ifcancan** is butter with three stepped shades under it; **ifnocan** is coral and **nocan** sky, each mixed back into the teal. A tap anywhere on it stops it until the page reloads. With reduced motion it stands still, once and whole. Under it a 54px ruled row keeps **Vol.** (the PRD's version, read at build time), **Adventure planner** and Settings on screen while the page scrolls; from 800px the text links join it.
+- **Header (every other page):** a deep teal bar, 68px (64px on phones), with the drawn name in sky at the left and text links and Settings at the right.
+- **Home:** at most 1210px wide. Before the first Venture, the printed picture (4:3 on phones, 2:1 beside the headline from 800px; `public/home/`), the headline with its last word in coral italic, then the empty state in a stitched frame. After that, the next Venture's slide with **Open it**, then rows.
+- **Venture rows (`.venture-row`):** thin rules between them, no boxes. A 112 × 78 printed picture in a light line, the title in Bebas Neue sky, then dates, place and budget. The picture is the sea in one of three inks (coral, butter, sky), picked from the Venture's ID so it never changes; cover photos take its place after R1. Two columns from 800px.
 - **Phone bar:** Home, Ventures and Planner on deep teal, each an icon over its label; the current one is coral with a thin rule under it.
-- **Hero:** `.hero-card` holds only the headline, subtitle and **Start a Venture**. The sun-and-waves landscape that sat at its lower right is gone (Dot, December 25, 2026); step 3's full redesign will replace this hero again.
 - **Lit waves (reusable, from the approved C Waves art, Dot, December 3, 2026):** WILDSTROM's wave art for any view that needs it, not only the Venture card. Five layered waves along the bottom of a surface, with no sun; the crests catch the light. Reuse this exact drawing; don't redraw it.
   - **Geometry**, in a 1200 × 628 frame (scale the whole SVG to other sizes): the waves have their own band, 170 high from y 458, drawn in a 1440 × 320 space stretched to the band. Each wave is a sine of cubic curves, `[baseline, amplitude, period]` back to front: `[78, -42, 720]`, `[130, 36, 720]`, `[180, -32, 1440]`, `[228, 28, 1440]`, `[272, -20, 1440]`, with control points at each sixth of the period. Paths run 2880 wide, two periods, so a drift loops without a seam. Back waves are shorter, front waves longer, as with distance.
-  - **Colour**, back to front: `--landscape-ridge-back-2`, `--landscape-ridge-top-2`, `--landscape-ridge-middle-2`, `--landscape-ridge-front-3`, `--landscape-ridge-front-5`.
-  - **The light**, on the log in screen: its origin sits under the text (x 400, y 430 in the frame). A radial gradient of radius 640, squashed to 55% height, runs `--landscape-sun-core-1` at 95% opacity, `-core-2` at 60% (offset 0.3), `-core-3` at 20% (0.62) and `-core-4` at 0% (1). It paints each wave through a mask made of that wave at low strength (`#3a3a3a`) plus a white 2.5px non-scaling line along its crest, so the crests nearest the text catch the most light and it fades with distance. A pool of `--landscape-sun-bloom-1` (30%, 10% at 0.6, 0%) lies across the waves under the text (ellipse 600 × 70, centred 82 below the band's top).
-  - **Motion:** images are still. On a page each wave may drift: `transform` only, by exactly one 1440 cycle, at its own slow speed (64s, 52s reversed, 42s, 34s reversed, 28s), only inside `prefers-reduced-motion: no-preference`. The light and the text never move.
-  - **Rules that travel with it:** no wave, glow or highlight crosses or touches text; long content never moves the waves; image renderers read every colour from `src/wildstrom/tokens.json`. The reference drawing is the **LitWaves** component in the published WILDSTROM design system.
-  - **In the app:** `src/ui/LitWaves.tsx` draws them as live markup, with colors, light and drift in `src/wildstrom/lit-waves.css`. The SVG stretches to its box (`preserveAspectRatio="none"`), so the box sets the proportions: the log in screen keeps them on phones (576 × 128, centred and cropped at the sides) and stretches the band across wider screens (172 high). First used on the log in or sign up screen (PRD v0.40).
+  - **How it prints:** always as a two-ink dot screen (`src/domain/card/svg.ts`): the waves in grays with light along each crest, then pushed to `--deep` and one light ink. The live, drifting version is retired with ORIVOIR's look.
+  - **Rules that travel with it:** no wave touches text, and long content never moves the waves. Colors come from `src/wildstrom/tokens.json`.
+  - **Where:** the slide's window, the pictures on Venture rows, and a still band along the foot of the log in screen (128px, 172px from 720px).
 - **The slide (PRD v0.71, [CREW-07](user-stories.md#crew-07)):** every Venture is a 35 mm slide, drawn once in `ventureSlideSvg` (`src/domain/card/svg.ts`), 1200 wide, in three uses that share one mount.
-  - **The mount:** `--paper` lightened toward its upper left, 28px round corners, faint fibers, turned -1.2°. Its lower edge shows the layers of card, with a dark shadow under it, and a line of light runs along the window's lower edge (Dot's picture, December 26, 2026). **MADE WITH ALOHA** pressed into the top, a coral cross, **35 MM / 01** up the left side, the app's name in brick at the foot and a small arrow. These marks are decoration; nothing depends on reading them.
+  - **The mount:** `--paper` lightened toward its upper left, 28px round corners, faint fibers, turned -1.2°. Its lower edge shows the layers of card, with a dark shadow under it, and a line of light runs along the window's lower edge (Dot's picture, December 26, 2026). **MADE WITH ALOHA** pressed into the top, a coral cross, **35 MM / 01** up the left side, the mark and the name in brick at the foot, and a small arrow. When the dates are long, the mark stands alone. These marks are decoration; nothing depends on reading them.
   - **The title:** Bebas Neue capitals in `--brick`, rubber-stamped (Dot, December 26, 2026): flat ink with soft, slightly uneven edges, thinner in places, and faint specks that never break a stroke. No drop shadow, only a hairline of light under the ink. **MADE WITH ALOHA** is pressed in without ink: shade inside the upper edge of each letter, light below it. Its plain capitals are Archivo Medium drawn as outlines, so nothing loads another font; they stand 3 apart, a little left of center and tipped 2.2° more than the mount. Always one line: a long title shrinks, then ends at a whole word with “…”. Bebas Neue has no ʻokina, so the picture draws it with the opening quote.
   - **The window:** the lit waves in grays with light along each crest, under an 11px dot screen turned -19°, then pushed to two inks, `--deep` and `--sky`. It is most of the slide (Dot's picture, December 26, 2026): it sits 14px under the title's line and never moves. Cover photos will print the same way (after R1). The slide is still.
   - **The foot:** DM Mono in `--ink-dark`, with Lucide's `lock` before a locked date.
@@ -193,7 +194,6 @@ import { Icon } from '@/ui/Icon';
   - `src/domain/card/layout.ts` holds every size. Text keeps 100px clear at the sides and never reaches the window.
 - **The invitation page ([CREW-01](user-stories.md#crew-01)):** the slide, the question in the headline face with its last words in coral italic, one 18px sentence with the dates in bold, the answer in a stitched frame, then a centred coral link. The two RSVP pills share a row and stack under 360px.
 - **Save status:** the sync badge sits under the Venture title, not in the header.
-- `public/hero/hero-{wide,tall}.{jpg,webp}` and `scripts/grade-hero.py` belong to the earlier photo hero. The UI doesn't reference them.
 
 ---
 
@@ -221,7 +221,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 ## 12. Files and guardrails
 
 - Edit colors and type in `src/wildstrom/tokens.json` only, then run `npm run sync:design`. CI's `npm run check:design` rejects stale CSS, missing imports, unknown variables and theme rules.
-- Put a rule in the module that owns the component: header and `.logo*` in `shell.css`; buttons, fields, chips, headings in `primitives.css`; pointer transitions in `editorial-controls.css`; Venture rows in `screen-components.css`; the phone bar in `home-layout.css`; `@font-face` in `fonts.css`. No override layer at the end of the manifest.
+- Put a rule in the module that owns the component: masthead, header and `.wordmark` in `shell.css`; buttons, fields, chips, headings in `primitives.css`; pointer transitions in `editorial-controls.css`; Home, Venture rows and the phone bar in `home-layout.css`; `@font-face` in `fonts.css`. No override layer at the end of the manifest.
 - `plan-board.css`, `month-calendar.css`, `proposed-dates.css` and `time-range.css` keep every selector inside their own root.
 - `npm run dev`, then `/wildstrom.html`, shows the components with made-up data. It isn't in the production build.
 - `VentureCard` only presents; its parent owns actions and storage.
@@ -231,6 +231,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-25 | PRD v0.74, ifcancan redesign step 3 with the new name. Masthead, new **Home** and Venture rows, drawn name and mark, new site icon, printed sea on log in. `Landscape`, `LitWaves`, `lit-waves.css`, the 28 `--landscape-*` tokens, `.hero-card`, `.trip-row` and the old hero pictures are gone. New tokens `--sun` and `--cover-inset`. |
 | 2026-12-26 | [CREW-07](user-stories.md#crew-07): the slide's lettering is easier to read and looks stamped, on Dot's request: flat, slightly uneven stamp ink in place of the heavy white wear, and **MADE WITH ALOHA** pressed into the mount without ink, in plain grotesque capitals set slightly askew. The mount follows Dot's picture: round corners, paper fibers and a layered card edge. The waves stay printed in dots, Dot's choice over colored ones. The window is taller and sits right under the title, and the link preview's slide has the dates (PRD v0.73). Venture titles stay on one line and end in “…”, on the slide and in the lists. |
 | 2026-12-25 | [LAUNCH-01](user-stories.md#launch-01): the sun and waves are gone from **Home**'s hero, on Dot's request, ahead of redesign step 3. `Landscape`, its styles, its tests and its SVG are removed; the `landscape` colors stay for the lit waves. |
 | 2026-12-25 | Review of redesign step 2 (PRD v0.72). On the invitation, the calendar is a plain well inside the stitched frame with its proposed days at 3:1, a saved RSVP is sky with a check, and a date never breaks across lines. The slide's deadline is larger. No new token. |

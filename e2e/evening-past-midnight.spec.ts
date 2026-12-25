@@ -31,6 +31,6 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
   await expect(page.getByRole('article')).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
 
   await page.goto('./');
-  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: destination }) });
+  const card = page.getByRole('region', { name: 'Next: ' + destination });
   await expect(card).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
 });

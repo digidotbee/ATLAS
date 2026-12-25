@@ -10,12 +10,13 @@ import { allSpotsFilled } from '../domain/crewAnswer';
 import { plannerZoneSuffix, wallTimeAt } from '../domain/timeZone';
 import { useStoreActions } from '../state/store';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
+import { Wordmark } from './Masthead';
 import { CrewCalendar } from './CrewCalendar';
 import { runText } from './ProposedDates';
 import { href } from './router';
 
 /** The app's own title, as in index.html, for when the invitation closes. */
-const APP_TITLE = 'ORIVOIR · Adventure Planner';
+const APP_TITLE = 'ifcancan · Adventure Planner';
 /** Opt in by in the Venture's time zone, like the chat preview, naming the zone when this device's differs. */
 const deadline = (iso: string, timeZone: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone })
@@ -121,7 +122,7 @@ function AskForSpot({ back, planner, busy, error, login, onGoogle, onLogin, onAs
 
 /**
  * After asking (CREW-04): **[Planner] has been notified.** and the choice to be emailed if there's
- * room. When ORIVOIR couldn't email the Planner, it says only that they can see the request.
+ * room. When ifcancan couldn't email the Planner, it says only that they can see the request.
  */
 function AskedForSpot({ back, spot, planner, email, busy, error, onEmailMe }: {
   back: boolean; spot: SpotRequest; planner: string; email: string; busy: boolean; error: string | null; onEmailMe: (wanted: boolean) => void;
@@ -135,7 +136,7 @@ function AskedForSpot({ back, spot, planner, email, busy, error, onEmailMe }: {
           ? <span><strong>{sentence(planner)} has been notified.</strong> {asked}</span>
           : <span><strong>{asked}</strong> {sentence(planner)} can see your request. Open this link again to find out {back ? 'if you’re back in' : 'if there’s room'}.</span>}
       </p>
-      <p className="signin-hint">The answer will also show on your ORIVOIR home page.</p>
+      <p className="signin-hint">The answer will also show on your ifcancan home page.</p>
       {error && <p className="signin-error" role="alert">{error}</p>}
       {spot.notified && (spot.emailMe ? <div className="signin-box" role="status">
         <p>We’ll email {email} if {planner} {back ? 'lets you back in' : 'makes room'}.</p>
@@ -175,7 +176,7 @@ function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabl
 }
 
 /**
- * The confirmation under the buttons once an answer saves. ORIVOIR sends the Planner no message,
+ * The confirmation under the buttons once an answer saves. ifcancan sends the Planner no message,
  * so it says only what is true: the answer is saved where the Planner sees it (**Who**, **Review
  * dates**). It scrolls into view because on a phone the first answer redraws the form above it.
  */
@@ -217,7 +218,7 @@ function InvitationScreen({ token }: { token: string }) {
   // once the invitation opens, the browser tab names the Venture.
   const title = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite.title : null;
   useEffect(() => {
-    document.title = title ? `${title} · ORIVOIR` : 'ORIVOIR';
+    document.title = title ? `${title} · ifcancan` : 'ifcancan';
     return () => { document.title = APP_TITLE; };
   }, [title]);
 
@@ -254,8 +255,8 @@ function InvitationScreen({ token }: { token: string }) {
   return (
     <div className="signin-screen invite-screen">
       <header className="signin-head">
-        <a className="signin-wordmark" href={href({ page: 'trips' })} aria-label="ORIVOIR home">
-          <span className="signin-word">ORIVOIR</span>
+        <a className="signin-wordmark" href={href({ page: 'trips' })} aria-label="ifcancan home">
+          <Wordmark className="signin-word" />
           <span className="signin-sub">Adventure planner</span>
         </a>
       </header>

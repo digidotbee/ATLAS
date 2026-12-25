@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** A phone shares through its own menu; a computer gets ORIVOIR's (LAUNCH-06). */
+/** A phone shares through its own menu; a computer gets ifcancan's (LAUNCH-06). */
 export function sharesNatively(): boolean {
   return typeof navigator.share === 'function' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
 }
@@ -22,7 +22,7 @@ interface ShareOptions {
 
 /**
  * **Share** for **Invite your Crew** and **Let your Crew know** (LAUNCH-06, D7): save first, then
- * the phone's share sheet, or on a computer (or when the phone refuses) ORIVOIR's own menu with
+ * the phone's share sheet, or on a computer (or when the phone refuses) ifcancan's own menu with
  * **Copy invite**, **More apps** and **Email**. Closing the share sheet isn't an error and
  * counts as not shared.
  */
@@ -71,7 +71,7 @@ export function useInviteShare({ title, url, text, mailText, save, onShared, res
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === 'AbortError') return;
-        // The phone refused the share: offer ORIVOIR's own menu instead.
+        // The phone refused the share: offer ifcancan's own menu instead.
       }
     }
     if (id === attempt.current) setMenu(true);

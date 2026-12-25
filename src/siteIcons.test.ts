@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // A relative icon link resolves under /invite/<token>/ on a group link's page, where no file
-// exists, so link previews showed no icon beside orivoir.com.
+// exists, so link previews showed no icon beside the address.
 describe('site icons', () => {
   const html = new TextDecoder().decode(readFileSync('index.html'));
   const links = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map((m) => m[1]);

@@ -7,7 +7,7 @@
  *
  * The tags carry only the card's preview-safe fields, read through `invite_preview()` with the
  * publishable key. A preview reads nothing else and takes no spot. If the read fails, the page
- * still opens with ORIVOIR's own title, so a message without a card keeps a readable link.
+ * still opens with ifcancan's own title, so a message without a card keeps a readable link.
  */
 import { cardDescription, previewBarColor, previewDates, previewLine, runsInPlannerOrder, type CardFields } from '../domain/ventureCard';
 import { cardVersion } from './cardImage';
@@ -79,21 +79,21 @@ const escapeAttr = (s: string) =>
 /**
  * The preview tags for a group link's page (PRD v0.58, v0.73). The picture shows the title and dates; the
  * chat's line under it (`og:title`) says when and by when, in the chat's own type, and
- * the description carries the proposed dates (a fixed date is in the line, so it says ORIVOIR);
+ * the description carries the proposed dates (a fixed date is in the line, so it says ifcancan);
  * WhatsApp shows no preview without both
  * (https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/).
  * Without a picture, the title leads and the description carries the card in words.
  */
 export function previewTags(fields: CardFields, pageUrl: string, imageUrl: string | null): string {
-  const title = fields.title.trim() || 'ORIVOIR';
+  const title = fields.title.trim() || 'ifcancan';
   const line = imageUrl ? previewLine(fields) : title;
   // Without a picture, the description repeats the card in words: the dates and the deadline.
   const description = imageUrl
-    ? ((fields.dated ? '' : previewDates(fields)) || 'ORIVOIR')
+    ? ((fields.dated ? '' : previewDates(fields)) || 'ifcancan')
     : cardDescription(fields).replace(/^From [^.]+\. /, '').replace(`${fields.title.trim()}. `, '');
   const tags: [string, string, string][] = [
     ['property', 'og:type', 'website'],
-    ['property', 'og:site_name', 'ORIVOIR'],
+    ['property', 'og:site_name', 'ifcancan'],
     ['property', 'og:title', line],
     ['property', 'og:description', description],
     ['property', 'og:url', pageUrl],
@@ -118,7 +118,7 @@ export function previewTags(fields: CardFields, pageUrl: string, imageUrl: strin
 
 /** The app's shell with the preview's tags; the page's own title matches the chat's line. */
 export function withPreview(html: string, fields: CardFields, pageUrl: string, imageUrl: string | null): string {
-  const title = imageUrl ? escapeAttr(previewLine(fields)) : `${escapeAttr(fields.title.trim() || 'ORIVOIR')} · ORIVOIR`;
+  const title = imageUrl ? escapeAttr(previewLine(fields)) : `${escapeAttr(fields.title.trim() || 'ifcancan')} · ifcancan`;
   // The app's own ground as the page's theme color, a hint for the bar a chat draws under the preview.
   const themeColor = `<meta name="theme-color" content="${previewBarColor()}" />`;
   // Replacers are functions: in a replacement string, a title's "$$" or "$'" would be a pattern.

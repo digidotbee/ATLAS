@@ -151,7 +151,7 @@ describe('Who', () => {
     expect(saved?.maxCrewOptIns).toBe(3);
   });
 
-  it('CREW-05 Make room says ORIVOIR emailed someone who chose that', async () => {
+  it('CREW-05 Make room says ifcancan emailed someone who chose that', async () => {
     const { repo, trip } = askedToJoin();
     repo.spots.get('g1')!.requests[0].emailMe = true;
     open(repo, trip);

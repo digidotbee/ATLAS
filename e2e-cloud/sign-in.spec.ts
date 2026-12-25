@@ -203,7 +203,7 @@ test('M1 importing Ventures saved in this browser is idempotent', async ({ page 
   await offer.getByRole('button', { name: 'Import 1 Venture' }).click();
   await expect(page.getByText('Imported 1 Venture into your account.')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Harbor picnic');
-  await expect(page.getByText('Harbor picnic')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Harbor picnic' })).toHaveCount(1);
 
   // The same browser data again (another tab, a Gist copy): the account still holds one.
   await seed();
@@ -212,7 +212,7 @@ test('M1 importing Ventures saved in this browser is idempotent', async ({ page 
   await expect(page.getByText('Your account already had 1 Venture from an earlier import, so nothing was copied twice.')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('atlas:data:v1'))).not.toContain('Harbor picnic');
   await page.reload();
-  await expect(page.getByText('Harbor picnic')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Harbor picnic' })).toHaveCount(1);
 });
 
 test('CREW-01 sign up saves a name and a photo to the account, private to it, and both can change', async ({ page, browser }) => {
@@ -239,7 +239,7 @@ test('CREW-01 sign up saves a name and a photo to the account, private to it, an
   await page.getByRole('button', { name: 'Save and continue' }).click();
   await expect(page).toHaveURL(/\/settings$/);
 
-  // The photo comes back from ORIVOIR's storage, through a signed address, at 256 × 256.
+  // The photo comes back from ifcancan's storage, through a signed address, at 256 × 256.
   await expect(page.getByText('Linda', { exact: true })).toBeVisible();
   const avatar = page.locator('.profile-avatar img');
   await expect(avatar).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/profile-photos\//);
@@ -754,7 +754,7 @@ test('CREW-08 / CREW-05 someone who missed RSVP by asks to come back, and both p
   await expect(Marcus.getByText(/has been notified\.$/)).toBeVisible();
   // SHOT Marcus 2-notified
 
-  // The Planner opens ORIVOIR and sees it on Home, by the name Marcus answered with.
+  // The Planner opens ifcancan and sees it on Home, by the name Marcus answered with.
   await page.goto('./');
   await expect(page.getByRole('link', { name: 'Home, 1 waiting on you' }).first()).toBeVisible();
   await expect(page.getByText('Marcus asked to come back to Lake days.')).toBeVisible();
@@ -767,7 +767,7 @@ test('CREW-08 / CREW-05 someone who missed RSVP by asks to come back, and both p
   await expect(page.getByRole('link', { name: 'Home', exact: true }).first()).toBeVisible();
   // SHOT page 5-board-back
 
-  // Marcus opens ORIVOIR, not the link, and answers from there.
+  // Marcus opens ifcancan, not the link, and answers from there.
   await Marcus.goto('./');
   await expect(Marcus.getByText(/ let you back into Lake days\.$/)).toBeVisible();
   // SHOT Marcus 6-home-marcus

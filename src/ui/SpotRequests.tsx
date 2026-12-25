@@ -8,7 +8,7 @@ import type { useCrewRoster } from './useCrewRoster';
 /**
  * People who opened a full Venture's link and asked for a spot (CREW-05), on the Plan Board's cover
  * and at the top of **Who**. **Make room** raises **Max crew opt-ins** by one and holds that spot for
- * this person, who answers from the link they already have. ORIVOIR emails them if they chose that;
+ * this person, who answers from the link they already have. ifcancan emails them if they chose that;
  * otherwise the row asks the Planner to tell them. **Not now** clears the request, and the person isn't told.
  * Someone who missed **RSVP by** can ask to come back (CREW-08): **Let back in** returns their entry at once.
  * **Who** keeps a held spot listed until it's answered; the board shows it only on this visit.
