@@ -141,14 +141,18 @@ select tests.ok((r ->> 'open')::boolean and jsonb_array_length(r -> 'requests') 
 select tests.ok(public.crew_counts() ->> '90000000-0000-4000-8000-000000000001' = '1', 'CREW-04 asking takes no spot');
 
 -- Make room -----------------------------------------------------------------------------------------
-select tests.ok(public.make_room(tests.request('Linda')) = '{"outcome":"made","limit":2}'::jsonb
-    and public.make_room(tests.request('Linda')) = '{"outcome":"made","limit":2}'::jsonb and tests.spot_limit(1) = 2,
+select tests.ok(public.make_room(tests.request('Linda')) = '{"outcome":"made","limit":2,"emailed":true}'::jsonb
+    and public.make_room(tests.request('Linda')) = '{"outcome":"made","limit":2,"emailed":true}'::jsonb and tests.spot_limit(1) = 2,
   'CREW-05 Make room raises the limit by one, once');
 select tests.ok(tests.email_count() = 2 and e -> 'to' = '["linda@example.test"]'::jsonb
     and e ->> 'subject' = 'There’s room for you in Cabin weekend' and e ->> 'text' like '%Log in and answer by %to take it.%'
     and e ->> 'text' like '%https://orivoir.com/invite/' || tests.val('v1'),
   'CREW-05 Make room emails Linda once, because she chose it') from (select * from tests.emails() limit 1) x(e);
 select tests.ok((tests.requests(1) #>> '{requests,0,emailed}')::boolean, 'CREW-05 the Planner sees that Linda was emailed');
+select tests.ok(public.my_notices() = '{"asked": [], "let_in": []}', 'CREW-05 making room clears the Planner''s notice');
+select tests.as('d');
+select tests.ok(n #>> '{let_in,0,title}' = 'Cabin weekend' and not (n #>> '{let_in,0,back}')::boolean, 'CREW-04 Linda has a notice that there''s room')
+  from public.my_notices() n;
 set local role anon;
 select tests.as(null);
 select tests.ok(public.invitation(tests.val('v1')) ->> 'state' = 'full'

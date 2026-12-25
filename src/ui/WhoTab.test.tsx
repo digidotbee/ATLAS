@@ -137,6 +137,20 @@ describe('Who', () => {
     return { repo, trip };
   }
 
+  it('CREW-08 someone who missed RSVP by asks to come back, and Let back in makes room if it has to', async () => {
+    const { repo, trip } = askedToJoin();
+    repo.rosters.get(trip.id)!.push({ id: 'm9', name: 'Marcus', loggedIn: true, photoUrl: null, answered: true, days: [], rsvp: null, lapsed: true });
+    // Joining has closed, which doesn't stop this.
+    repo.spots.set('g1', { venture: trip.id, open: false, requests: [{ id: 's2', name: 'Marcus', made: false, emailed: false, back: true, emailMe: true, account: 'u3' }] });
+    open(repo, trip);
+    const asking = within(await screen.findByLabelText('Asking for a spot'));
+    expect(asking.getByText('Marcus').closest('p')!.textContent).toBe('Marcus missed RSVP by and asked to come back.');
+    fireEvent.click(asking.getByRole('button', { name: 'Let Marcus back in' }));
+    expect((await screen.findByText(/is back in\./)).textContent).toBe('Marcus is back in. We emailed them the link.');
+    expect(screen.getByText('3 of 3 spots filled')).toBeTruthy();
+    expect(saved?.maxCrewOptIns).toBe(3);
+  });
+
   it('CREW-05 Make room says ORIVOIR emailed someone who chose that', async () => {
     const { repo, trip } = askedToJoin();
     repo.spots.get('g1')!.requests[0].emailMe = true;

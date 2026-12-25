@@ -195,3 +195,23 @@
   .header-share { position: static; }
   .header-share-menu { right: 16px; top: calc(100% + 4px); }
 }
+
+/* How many notices wait on Home: beside the word in the header, at the icon's corner on phones (CREW-05). */
+.nav-count {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 11px/18px var(--sans);
+  text-align: center;
+}
+.bottom-nav .nav-count {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  margin: 0;
+}

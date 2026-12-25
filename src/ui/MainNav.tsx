@@ -5,6 +5,8 @@ export interface NavLink {
   href: string;
   active: boolean;
   icon: keyof typeof NAV_ICONS;
+  /** How many notices wait there. */
+  count?: number;
 }
 
 /**
@@ -15,9 +17,11 @@ export function MainNav({ links, className, label, icons = false }: { links: Nav
   return (
     <nav className={className} aria-label={label}>
       {links.map((link) => (
-        <a key={link.label} href={link.href} className={link.active ? 'active' : ''}>
+        <a key={link.label} href={link.href} className={link.active ? 'active' : ''}
+          aria-label={link.count ? `${link.label}, ${link.count} waiting on you` : undefined}>
           {icons && NAV_ICONS[link.icon]}
           {link.label}
+          {!!link.count && <span className="nav-count">{link.count > 9 ? '9+' : link.count}</span>}
         </a>
       ))}
     </nav>

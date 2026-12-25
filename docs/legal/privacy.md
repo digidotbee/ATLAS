@@ -27,7 +27,7 @@ ORIVOIR helps people plan time together. This policy explains what ORIVOIR colle
 **If you answer a Venture**
 
 - The name you type, the days you can make, whether you're coming, and when you joined. You don't need an account.
-- If you ask for a spot in a full Venture, which takes an account: that you asked, and whether you want an email if there's room, kept until the Venture or your account is deleted.
+- If you ask for a spot in a full Venture, or to come back after missing its RSVP deadline, which takes an account: that you asked, and whether you want an email with the answer, kept until the Venture or your account is deleted.
 
 **For everyone**
 
@@ -53,7 +53,7 @@ We don't sell or rent personal information, use it for advertising, or send mark
 
 ## 3. Who sees what
 
-- **The Planner** sees everyone's names, answers and RSVPs, and the names of people who ask for a spot.
+- **The Planner** sees everyone's names, answers and RSVPs, and the names of people who ask for a spot or to come back.
 - **The Crew** sees the Venture and each other's names and answers.
 - **Link previews and calendar feeds** show only the Venture title, dates, deadlines, the Planner's first name and the link. Never Crew names, answers or a place. Anyone you share a feed or link with sees the same. The Planner can reset the feed link, which stops updates for everyone subscribed.
 - Anyone you forward your private response link to can answer as you. Keep it to yourself, or use **Manage my response** to move to another device.
@@ -64,7 +64,7 @@ We don't sell or rent personal information, use it for advertising, or send mark
 | Provider | What it does | What it receives |
 | --- | --- | --- |
 | Supabase | Database, sign-in and server functions ([[REGION]]) | Everything in section 1 |
-| Resend | Sends sign-in codes, and emails about asking for a spot | Your email address and the message: the code, or the Venture's title and link and, for its Planner, the name of the person who asked |
+| Resend | Sends sign-in codes, and emails about asking for a spot or to come back | Your email address and the message: the code, or the Venture's title and link and, for its Planner, the name of the person who asked |
 | Google | Sign-in with Google, if you choose it | That you're signing in to ORIVOIR; Google tells us your email address, name and profile photo |
 | Cloudflare | Hosts the website, previews and calendar feeds | IP address, browser details, the page requested |
 

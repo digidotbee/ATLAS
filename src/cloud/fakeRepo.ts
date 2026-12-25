@@ -1,6 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
-import type { CrewMember, CrewSpotRequest, Invitation, Rsvp } from './crew';
+import type { CrewMember, CrewSpotRequest, Invitation, Notices, Rsvp } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
@@ -22,6 +22,8 @@ export interface FakeRepo extends CloudRepo {
   rosters: Map<string, CrewMember[]>;
   /** Who asked for a spot, by group token; `venture` is the ID the Planner's screens ask by. */
   spots: Map<string, { venture?: string; open?: boolean; requests: (CrewSpotRequest & { account: string; emailMe?: boolean })[] }>;
+  /** What the signed-in account sees in the app. */
+  notices: Notices;
   /** A project with no email key yet, so nobody is notified. */
   emailOff?: boolean;
 }
@@ -48,6 +50,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     crew: new Map(),
     rosters: new Map(),
     spots: new Map(),
+    notices: { asked: [], letIn: [] },
     async currentUser() {
       return user;
     },
@@ -201,6 +204,9 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       repo.calls.push(`crewRoster ${ventureId}`);
       return [...(repo.rosters.get(ventureId) ?? [])];
     },
+    async myNotices() {
+      return { asked: [...repo.notices.asked], letIn: [...repo.notices.letIn] };
+    },
     async crewCounts() {
       return Object.fromEntries([...repo.rosters].map(([id, list]) => [id, list.filter((m) => !m.lapsed).length]));
     },
@@ -218,17 +224,19 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       }
       return { outcome: 'let_in' };
     },
-    async askForSpot(groupToken) {
-      repo.calls.push('askForSpot');
+    async askForSpot(groupToken, responseToken = null) {
+      repo.calls.push(`askForSpot${responseToken ? ` ${responseToken}` : ''}`);
       if (!user) throw new CloudError("Couldn't ask for a spot: Log in to ask for a spot");
       const account = user.id;
       const invitation = repo.crew.get(groupToken)?.invitation;
-      if (invitation?.state === 'open') return { outcome: 'open' };
-      if (!invitation?.canAsk) return { outcome: 'closed' };
+      const missed = repo.crew.get(groupToken)?.members.find((m) => m.lapsed && m.token === responseToken);
+      const back = !!missed || !!invitation?.lapsed;
+      if (!back && invitation?.state === 'open') return { outcome: 'open' };
+      if (!(back ? invitation?.canAskBack : invitation?.canAsk)) return { outcome: 'closed' };
       const spot = repo.spots.get(groupToken) ?? { requests: [] };
       repo.spots.set(groupToken, spot);
       if (!spot.requests.some((r) => r.account === account)) {
-        spot.requests.push({ id: `s${spot.requests.length + 1}`, name: repo.profiles.get(account)?.displayName ?? '', made: false, emailed: false, account });
+        spot.requests.push({ id: `s${spot.requests.length + 1}`, name: missed?.name ?? repo.profiles.get(account)?.displayName ?? '', made: false, emailed: false, back, account });
       }
       return { outcome: 'asked' };
     },
@@ -243,7 +251,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     },
     async crewSpotRequests(ventureId) {
       const spot = [...repo.spots.values()].find((s) => s.venture === ventureId);
-      return { open: spot?.open ?? true, requests: (spot?.requests ?? []).map(({ id, name, made, emailed }) => ({ id, name, made, emailed })) };
+      return { open: spot?.open ?? true, requests: (spot?.requests ?? []).map(({ id, name, made, emailed, back }) => ({ id, name, made, emailed, back })) };
     },
     async makeRoom(requestId) {
       repo.calls.push(`makeRoom ${requestId}`);
@@ -251,6 +259,13 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
         const asked = spot.requests.find((r) => r.id === requestId);
         const row = repo.rows.get(spot.venture ?? '');
         if (!asked || !row) continue;
+        if (asked.back) {
+          const list = repo.rosters.get(spot.venture ?? '') ?? [];
+          if (list.filter((m) => !m.lapsed).length >= (row.max_opt_ins ?? 0)) row.max_opt_ins = (row.max_opt_ins ?? 0) + 1;
+          repo.rosters.set(spot.venture ?? '', list.map((m) => (m.name === asked.name ? { ...m, lapsed: false, letBackIn: true } : m)));
+          spot.requests = spot.requests.filter((r) => r !== asked);
+          return { outcome: 'made', limit: row.max_opt_ins ?? 0, emailed: !!asked.emailMe };
+        }
         if (spot.open === false) return { outcome: 'closed' };
         if (!asked.made) row.max_opt_ins = (row.max_opt_ins ?? 0) + 1;
         asked.made = true;

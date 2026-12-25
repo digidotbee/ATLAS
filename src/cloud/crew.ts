@@ -37,6 +37,8 @@ export interface Invitation {
   lapsed?: boolean;
   /** The Venture is full, but joining is otherwise open, so a visitor can ask for a spot (CREW-04). */
   canAsk?: boolean;
+  /** Someone who missed RSVP by can still ask to come back, until the Venture starts (CREW-08). */
+  canAskBack?: boolean;
   /** Set only for the Planner's own account, which gets **Open Plan Board**. */
   ventureId?: string | null;
 }
@@ -47,11 +49,21 @@ export interface Invitation {
  */
 export interface SpotRequest { status: 'asked' | 'ready'; notified: boolean; emailMe: boolean }
 
-/** Someone who asked for a spot, as the Planner sees them; `made` once **Make room** holds one, `emailed` if they were told. */
-export interface CrewSpotRequest { id: string; name: string; made: boolean; emailed: boolean }
+/** Someone who asked for a spot, as the Planner sees them; `made` once **Make room** holds one, `emailed` if they were told, `back` for someone who missed RSVP by. */
+export interface CrewSpotRequest { id: string; name: string; made: boolean; emailed: boolean; back?: boolean }
 
 /** Who asked, first come first, and whether joining is still open, so room can be made (CREW-05). */
 export interface CrewSpotRequests { open: boolean; requests: CrewSpotRequest[] }
+
+/**
+ * Notices in the app. `asked` is one of the Planner's Ventures with requests waiting: how many, who
+ * asked first, and `back` when all of them missed RSVP by. `letIn` is a Venture this account was let into
+ * and hasn't answered yet, `back` when it was let back in.
+ */
+export interface Notices {
+  asked: { ventureId: string; title: string; count: number; name: string; back: boolean }[];
+  letIn: { token: string; title: string; planner: string; back: boolean }[];
+}
 
 export type JoinResult =
   | { outcome: 'joined'; membershipId: string; token: string }
@@ -109,17 +121,22 @@ export interface CrewApi {
   removeFromCrew(memberId: string): Promise<void>;
   /** Makes a lapsed member active again with their earlier answers and private access (CREW-08). */
   letBackIn(memberId: string): Promise<LetBackInResult>;
-  /** **Ask for a spot** (CREW-04), signed in: `open` when there is room for this person after all. It takes no spot. */
-  askForSpot(groupToken: string): Promise<{ outcome: 'asked' | 'open' | 'closed' }>;
+  /**
+   * **Ask for a spot** (CREW-04), or to come back after missing RSVP by (CREW-08), signed in: `open`
+   * when they can answer after all. `responseToken` is the private link of a guest's earlier answer.
+   */
+  askForSpot(groupToken: string, responseToken?: string | null): Promise<{ outcome: 'asked' | 'open' | 'closed' }>;
   /** This account's request, or null. */
   spotRequest(groupToken: string): Promise<SpotRequest | null>;
   /** **Email me if there’s room**, or taking that back. */
   emailMeAboutSpot(groupToken: string, wanted: boolean): Promise<void>;
   crewSpotRequests(ventureId: string): Promise<CrewSpotRequests>;
-  /** **Make room** (CREW-05): holds a spot for this person, raising the limit by one unless one is free. */
-  makeRoom(requestId: string): Promise<{ outcome: 'made'; limit: number } | { outcome: 'closed' }>;
+  /** **Make room** (CREW-05), raising the limit by one unless a spot is free: holds it, or lets someone back in. */
+  makeRoom(requestId: string): Promise<{ outcome: 'made'; limit: number; emailed?: boolean } | { outcome: 'closed' }>;
   /** **Not now**, or taking back a held spot; returns the limit, lower again if **Make room** raised it. */
   dismissSpotRequest(requestId: string): Promise<{ limit: number }>;
+  /** What this account should see in the app: requests to answer, and answers to its own (CREW-04, CREW-05, CREW-08). */
+  myNotices(): Promise<Notices>;
   /** Spots filled on each of the signed-in Planner's Ventures, by Venture ID. */
   crewCounts(): Promise<Record<string, number>>;
 }
@@ -185,6 +202,7 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
       ...(typeof mine.rsvp_open === 'boolean' ? { rsvpOpen: mine.rsvp_open } : {}), letBackIn: mine.let_back_in === true } : null,
     lapsed: raw.lapsed === true,
     canAsk: raw.can_ask === true,
+    canAskBack: raw.can_ask_back === true,
     ventureId: typeof raw.venture_id === 'string' ? raw.venture_id : null,
   };
 }

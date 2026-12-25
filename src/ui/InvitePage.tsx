@@ -55,7 +55,7 @@ function Departed({ invite, limit, lapsed, planner, children }:
     <div className="signin-form invite-departed">
       <div className="invite-departed-why" role="status">
         <h2>{limit ? 'This Venture is full.' : reason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.'}</h2>
-        {lapsed ? <p>RSVPs closed before you answered. Ask {planner} to let you back in.</p>
+        {lapsed ? <p>RSVPs closed before you answered.{!children && !invite.ventureId && ` Ask ${planner} to let you back in.`}</p>
           : reason === 'lock' ? <p>{sentence(planner)} has locked the date, so joining has closed.</p>
           : reason === 'cutoff' ? <p>The time to opt in has passed. Ask {planner} if there’s still room.</p>
           : limit ? <p>{allSpotsFilled(limit)}{!children && !invite.ventureId && ` Ask ${planner} if there’s still room.`}</p>
@@ -68,21 +68,22 @@ function Departed({ invite, limit, lapsed, planner, children }:
 
 /**
  * **Ask for a spot** (CREW-04), which needs an account. Signed out, logging in or signing up asks;
- * signed in, one tap does. `login` is null once they're signed in with a name.
+ * signed in, one tap does. `login` is null once they're signed in with a name. `back` is someone
+ * who missed **RSVP by** asking to come back (CREW-08).
  */
-function AskForSpot({ planner, busy, error, login, onGoogle, onLogin, onAsk }: {
-  planner: string; busy: boolean; error: string | null; login: string | null; onGoogle: (() => void) | null; onLogin: () => void; onAsk: () => void;
+function AskForSpot({ back, planner, busy, error, login, onGoogle, onLogin, onAsk }: {
+  back: boolean; planner: string; busy: boolean; error: string | null; login: string | null; onGoogle: (() => void) | null; onLogin: () => void; onAsk: () => void;
 }) {
   return (
     <div className="signin-form">
-      <p>{login ? `Want in? Log in or sign up, and we’ll ask ${planner} for a spot.` : `Want in? Ask ${planner} for a spot.`}</p>
+      <p>{back ? 'Want back in?' : 'Want in?'} {login ? 'Log in or sign up, and we’ll ask' : 'Ask'} {planner} {back ? 'to let you back in' : 'for a spot'}.</p>
       {error && <p className="signin-error" role="alert">{error}</p>}
       {login ? <>
         {onGoogle && <button type="button" className="signin-secondary" disabled={busy} onClick={onGoogle}>
           <span className="signin-g" aria-hidden="true">G</span>Continue with Google
         </button>}
         <a className="signin-primary" href={login} onClick={onLogin}>Log in or sign up with email</a>
-      </> : <button type="button" className="signin-primary" disabled={busy} onClick={onAsk}>{busy ? 'Asking…' : 'Ask for a spot'}</button>}
+      </> : <button type="button" className="signin-primary" disabled={busy} onClick={onAsk}>{busy ? 'Asking…' : back ? 'Ask to come back' : 'Ask for a spot'}</button>}
     </div>
   );
 }
@@ -91,22 +92,24 @@ function AskForSpot({ planner, busy, error, login, onGoogle, onLogin, onAsk }: {
  * After asking (CREW-04): **[Planner] has been notified.** and the choice to be emailed if there's
  * room. When ORIVOIR couldn't email the Planner, it says only that they can see the request.
  */
-function AskedForSpot({ spot, planner, email, busy, error, onEmailMe }: {
-  spot: SpotRequest; planner: string; email: string; busy: boolean; error: string | null; onEmailMe: (wanted: boolean) => void;
+function AskedForSpot({ back, spot, planner, email, busy, error, onEmailMe }: {
+  back: boolean; spot: SpotRequest; planner: string; email: string; busy: boolean; error: string | null; onEmailMe: (wanted: boolean) => void;
 }) {
+  const asked = back ? 'You asked to come back.' : 'You asked for a spot.';
   return (
     <div className="signin-form">
       <p className="invite-saved" role="status">
         <CircleCheck size={20} aria-hidden="true" />
         {spot.notified
-          ? <span><strong>{sentence(planner)} has been notified.</strong> You asked for a spot.</span>
-          : <span><strong>You asked for a spot.</strong> {sentence(planner)} can see your request. Open this link again to find out if there’s room.</span>}
+          ? <span><strong>{sentence(planner)} has been notified.</strong> {asked}</span>
+          : <span><strong>{asked}</strong> {sentence(planner)} can see your request. Open this link again to find out {back ? 'if you’re back in' : 'if there’s room'}.</span>}
       </p>
+      <p className="signin-hint">The answer will also show on your ORIVOIR home page.</p>
       {error && <p className="signin-error" role="alert">{error}</p>}
       {spot.notified && (spot.emailMe ? <div className="signin-box" role="status">
-        <p>We’ll email {email} if {planner} makes room.</p>
+        <p>We’ll email {email} if {planner} {back ? 'lets you back in' : 'makes room'}.</p>
         <button type="button" className="invite-link" disabled={busy} onClick={() => onEmailMe(false)}>Don’t email me</button>
-      </div> : <button type="button" className="signin-primary" disabled={busy} onClick={() => onEmailMe(true)}>Email me if there’s room</button>)}
+      </div> : <button type="button" className="signin-primary" disabled={busy} onClick={() => onEmailMe(true)}>{back ? 'Email me if I’m back in' : 'Email me if there’s room'}</button>)}
     </div>
   );
 }
@@ -194,7 +197,8 @@ function InvitationScreen({ token }: { token: string }) {
   // An account that never finished signing up goes through the log in screen, which asks its name.
   const needsLogin = !signedIn || account === null || (!!account && !account.displayName);
   const asked = spot?.status === 'asked';
-  const canAsk = !!closed?.limit && !!invite?.canAsk && !invite.ventureId;
+  const missedRsvp = !!closed?.lapsed;
+  const canAsk = !invite?.ventureId && (missedRsvp ? !!invite?.canAskBack : !!closed?.limit && !!invite?.canAsk);
 
   function sendDays(event: FormEvent) {
     event.preventDefault();
@@ -236,9 +240,9 @@ function InvitationScreen({ token }: { token: string }) {
         )}
         {invite && closed && (
           <Departed invite={invite} limit={closed.limit} lapsed={closed.lapsed} planner={planner}>
-            {asked ? <AskedForSpot spot={spot} planner={planner} email={(cloud.mode === 'on' && cloud.user?.email) || 'you'} busy={busy} error={error}
+            {asked ? <AskedForSpot back={missedRsvp} spot={spot} planner={planner} email={(cloud.mode === 'on' && cloud.user?.email) || 'you'} busy={busy} error={error}
               onEmailMe={(wanted) => void emailMe(wanted)} />
-              : canAsk && <AskForSpot planner={planner} busy={busy} error={error}
+              : canAsk && <AskForSpot back={missedRsvp} planner={planner} busy={busy} error={error}
                 login={needsLogin ? href({ page: 'login', next: back }) : null}
                 onGoogle={!signedIn && cloud.mode === 'on' && cloud.google ? () => { setAsking(token, true); google(); } : null}
                 onLogin={() => setAsking(token, true)} onAsk={() => void askForSpot()} />}
