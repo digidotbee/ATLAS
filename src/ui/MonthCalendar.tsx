@@ -42,6 +42,8 @@ interface Props {
   /** Offers **Show more months** under the last month. */
   onMore?: () => void;
   className?: string;
+  /** The month names' heading level: 2 where the page's h1 comes right before the calendar. */
+  headingLevel?: 2 | 3;
 }
 
 /**
@@ -50,7 +52,8 @@ interface Props {
  * band with rounded ends; today carries a small dot; days that can't be chosen are simply quieter.
  * Arrow keys move between days (one Tab stop), following the WAI-ARIA date grid pattern.
  */
-export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEarlier, onMore, className }: Props) {
+export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEarlier, onMore, className, headingLevel = 3 }: Props) {
+  const Heading: 'h2' | 'h3' = `h${headingLevel}`;
   const today = todayISO();
   const root = useRef<HTMLDivElement>(null);
   const weekdays = weekdayNames();
@@ -83,7 +86,7 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
 
   const body = grids.map(({ month, weeks }) => (
     <div key={month} className="mc-month" role="group" aria-label={monthTitle(month)} data-month={month}>
-      <h3 className="mc-month-title">{monthTitle(month)}</h3>
+      <Heading className="mc-month-title">{monthTitle(month)}</Heading>
       <div className="mc-days">
         {weeks.flat().map((day, i, cells) => {
           if (!day) return <span key={`blank-${i}`} className="mc-cell" aria-hidden="true" />;

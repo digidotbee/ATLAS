@@ -23,6 +23,7 @@
 }
 .month-calendar .mc-month + .mc-month { margin-top: 8px; }
 .month-calendar .mc-month-title {
+  text-transform: none;
   margin: 0;
   padding: 10px 4px 6px;
   background: var(--surface-100);

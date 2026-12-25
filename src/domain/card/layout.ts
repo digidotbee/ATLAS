@@ -20,7 +20,7 @@ export const TEXT_WIDTH = CARD_WIDTH - TEXT_LEFT * 2;
 export const TITLE_TRACKING = 0.02;
 export const DATES_MAX = 58;
 const DATES_MIN = 40;
-export const DEADLINE_SIZE = 36;
+export const DEADLINE_SIZE = 42;
 /** The lock before locked dates, and the clear space after it, in ems of the dates. */
 export const LOCK_EM = 0.95;
 export const LOCK_GAP_EM = 0.35;

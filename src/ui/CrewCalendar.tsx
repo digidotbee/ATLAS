@@ -55,7 +55,7 @@ export function CrewCalendar({ runs, selected, onChange, readOnly = false }: Cal
         <button type="button" className="chip" onClick={() => { setPending(null); onChange(proposed); }}>Available every day</button>
       </>}
       <div className="calendar-picker">
-        <MonthCalendar months={monthsOf(proposed)} onlyWeeksWith={isProposed} look={look} onTap={readOnly ? undefined : tap} />
+        <MonthCalendar months={monthsOf(proposed)} onlyWeeksWith={isProposed} look={look} onTap={readOnly ? undefined : tap} headingLevel={2} />
         <p className="crew-legend">
           <span><span className="crew-key proposed" aria-hidden="true" />Proposed</span>
           <span><span className="crew-key chosen" aria-hidden="true" />You can make it</span>

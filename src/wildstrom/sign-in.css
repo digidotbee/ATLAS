@@ -22,6 +22,7 @@
 }
 .signin-wordmark {
   flex: 1;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -460,8 +461,15 @@
 .invite-asked strong { font-weight: 700; }
 .invite-answer { padding: 20px; gap: 18px; }
 .invite-answer .crew-calendar button.chip { min-height: 44px; }
+/* The calendar is already inside the stitched frame, so it is a plain well, and its proposed days
+   stand at 3:1 on it, because they are the days to tap. */
+.invite-answer .calendar-picker { border: 0; border-radius: var(--radius-sm); }
+.invite-answer .month-calendar .mc-cell.band::before,
+.invite-answer .crew-key.proposed { background: color-mix(in srgb, var(--selected) 45%, var(--surface-100)); }
+.invite-answer .month-calendar .band button.mc-day:not(.solid) { color: #fff; }
 .invite-rsvp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.invite-rsvp button { padding: 0 6px; font-size: 16px; }
+.invite-rsvp button { padding: 0 6px; font-size: 16px; gap: 6px; }
+.invite-screen .invite-rsvp .is-chosen { background: var(--selected); color: var(--on-selected); }
 @media (max-width: 359px) {
   .invite-answer { padding: 16px 14px; }
   .invite-rsvp { grid-template-columns: 1fr; }
