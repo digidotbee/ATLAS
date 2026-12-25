@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCloud } from '../state/store';
 import { isAsking, saveResponseToken, savedResponseToken, setAsking, type CrewApi, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 
@@ -127,9 +127,11 @@ export function useInvitationResponse(token: string) {
   }, [waiting]);
 
   // Back here still signed out: they left the log in screen, so a later sign-in doesn't ask by itself.
+  // A log in tap on this visit stays, even when the sign-in check finishes after it.
+  const tappedLogin = useRef(false);
   const settledOut = cloud.mode === 'on' && !cloud.checking && !cloud.user;
   useEffect(() => {
-    if (settledOut) setAsking(token, false);
+    if (settledOut && !tappedLogin.current) setAsking(token, false);
   }, [settledOut, token]);
 
   useEffect(() => {
@@ -231,6 +233,10 @@ export function useInvitationResponse(token: string) {
       setBusy(false);
     }
   }
+  const askAfterLogin = () => {
+    tappedLogin.current = true;
+    setAsking(token, true);
+  };
   const askForSpot = () => aboutSpot((api) => api.askForSpot(token, savedResponseToken(token)));
   const emailMe = (wanted: boolean) => aboutSpot((api) => api.emailMeAboutSpot(token, wanted));
 
@@ -248,6 +254,6 @@ export function useInvitationResponse(token: string) {
   }
   return {
     cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot,
-    changeName, setDraftDays: changeDays, submit, askForSpot, emailMe,
+    changeName, setDraftDays: changeDays, submit, askForSpot, askAfterLogin, emailMe,
   };
 }
