@@ -360,7 +360,7 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   await guest.goto(link!);
   await expect(guest.getByRole('img', { name: 'Holiday dinner', exact: true })).toBeVisible();
   // The card carries the date and RSVP by; the page isn't the departure screen.
-  await expect(guest.getByText(/^RSVP by /)).toBeVisible();
+  await expect(guest.getByText(/^RSVP\sby\s/)).toBeVisible();
   await expect(guest.getByText('This Venture has departed.')).toHaveCount(0);
   await expect(guest.getByRole('button', { name: 'Send my answer' })).toHaveCount(0);
   await guest.getByLabel(/^Give .* your name$/).fill('Linda');

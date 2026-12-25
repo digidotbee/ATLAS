@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { CircleCheck } from 'lucide-react';
+import { Check, CircleCheck } from 'lucide-react';
 import type { Invitation, Rsvp, SpotRequest } from '../cloud/crew';
 import type { CardDateOrder } from '../domain/card/dates';
 import type { CardFields } from '../domain/card/fields';
@@ -7,6 +7,7 @@ import { cardLayout } from '../domain/card/layout';
 import { ventureSlideSvg } from '../domain/card/svg';
 import { setDateText } from '../domain/card/words';
 import { allSpotsFilled } from '../domain/crewAnswer';
+import { plannerZoneSuffix, wallTimeAt } from '../domain/timeZone';
 import { useStoreActions } from '../state/store';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { CrewCalendar } from './CrewCalendar';
@@ -15,11 +16,16 @@ import { href } from './router';
 
 /** The app's own title, as in index.html, for when the invitation closes. */
 const APP_TITLE = 'ORIVOIR · Adventure Planner';
-const deadline = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** Opt in by in the Venture's time zone, like the chat preview, naming the zone when this device's differs. */
+const deadline = (iso: string, timeZone: string) =>
+  new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone })
+  + plannerZoneSuffix(timeZone, wallTimeAt(Date.parse(iso), timeZone));
 /** RSVP by as a day in the Venture's time zone, the way the card shows it (DATE-04). */
 const rsvpDay = (iso: string, timeZone: string) =>
   new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone });
+
+/** Keeps a date, or RSVP by and its date, on one line; a range may break at its dash. */
+const whole = (text: string) => text.split(' – ').map((part) => part.replace(/ /g, '\u00a0')).join(' – ');
 
 const sentence = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 
@@ -50,12 +56,12 @@ function Asked({ invite, closed, showDeadline }: { invite: Invitation; closed: s
       <p>
         <span>{invite.planner ? `${invite.planner} invited you${to}.` : `You’re invited${to}.`}</span>{' '}
         {invite.dated ? <>
-          <strong>{runText(invite.dated)}</strong>.
+          <strong>{whole(runText(invite.dated))}</strong>.
           {locked && <> <span>{setDateText(invite.dated)}</span></>}
-          {invite.rsvpBy && showDeadline && <> <span>RSVP by {rsvpDay(invite.rsvpBy, invite.timeZone)}.</span></>}
+          {invite.rsvpBy && showDeadline && <> <span>{whole(`RSVP by ${rsvpDay(invite.rsvpBy, invite.timeZone)}.`)}</span></>}
         </> : <>
-          {invite.runs.length > 0 && <><strong>{invite.runs.map(runText).join(' · ')}</strong>.</>}
-          {invite.optInBy && !closed && <> <span>Pick your dates by {deadline(invite.optInBy)}.</span></>}
+          {invite.runs.length > 0 && <><strong>{invite.runs.map((run) => whole(runText(run))).join(' · ')}</strong>.</>}
+          {invite.optInBy && !closed && <> <span>Pick your dates by {whole(deadline(invite.optInBy, invite.timeZone))}.</span></>}
         </>}
       </p>
     </section>
@@ -152,16 +158,16 @@ function AlreadyAnswered({ login }: { login: string | null }) {
 
 /**
  * A fixed or locked date's one-tap answer (DATE-04, PRD *Group link*): **Count me in** or
- * **Can’t make it**, for the whole Venture (D6). Once answered, the chosen one leads and reads as
- * pressed; tapping the other changes the answer until RSVP by.
+ * **Can’t make it**, for the whole Venture (D6). Once answered, the chosen one is sky with a
+ * check and reads as pressed; tapping the other changes the answer until RSVP by.
  */
 function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabled: boolean; onAnswer: (answer: Rsvp) => void }) {
   const button = (answer: Rsvp, label: string) => {
     const leads = value ? value === answer : answer === 'in';
     return (
-      <button type="button" className={leads ? 'signin-primary' : 'signin-secondary'} disabled={disabled}
+      <button type="button" className={`${leads ? 'signin-primary' : 'signin-secondary'}${value === answer ? ' is-chosen' : ''}`} disabled={disabled}
         aria-pressed={value ? value === answer : undefined} onClick={() => onAnswer(answer)}>
-        {label}
+        {value === answer && <Check size={20} strokeWidth={2.6} aria-hidden="true" />}{label}
       </button>
     );
   };

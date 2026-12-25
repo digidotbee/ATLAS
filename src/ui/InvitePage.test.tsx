@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
 import type { Invitation } from '../cloud/crew';
 import { StoreProvider } from '../state/store';
@@ -35,6 +35,7 @@ const day = (name: RegExp) => screen.getByRole('button', { name });
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -56,6 +57,18 @@ describe('The invitation page', () => {
     expect(await screen.findByText('Responding as')).toBeTruthy();
     expect(repo.calls).toContain('joinVenture Ben 2027-06-05,2027-06-06,2027-06-07');
     expect(localStorage.getItem('atlas:response:g1')).toBe('t2');
+  });
+
+  it.each([
+    ['UTC', /^Pick your dates by Wed, May 19, 6:00 PM PDT\.$/],
+    ['America/Los_Angeles', /^Pick your dates by Wed, May 19, 6:00 PM\.$/],
+  ])('CREW-01 shows Opt in by on the Venture’s day to a visitor in %s', async (zone, text) => {
+    const options = Intl.DateTimeFormat().resolvedOptions();
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...options, timeZone: zone });
+    open(withInvite());
+    expect(await screen.findByText(text)).toBeTruthy();
+    // The calendar's months sit right under the page's h1.
+    expect(screen.getByRole('heading', { level: 2, name: 'June 2027' })).toBeTruthy();
   });
 
   it('CREW-01 a saved answer shows Saved under the buttons until the next change', async () => {
