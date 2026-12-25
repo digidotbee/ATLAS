@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pencil, Send } from 'lucide-react';
-import { cardDescription, cardFieldsOf, ventureCardSvg } from '../domain/ventureCard';
+import { cardDescription, cardFieldsOf, ventureSlideSvg } from '../domain/ventureCard';
 import { useCloud, useStoreActions, type StoreActions } from '../state/store';
 import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, rsvpClosedReason, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
@@ -125,16 +125,16 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
 
 /**
  * The Venture card as the Crew will see it (CREW-07): drawn in the date order sharing
- * will save, from preview-safe fields only. The same drawing becomes the link-preview image.
+ * will save, from preview-safe fields only. The invitation and the link preview draw the same slide.
  */
 function VentureCardPreview({ trip, planner }: { trip: Trip; planner: string }) {
   const fields = cardFieldsOf(trip, planner, dateOrderOf());
   return (
     <figure
-      className="venture-card-preview"
+      className="venture-slide"
       role="img"
       aria-label={`Venture card preview: ${cardDescription(fields)}`}
-      dangerouslySetInnerHTML={{ __html: ventureCardSvg(fields, `vc-${trip.id.replace(/[^a-zA-Z0-9-]/g, '')}`) }}
+      dangerouslySetInnerHTML={{ __html: ventureSlideSvg(fields, 'board', `vc-${trip.id.replace(/[^a-zA-Z0-9-]/g, '')}`) }}
     />
   );
 }

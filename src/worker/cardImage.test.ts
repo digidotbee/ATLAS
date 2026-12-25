@@ -6,7 +6,7 @@ import { cardPng, cardVersion } from './cardImage';
 
 const file = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)));
 const wasm = file('../../node_modules/@resvg/resvg-wasm/index_bg.wasm');
-const fonts = ['dm-sans-500', 'dm-sans-700', 'fraunces-300', 'fraunces-400'].map((n) => new Uint8Array(file(`./fonts/${n}.ttf`)));
+const fonts = ['bebas-neue-400', 'dm-mono-400'].map((n) => new Uint8Array(file(`./fonts/${n}.ttf`)));
 
 const fields: CardFields = {
   title: 'Cabin weekend',

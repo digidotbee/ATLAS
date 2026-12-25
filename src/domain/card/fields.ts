@@ -1,7 +1,6 @@
 import { chosenDate } from '../budget';
 import type { Availability, DateRange, Trip } from '../types';
-
-export type CardDateOrder = 'month_first' | 'day_first';
+import { dayParts, type CardDateOrder } from './dates';
 
 /** Everything the card may show (CREW-07): never Crew names, links, addresses, the brief or maps. */
 export interface CardFields {
@@ -19,39 +18,10 @@ export interface CardFields {
   dateOrder: CardDateOrder;
 }
 
-// ---- Dates, in English short form and the Planner's order -------------------------------
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function parts(day: string) {
-  const [y, m, d] = day.slice(0, 10).split('-').map(Number);
-  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return { y, m, d, weekday };
-}
-
-/** "Wed, Dec 15" or "Wed, 15 Dec"; with the year when asked: "Wed, Dec 29, 2027" or "Wed, 29 Dec 2027". */
-export function cardDate(day: string, order: CardDateOrder, withYear = false): string {
-  const { y, m, d, weekday } = parts(day);
-  const md = order === 'month_first' ? `${MONTHS[m - 1]} ${d}` : `${d} ${MONTHS[m - 1]}`;
-  const year = withYear ? (order === 'month_first' ? `, ${y}` : ` ${y}`) : '';
-  return `${WEEKDAYS[weekday]}, ${md}${year}`;
-}
-
-export function rangeText(range: { start: string; end: string }, order: CardDateOrder, withYear = false): string {
-  return range.start === range.end
-    ? cardDate(range.start, order, withYear)
-    : `${cardDate(range.start, order, withYear)} – ${cardDate(range.end, order, withYear)}`;
-}
-
-export function crossesYear(range: { start: string; end: string }): boolean {
-  return range.start.slice(0, 4) !== range.end.slice(0, 4);
-}
-
 // ---- The proposed runs, in the Planner's order -------------------------------------------
 
 function addDay(day: string, n: number): string {
-  const { y, m, d } = parts(day);
+  const { y, m, d } = dayParts(day);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 

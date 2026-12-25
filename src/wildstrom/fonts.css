@@ -146,33 +146,3 @@
   src: url('../fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2');
   unicode-range: U+02BB;
 }
-/* The current Venture card's own type, from the files the card picture is drawn with. Fetched only
-   where a card is on the page; both go when the slide replaces the card. */
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 300;
-  src: url('../worker/fonts/fraunces-300.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('../worker/fonts/fraunces-400.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'DM Sans';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('../worker/fonts/dm-sans-500.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'DM Sans';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url('../worker/fonts/dm-sans-700.ttf') format('truetype');
-}

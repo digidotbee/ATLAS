@@ -1,11 +1,13 @@
 /** Shared card API for the planner and Worker. Keep chat copy and image rendering independent. */
-import { cardDate, type CardFields } from './card/fields';
-import { cardLayout } from './card/layout';
+import { cardDate } from './card/dates';
+import type { CardFields } from './card/fields';
+import { cardLayout, deadlineWords } from './card/layout';
 
-export { cardDate, cardFieldsOf, runsInPlannerOrder, type CardDateOrder, type CardFields } from './card/fields';
-export { CARD_WIDTH, CARD_HEIGHT, PREVIEW_LIMITS, cardLayout, previewTitleLayout, type CardLayout } from './card/layout';
+export { cardDate, type CardDateOrder } from './card/dates';
+export { cardFieldsOf, runsInPlannerOrder, type CardFields } from './card/fields';
+export { CARD_WIDTH, CARD_HEIGHT, cardLayout, type CardLayout, type SlideUse } from './card/layout';
 export { textWidth } from './card/typography';
-export { previewBarColor, previewCardSvg, ventureCardSvg } from './card/svg';
+export { previewBarColor, ventureSlideSvg } from './card/svg';
 
 /** Joins words with no-break spaces, so a chat never wraps inside a date or an RSVP by. */
 const whole = (s: string) => s.replace(/ /g, '\u00a0');
@@ -42,8 +44,8 @@ export function previewDates(f: CardFields): string {
 export function cardDescription(f: CardFields): string {
   const L = cardLayout(f);
   const dates = L.datesLine ?? L.chips.join(', ');
-  const parts = [f.planner.trim() ? `From ${f.planner.trim().split(/\s+/)[0]}` : '', f.title.trim(), dates, ...L.deadlineLines]
+  const parts = [f.planner.trim() ? `From ${f.planner.trim().split(/\s+/)[0]}` : '', f.title.trim(), dates, ...deadlineWords(f)]
     .filter(Boolean);
-  // Sentences that already end in punctuation, such as "Count you in?", take no extra period.
+  // Sentences that already end in punctuation, such as "The date is set.", take no extra period.
   return parts.reduce((out, part, i) => (i === 0 ? part : `${out}${/[.?!]$/.test(out) ? ' ' : '. '}${part}`), '');
 }

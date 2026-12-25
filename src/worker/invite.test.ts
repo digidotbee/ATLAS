@@ -64,10 +64,10 @@ describe('invite link previews', () => {
     expect(html).toContain('<meta property="og:description" content="ORIVOIR" />');
   });
 
-  it('CREW-07 the page offers the waves\' darkest aqua as its theme color, replacing the app\'s own', () => {
+  it('CREW-07 the page offers the slide picture\'s ground as its theme color, replacing the app\'s own', () => {
     const shell = SHELL.replace('</title>', '</title><meta name="theme-color" content="#102b34" />');
     const html = withPreview(shell, previewFields(open), 'https://orivoir.com/x', 'https://img.test/card.png');
-    expect(html).toContain('<meta name="theme-color" content="#07373F" />');
+    expect(html).toContain('<meta name="theme-color" content="#122E36" />');
     expect(html).not.toContain('#102b34');
     expect(html.match(/name="theme-color"/g)).toHaveLength(1);
   });
@@ -84,9 +84,9 @@ describe('invite link previews', () => {
     expect(pictured).not.toMatch(/Maya Lopez|token|address/i);
   });
 
-  it('CREW-07 a fixed date reads Count you in? Respond by, with no doubled punctuation', () => {
+  it('CREW-07 a fixed date reads RSVP by, with no doubled punctuation', () => {
     const html = withPreview(SHELL, previewFields({ ...open, dated: { start: '2027-06-28', end: '2027-06-28' }, deadline: '2027-06-17' }), 'https://orivoir.com/x', null);
-    expect(html).toContain('content="Mon, Jun 28. Count you in? Respond by: Thu, Jun 17"');
+    expect(html).toContain('content="Mon, Jun 28. RSVP by Thu, Jun 17"');
     expect(html).toContain('<meta name="twitter:card" content="summary" />');
   });
 

@@ -115,7 +115,7 @@ export function previewTags(fields: CardFields, pageUrl: string, imageUrl: strin
 /** The app's shell with the preview's tags; the page's own title matches the chat's line. */
 export function withPreview(html: string, fields: CardFields, pageUrl: string, imageUrl: string | null): string {
   const title = imageUrl ? escapeAttr(previewLine(fields)) : `${escapeAttr(fields.title.trim() || 'ORIVOIR')} · ORIVOIR`;
-  // The waves' darkest aqua as the page's theme color, a hint for the bar a chat draws under the preview.
+  // The app's own ground as the page's theme color, a hint for the bar a chat draws under the preview.
   const themeColor = `<meta name="theme-color" content="${previewBarColor()}" />`;
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)

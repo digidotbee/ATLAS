@@ -1,32 +1,35 @@
-/** Rough advance widths in em, a little wide on purpose so estimates err toward more room. */
-function advance(ch: string, face: 'serif' | 'sans'): number {
-  if (ch === ' ') return 0.27;
-  if ('iIljtf.,:;\'’!|()[]'.includes(ch)) return 0.3;
-  if ('mwMW'.includes(ch)) return 0.86;
-  if (/[A-Z]/.test(ch)) return face === 'serif' ? 0.7 : 0.68;
-  if (/[0-9]/.test(ch)) return 0.58;
-  if ('–—…+'.includes(ch)) return 0.62;
-  return face === 'serif' ? 0.52 : 0.56;
+/** The slide's two faces: Bebas Neue, always in capitals, for the title; DM Mono for the rest. */
+export type Face = 'title' | 'mono';
+
+/** Advance widths in em, from the fonts' own tables, rounded up so estimates err toward more room. */
+function advance(ch: string, face: Face): number {
+  if (face === 'mono') return ch.codePointAt(0)! > 0x2fff ? 1.1 : 0.6;
+  if (ch === ' ') return 0.17;
+  if ('.,:;\'‘’ʻ!|I'.includes(ch)) return 0.21;
+  if ('–-J()'.includes(ch)) return 0.31;
+  if ('MW…—'.includes(ch)) return 0.58;
+  if (ch.codePointAt(0)! > 0x2fff) return 1.1;
+  return 0.43;
 }
 
-export function textWidth(text: string, size: number, face: 'serif' | 'sans', tracking = 0): number {
+export function textWidth(text: string, size: number, face: Face, tracking = 0): number {
   let em = 0;
-  for (const ch of text) em += advance(ch, face) + tracking;
-  return em * size * 1.04;
+  for (const ch of face === 'title' ? text.toUpperCase() : text) em += advance(ch, face) + tracking;
+  return em * size;
 }
 
-/** Breaks `text` into at most `max` lines of `width`, or null if it doesn't fit. */
-export function wrap(text: string, size: number, width: number, max: number): string[] | null {
+/** Breaks a title into at most `max` lines of `width`, or null if it doesn't fit. */
+export function wrap(text: string, size: number, width: number, max: number, tracking = 0): string[] | null {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = '';
   for (const word of words) {
     const next = line ? `${line} ${word}` : word;
-    if (textWidth(next, size, 'serif') <= width) {
+    if (textWidth(next, size, 'title', tracking) <= width) {
       line = next;
       continue;
     }
-    if (!line || textWidth(word, size, 'serif') > width) return null;
+    if (!line || textWidth(word, size, 'title', tracking) > width) return null;
     lines.push(line);
     line = word;
     if (lines.length >= max) return null;
@@ -36,9 +39,16 @@ export function wrap(text: string, size: number, width: number, max: number): st
 }
 
 /** Shortens `text` to fit `width`, ending in "…". */
-export function ellipsize(text: string, size: number, width: number, face: 'serif' | 'sans' = 'serif'): string {
-  if (textWidth(text, size, face) <= width) return text;
-  let cut = text;
-  while (cut.length > 1 && textWidth(`${cut.trimEnd()}…`, size, face) > width) cut = cut.slice(0, -1);
-  return `${cut.trimEnd()}…`;
+export function ellipsize(text: string, size: number, width: number, face: Face, tracking = 0): string {
+  if (textWidth(text, size, face, tracking) <= width) return text;
+  // Whole words when at least one fits; a single long word is cut inside.
+  const words = text.split(' ');
+  while (words.length > 1) {
+    words.pop();
+    const whole = `${words.join(' ')}…`;
+    if (textWidth(whole, size, face, tracking) <= width) return whole;
+  }
+  const cut = [...text];
+  while (cut.length > 1 && textWidth(`${cut.join('').trimEnd()}…`, size, face, tracking) > width) cut.pop();
+  return `${cut.join('').trimEnd()}…`;
 }
