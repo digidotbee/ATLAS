@@ -119,7 +119,7 @@ describe('Invite your Crew', () => {
 
   it('CREW-08 a fixed date asks for RSVP by the first time and saves it on Share', async () => {
     renderPanel(fixedDate({ maxCrewOptIns: 6 }));
-    const field = screen.getByLabelText(/RSVP by/) as HTMLInputElement;
+    const field = screen.getByLabelText(/RSVP by/, { selector: 'input' }) as HTMLInputElement;
     expect(field.max).toBe('2030-03-03');
     fireEvent.change(field, { target: { value: '2030-03-05' } });
     expect(screen.getByRole('alert').textContent).toMatch(/^Pick a day from/);
@@ -135,7 +135,7 @@ describe('Invite your Crew', () => {
   it.each(['2030-03-05', ''])('CREW-08 blocks sharing when a valid RSVP by is changed to "%s"', async (day) => {
     vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2030-02-24T12:00:00Z'));
     renderPanel(fixedDate({ maxCrewOptIns: 6 }));
-    const field = screen.getByLabelText(/RSVP by/) as HTMLInputElement;
+    const field = screen.getByLabelText(/RSVP by/, { selector: 'input' }) as HTMLInputElement;
     const share = screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement;
     fireEvent.change(field, { target: { value: '2030-03-02' } });
     expect(saved?.rsvpBy).toBe('2030-03-02T23:59');
@@ -182,7 +182,7 @@ describe('Invite your Crew', () => {
   it('CREW-07 the panel previews the Venture card as the Crew will see it', () => {
     renderPanel(launched({ maxCrewOptIns: 6 }));
     const card = screen.getByRole('img', { name: /^Venture card preview: Cabin weekend\. .*Pick your dates by / });
-    expect(card.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1200 628');
+    expect(card.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1200 780');
     expect(card.innerHTML).not.toContain('g-token');
   });
 });

@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { CircleCheck, Lock } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { CircleCheck } from 'lucide-react';
 import type { Invitation, Rsvp, SpotRequest } from '../cloud/crew';
+import type { CardDateOrder } from '../domain/card/dates';
+import type { CardFields } from '../domain/card/fields';
+import { cardLayout } from '../domain/card/layout';
+import { ventureSlideSvg } from '../domain/card/svg';
 import { setDateText } from '../domain/card/words';
 import { allSpotsFilled } from '../domain/crewAnswer';
 import { useStoreActions } from '../state/store';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { CrewCalendar } from './CrewCalendar';
-import { LitWaves } from './LitWaves';
 import { runText } from './ProposedDates';
 import { href } from './router';
 
@@ -20,30 +23,53 @@ const rsvpDay = (iso: string, timeZone: string) =>
 
 const sentence = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 
-/** The Venture card on the page (PRD *The invitation page*); the share image arrives in M3. */
-function InviteCard({ invite, showDeadline }: { invite: Invitation; showDeadline: boolean }) {
+/** Months before days, or after, as this visitor's own dates read (CREW-01). */
+const visitorOrder = (): CardDateOrder => {
+  const parts = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).formatToParts(new Date(2027, 0, 31));
+  return parts.findIndex((p) => p.type === 'day') < parts.findIndex((p) => p.type === 'month') ? 'day_first' : 'month_first';
+};
+
+/**
+ * The invitation (PRD *The invitation page*): the Venture's slide, the question, and one sentence
+ * with who invited you, the dates and the deadline. Once joining has closed, the reason takes the
+ * question's place (`Departed`).
+ */
+function Asked({ invite, closed, showDeadline }: { invite: Invitation; closed: string | null; showDeadline: boolean }) {
   // Only a Venture that asked for dates has an Opt in by, so its date was locked, not fixed (DATE-03).
   const locked = !!invite.dated && !!invite.optInBy;
+  const slide = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const fields: CardFields = {
+    title: invite.title, planner: invite.planner, runs: invite.dated ? [] : invite.runs, dated: invite.dated ?? null, locked, deadline: null, dateOrder: visitorOrder(),
+  };
+  const cut = cardLayout(fields, 'invite').titleLines.at(-1)!.endsWith('…');
+  const to = cut ? ` to ${invite.title}` : '';
   return (
-    <section className="invite-card" aria-label="Invitation">
-      <p className="invite-from">{invite.planner ? `${invite.planner} invited you to` : 'You’re invited to'}</p>
-      <h1>{invite.title}</h1>
-      {invite.dated ? <>
-        <p className="invite-dates">{locked && <Lock size={18} aria-hidden />}{runText(invite.dated)}</p>
-        {locked ? <p className="invite-deadline">
-          {setDateText(invite.dated)}{invite.rsvpBy && showDeadline && ` RSVP by ${rsvpDay(invite.rsvpBy, invite.timeZone)}`}
-        </p> : invite.rsvpBy && showDeadline && <p className="invite-deadline">Count you in? Respond by: {rsvpDay(invite.rsvpBy, invite.timeZone)}</p>}
-      </> : <>
-        {invite.runs.length > 0 && <p className="invite-dates">{invite.runs.map(runText).join(' · ')}</p>}
-        {invite.optInBy && <p className="invite-deadline">Pick your dates by {deadline(invite.optInBy)}</p>}
-      </>}
-      <LitWaves className="invite-waves" lightX={420} />
+    <section className="invite-asked" aria-label="Invitation">
+      <figure className="venture-slide" role="img" aria-label={invite.title} dangerouslySetInnerHTML={{ __html: ventureSlideSvg(fields, 'invite', slide) }} />
+      <h1>{closed ?? (invite.dated ? <>Can you <em>make it?</em></> : <>Which dates <em>work?</em></>)}</h1>
+      <p>
+        <span>{invite.planner ? `${invite.planner} invited you${to}.` : `You’re invited${to}.`}</span>{' '}
+        {invite.dated ? <>
+          <strong>{runText(invite.dated)}</strong>.
+          {locked && <> <span>{setDateText(invite.dated)}</span></>}
+          {invite.rsvpBy && showDeadline && <> <span>RSVP by {rsvpDay(invite.rsvpBy, invite.timeZone)}.</span></>}
+        </> : <>
+          {invite.runs.length > 0 && <><strong>{invite.runs.map(runText).join(' · ')}</strong>.</>}
+          {invite.optInBy && !closed && <> <span>Pick your dates by {deadline(invite.optInBy)}.</span></>}
+        </>}
+      </p>
     </section>
   );
 }
 
+/** The heading once joining has closed, in the question's place. */
+function departedTitle(invite: Invitation, limit: number | null, lapsed?: boolean): string {
+  if (limit) return 'This Venture is full.';
+  return !lapsed && invite.state === 'closed' && invite.closedReason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.';
+}
+
 /**
- * What a visitor sees once joining has closed, saying how (PRD *Date Lock-In*): a full Venture
+ * The reason under that heading, saying how (PRD *Date Lock-In*): a full Venture
  * (**This Venture is full.**), Opt in by passed (**Nothing ventured, nothing gained…**), **RSVP by**
  * passed without this person's answer (CREW-08), or an early lock. A full Venture that would
  * otherwise take people offers **Ask for a spot** (`children`, CREW-04).
@@ -54,7 +80,6 @@ function Departed({ invite, limit, lapsed, planner, children }:
   return (
     <div className="signin-form invite-departed">
       <div className="invite-departed-why" role="status">
-        <h2>{limit ? 'This Venture is full.' : reason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.'}</h2>
         {lapsed ? <p>RSVPs closed before you answered.{!children && !invite.ventureId && ` Ask ${planner} to let you back in.`}</p>
           : reason === 'lock' ? <p>{sentence(planner)} has locked the date, so joining has closed.</p>
           : reason === 'cutoff' ? <p>The time to opt in has passed. Ask {planner} if there’s still room.</p>
@@ -140,7 +165,7 @@ function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabl
       </button>
     );
   };
-  return <>{button('in', 'Count me in')}{button('out', 'Can’t make it')}</>;
+  return <div className="invite-rsvp">{button('in', 'Count me in')}{button('out', 'Can’t make it')}</div>;
 }
 
 /**
@@ -165,7 +190,7 @@ function SavedNote({ saved, planner }: { saved: SavedAnswer; planner: string }) 
 
 /**
  * The page the group link opens (M2 part 4, CREW-01, CREW-02, CREW-04, CREW-06): the wordmark,
- * the Venture card, the account choices, **or just answer**, the name and the calendar. The first
+ * the Venture's slide, the question, the name and the calendar or RSVP, then **Log in or sign up**. The first
  * answer joins; the private token it returns stays in this browser, and **Manage my response**
  * carries it to another device in the address's fragment, which never reaches a server.
  */
@@ -200,6 +225,11 @@ function InvitationScreen({ token }: { token: string }) {
   const missedRsvp = !!closed?.lapsed;
   const canAsk = !invite?.ventureId && (missedRsvp ? !!invite?.canAskBack : !!closed?.limit && !!invite?.canAsk);
 
+  // An answer sent without a name goes back to the name field, which the message describes.
+  const nameField = useRef<HTMLInputElement>(null);
+  const nameMissing = phase.kind === 'ready' && !!error && !name.trim();
+  useEffect(() => { if (nameMissing) nameField.current?.focus(); }, [nameMissing]);
+
   function sendDays(event: FormEvent) {
     event.preventDefault();
     if (invite && !invite.dated) void submit({ days });
@@ -231,7 +261,7 @@ function InvitationScreen({ token }: { token: string }) {
             <p className="signin-hint">Ask whoever sent it for a new link.</p>
           </div>
         )}
-        {invite && <InviteCard invite={invite} showDeadline={!closed && !letBackIn} />}
+        {invite && <Asked invite={invite} closed={closed ? departedTitle(invite, closed.limit, closed.lapsed) : null} showDeadline={!closed && !letBackIn} />}
         {invite?.ventureId && (
           <div className="signin-box">
             <p>This is your Venture.</p>
@@ -252,7 +282,7 @@ function InvitationScreen({ token }: { token: string }) {
           <AlreadyAnswered login={cloud.mode === 'on' && !signedIn && !canAsk ? href({ page: 'login', next: back }) : null} />
         )}
         {phase.kind === 'answered' && (
-          <form className="signin-form" onSubmit={sendDays}>
+          <form className="signin-form invite-answer" onSubmit={sendDays}>
             <p className="invite-responding" role="status">Responding as <strong>{phase.name}</strong></p>
             {phase.invite.dated ? <>
               {letBackIn && <p className="signin-hint">{sentence(planner)} let you back in. You can answer until it starts.</p>}
@@ -276,28 +306,19 @@ function InvitationScreen({ token }: { token: string }) {
           </form>
         )}
         {phase.kind === 'ready' && !closed && (
-          <form className="signin-form" onSubmit={sendDays} noValidate>
+          <form className="signin-form invite-answer" onSubmit={sendDays} noValidate>
             {spot?.status === 'ready' && (
               <p className="invite-saved" role="status">
                 <CircleCheck size={20} aria-hidden="true" />
                 <span><strong>There’s room for you.</strong> {sentence(planner)} made a spot. Answer to take it.</span>
               </p>
             )}
-            {!signedIn && <>
-              {cloud.mode === 'on' && cloud.google && (
-                <button type="button" className="signin-secondary" disabled={busy}
-                  onClick={google}>
-                  <span className="signin-g" aria-hidden="true">G</span>Continue with Google
-                </button>
-              )}
-              <a className="signin-secondary" href={href({ page: 'login', next: back })}>Log in or sign up with email</a>
-              <div className="signin-or" aria-hidden="true"><span>or just answer</span></div>
-            </>}
             <div className="signin-field">
               <label htmlFor="invite-name">Give {planner} your name</label>
-              <input id="invite-name" value={name} maxLength={60} autoComplete="given-name"
+              <input id="invite-name" ref={nameField} value={name} maxLength={60} autoComplete="given-name"
                 onChange={(e) => changeName(e.target.value)}
-                aria-describedby={nameTaken ? 'invite-name-taken' : undefined} />
+                aria-invalid={nameMissing || undefined}
+                aria-describedby={nameMissing ? 'invite-error' : nameTaken ? 'invite-name-taken' : undefined} />
               {nameTaken && (
                 <p id="invite-name-taken" className="signin-hint" role="status">
                   Someone in this Crew is already called {name.trim()}. Add an initial, such as {name.trim()} {'B.'}, or keep it and send.
@@ -305,15 +326,18 @@ function InvitationScreen({ token }: { token: string }) {
               )}
             </div>
             {phase.invite.dated ? <>
-              {error && <p className="signin-error" role="alert">{error}</p>}
+              {error && <p id="invite-error" className="signin-error" role="alert">{error}</p>}
               <RsvpButtons value={null} disabled={busy} onAnswer={(a) => void submit({ rsvp: a })} />
             </> : <>
               <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDraftDays} />
-              {error && <p className="signin-error" role="alert">{error}</p>}
+              {error && <p id="invite-error" className="signin-error" role="alert">{error}</p>}
               <button type="submit" className="signin-primary" disabled={busy || days.length === 0}>{busy ? 'Sending…' : 'Send my answer'}</button>
               <button type="button" className="signin-secondary" disabled={busy} onClick={() => void submit({ days: [] })}>None of these work</button>
             </>}
           </form>
+        )}
+        {phase.kind === 'ready' && !closed && !signedIn && (
+          <p className="invite-account"><a href={href({ page: 'login', next: back })}>Log in or sign up</a></p>
         )}
         {error && phase.kind === 'loading' && <p className="signin-error" role="alert">{error}</p>}
       </main>

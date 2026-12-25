@@ -1,157 +1,161 @@
 import tokens from '../../wildstrom/tokens.json';
 import { LIT_WAVE_PATHS } from '../litWaves';
 import type { CardFields } from './fields';
-import { ellipsize } from './typography';
 import {
-  BAND_HEIGHT, BAND_TOP, CARD_HEIGHT, CARD_WIDTH, CHIP_GAP, CHIP_HEIGHT, CHIP_PAD,
-  CHIP_SIZE, DEADLINE_LINE, DEADLINE_SIZE, INSET, LOCKED_SIZE, LOCK_GAP, LOCK_SIZE, PREVIEW_BAND_HEIGHT,
-  PREVIEW_BAND_TOP, TITLE_TOP, cardLayout, chipWidth, previewTitleLayout,
+  CARD_WIDTH, DEADLINE_SIZE, LOCK_EM, LOCK_GAP_EM, TITLE_TRACKING, cardLayout, type SlideUse,
 } from './layout';
+import { textWidth } from './typography';
 
-/** The card's own ground and ink, over the shared wave colors. */
-const p: Record<string, string> = { ...tokens.tokens, ...tokens.card };
+/** A picture can't read CSS variables, so its colors come straight from the tokens. */
+const p: Record<string, string> = tokens.tokens;
 
-const WAVE_TOKENS = ['--landscape-ridge-back-2', '--landscape-ridge-top-2', '--landscape-ridge-middle-2', '--landscape-ridge-front-3', '--landscape-ridge-front-5'];
+const TITLE_FACE = "'Bebas Neue', 'Arial Narrow', sans-serif";
+const MONO_FACE = "'DM Mono', Menlo, Consolas, monospace";
+/** How far the slide is turned, as if set down by hand. */
+const TILT = -1.2;
+/** The mount's edges inside the drawing, leaving room for its turn and its lower edge. */
+const MOUNT = { x: 20, top: 32, bottom: 38 };
 
 function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** The lit waves' light and crest masks, lit from `lightX` (design system §9). */
-function waveDefs(id: string, lightX: number): string {
-  const light = `<radialGradient id="${id}-light" gradientUnits="userSpaceOnUse" cx="${lightX}" cy="-40" r="768" gradientTransform="matrix(1 0 0 0.55 0 -18)">` +
-    ['--landscape-sun-core-1', '--landscape-sun-core-2', '--landscape-sun-core-3', '--landscape-sun-core-4']
-      .map((t, i) => `<stop offset="${[0, 0.3, 0.62, 1][i]}" stop-color="${p[t]}" stop-opacity="${[0.95, 0.6, 0.2, 0][i]}"/>`).join('') +
-    '</radialGradient>';
-  const bloom = `<radialGradient id="${id}-bloom" gradientUnits="userSpaceOnUse" cx="${lightX}" cy="154" r="360" gradientTransform="matrix(1 0 0 0.183 0 125.8)">` +
-    [0.3, 0.1, 0].map((o, i) => `<stop offset="${[0, 0.6, 1][i]}" stop-color="${p['--landscape-sun-bloom-1']}" stop-opacity="${o}"/>`).join('') +
-    '</radialGradient>';
-  const masks = LIT_WAVE_PATHS.map((w, i) => `<mask id="${id}-m${i}" maskUnits="userSpaceOnUse" x="0" y="-100" width="2880" height="420">` +
-    `<path d="${w.fill}" fill="#3a3a3a"/><path d="${w.crest}" fill="none" stroke="#fff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></mask>`).join('');
-  return light + bloom + masks;
+/**
+ * Title words in capitals. Bebas Neue has no ʻokina, so the picture draws it with the font's opening
+ * quote, the same shape; the title itself, and every description of the slide, keep the real letter.
+ */
+function titleWords(line: string): string {
+  return esc(line.toUpperCase().replace(/ʻ/g, '‘'));
 }
 
-/** The five lit waves in a band from `top`, `height` tall, across the picture. */
-function waveBand(id: string, top: number, height: number, lightX: number): string {
-  const out = [`<g clip-path="url(#${id}-band)"><g transform="translate(0 ${top}) scale(${CARD_WIDTH / 1440} ${height / 320})">`];
-  LIT_WAVE_PATHS.forEach((w, i) => {
-    out.push(`<path d="${w.fill}" fill="${p[WAVE_TOKENS[i]]}"/>`);
-    out.push(`<rect x="0" y="-100" width="1440" height="420" fill="url(#${id}-light)" mask="url(#${id}-m${i})"/>`);
-  });
-  out.push(`<ellipse cx="${lightX}" cy="154" rx="360" ry="66" fill="url(#${id}-bloom)"/>`);
-  out.push('</g></g>');
-  return out.join('');
+/** 0 to 1 per channel, for a filter's tables. */
+function channels(hex: string): number[] {
+  return [1, 3, 5].map((i) => Number((parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)));
+}
+
+/**
+ * Two-ink printing: the waves are drawn in grays, a dot screen is laid over them, and the filter
+ * pushes every point to one ink or the other, so light grays become big dots and dark ones small.
+ */
+function printDefs(id: string): string {
+  const [dark, light] = [channels(p['--deep']), channels(p['--sky'])];
+  const each = (draw: (channel: number) => string) => ['R', 'G', 'B'].map((c, i) => `<feFunc${c} ${draw(i)}/>`).join('');
+  return `<filter id="${id}-ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">` +
+    `<feComponentTransfer>${each(() => 'type="linear" slope="9" intercept="-4"')}</feComponentTransfer>` +
+    `<feComponentTransfer>${each((i) => `type="table" tableValues="${dark[i]} ${light[i]}"`)}</feComponentTransfer></filter>` +
+    `<radialGradient id="${id}-dot"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>` +
+    `<pattern id="${id}-screen" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)">` +
+    `<rect width="11" height="11" fill="#000"/><circle cx="5.5" cy="5.5" r="7.8" fill="url(#${id}-dot)"/></pattern>`;
+}
+
+/** Ink that didn't take everywhere: fine specks missing from the stamped title. */
+function stampDefs(id: string): string {
+  return `<filter id="${id}-worn" x="-2%" y="-5%" width="104%" height="110%" color-interpolation-filters="sRGB">` +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.11 0.16" numOctaves="3" seed="7" result="n"/>' +
+    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.35" result="holes"/>' +
+    '<feComposite in="SourceGraphic" in2="holes" operator="in"/></filter>';
+}
+
+/** Grays for the five waves, back to front; each catches light along its crest and falls into its own shade. */
+const WAVE_GRAYS = ['#9c9c9c', '#747474', '#525252', '#343434', '#161616'];
+
+/** The lit waves (design system §9), printed in two inks, filling the slide's window. */
+function picture(id: string, box: { x: number; y: number; width: number; height: number }): string {
+  const { x, y, width, height } = box;
+  // The waves take the lower part of the window at their own proportions, front crests uncut.
+  const band = Math.round(height * 0.82);
+  const waves = LIT_WAVE_PATHS.map((w, i) =>
+    `<path d="${w.fill}" fill="${WAVE_GRAYS[i]}"/><g clip-path="url(#${id}-wave${i})" fill="none" stroke="#fff">` +
+    [70, 46, 26, 12].map((width) => `<path d="${w.crest}" stroke-width="${width}" stroke-opacity="0.16"/>`).join('') +
+    `<path d="${w.crest}" stroke-width="7" stroke-opacity="0.85"/></g>`).join('');
+  return `<g clip-path="url(#${id}-window)">` +
+    `<g filter="url(#${id}-ink)">` +
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${id}-sky)"/>` +
+    `<svg x="${x}" y="${y + height - band}" width="${width}" height="${band}" viewBox="150 0 1240 320" preserveAspectRatio="none">${waves}</svg>` +
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${id}-screen)" opacity="0.5"/>` +
+    '</g></g>';
 }
 
 /** Lucide's lock (design system §7), for the SVG card. */
 const LOCK_PATH = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
 
-const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
-const SANS = "'DM Sans', 'Helvetica Neue', Arial, sans-serif";
-
 /**
- * The card as an SVG document. `id` keeps gradient and mask names unique when several cards share
- * a page. The glow is a blurred copy of the text at low opacity, the image's text-shadow.
+ * The Venture as a 35 mm slide (design system §9), as an SVG document: a paper mount with the title
+ * stamped on it, the lit waves in its window, and the dates at its foot. `id` keeps gradient and
+ * filter names unique when several slides share a page. The chat's picture sits on the app's own
+ * ground; the others are clear around the mount.
  */
-export function ventureCardSvg(f: CardFields, id = 'vc'): string {
-  const L = cardLayout(f);
-  const ink = p['--ink'];
-  const soft = p['--ink-soft'];
-  const dateInk = p['--flare'];
-  const accent = p['--accent'];
-  const surface = p['--surface-100'];
-  const glow = p['--landscape-sun-core-1'];
+export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs'): string {
+  const L = cardLayout(f, use);
+  const { height } = L;
+  const mid = CARD_WIDTH / 2;
+  const ink = p['--ink-dark'];
+  const paper = p['--paper'];
+  const brick = p['--brick'];
+  const w = L.window;
+  const left = MOUNT.x;
+  const right = CARD_WIDTH - MOUNT.x;
+  const top = MOUNT.top;
+  const bottom = height - MOUNT.bottom;
+  const cut = 16;
+  const mount = `M${left + cut} ${top}H${right - cut}L${right} ${top + cut}V${bottom - cut}L${right - cut} ${bottom}H${left + cut}L${left} ${bottom - cut}V${top + cut}Z`;
   const out: string[] = [];
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" width="${CARD_WIDTH}" height="${CARD_HEIGHT}">`);
-  out.push('<defs>');
-  out.push(`<filter id="${id}-glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>`);
-  out.push(waveDefs(id, 480));
-  out.push(`<clipPath id="${id}-band"><rect x="0" y="${BAND_TOP}" width="${CARD_WIDTH}" height="${BAND_HEIGHT}"/></clipPath>`);
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${height}" width="${CARD_WIDTH}" height="${height}">`);
+  out.push('<defs>', printDefs(id), stampDefs(id));
+  out.push(`<linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c9c9c"/><stop offset="0.45" stop-color="#ededed"/></linearGradient>`);
+  LIT_WAVE_PATHS.forEach((wave, i) => out.push(`<clipPath id="${id}-wave${i}"><path d="${wave.fill}"/></clipPath>`));
+  out.push(`<clipPath id="${id}-window"><rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16"/></clipPath>`);
   out.push('</defs>');
-  out.push(`<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${surface}"/>`);
+  if (use === 'chat') out.push(`<rect width="${CARD_WIDTH}" height="${height}" fill="${p['--deep']}"/>`);
+  out.push(`<g transform="rotate(${TILT} ${mid} ${height / 2})">`);
+  // The mount: its lower edge in shade, its face, and a line of light along the top.
+  out.push(`<path d="${mount}" transform="translate(0 9)" fill="${use === 'chat' ? p['--reef'] : p['--deep']}"/>`);
+  out.push(`<path d="${mount}" fill="${paper}"/>`);
+  out.push(`<path d="M${left + cut} ${top + 2}H${right - cut}" stroke="#fff" stroke-width="3"/>`);
 
-  // Header: a small wordmark (Dot, December 18: like a chat app’s site label), and who it’s from.
-  out.push(`<text x="${INSET}" y="82" font-family="${SERIF}" font-weight="400" font-size="22" letter-spacing="3.6" fill="${ink}">ORI<tspan fill="${accent}">V</tspan>OIR</text>`);
-  if (f.planner.trim()) {
-    const label = ellipsize(`FROM ${f.planner.trim().split(/\s+/)[0].toUpperCase()}`, 21, 520, 'sans');
-    out.push(`<text x="${CARD_WIDTH - INSET}" y="82" text-anchor="end" font-family="${SANS}" font-weight="700" font-size="21" letter-spacing="3.6" fill="${soft}">${esc(label)}</text>`);
-  }
+  // The mount's own marks: pressed letters, the corner cross, the film size and the arrow.
+  const press = `x="${mid}" text-anchor="middle" font-family="${TITLE_FACE}" font-size="26" letter-spacing="4"`;
+  out.push(`<g aria-hidden="true"><text ${press} y="${top + 41}" fill="#fff">MADE WITH ALOHA</text><text ${press} y="${top + 39}" fill="${ink}" fill-opacity="0.26">MADE WITH ALOHA</text></g>`);
+  out.push(`<path d="M${left + 44} ${top + 48}h28m-14 -14v28" stroke="${p['--coral']}" stroke-width="5" fill="none"/>`);
+  out.push(`<text transform="translate(${left + 72} ${w.y + w.height / 2}) rotate(-90)" text-anchor="middle" font-family="${MONO_FACE}" font-size="22" letter-spacing="5" fill="${ink}" fill-opacity="0.72">35 MM / 01</text>`);
+  const rowY = bottom - 34;
+  out.push(`<text x="${left + 36}" y="${rowY}" font-family="${TITLE_FACE}" font-size="40" letter-spacing="1.5" fill="${brick}">ORIVOIR</text>`);
+  out.push(`<path d="M${right - 62} ${rowY}h26l-13 -24z" fill="${ink}" fill-opacity="0.62"/>`);
 
-  // Title, with its glow.
-  const titleText = L.titleLines
-    .map((line, i) => `<tspan x="${INSET}" y="${Math.round(TITLE_TOP + L.titleSize * 0.92 + i * L.titleSize * 1.15)}">${esc(line)}</tspan>`)
+  // The title, stamped. Bebas Neue's capitals are 0.7 em tall, centred in each line.
+  const lines = L.titleLines
+    .map((line, i) => `<tspan x="${mid}" y="${Math.round(L.titleTop + i * L.titleSize + L.titleSize * 0.85)}">${titleWords(line)}</tspan>`)
     .join('');
-  const titleEl = (extra: string) => `<text font-family="${SERIF}" font-weight="300" font-size="${L.titleSize}" ${extra}>${titleText}</text>`;
-  out.push(`<g filter="url(#${id}-glow)" opacity="0.32">${titleEl(`fill="${glow}"`)}</g>`);
-  out.push(titleEl(`fill="${ink}"`));
+  out.push(`<text text-anchor="middle" font-family="${TITLE_FACE}" font-size="${L.titleSize}" letter-spacing="${(L.titleSize * TITLE_TRACKING).toFixed(1)}" fill="${brick}" filter="url(#${id}-worn)">${lines}</text>`);
 
-  // Dates: chips for proposed dates, one line for fixed or locked ones.
-  if (L.datesLine) {
-    const y = Math.round(L.datesTop + LOCKED_SIZE * 0.95);
-    const datesX = INSET + (f.locked ? LOCK_SIZE + LOCK_GAP : 0);
-    const dates = (fill: string) => `<text x="${datesX}" y="${y}" font-family="${SANS}" font-weight="500" font-size="${LOCKED_SIZE}" fill="${fill}">${esc(L.datesLine!)}</text>`;
-    out.push(`<g filter="url(#${id}-glow)" opacity="0.3">${dates(glow)}</g>`);
-    out.push(dates(dateInk));
+  // The window, in its dark frame.
+  out.push(picture(id, w));
+  out.push(`<rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16" fill="none" stroke="${ink}" stroke-width="9"/>`);
+
+  if (L.foot) {
+    const { text, size } = L.foot;
+    const lock = f.locked ? (LOCK_EM + LOCK_GAP_EM) * size : 0;
+    const start = mid - (textWidth(text, size, 'mono') + lock) / 2;
+    const y = use === 'invite' ? rowY : w.y + w.height + 72;
     if (f.locked) {
-      // Its drawing starts 3 units in and its middle sits on the middle of the capitals.
-      const scale = LOCK_SIZE / 24;
-      out.push(`<g transform="translate(${INSET - 2 * scale} ${Math.round(y - LOCKED_SIZE * 0.35 - 12 * scale)}) scale(${scale.toFixed(3)})" fill="none" stroke="${dateInk}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LOCK_PATH}</g>`);
+      // The lock's middle sits on the middle of the capitals.
+      const scale = (LOCK_EM * size) / 24;
+      out.push(`<g transform="translate(${start.toFixed(1)} ${(y - size * 0.35 - 12 * scale).toFixed(1)}) scale(${scale.toFixed(3)})" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LOCK_PATH}</g>`);
     }
+    out.push(`<text x="${(start + lock).toFixed(1)}" y="${y}" font-family="${MONO_FACE}" font-size="${size}" fill="${ink}">${esc(text)}</text>`);
   }
-  let x = INSET;
-  for (const chip of L.chips) {
-    const w = chipWidth(chip);
-    out.push(`<rect x="${x + 1}" y="${L.datesTop + 1}" width="${w - 2}" height="${CHIP_HEIGHT - 2}" rx="${CHIP_HEIGHT / 2}" fill="none" stroke="${dateInk}" stroke-width="2"/>`);
-    out.push(`<text x="${x + CHIP_PAD}" y="${Math.round(L.datesTop + CHIP_HEIGHT / 2 + CHIP_SIZE * 0.35)}" font-family="${SANS}" font-weight="500" font-size="${CHIP_SIZE.toFixed(1)}" fill="${dateInk}">${esc(chip)}</text>`);
-    x += w + CHIP_GAP;
+  if (use === 'board' && L.deadlineLine) {
+    out.push(`<text x="${mid}" y="${rowY}" text-anchor="middle" font-family="${MONO_FACE}" font-size="${DEADLINE_SIZE}" fill="${ink}">${esc(L.deadlineLine.toUpperCase())}</text>`);
   }
-
-  // The deadline, after a dot.
-  if (L.deadlineLines.length) {
-    out.push(`<circle cx="${INSET + 8}" cy="${L.deadlineTop + DEADLINE_LINE / 2 - 1}" r="8" fill="${accent}"/>`);
-    L.deadlineLines.forEach((line, i) => {
-      out.push(`<text x="${INSET + 30}" y="${Math.round(L.deadlineTop + DEADLINE_LINE / 2 + DEADLINE_SIZE * 0.35 + i * DEADLINE_LINE)}" font-family="${SANS}" font-weight="700" font-size="${DEADLINE_SIZE}" fill="${ink}">${esc(line)}</text>`);
-    });
-  }
-
-  // The lit waves in their own band, lit from under the text.
-  out.push(waveBand(id, BAND_TOP, BAND_HEIGHT, 480));
-  out.push('</svg>');
+  out.push('</g></svg>');
   return out.join('');
 }
 
 /**
- * The link-preview picture (PRD v0.54, CREW-07): only the title, large, over the lit waves. Small
- * words shrink with the picture in a chat bubble, so the dates and the deadline go in the chat's own
- * line under it instead (`previewLine`). The Plan Board cover keeps the full card.
- */
-export function previewCardSvg(f: CardFields, id = 'pv'): string {
-  const T = previewTitleLayout(f);
-  const surface = p['--surface-100'];
-  const out: string[] = [];
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" width="${CARD_WIDTH}" height="${CARD_HEIGHT}">`);
-  out.push('<defs>');
-  out.push(`<filter id="${id}-glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>`);
-  out.push(waveDefs(id, CARD_WIDTH / 2));
-  out.push(`<clipPath id="${id}-band"><rect x="0" y="${PREVIEW_BAND_TOP}" width="${CARD_WIDTH}" height="${PREVIEW_BAND_HEIGHT}"/></clipPath>`);
-  out.push('</defs>');
-  out.push(`<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${surface}"/>`);
-  const tspans = T.lines
-    .map((line, i) => `<tspan x="${CARD_WIDTH / 2}" y="${Math.round(T.top + T.size * 0.88 + i * T.size * 1.1)}">${esc(line)}</tspan>`)
-    .join('');
-  const titleEl = (fill: string) => `<text text-anchor="middle" font-family="${SERIF}" font-weight="300" font-size="${T.size}" fill="${fill}">${tspans}</text>`;
-  out.push(`<g filter="url(#${id}-glow)" opacity="0.32">${titleEl(p['--landscape-sun-core-1'])}</g>`);
-  out.push(titleEl(p['--ink']));
-  out.push(waveBand(id, PREVIEW_BAND_TOP, PREVIEW_BAND_HEIGHT, CARD_WIDTH / 2));
-  out.push('</svg>');
-  return out.join('');
-}
-
-/**
- * The waves' darkest aqua (the front wave), offered to chats as the page's theme color so the bar under
- * the preview can match the waves instead of the navy ground (Dot, PRD v0.54). Whether Messages uses it
- * rather than the picture's own main color is unconfirmed until a phone shows it.
+ * The page's theme color on an invitation: the app's own ground, which the chat's picture sits on,
+ * as a hint for the bar a chat draws under the preview. Android Messages takes its bar from the
+ * picture instead (Dot's screenshot, December 23, 2026).
  */
 export function previewBarColor(): string {
-  return p[WAVE_TOKENS[WAVE_TOKENS.length - 1]];
+  return p['--deep'];
 }

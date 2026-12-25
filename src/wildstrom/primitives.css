@@ -424,6 +424,7 @@ fieldset.card,
 .empty,
 .trip-row,
 .home-empty,
+.invite-answer,
 .plan-board .board-card,
 .plan-board .board-compose {
   position: relative;
@@ -432,7 +433,7 @@ fieldset.card,
   border-radius: var(--radius-md);
 }
 @media screen {
-  :is(.card, .empty, .trip-row, .home-empty, .plan-board .board-card, .plan-board .board-compose)::after {
+  :is(.card, .empty, .trip-row, .home-empty, .invite-answer, .plan-board .board-card, .plan-board .board-compose)::after {
     content: '';
     position: absolute;
     inset: 5px;

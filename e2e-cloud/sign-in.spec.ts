@@ -300,7 +300,7 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
   await guest.goto(link!);
-  await expect(guest.getByRole('heading', { name: 'Cabin weekend' })).toBeVisible();
+  await expect(guest.getByRole('img', { name: 'Cabin weekend', exact: true })).toBeVisible();
   await guest.getByLabel(/^Give .* your name$/).fill('Linda');
   const open = guest.locator('.crew-calendar button.mc-day');
   await open.nth(0).click();
@@ -358,9 +358,9 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
   await guest.goto(link!);
-  await expect(guest.getByRole('heading', { name: 'Holiday dinner' })).toBeVisible();
+  await expect(guest.getByRole('img', { name: 'Holiday dinner', exact: true })).toBeVisible();
   // The card carries the date and RSVP by; the page isn't the departure screen.
-  await expect(guest.getByText(/^Count you in\? Respond by: /)).toBeVisible();
+  await expect(guest.getByText(/^RSVP by /)).toBeVisible();
   await expect(guest.getByText('This Venture has departed.')).toHaveCount(0);
   await expect(guest.getByRole('button', { name: 'Send my answer' })).toHaveCount(0);
   await guest.getByLabel(/^Give .* your name$/).fill('Linda');
@@ -664,7 +664,7 @@ test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, t
   // Cora answers with an account and takes the only spot.
   const coraEmail = `cora-${Date.now()}@example.test`;
   const cora = await visit();
-  await cora.getByRole('link', { name: 'Log in or sign up with email' }).click();
+  await cora.getByRole('link', { name: 'Log in or sign up' }).click();
   await signIn(cora, coraEmail);
   await cora.getByRole('button', { name: 'Count me in' }).click();
   await expect(cora.getByText('Responding as')).toBeVisible();

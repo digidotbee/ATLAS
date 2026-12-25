@@ -448,31 +448,33 @@
   text-decoration: underline;
 }
 
-/* The invitation page (M2 part 4, PRD *The invitation page*, CREW-01): the sign-in screen's
-   column with the Venture card on top. The card keeps the lit waves in their own band at its foot
-   (they drift under reduced-motion rules), so no wave touches text. Existing tokens only. */
+/* The invitation page (PRD *The invitation page*, CREW-01): the sign-in screen's column with the
+   Venture's slide on top, the question, one line of facts, and the answer in a stitched frame. */
 .invite-screen { padding-bottom: 48px; }
-.invite-main { display: flex; flex-direction: column; gap: 24px; max-width: 480px; }
-.invite-card {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  padding: 20px 20px 104px;
-  border: 2px solid var(--frame-color);
-  border-radius: var(--radius-md);
-  background: var(--surface-200);
+.invite-main { display: flex; flex-direction: column; gap: 24px; max-width: 500px; margin-top: 20px; }
+.invite-asked { display: flex; flex-direction: column; gap: 4px; }
+.invite-asked .venture-slide { margin: 0 -8px 12px; }
+.invite-screen h1 { margin: 0 0 6px; font-size: 36px; line-height: 1.05; text-wrap: balance; }
+.invite-screen h1 em { color: var(--accent); }
+.invite-asked p { margin: 0; font-size: 18px; line-height: 25px; color: var(--ink); overflow-wrap: anywhere; }
+.invite-asked strong { font-weight: 700; }
+.invite-answer { padding: 20px; gap: 18px; }
+.invite-answer .crew-calendar button.chip { min-height: 44px; }
+.invite-rsvp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.invite-rsvp button { padding: 0 6px; font-size: 16px; }
+@media (max-width: 359px) {
+  .invite-answer { padding: 16px 14px; }
+  .invite-rsvp { grid-template-columns: 1fr; }
 }
-.invite-card h1 {
-  margin: 4px 0 8px;
-  font: 850 34px/1.05 var(--headline);
-  letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
+.invite-account { margin: 0; text-align: center; }
+.invite-account a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font: 700 16px/22px var(--sans);
+  text-underline-offset: 4px;
 }
-.invite-card p { margin: 4px 0 0; color: var(--ink-soft); }
-.invite-card .invite-from { margin: 0; font: 400 11px/16px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-.invite-card .invite-dates { color: var(--ink); font-weight: 600; }
-.invite-card .invite-dates svg { margin-right: 8px; vertical-align: -3px; color: var(--accent); }
-.invite-card .invite-waves { position: absolute; inset: auto 0 0; height: 80px; z-index: -1; }
 .invite-screen .signin-secondary,
 .invite-screen a.signin-primary { text-decoration: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 .invite-screen .invite-responding { margin: 0; color: var(--ink-soft); }
@@ -500,7 +502,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .invite-screen .invite-saved { animation: invite-saved-in 200ms ease; }
 }
-.invite-screen .invite-departed h2 { margin: 0; font: 500 22px/28px var(--sans); }
 .invite-screen .invite-departed p { margin: 0; color: var(--ink-soft); }
 .invite-screen .invite-departed .invite-saved { color: var(--ink); }
 .invite-departed-why { display: flex; flex-direction: column; gap: 8px; }

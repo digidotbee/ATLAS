@@ -40,13 +40,13 @@ afterEach(() => {
 });
 
 describe('The invitation page', () => {
-  it('CREW-01 shows the card, the account choices and or just answer, then joins with a name and days', async () => {
+  it('CREW-01 shows the slide, the question, the answer form and Log in or sign up, then joins with a name and days', async () => {
     const repo = withInvite();
     open(repo);
-    expect(await screen.findByText('Maya invited you to')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Cabin weekend' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Log in or sign up with email' }).getAttribute('href')).toContain('/login?next=%2Finvite%2Fg1');
-    expect(screen.getByText('or just answer')).toBeTruthy();
+    expect(await screen.findByText('Maya invited you.')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Cabin weekend' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Which dates work?' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Log in or sign up' }).getAttribute('href')).toContain('/login?next=%2Finvite%2Fg1');
     // CREW-06: June 9 is struck out, so it shows a red X and can't be chosen.
     expect(screen.getByRole('img', { name: /June 9, 2027, Not proposed/ })).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Give Maya your name'), { target: { value: 'Ben' } });
@@ -95,7 +95,7 @@ describe('The invitation page', () => {
   it('CREW-07 the browser tab names the Venture, though link previews get no title', async () => {
     document.title = '';
     open(withInvite());
-    expect(await screen.findByText('Maya invited you to')).toBeTruthy();
+    expect(await screen.findByText('Maya invited you.')).toBeTruthy();
     // The title is set in an effect, which can run just after the card is on screen.
     await waitFor(() => expect(document.title).toBe('Cabin weekend · ORIVOIR'));
   });
@@ -105,7 +105,10 @@ describe('The invitation page', () => {
     open(repo);
     fireEvent.click(await screen.findByRole('button', { name: 'None of these work' }));
     expect(screen.getByRole('alert').textContent).toMatch(/Add your name/);
-    fireEvent.change(screen.getByLabelText('Give Maya your name'), { target: { value: 'linda' } });
+    const field = screen.getByLabelText('Give Maya your name');
+    expect(document.activeElement).toBe(field);
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.change(field, { target: { value: 'linda' } });
     fireEvent.click(screen.getByRole('button', { name: 'None of these work' }));
     expect(await screen.findByText(/already called linda/)).toBeTruthy();
     // Keeping the name anyway joins as a separate member.
@@ -307,9 +310,9 @@ describe('The invitation page', () => {
   it('DATE-04 a fixed date shows its date and RSVP by on the card, and Count me in joins with a name', async () => {
     const repo = withDinner();
     open(repo);
-    expect(await screen.findByText('Dot invited you to')).toBeTruthy();
+    expect(await screen.findByText('Dot invited you.')).toBeTruthy();
     expect(screen.getByText('Mon, Dec 21')).toBeTruthy();
-    expect(screen.getByText('Count you in? Respond by: Sat, Dec 19')).toBeTruthy();
+    expect(screen.getByText('RSVP by Sat, Dec 19.')).toBeTruthy();
     expect(screen.queryByText('This Venture has departed.')).toBeNull();
     // No dates to pick: one tap answers for the whole Venture (D6).
     expect(screen.queryByRole('button', { name: 'Send my answer' })).toBeNull();
@@ -517,8 +520,10 @@ describe('The invitation page', () => {
     lockWhileOpen(repo);
     fireEvent.click(day(/^None of these work$/));
     expect((await screen.findByRole('alert')).textContent).toBe('Maya locked the date, so your new days weren’t saved. Can you make it?');
-    expect(screen.getByText('Fri, Jun 11 – Sun, Jun 13').querySelector('svg')).toBeTruthy();
-    expect(screen.getByText('The dates are set. RSVP by Thu, May 27')).toBeTruthy();
+    expect(screen.getByText('Fri, Jun 11 – Sun, Jun 13')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Cabin weekend' }).innerHTML).toContain('M7 11V7a5 5 0 0 1 10 0v4'); // the lock
+    expect(screen.getByText('The dates are set.')).toBeTruthy();
+    expect(screen.getByText('RSVP by Thu, May 27.')).toBeTruthy();
     fireEvent.click(day(/^Count me in$/));
     await screen.findByRole('button', { name: 'Count me in', pressed: true });
     expect(repo.crew.get('g1')!.members).toHaveLength(1);
