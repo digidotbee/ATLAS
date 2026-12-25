@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font: 700 14px/20px var(--sans);
+  font: 700 15px/20px var(--sans);
   color: var(--accent);
 }
 .time-range .time-range-add {
@@ -35,7 +35,7 @@
   background: none;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

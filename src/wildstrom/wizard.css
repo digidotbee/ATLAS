@@ -48,7 +48,7 @@
   padding: 5px 12px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-pill);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 18px;
   color: var(--ink);
 }
@@ -136,7 +136,7 @@
   accent-color: var(--selected);
 }
 .single-day-checkbox > span {
-  font: 500 14px/20px var(--sans);
+  font: 500 15px/20px var(--sans);
 }
 .single-day-checkbox:focus-within {
   outline: 2px solid var(--focus-ring);
@@ -169,7 +169,7 @@
   gap: 8px 18px;
   margin: 12px 0;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .calendar-selection-range {
   display: grid;
@@ -191,7 +191,7 @@
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -203,7 +203,7 @@
   color: var(--ink);
 }
 details.more > summary {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   margin-bottom: 12px;
 }
@@ -215,6 +215,12 @@ details.more > summary {
   margin-top: 8px;
   padding-top: 16px;
   border-top: 1px solid var(--hairline);
+}
+@media (max-width: 360px) {
+  .wizard-actions .btn {
+    padding-inline: 14px;
+    letter-spacing: 0;
+  }
 }
 /* M1 part 2: sign-in at launch, and its signed-in note, sit below the wizard form. */
 .sign-in-slot {

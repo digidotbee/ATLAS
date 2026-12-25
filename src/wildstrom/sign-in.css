@@ -6,7 +6,7 @@
   min-height: 100dvh;
   overflow: hidden;
   color: var(--ink);
-  font: 400 14px/22px var(--sans);
+  font: 400 15px/22px var(--sans);
   /* Room for the waves (128px, 172px from 720px wide) plus 40px, so no wave touches the form. */
   padding-bottom: 168px;
   box-sizing: border-box;
@@ -29,7 +29,7 @@
   text-decoration: none;
 }
 .signin-word {
-  font: 700 26px/1 var(--wordmark);
+  font: 400 32px/1 var(--wordmark);
   letter-spacing: 0.02em;
   color: var(--sky);
 }
@@ -56,8 +56,8 @@
 }
 .signin-screen h1 {
   margin: 0;
-  font: 700 40px/1.02 var(--headline);
-  letter-spacing: 0;
+  font: 850 38px/1.04 var(--headline);
+  letter-spacing: -0.04em;
   text-transform: none;
   color: var(--ink);
 }
@@ -72,7 +72,7 @@
 .signin-sent,
 .signin-note {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 22px;
   color: var(--ink-soft);
 }
@@ -86,7 +86,7 @@
   gap: 8px;
 }
 .signin-field label {
-  font: 700 14px/20px var(--sans);
+  font: 700 15px/20px var(--sans);
   color: var(--ink);
 }
 .signin-screen .signin-field input {
@@ -114,13 +114,13 @@
 }
 .signin-hint {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--ink-soft);
 }
 .signin-error {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--danger);
 }
@@ -131,8 +131,10 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border-radius: var(--radius-sm);
-  font: 700 16px/20px var(--sans);
+  border-radius: var(--radius-pill);
+  font: 700 17px/20px var(--sans);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 .signin-primary {
@@ -141,7 +143,7 @@
   color: var(--on-primary-action);
 }
 .signin-screen .signin-secondary {
-  border: 1px solid var(--control-border);
+  border: 1.5px solid var(--ink);
   background: none;
   color: var(--ink);
 }
@@ -156,7 +158,7 @@
   border-radius: var(--radius-pill);
   background: #ffffff;
   color: var(--ink-dark);
-  font: 700 13px/20px var(--sans);
+  font: 700 14px/20px var(--sans);
   text-align: center;
   box-shadow: 0 0 0 1px var(--control-border);
 }
@@ -165,7 +167,7 @@
   align-items: center;
   gap: 16px;
   color: var(--ink-soft);
-  font: 400 14px/20px var(--sans);
+  font: 400 15px/20px var(--sans);
 }
 .signin-or::before,
 .signin-or::after {
@@ -186,7 +188,7 @@
 }
 .signin-box p {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 20px;
   color: var(--ink-soft);
 }
@@ -199,7 +201,7 @@
   border: 0;
   background: none;
   color: var(--accent);
-  font: 500 15px/22px var(--sans);
+  font: 500 16px/22px var(--sans);
   text-decoration: none;
   cursor: pointer;
 }
@@ -259,7 +261,7 @@
   border: 1px dashed var(--control-border);
   background: var(--surface-200);
   color: var(--ink-soft);
-  font: 700 24px/1 var(--headline);
+  font: 850 24px/1 var(--headline);
 }
 .profile-avatar.has-photo {
   border-style: solid;
@@ -291,7 +293,7 @@
   border: 0;
   background: none;
   color: var(--accent);
-  font: 500 15px/22px var(--sans);
+  font: 500 16px/22px var(--sans);
   text-decoration: none;
   cursor: pointer;
 }
@@ -313,7 +315,7 @@
 }
 .profile-error {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--danger);
 }
@@ -349,7 +351,7 @@
   border-radius: var(--radius-md);
   background: none;
   color: var(--ink);
-  font: 500 15px/22px var(--sans);
+  font: 500 16px/22px var(--sans);
   cursor: pointer;
 }
 .signin-screen .profile-preview-button:focus-visible,
@@ -370,7 +372,7 @@
   border: 1px solid var(--hairline);
   background: var(--surface-200);
   color: var(--ink);
-  font: 700 44px/1 var(--headline);
+  font: 850 44px/1 var(--headline);
 }
 /* No name and no photo yet (Dot, December 14): a wave gradient in the lit waves' landscape colors (design system §9), not a letter. */
 .profile-avatar.is-blank,
@@ -415,7 +417,7 @@
   border: 0;
   background: none;
   color: var(--ink-soft);
-  font: 400 14px/20px var(--sans);
+  font: 400 15px/20px var(--sans);
   cursor: pointer;
 }
 .signin-screen .profile-preview-remove:hover,
@@ -425,7 +427,7 @@
 }
 .profile-guide {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--ink-soft);
 }
@@ -456,13 +458,14 @@
   overflow: hidden;
   isolation: isolate;
   padding: 20px 20px 104px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--frame-color);
   border-radius: var(--radius-md);
   background: var(--surface-200);
 }
 .invite-card h1 {
   margin: 4px 0 8px;
-  font: 700 34px/1.05 var(--headline);
+  font: 850 34px/1.05 var(--headline);
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 .invite-card p { margin: 4px 0 0; color: var(--ink-soft); }
@@ -485,7 +488,7 @@
   border: 1px solid var(--accent);
   border-radius: var(--radius-md);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 22px;
   scroll-margin-block: 24px;
 }
@@ -507,7 +510,7 @@
   border: 0;
   background: none;
   color: var(--accent);
-  font: 700 14px/20px var(--sans);
+  font: 700 15px/20px var(--sans);
   text-align: left;
   cursor: pointer;
 }

@@ -13,7 +13,7 @@
   border: 0;
   background: none;
   color: var(--accent);
-  font: 700 14px/20px var(--sans);
+  font: 700 15px/20px var(--sans);
   cursor: pointer;
 }
 .proposed-dates .proposal-runs {
@@ -33,13 +33,13 @@
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--selected) 18%, transparent);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 20px;
 }
 .proposed-dates .proposal-runs small {
   margin-left: 8px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
 }
 .proposed-dates .proposal-remove {
   display: grid;
@@ -72,14 +72,14 @@
    weren't proposed are quieter and can't be chosen; the legend shows the band, a chosen day and
    the three count fills with the same shapes the grid uses. */
 .proposed-dates.crew-calendar .calendar-picker-head { justify-content: flex-start; }
-.proposed-dates .crew-month { font: 600 14px/20px var(--sans); color: var(--ink); }
+.proposed-dates .crew-month { font: 600 15px/20px var(--sans); color: var(--ink); }
 .proposed-dates .crew-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
   margin: 12px 0 0;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
 }
 .proposed-dates .crew-legend > span { display: inline-flex; align-items: center; gap: 6px; }

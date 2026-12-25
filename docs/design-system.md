@@ -20,7 +20,9 @@ The [Plan Board](plan-board.md) uses a single column. The **Plan Board** label a
 
 ## 1. Brand
 
-The product is **ORIVOIR**, becoming **ifcancan** at `ifcancan.app` in step 6. Until then the header sets the current name in the text font, in sky, as a stand-in for the new wordmark. The feel is a surf trip on film: deep lagoon, recycled paper, a few warm colors, flat shapes.
+The product is **ORIVOIR**, becoming **ifcancan** at `ifcancan.app` with the redesign. Until then the header sets the current name in the title font, in sky, as a stand-in for the new masthead. The feel is a vintage surf magazine that is still plainly an app (Dot, December 25, 2026): a worn teal cover, stitched frames, fun type, flat shapes. Dot approved this look from their own page, which wins where the earlier mockup PDF differs.
+
+The masthead (ifcancan prominent, ifnocan and nocan dimmed, **VOL.** showing the app version, **ADVENTURE PLANNER** centered) arrives with the new Home.
 
 ## 2. Color
 
@@ -28,30 +30,33 @@ The product is **ORIVOIR**, becoming **ifcancan** at `ifcancan.app` in step 6. U
 
 | Name | Token | Value | Use |
 | --- | --- | --- | --- |
-| Lagoon | `--surface-top` to `--surface-foot` | `#1A3B44` to `#24464F` | The page, with a fine grain (`grain.svg`). `--surface-100` is its flat middle, `--surface-200` a panel on it |
-| Deep lagoon | `--deep`, `--ink-dark` | `#102B34` | Header, phone bar, fields; type on butter, sky and coral |
-| Butter | `--butter` | `#FFE4A1` | The primary button, section headings, estimates |
-| Coral | `--coral` | `#F6AA9A` | Page titles, links, the current tab, errors (`--accent`, `--danger`) |
-| Sky | `--sky` | `#AFD3DF` | What's chosen (`--selected`), focus rings, the name in the header, verified amounts |
-| Paper, brick | `--paper`, `--brick` | `#F4F1E6`, `#A4453F` | The slide and calendars, from step 2 |
-| Reef | `--reef` | `#236273` | Settled state behind light text |
+| Deep teal | `--surface-100`, `--deep`, `--ink-dark` | `#122E36` | The page, header, phone bar and fields; type on coral, sky and butter |
+| Panel | `--surface-200` | `#203E46` | Menus and the invitation card, where something must cover the page |
+| Coral | `--coral` | `#F0AC9D` | The primary button, page titles, links, the current tab, errors |
+| Sky | `--sky` | `#B0D4DF` | Section headings, what's chosen (`--selected`), focus rings, verified amounts |
+| Butter | `--butter` | `#FFE3A0` | The next Venture's frame, estimates, notices |
+| Frame | `--frame-color` | light type at 72% | The stitched frame and the header's rule |
+| Paper, brick | `--paper`, `--brick` | see `tokens.json` | The slide and calendars, from step 2 |
+| Reef | `--reef` | see `tokens.json` | Settled state behind light text |
 
-Coral says *go here*, sky says *chosen*, butter says *do this*. Don't use one for another's job. The 28 `--landscape-*` colors belong to the wave art (§9), not to interface states. The `card` group in `tokens.json` holds the current Venture card's own ground and ink until the slide replaces it.
+Coral says *go here or do this*, sky says *chosen*, butter says *notice this*. Don't use one for another's job. The 28 `--landscape-*` colors belong to the wave art (§9), not to interface states. The `card` group in `tokens.json` holds the current Venture card's own ground and ink until the slide replaces it.
+
+**The worn page:** two fixed layers sit behind everything on screen, `wear.svg` at 7.2% and `grain.svg` at 8.3% (`primitives.css`). They lift the page to about `#2C4249`; the header, phone bar and fields stay solid. Print has neither.
 
 ## 3. Type
 
 | Token | Font | Use |
 | --- | --- | --- |
-| `--title` | Barlow Condensed 700 | A page's title: uppercase, coral, 44px on every width |
-| `--sans` | Space Grotesk 400, 500, 700 | Body, buttons, fields, section headings |
-| `--mono` | Space Mono 400 | Small uppercase labels, weekday names |
-| `--headline` | **Open: Dot is choosing** | Moments: Home, log in, the invitation. Borrows `--title` until then |
+| `--title` | Bebas Neue 400 | Page titles (coral) and section headings (sky), always uppercase |
+| `--sans` | Barlow Semi Condensed 400, 500, 700 | Body, buttons, fields, names of Ventures and plans |
+| `--mono` | DM Mono 400 | Small uppercase labels, weekday names |
+| `--headline` | Fraunces 850, soft and wonky | Moments only: Home, log in, the invitation |
 
-Not Fraunces (Dot, December 25, 2026). Changing the headline font takes one token and one `@font-face`.
+Dot first ruled Fraunces out, then approved it in this one cut. Don't use it for titles, sections or text. The files fix it at weight 850, `SOFT` 68, `WONK` 1, `opsz` 64.
 
-The fonts are files in `src/fonts/`, each with its SIL Open Font License text, declared in `src/wildstrom/fonts.css`. No page asks Google for a font. The `latin` files hold the ʻokina; `latin-ext`, fetched only when a page needs it, adds the kahakō. The current Venture card still uses Fraunces and DM Sans from `src/worker/fonts/`, fetched only where a card shows; step 2 removes both.
+The fonts are files in `src/fonts/`, each with its SIL Open Font License text, declared in `src/wildstrom/fonts.css`. No page asks Google for a font. Bebas Neue, DM Mono and Fraunces have no ʻokina, so `fonts.css` draws that one letter from Barlow Semi Condensed; `latin-ext` files, fetched only when needed, add the kahakō. The current Venture card still uses Fraunces 300 and 400 and DM Sans from `src/worker/fonts/`, fetched only where a card shows; step 2 removes them.
 
-Sizes: page title 44, headline 34 to 52, section heading 18, body 15 to 16, field 16 (so phones don't zoom), small text 13, labels 11 to 12 with open tracking. Numbers are tabular everywhere, so prices, dates and counts line up.
+Sizes: page title 46 to 72, headline 36 to 68, section heading 28 (34 to 48 on Home), Venture name 22, body 16 to 17, field 16 or more (so phones don't zoom), small text 14, labels 11 to 12 with open tracking. Barlow is narrow, so its text runs a pixel larger than a wider font would. Numbers are tabular everywhere, so prices, dates and counts line up.
 
 ## 4. Spacing and layout
 
@@ -59,7 +64,7 @@ Sizes: page title 44, headline 34 to 52, section heading 18, body 15 to 16, fiel
 
 ## 5. Corners
 
-`--radius-xs` 2px, `--radius-sm` 4px (controls, chips), `--radius-md` 5px (panels), `--radius-pill` for avatars, counts and dots.
+`--radius-xs` 2px, `--radius-sm` 3px (fields, chips), `--radius-md` 10px (frames), `--radius-pill` for buttons, avatars, counts and dots.
 
 ## 6. Depth
 
@@ -158,19 +163,19 @@ import { Icon } from '@/ui/Icon';
 
 ## 8. Components
 
-- **Buttons** (`primitives.css`): 48px tall, 4px corners, Space Grotesk 700 16px. `.btn-primary` is butter with deep lagoon type, one per decision. `.btn` is an outline. `.btn-ghost` is a coral link with a button's tap target. `.btn-small` is 44px.
-- **Fields:** deep lagoon fill, 1px `--control-border` outline, 48px tall, bold 14px label above.
+- **Buttons** (`primitives.css`): 48px tall pills, Barlow Semi Condensed 700 17px in capitals. `.btn-primary` is coral with deep teal type, one per decision. `.btn` is an outline. `.btn-ghost` is a coral link in sentence case with a button's tap target. `.btn-small` is 44px.
+- **Fields:** deep teal fill, 1px `--control-border` outline, 48px tall, bold 14px label above.
 - **One choice of two or three** (`.segmented`): a deep track, the chosen part sky.
-- **Chips:** outlined with 4px corners; chosen is sky. Status chips use the `--status-*` pairs: dates set is sky, in planning butter on slate, draft plain, booked butter.
-- **Panels** (`.card`, `.trip-row`, the Plan Board's cover): `--surface-200` with a hairline. The next Venture alone has a 2px butter top edge.
+- **Chips:** outlined with 3px corners; chosen is sky. Status chips use the `--status-*` pairs: dates set is sky, in planning butter on slate, draft plain, booked butter.
+- **The stitched frame** (`.card`, `.trip-row`, `.empty`, the Plan Board's cards): a 2px `--frame-color` line with a 1px dashed line 5px inside it, on the bare page, with no fill. One rule in `primitives.css` draws it; a new panel joins that list. The next Venture's outer line is butter. The Plan Board's cover sits between two plain rules, because the Venture card inside it has its own edge.
 - **Calendars:** chosen days are solid sky, the proposed band a sky tint, counts three steps of sky.
 - **Budget:** verified sky, estimated butter, cushion coral, always with their words.
 - **The one-sheet:** ink on white with brick headings, on screen and in print.
 
 ## 9. Header, hero and waves
 
-- **Header:** a deep lagoon bar, 68px (64px on phones), with the name in sky at the left and text links, Family profile and Settings at the right.
-- **Phone bar:** Home, Ventures and Planner on deep lagoon, each an icon over its label; the current one is coral.
+- **Header:** a deep teal bar, 68px (64px on phones), with the name in sky at the left and text links, Family profile and Settings at the right.
+- **Phone bar:** Home, Ventures and Planner on deep teal, each an icon over its label; the current one is coral with a thin rule under it.
 - **Hero:** `.hero-card` holds the inline `Landscape` (`src/ui/Landscape.tsx`) until step 3 replaces it. Its geometry and 28 colors match `public/hero/orivoir-landscape.svg`.
 - **Lit waves (reusable, from the approved C Waves art, Dot, December 3, 2026):** WILDSTROM's wave art for any view that needs it, not only the Venture card. Five layered waves along the bottom of a surface, with no sun: the Venture’s title and dates are the light, and the crests nearest them catch it. Reuse this exact drawing; don't redraw it.
   - **Geometry**, in a 1200 × 628 frame (scale the whole SVG to other sizes): the waves have their own band, 170 high from y 458, drawn in a 1440 × 320 space stretched to the band. Each wave is a sine of cubic curves, `[baseline, amplitude, period]` back to front: `[78, -42, 720]`, `[130, 36, 720]`, `[180, -32, 1440]`, `[228, 28, 1440]`, `[272, -20, 1440]`, with control points at each sixth of the period. Paths run 2880 wide, two periods, so a drift loops without a seam. Back waves are shorter, front waves longer, as with distance.
@@ -193,15 +198,15 @@ Color and border changes take 120 to 150ms, fades 200ms, panels 280ms with `cubi
 
 ## 11. Accessibility
 
-Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token values:
+Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token values, taking the page as `#2C4249`, its average with the texture:
 
 | Pair | Ratio |
 | --- | --- |
-| Light type on the page | 10.2 |
-| Coral on the page (5.3 at its lightest) | 5.9 |
-| Sky, butter on the page | 7.1, 9.1 |
-| Deep lagoon on butter, sky, coral | 11.9, 9.3, 7.8 |
-| Field outline on the page | 4.3 |
+| Light type on the page | 9.5 |
+| Coral on the page | 5.6 |
+| Sky, butter on the page | 6.7, 8.5 |
+| Deep teal on butter, sky, coral | 11.4, 9.1, 7.6 |
+| Field outline on the page | 4.4 |
 
 - **Focus:** `outline: 2px solid var(--focus-ring); outline-offset: 2px` on `:focus-visible`.
 - **State never rests on color alone:** `aria-pressed`, `aria-current`, weight or words carry it too.
@@ -221,7 +226,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
-| 2026-12-25 | PRD v0.70, ifcancan redesign step 1, the foundation. One look for everyone: Storm, Daylight, Auto and the theme setting are gone. New colors, corners and flat controls; Barlow Condensed, Space Grotesk and Space Mono self-hosted; new buttons, fields, chips, header and phone bar. The #57 parity gate is retired. Sections 1 to 6, 8 and 10 to 12 rewritten; the lines below describe the look before this. |
+| 2026-12-25 | PRD v0.70, ifcancan redesign step 1, the foundation. One look for everyone: Storm, Daylight, Auto and the theme setting are gone. The vintage-issue look Dot approved from their own page: worn teal, coral pill buttons, stitched frames; Bebas Neue, Barlow Semi Condensed, DM Mono and one cut of Fraunces, all self-hosted; new fields, chips, header and phone bar. The #57 parity gate is retired. Sections 1 to 6, 8 and 10 to 12 rewritten; the lines below describe the look before this. |
 | 2026-12-24 | PRD v0.66 ([CREW-05](user-stories.md#crew-05)): the Plan Board cover's top row is **Invite your Crew** and **Edit Venture** (`.board-link` with Lucide `Pencil`, right-aligned to the Venture card's edge); **Who** leaves it. The last part of the people count under the card is a `.board-link` to **Who** (`.board-people` in `plan-board.css`), at the count's own size with a 44px tap target. Existing tokens only. |
 | 2026-12-24 | PRD v0.65 ([CREW-08](user-stories.md#crew-08)): **Who** lists **Didn’t respond** last with **Let back in** (the outlined small button). `.who-note` in `planning.css` puts a line under a whole row, level with the name. No new token. |
 | 2026-12-24 | PRD v0.67 ([CREW-04](user-stories.md#crew-04), [CREW-05](user-stories.md#crew-05)): a full Venture’s invitation leads with the log in choices (**Ask for a spot** once signed in), and reuses the saved-answer ring for **[Planner] has been notified.** and **There’s room for you.** and the sign-in box for the email choice, **Already answered?** and **Open Plan Board**. `.spot-requests` in `planning.css` lists who asked, above **Invite your Crew** on the cover and at the top of **Who**. No new token. |

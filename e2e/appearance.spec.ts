@@ -22,7 +22,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole('button', { name: 'Add times' }).click();
     await expect(page.getByRole('combobox', { name: 'Start time', exact: true })).toBeVisible();
     expect(await size()).toEqual(before);
-    if (width === 1280) expect(before).toEqual([390, 770]);
+    if (width === 1280) expect(before).toEqual([390, 771]);
     await expect(month.locator('.mc-day.solid')).toHaveCount(2);
     await expect(month.locator('.mc-cell.band')).toHaveCount(6);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -56,14 +56,14 @@ for (const width of [390, 1280]) {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('./settings');
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
-    await expect(page.locator('.app-header')).toHaveCSS('background-color', 'rgb(16, 43, 52)');
-    await expect(page.locator('body')).toHaveCSS('color', 'rgb(249, 247, 238)');
+    await expect(page.locator('.app-header')).toHaveCSS('background-color', 'rgb(18, 46, 54)');
+    await expect(page.locator('body')).toHaveCSS('color', 'rgb(245, 243, 236)');
     await expect(page.getByRole('group', { name: 'Theme' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Switch to/ })).toHaveCount(0);
     // Fonts are the app's own files: no page asks Google for them.
     await page.evaluate(() => document.fonts.ready);
     const loaded = () => page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')));
-    await expect.poll(loaded).toEqual(expect.arrayContaining(['Barlow Condensed', 'Space Grotesk', 'Space Mono']));
+    await expect.poll(loaded).toEqual(expect.arrayContaining(['Bebas Neue', 'Barlow Semi Condensed', 'DM Mono']));
     expect(outside).toEqual([]);
   });
 }
@@ -144,13 +144,13 @@ for (const width of [390, 1280]) {
     await expect(featured).toHaveCount(1);
     await expect(featured).toContainText('Next Venture');
     for (const card of [cards.first(), cards.last()]) {
-      await expect(card.locator('h3')).toHaveCSS('font-size', '16px');
+      await expect(card.locator('h3')).toHaveCSS('font-size', '22px');
       await expect(card.locator('h3')).toHaveCSS('font-weight', '700');
     }
-    await expect(featured).toHaveCSS('border-top-color', 'rgb(255, 228, 161)');
+    await expect(featured).toHaveCSS('border-top-color', 'rgb(255, 227, 160)');
     await expect(featured).toHaveCSS('transition-duration', '0s');
-    await expect(cards.last()).not.toHaveCSS('border-top-color', 'rgb(255, 228, 161)');
-    await expect(page.locator('.hero-card .btn-primary')).toHaveCSS('background-color', 'rgb(255, 228, 161)');
+    await expect(cards.last()).not.toHaveCSS('border-top-color', 'rgb(255, 227, 160)');
+    await expect(page.locator('.hero-card .btn-primary')).toHaveCSS('background-color', 'rgb(240, 172, 157)');
     const menu = page.getByRole('button', { name: 'Actions for Sunday Picnic' });
     await expect(menu).toHaveCSS('width', '44px');
     await menu.click();
@@ -177,8 +177,8 @@ for (const width of [390, 1280]) {
       const selected = modes.getByRole('button', { name: new RegExp('^' + name + '$','i') });
       await selected.click();
       await expect(selected).toHaveAttribute('aria-pressed', 'true');
-      await expect(selected).toHaveCSS('background-color', 'rgb(175, 211, 223)');
-      await expect(selected).toHaveCSS('color', 'rgb(16, 43, 52)');
+      await expect(selected).toHaveCSS('background-color', 'rgb(176, 212, 223)');
+      await expect(selected).toHaveCSS('color', 'rgb(18, 46, 54)');
       await expect(modes.locator('button[aria-pressed="true"]')).toHaveCount(1);
     }
   });

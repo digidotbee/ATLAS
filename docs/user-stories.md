@@ -29,7 +29,7 @@ As a Planner, I want to start with a place or a vibe so I can bring people toget
 
 - The illustrated homepage shows **Good things await.** and “Gather your people. Pick a date. Plan something worth looking forward to together.” Below the hero, I see my Ventures or an empty state.
 - **Start a Venture** opens **Set the Scene**. I can enter a destination, a spot, or a vibe. The Venture title and broader area are optional.
-- Venture rows are compact, and only the next Venture has the butter top edge. What's chosen is sky. See the [design system](design-system.md).
+- Venture rows are compact, and only the next Venture has the butter frame. What's chosen is sky. See the [design system](design-system.md).
 
 <a id="launch-02"></a>
 

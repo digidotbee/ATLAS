@@ -1,9 +1,20 @@
 /* ---------- Base & type scale ---------- */
-/* The page: lagoon, a little lighter at the foot, with a fine paper grain. */
+/* The page: deep teal, worn like an old cover. Two fixed layers sit under everything: soft wear, then grain. */
+@media screen {
+  body { isolation: isolate; }
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  body::before { z-index: -2; background: url('./wear.svg'); opacity: 0.072; }
+  body::after { z-index: -1; background: url('./grain.svg'); opacity: 0.083; }
+}
 body {
-  background: url('./grain.svg'), linear-gradient(var(--surface-top), var(--surface-foot));
   color: var(--ink);
-  font: 400 15px/24px var(--sans);
+  font: 400 16px/24px var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .lede {
@@ -13,7 +24,7 @@ body {
 }
 .small,
 .field-hint {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
 }
 .muted,
@@ -26,7 +37,7 @@ body {
 a {
   color: var(--accent);
 }
-/* small label · Space Mono 12/18 · uppercase always */
+/* small label · DM Mono 12/18 · uppercase always */
 .eyebrow,
 .chips-label,
 .tag,
@@ -37,7 +48,7 @@ a {
 }
 /* form labels: 14 · 700, above the field */
 .field-label {
-  font: 700 14px/20px var(--sans);
+  font: 700 15px/20px var(--sans);
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
@@ -48,7 +59,7 @@ a {
 }
 .app-nav a {
   color: var(--ink);
-  font: 500 15px/20px var(--sans);
+  font: 500 16px/20px var(--sans);
   padding: 12px 14px;
 }
 .app-nav a.active,
@@ -115,27 +126,30 @@ input[type='range'] {
 }
 
 /* ---------- Buttons ---------- */
-/* Flat and square-shouldered. Secondary: an outline on the page. */
+/* Flat and round-ended, in capitals. Secondary: an outline on the page. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 48px;
-  font: 700 16px/20px var(--sans);
-  padding: 13px 20px;
+  font: 700 17px/20px var(--sans);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  padding: 13px 22px;
   background: none;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
   color: var(--ink);
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
 }
 .btn:hover {
-  border-color: var(--ink);
+  border-color: var(--accent);
+  color: var(--accent);
 }
-/* Primary: butter, ink type */
+/* Primary: coral, dark type */
 .btn-primary,
 .btn-choose {
   background: var(--primary-action);
@@ -145,6 +159,7 @@ input[type='range'] {
 .btn-primary:hover,
 .btn-choose:hover {
   background: var(--primary-hover);
+  color: var(--on-primary-action);
   border-color: transparent;
 }
 .btn-primary:active,
@@ -162,6 +177,8 @@ button:disabled {
 .btn-ghost {
   border-color: transparent;
   color: var(--accent);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .btn-ghost:hover,
 .btn-ghost.active {
@@ -170,7 +187,7 @@ button:disabled {
 .btn-small {
   min-height: 44px;
   padding: 11px 16px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .btn.danger,
 .danger {
@@ -189,7 +206,7 @@ button:disabled {
   white-space: nowrap;
 }
 .chip {
-  font: 500 14px/20px var(--sans);
+  font: 500 15px/20px var(--sans);
   background: transparent;
   border: 1px solid var(--control-border);
   color: var(--ink);
@@ -230,7 +247,7 @@ button:disabled {
 .segmented button {
   min-height: 40px;
   color: var(--ink);
-  font: 500 15px/20px var(--sans);
+  font: 500 16px/20px var(--sans);
   padding: 8px 14px;
   border-radius: var(--radius-xs);
 }
@@ -243,15 +260,12 @@ button:disabled {
 /* ---------- Cards ---------- */
 .card,
 fieldset.card {
-  background: var(--surface-200);
   padding: var(--space-6);
 }
-/* Featured cards carry shadow-prism */
 legend {
   font: 700 24px/30px var(--sans);
 }
 .empty {
-  border: 1px dashed var(--hairline);
   color: var(--ink-muted);
 }
 .leg {
@@ -329,7 +343,7 @@ details > summary,
 }
 .footer-tag {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   color: var(--ink-soft);
 }
@@ -356,11 +370,11 @@ details > summary,
 
 /* ---------- Shared finishing rules ----------
    These come last in this module because they settle values the rules above leave open. */
-/* Headings. A page's title is condensed, uppercase and coral; what sits under it is the text font in
-   butter; the headline font is kept for moments (Home, log in, the invitation). */
+/* Headings. Titles are Bebas Neue capitals: a page's in coral, a section's in sky. The headline font is
+   kept for moments (Home, log in, the invitation). */
 h1 {
-  font: 700 44px/1 var(--title);
-  letter-spacing: 0;
+  font: 400 clamp(46px, 38px + 2.6vw, 72px)/0.98 var(--title);
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   color: var(--accent);
   overflow-wrap: anywhere;
@@ -374,8 +388,8 @@ legend {
 }
 h2 {
   color: var(--heading);
-  font-size: 18px;
-  line-height: 24px;
+  font: 400 28px/30px var(--title);
+  text-transform: uppercase;
 }
 h3,
 legend {
@@ -403,11 +417,31 @@ fieldset.card > legend + * {
 .locked-card {
   border: 1px solid var(--hairline);
 }
+/* The stitched frame: a solid line with a dashed one inside it, on the bare page. Panels in other modules
+   take it by joining this list. */
 .card,
-fieldset.card {
-  border: 1px solid var(--hairline);
+fieldset.card,
+.empty,
+.trip-row,
+.home-empty,
+.plan-board .board-card,
+.plan-board .board-compose {
+  position: relative;
+  background-color: transparent;
+  border: 2px solid var(--frame-color);
+  border-radius: var(--radius-md);
 }
-/* One radius rule: containers 5px · controls and chips 4px · icon buttons round. */
+@media screen {
+  :is(.card, .empty, .trip-row, .home-empty, .plan-board .board-card, .plan-board .board-compose)::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed var(--frame-color);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+}
+/* One radius rule: framed panels 10px · fields and chips 3px · buttons and icon buttons round. */
 .card,
 fieldset.card,
 .hero-card,

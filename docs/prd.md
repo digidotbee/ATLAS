@@ -390,7 +390,7 @@ Launch records the Venture atomically, and repeated taps resume the same launch.
 | Messages from ORIVOIR | ORIVOIR sends no Crew or Viewer invitations (D4). Revisit only for messages a person requests for themselves, such as a date-update email, with consent recorded. Reminders come from each person’s own calendar app ([Calendar reminders and Planner nudges](#calendar-reminders-and-planner-nudges), D21). Cancelling a Venture and its **Let your Crew know** card are decided ([Cancelling a Venture](#cancelling-a-venture), D22). Decide before M8 where **Past Crew** sits beside **Invite your Crew**. |
 | Transit | Specify chained Plane, Car, Ship/Cruise, and Train/Bus legs, including the 90-minute Shared Transfer Window. |
 
-Use the [design system](design-system.md) throughout. There is one look for everyone, with no light or dark setting: a lagoon page, deep lagoon header and fields, butter primary actions, coral titles and links, and sky for what’s chosen. Exact tokens and rules are in the [design system](design-system.md). The north star remains **Completed Shared Ventures per Active Household**.
+Use the [design system](design-system.md) throughout. There is one look for everyone, with no light or dark setting: a worn teal page with stitched frames, coral primary actions, titles and links, and sky for section headings and what’s chosen. Exact tokens and rules are in the [design system](design-system.md). The north star remains **Completed Shared Ventures per Active Household**.
 
 ## Pilot targets
 
