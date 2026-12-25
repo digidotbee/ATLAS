@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CircleCheck, Lock } from 'lucide-react';
-import { setAsking, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
+import type { Invitation, Rsvp, SpotRequest } from '../cloud/crew';
 import { setDateText } from '../domain/card/words';
 import { allSpotsFilled } from '../domain/crewAnswer';
 import { useStoreActions } from '../state/store';
@@ -176,7 +176,7 @@ export function InvitePage({ token }: { token: string }) {
 function InvitationScreen({ token }: { token: string }) {
   const {
     cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot,
-    changeName, setDraftDays, submit, askForSpot, emailMe,
+    changeName, setDraftDays, submit, askForSpot, askAfterLogin, emailMe,
   } = useInvitationResponse(token);
   const { signInWithGoogle } = useStoreActions();
   const [copied, setCopied] = useState(false);
@@ -244,8 +244,8 @@ function InvitationScreen({ token }: { token: string }) {
               onEmailMe={(wanted) => void emailMe(wanted)} />
               : canAsk && <AskForSpot back={missedRsvp} planner={planner} busy={busy} error={error}
                 login={needsLogin ? href({ page: 'login', next: back }) : null}
-                onGoogle={!signedIn && cloud.mode === 'on' && cloud.google ? () => { setAsking(token, true); google(); } : null}
-                onLogin={() => setAsking(token, true)} onAsk={() => void askForSpot()} />}
+                onGoogle={!signedIn && cloud.mode === 'on' && cloud.google ? () => { askAfterLogin(); google(); } : null}
+                onLogin={askAfterLogin} onAsk={() => void askForSpot()} />}
           </Departed>
         )}
         {invite && closed && !closed.lapsed && !invite.ventureId && invite.state !== 'not_open' && !asked && (

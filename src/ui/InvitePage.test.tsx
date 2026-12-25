@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
 import type { Invitation } from '../cloud/crew';
@@ -425,6 +425,26 @@ describe('The invitation page', () => {
     Object.assign(repo.crew.get('g1')!.members[0], { lapsed: false, letBackIn: true });
     document.dispatchEvent(new Event('visibilitychange'));
     expect(await screen.findByText('Dot let you back in. You can answer until it starts.')).toBeTruthy();
+  });
+
+  it('CREW-04 a log in tap made before the sign-in check finishes still asks once they are back', async () => {
+    const repo = withDinner('full', false);
+    repo.crew.get('g1')!.invitation.canAsk = true;
+    const settled = repo.currentUser;
+    let finishCheck = () => {};
+    repo.currentUser = () => new Promise((resolve) => { finishCheck = () => resolve(null); });
+    open(repo);
+    const login = await screen.findByRole('link', { name: 'Log in or sign up with email' });
+    login.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(login);
+    await act(async () => finishCheck());
+    cleanup();
+    repo.currentUser = settled;
+    repo.nextUser = { id: 'u1' };
+    repo.profiles.set('u1', { displayName: 'Linda', photoUrl: null });
+    await repo.verifyCode('linda@example.test', '123456');
+    open(repo);
+    expect(await screen.findByText('Dot has been notified.')).toBeTruthy();
   });
 
   it('CREW-08 a signed-in member who missed RSVP by asks to come back with one tap', async () => {
