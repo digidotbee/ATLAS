@@ -41,8 +41,11 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await expect(page.locator('.board-cover')).not.toContainText('people');
   // LAUNCH-04: the headcount is optional and collapsed on the board.
   await page.getByRole('button', { name: 'Add adults and children' }).click();
+  // PRD v0.69: it starts at one adult and no children.
+  await expect(page.getByRole('spinbutton', { name: 'Adults', exact: true })).toHaveValue('1');
+  await expect(page.getByRole('spinbutton', { name: 'Children', exact: true })).toHaveValue('0');
   await page.getByRole('spinbutton', { name: 'Adults', exact: true }).fill('3');
-  await expect(page.locator('.board-cover')).toContainText('5 people');
+  await expect(page.locator('.board-cover')).toContainText('3 people');
   await page.getByRole('button', { name: 'Something to do' }).click();
   await page.getByLabel('Your answer').fill('Frisbee');
   await page.getByRole('button', { name: 'Lock it in' }).click();

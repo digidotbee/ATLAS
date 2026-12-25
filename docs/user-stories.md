@@ -60,7 +60,7 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 As a Planner, I want to distinguish how many people can opt in from how many I expect to attend so I can plan for people who will never fill out an invite.
 
 - **Max crew opt-ins** counts people who submit their first response through the group link. Sharing the invitation uses zero spots. The limit is required before the group link is first shared or copied, because the link can be forwarded beyond the people I meant. **Invite your Crew** asks for it the first time; launch doesn’t.
-- On the Plan Board, **Add adults and children**, collapsed under **Invite your Crew**, sets the optional planning headcount, which includes me and people attending without a response. Leaving it closed blocks nothing. A named roster is optional.
+- On the Plan Board, **Add adults and children**, collapsed under **Invite your Crew**, sets the optional planning headcount, which includes me and people attending without a response. It starts at one adult and no children, unless I set other usual numbers in **Family profile** (PRD v0.69). Leaving it closed blocks nothing. A named roster is optional.
 - On the board, **Edit Venture**, beside **Invite your Crew**, keeps the title, optional place and area, schedule, headcount and budget together. The time zone opens on request. I can change the headcount without losing stored household counts or changing capacity and RSVPs.
 
 <a id="launch-05"></a>

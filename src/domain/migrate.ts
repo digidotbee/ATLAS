@@ -1,6 +1,6 @@
 import { migrateBoard } from './board';
 import { nightsBetween, withBudgetTotal } from './budget';
-import type { AtlasData, Trip } from './types';
+import type { AtlasData, FamilyProfile, Trip } from './types';
 
 /** A stored "trip date" longer than this was almost certainly an availability range (pre-v1.3). */
 export const LEGACY_AVAILABILITY_NIGHTS = 28;
@@ -48,6 +48,18 @@ export function dropChildDetails(t: Trip): Trip {
   return { ...t, travelers: keptTravelers, answers: keptAnswers };
 }
 
+/**
+ * A new Venture starts with one adult (LAUNCH-04, PRD v0.69). Every profile used to be saved with
+ * 2 adults and 2 children, whether or not anyone chose them, so that exact pair becomes 1 and 0.
+ * Any other counts were typed in and stay. The mark makes this happen once, so 2 and 2 can be
+ * chosen again. Saved Ventures keep their counts. Does not touch updatedAt.
+ */
+export function oneAdultDefault(p: FamilyProfile): FamilyProfile {
+  if (p.startsAtOneAdult) return p;
+  const untouched = p.defaultAdults === 2 && p.defaultChildren === 2;
+  return { ...p, ...(untouched ? { defaultAdults: 1, defaultChildren: 0 } : {}), startsAtOneAdult: true };
+}
+
 export function migrateData(d: AtlasData): AtlasData {
-  return { ...d, trips: d.trips.map((t) => withBudgetTotal(migrateBoard(dropChildDetails(migrateTrip(t))))) };
+  return { ...d, profile: oneAdultDefault(d.profile), trips: d.trips.map((t) => withBudgetTotal(migrateBoard(dropChildDetails(migrateTrip(t))))) };
 }
