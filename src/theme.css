@@ -1,6 +1,7 @@
 /* WILDSTROM entry point. Keep import order: CSS cascade is part of the visual contract.
    Tokens: wildstrom/tokens.json. Run npm run sync:design after token edits. */
 @import './wildstrom/tokens.generated.css';
+@import './wildstrom/fonts.css';
 @import './wildstrom/base.css';
 @import './wildstrom/planner-layout.css';
 @import './wildstrom/print-layout.css';

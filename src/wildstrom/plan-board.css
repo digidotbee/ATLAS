@@ -28,8 +28,8 @@
   /* The cover holds the Venture card, which carries the lit waves (design system §9). */
   padding: 12px 24px 20px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--thicket) 12%, var(--paper));
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
 }
 .plan-board .board-cover:has(.more-btn[aria-expanded=true]) { z-index: 4; }
 .plan-board .board-heading { margin-top: 8px; align-items: center; }
@@ -64,7 +64,7 @@
 .plan-board .board-day.flat { border-top: 0; margin-top: 12px; }
 .plan-board > .board-local { margin-top: 20px; }
 .plan-board .board-label {
-  font: 500 12px/18px var(--mono);
+  font: 400 12px/18px var(--mono);
   letter-spacing: .09em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -83,7 +83,6 @@
   background: none;
   text-align: left;
   text-decoration: none;
-  box-shadow: none;
   color: var(--accent);
   padding: 0;
   min-height: 44px;
@@ -91,15 +90,13 @@
   align-items: center;
   gap: 7px;
   font: 700 14px/20px var(--sans);
-  transform: none;
 }
-.plan-board button:not(:disabled):is(:hover,:active,:focus-visible) { transform: none; }
 .plan-board button svg, .plan-board .board-link svg { flex: none; }
 .plan-board .board-toggle {
   width: 100%;
   min-height: 58px;
   color: var(--ink);
-  font: 600 20px/1.25 var(--serif);
+  font: 700 20px/1.25 var(--sans);
   padding: 8px 0;
 }
 .plan-board .board-toggle small {
@@ -113,9 +110,9 @@
 .plan-board :is(.board-toggle, .board-add)[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
 .plan-board :is(.board-compose, .board-card) {
   padding: 0 20px;
-  border-radius: 15px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--surface-200);
   min-width: 0;
 }
 .plan-board .board-starters { padding: 0 0 16px; }
@@ -131,11 +128,10 @@
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--surface-200);
   border-radius: var(--radius-md);
   font: 700 13px/18px var(--sans);
   color: var(--ink);
-  box-shadow: none;
   padding: 11px 4px;
   min-height: 44px;
 }
@@ -148,15 +144,14 @@
 }
 .plan-board .board-kinds button[aria-pressed=true],
 .plan-board .board-actions button[aria-pressed=true] {
-  color: var(--accent);
-  background: var(--selection-tint);
-  border-color: var(--accent);
-  box-shadow: none;
+  color: var(--on-selected);
+  background: var(--selected);
+  border-color: var(--selected);
 }
 .plan-board .board-editor { border-top: 1px solid var(--line); padding: 16px 0; }
 .plan-board .board-question, .plan-board .board-card h3 {
   color: var(--ink);
-  font: 600 22px/1.26 var(--serif);
+  font: 700 22px/1.26 var(--sans);
   letter-spacing: -.015em;
   margin: 4px 0;
 }
@@ -183,7 +178,7 @@
 .plan-board .board-line :is(input,select) { flex: 3 1 160px; }
 .plan-board .board-line > .btn { flex: 1 0 auto; }
 .plan-board .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; white-space: normal; border-radius: var(--radius-md); }
-.plan-board .btn:disabled { background: var(--bg); border: 1px solid var(--line); color: var(--ink-soft); opacity: 1; box-shadow: none; }
+.plan-board .btn:disabled { background: transparent; border: 1px solid var(--line); color: var(--ink-soft); opacity: 1; }
 .plan-board .board-card { padding-top: 14px; }
 .plan-board .board-state {
   display: inline-flex;
@@ -193,13 +188,13 @@
   padding: 5px 9px;
   font: 500 13px/18px var(--sans);
   background: var(--selection-tint);
-  color: var(--accent);
+  color: var(--sky);
 }
-.plan-board .board-state.decided { background: var(--verified-soft); color: var(--ink); }
+.plan-board .board-state.decided { background: color-mix(in srgb, var(--reef) 80%, transparent); color: var(--ink); }
 .plan-board .board-tool { width: 44px; justify-content: center; vertical-align: middle; }
 .plan-board .board-card, .plan-board .board-compose { scroll-margin-block: 84px 105px; }
 .plan-board .board-option .board-booked { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.plan-board .board-booked input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.plan-board .board-booked input { width: 18px; height: 18px; margin: 0; accent-color: var(--selected); }
 .plan-board .board-paging { display: flex; align-items: center; color: var(--ink-soft); font-size: 14px; }
 .plan-board .board-paging span { margin-right: auto; }
 .plan-board .board-pair { display: none; }
@@ -210,7 +205,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 12px;
-  background: var(--bg);
+  background: var(--surface-100);
 }
 .plan-board .board-option:not(:only-child) .grid-2 { grid-template-columns: minmax(0, 1fr); }
 .plan-board .board-text { white-space: pre-wrap; margin: 4px 0; }
@@ -260,7 +255,6 @@
   border: 0;
   border-top: 1px solid var(--line);
   border-radius: 0;
-  box-shadow: none;
   text-align: left;
   font: 500 15px/21px var(--sans);
   background: none;
@@ -271,7 +265,7 @@
 .plan-board .detail-row:is(:hover,:focus-visible) { color: var(--accent); }
 .plan-board .detail-edit { padding-top: 8px; }
 /* Change the date and Let your Crew know (D7, December 23, 2026): inside the cover, existing tokens only. */
-.plan-board :is(.change-date, .let-crew-know) h2 { font: 600 20px/1.25 var(--serif); margin: 0; outline: none; scroll-margin-block: 84px 109px; }
+.plan-board :is(.change-date, .let-crew-know) h2 { font: 700 20px/1.25 var(--sans); margin: 0; outline: none; scroll-margin-block: 84px 109px; }
 .plan-board .change-date { padding-top: 8px; }
 .plan-board .board-cover .change-date-when { margin: 4px 0 0; color: var(--ink); }
 .plan-board .board-cover .change-date-when .board-local { display: inline-block; margin-top: 2px; }
@@ -282,13 +276,13 @@
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--paper);
+  background: var(--surface-200);
   color: var(--ink);
 }
 .plan-board .board-cover .let-crew-reminder { margin: 0 0 12px; }
 .plan-board .let-crew-reminder > .board-local { margin: 0; }
 .plan-board .let-crew-reminder .board-link { display: inline-flex; margin-left: 12px; vertical-align: baseline; }
-.plan-board .detail-edit h2 { font: 600 20px/1.25 var(--serif); margin: 0; }
+.plan-board .detail-edit h2 { font: 700 20px/1.25 var(--sans); margin: 0; }
 .plan-board .detail-edit summary { cursor: pointer; color: var(--accent); padding-block: 10px; }
 .plan-board .detail-edit input[type=checkbox] { flex: none; width: 18px; height: 18px; }
 .plan-board .detail-pair {
@@ -315,13 +309,11 @@
   font: 700 14px/18px var(--sans);
   color: var(--ink);
   border: 1px solid var(--line);
-  box-shadow: none;
 }
 .plan-board .food-choices button[aria-pressed=true] {
-  border-color: var(--accent);
-  background: var(--selection-tint);
-  color: var(--accent);
-  box-shadow: inset 0 -2px var(--accent);
+  border-color: var(--selected);
+  background: var(--selected);
+  color: var(--on-selected);
 }
 .plan-board .board-editor { scroll-margin-block: 80px 105px; }
 .plan-board :is(button, a, summary, input, textarea, select):focus-visible {
@@ -349,21 +341,20 @@
   min-height: 48px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--paper);
-  box-shadow: none;
+  background: var(--surface-200);
 }
 .plan-board .gear { border-top: 1px solid var(--line); }
 .plan-board .gear h2 { margin: 0; }
-.plan-board .gear h3 { font: 600 20px/26px var(--serif); margin: 22px 0 6px; color: var(--ink); }
+.plan-board .gear h3 { font: 700 20px/26px var(--sans); margin: 22px 0 6px; color: var(--ink); }
 .plan-board .gear .board-toggle > svg:first-child { color: var(--accent); }
 .plan-board .gear .board-toggle > span { flex: 0 1 auto; }
 .plan-board .gear .board-toggle small { max-width: 42%; }
 .plan-board .gear-content {
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   padding: 16px;
   margin-bottom: 18px;
-  background: var(--paper);
+  background: var(--surface-200);
 }
 .plan-board .gear .board-local { margin: 0 0 14px; }
 .plan-board .gear ul { list-style: none; padding: 0; margin: 0; }
@@ -378,14 +369,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-.plan-board .gear-switch { border-radius: 12px; padding: 4px; background: var(--bg); }
+.plan-board .gear-switch { border-radius: var(--radius-sm); padding: 4px; background: var(--deep); }
 .plan-board .gear-switch button {
   color: var(--ink-soft); font: 700 14px/20px var(--sans); min-height: 44px;
-  background: transparent; box-shadow: none; border: 1px solid transparent;
-  border-radius: 9px; padding: 7px 4px;
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--radius-md); padding: 7px 4px;
 }
 .plan-board .gear-switch button[aria-pressed=true] {
-  color: var(--accent); border-color: var(--accent); background: var(--selection-tint);
+  color: var(--on-selected); border-color: var(--selected); background: var(--selected);
 }
 .plan-board .gear-fields { grid-template-columns: minmax(0, 1fr) 105px; gap: 10px; }
 .plan-board .gear-fields > *, .plan-board .gear-fields input { min-width: 0; width: 100%; }
@@ -393,7 +384,7 @@
 .plan-board .gear-item .board-actions:not(:empty) { margin-top: 8px; }
 .plan-board .gear-packed, .plan-board .gear-message { display: flex; align-items: center; gap: 9px; }
 .plan-board .gear-packed { min-height: 44px; font-size: 14px; cursor: pointer; }
-.plan-board .gear-packed input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.plan-board .gear-packed input { width: 20px; height: 20px; margin: 0; accent-color: var(--selected); }
 .plan-board .gear-message { font: 500 14px/20px var(--sans); color: var(--ink); }
 .plan-board .gear-message:not(:empty) { padding-block: 8px 0; border-top: 1px solid var(--line); }
 .plan-board .gear-message svg { flex: none; color: var(--accent); }

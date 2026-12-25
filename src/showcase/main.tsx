@@ -34,7 +34,6 @@ const crewCounts=new Map([[soon(16),1],[soon(17),3],[soon(18),5],[soon(19),4],[s
 const reviewCrew=[['Ana',[soon(16),soon(17),soon(18)]],['Ben',[soon(16),soon(17),soon(18)]],['Cy',[soon(17),soon(18),soon(19)]],['Dee',[soon(17),soon(18),soon(19)]],['Eli',[soon(18)]],['Fay',[]]].map(([name,days],i)=>({id:`r${i}`,name:name as string,answered:i<5,days:days as string[]}));
 const reviewStretches=rankStretches(crewRuns,2,reviewCrew).filter(s=>s.all+s.part>0).slice(0,3);
 function Showcase() {
-  const [theme,setTheme]=useState('storm');
   const [mode,setMode]=useState<ScheduleMode>('date');
   const [date,setDate]=useState('');
   const [proposal,setProposal]=useState<Proposal>({ranges:[{start:soon(16),end:soon(19)},{start:soon(23),end:soon(24)}],struck:[soon(18)]});
@@ -47,9 +46,8 @@ function Showcase() {
   const [title,setTitle]=useState('Sunday Picnic');
   const [notice,setNotice]=useState('');
   const [menu,setMenu]=useState(false);
-  function chooseTheme(value:string) {document.documentElement.dataset.theme=value;setTheme(value);}
   return <main className="page wildstrom-showcase">
-    <header className="showcase-head"><div><p className="eyebrow">ORIVOIR · Developer preview</p><h1>WILDSTROM</h1><p className="muted">Living components · Fictional data only</p></div><Field label="Theme"><select value={theme} onChange={e=>chooseTheme(e.target.value)}><option value="storm">Storm</option><option value="daylight">Daylight / Meadow</option><option value="auto">Auto</option></select></Field></header>
+    <header className="showcase-head"><div><p className="eyebrow">ORIVOIR · Developer preview</p><h1>WILDSTROM</h1><p className="muted">Living components · Fictional data only</p></div></header>
     <section className="hero-card"><Landscape/><div className="hero-copy"><h2 className="hero-title">Good things <span className="accent">await.</span></h2><p className="hero-subtitle">Gather your people. Pick a date. Plan something worth looking forward to together.</p><button className="btn btn-primary btn-lg" onClick={()=>setNotice('Primary action previewed.')}>Start a Venture <span aria-hidden="true">→</span></button></div></section>
     <section className="home" aria-label="Venture cards"><div className="section-head"><h2 className="section-label">Upcoming · 2</h2></div><VentureCard t={sample} featured upcoming link="#cards" actions={<div className="trip-menu"><button type="button" className="more-btn" aria-label="Example actions" aria-haspopup="menu" aria-expanded={menu} onClick={()=>setMenu(v=>!v)}>···</button>{menu&&<div className="trip-menu-list" role="menu"><button type="button" role="menuitem" onClick={()=>{setMenu(false);setNotice('Example action only.');}}>Open example</button></div>}</div>}/><div id="cards" className="trip-stack"><VentureCard t={second} upcoming link="#cards"/><VentureCard t={draft} link="#cards"/></div></section>
     <div className="showcase-grid">
@@ -65,4 +63,4 @@ function Showcase() {
   </main>;
 }
 const root=document.getElementById('root');if(!root)throw Error('Missing showcase root');
-document.documentElement.dataset.theme='storm';createRoot(root).render(<Showcase/>);
+createRoot(root).render(<Showcase/>);

@@ -4,7 +4,6 @@ test.use({ timezoneId: 'America/Los_Angeles' });
 
 test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plans while the Date Decision is open', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
-  await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
   await page.getByRole('link', { name: 'Start a Venture' }).click();
   await page.getByRole('textbox', { name: 'Destination' }).fill('Lakeside picnic');

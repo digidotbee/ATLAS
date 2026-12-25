@@ -1,6 +1,6 @@
 /* The one month grid (December 2026): setting a date, proposing dates, the Crew's answer and the
    counts per day all draw days through src/ui/MonthCalendar.tsx. Scoped: every selector starts at
-   .month-calendar, so the parity gate loads this file in both passes, like time-range.css.
+   .month-calendar.
    Existing tokens only. Rows are 48px with 40px round days; a range is one tinted band with
    rounded ends; first, last and chosen days are solid; today carries a small dot; days that
    can't be chosen are simply quieter; the counts are three stepped fills. */
@@ -18,7 +18,7 @@
   padding-bottom: 6px;
   border-bottom: 1px solid var(--hairline);
   color: var(--ink-muted);
-  font: 700 11px/16px var(--sans);
+  font: 400 11px/16px var(--mono);
   letter-spacing: 0.04em;
 }
 .month-calendar .mc-month + .mc-month { margin-top: 8px; }
@@ -40,7 +40,7 @@
   content: "";
   position: absolute;
   inset: 4px 0;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: color-mix(in srgb, var(--selected) 18%, transparent);
 }
 .month-calendar .mc-cell.band-start::before {
   left: 50%;
@@ -66,17 +66,16 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  box-shadow: none;
   color: var(--ink);
   font: 500 14px/1 var(--sans);
 }
 .month-calendar button.mc-day { cursor: pointer; }
 .month-calendar button.mc-day:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .month-calendar button.mc-day:hover:not(:disabled):not(.solid):not([class*='heat-']) {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: color-mix(in srgb, var(--selected) 18%, transparent);
 }
 .month-calendar .mc-day:disabled {
   color: var(--ink-muted);
@@ -86,12 +85,12 @@
 .month-calendar .mc-day.quiet { color: var(--ink-muted); }
 .month-calendar .mc-day.solid,
 .month-calendar .mc-day.heat-3 {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--selected);
+  color: var(--on-selected);
   font-weight: 700;
 }
 .month-calendar .mc-day.solid:hover,
-.month-calendar .mc-day[aria-pressed='true'] { box-shadow: none; }
+.month-calendar .mc-day[aria-pressed='true'] { }
 .month-calendar .mc-day.struck {
   color: var(--ink-muted);
   text-decoration: line-through;
@@ -102,10 +101,10 @@
   outline: 2px dashed var(--ink-muted);
   outline-offset: -2px;
 }
-.month-calendar .mc-day.heat-1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface-100)); }
+.month-calendar .mc-day.heat-1 { background: color-mix(in srgb, var(--selected) 30%, var(--surface-100)); }
 .month-calendar .mc-day.heat-2 {
-  background: color-mix(in srgb, var(--accent) 82%, var(--surface-100));
-  color: var(--on-accent);
+  background: color-mix(in srgb, var(--selected) 82%, var(--surface-100));
+  color: var(--on-selected);
   font-weight: 700;
 }
 .month-calendar .mc-day.current {
@@ -134,7 +133,6 @@
   margin: 4px 0;
   border: 0;
   background: none;
-  box-shadow: none;
   color: var(--accent);
   font: 700 14px/20px var(--sans);
   cursor: pointer;

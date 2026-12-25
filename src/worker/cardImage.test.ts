@@ -14,7 +14,6 @@ const fields: CardFields = {
   dated: null,
   runs: [{ start: '2027-06-10', end: '2027-06-11' }],
   deadline: '2027-06-01',
-  theme: 'storm',
   dateOrder: 'month_first',
 };
 
@@ -31,7 +30,6 @@ describe('Venture card picture', () => {
   it('CREW-07 the version follows the card: same fields, same version; any change, a new one', () => {
     expect(cardVersion(fields)).toBe(cardVersion({ ...fields }));
     expect(cardVersion({ ...fields, title: 'Cabin weekend!' })).not.toBe(cardVersion(fields));
-    expect(cardVersion({ ...fields, theme: 'daylight' })).not.toBe(cardVersion(fields));
   });
 
   it('CREW-07 the new picture design gives every card a new version, so cached pictures of the old design are left behind', () => {

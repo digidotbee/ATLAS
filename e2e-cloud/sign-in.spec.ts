@@ -53,7 +53,6 @@ async function signInFromSettings(page: Page, email: string, newAccount = true) 
 }
 
 async function draftToLaunch(page: Page) {
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./');
   await page.getByRole('link', { name: 'Start a Venture' }).click();
   await page.getByRole('textbox', { name: 'Destination' }).fill('Point Reyes');
@@ -115,7 +114,6 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   await page.waitForTimeout(CODE_GAP_MS);
   const other = await browser.newContext();
   const second = await other.newPage();
-  await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await second.goto('./settings');
   // The account already has its name, so no sign-up step this time.
   await signInFromSettings(second, email, false);
@@ -129,7 +127,6 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
 
 test('LAUNCH-03 proposed dates save to the account as one window per run and reopen in another session', async ({ page, browser }) => {
   const email = `planner-${Date.now()}@example.test`;
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
@@ -152,7 +149,6 @@ test('LAUNCH-03 proposed dates save to the account as one window per run and reo
   await page.waitForTimeout(CODE_GAP_MS);
   const other = await browser.newContext();
   const second = await other.newPage();
-  await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await second.goto('./settings');
   await signInFromSettings(second, email, false);
   await second.goto(ventureUrl);
@@ -195,7 +191,6 @@ test('M1 importing Ventures saved in this browser is idempotent', async ({ page 
     await page.reload();
   };
 
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await seed();
   await signInFromSettings(page, email);
@@ -222,7 +217,6 @@ test('M1 importing Ventures saved in this browser is idempotent', async ({ page 
 
 test('CREW-01 sign up saves a name and a photo to the account, private to it, and both can change', async ({ page, browser }) => {
   const email = `person-${Date.now()}@example.test`;
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await page.getByRole('link', { name: 'Log in or sign up' }).click();
   await signIn(page, email, false);
@@ -268,7 +262,6 @@ test('CREW-01 sign up saves a name and a photo to the account, private to it, an
   await page.waitForTimeout(CODE_GAP_MS);
   const other = await browser.newContext();
   const second = await other.newPage();
-  await second.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await second.goto('./settings');
   await signInFromSettings(second, email, false);
   await expect(second.getByText('Linda K', { exact: true })).toBeVisible();
@@ -278,7 +271,6 @@ test('CREW-01 sign up saves a name and a photo to the account, private to it, an
 test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invite without an account, the Planner sees them on Who and can remove them', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const email = `planner-${Date.now()}@example.test`;
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
@@ -307,7 +299,6 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
 
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
-  await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await guest.goto(link!);
   await expect(guest.getByRole('heading', { name: 'Cabin weekend' })).toBeVisible();
   await guest.getByLabel(/^Give .* your name$/).fill('Linda');
@@ -341,7 +332,6 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
 test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, changes it, and the Planner sees it on Who', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const email = `planner-${Date.now()}@example.test`;
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
@@ -367,7 +357,6 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
 
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
-  await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await guest.goto(link!);
   await expect(guest.getByRole('heading', { name: 'Holiday dinner' })).toBeVisible();
   // The card carries the date and RSVP by; the page isn't the departure screen.
@@ -397,7 +386,6 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
 test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let your Crew know shares the new date', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const email = `planner-${Date.now()}@example.test`;
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
@@ -417,7 +405,6 @@ test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let
 
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
-  await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await guest.goto(link);
   await guest.getByLabel(/^Give .* your name$/).fill('Linda');
   await guest.getByRole('button', { name: 'Count me in' }).click();
@@ -451,7 +438,6 @@ test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let
 test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the guest RSVPs from the original link while newcomers see the departure screen', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const email = `planner-${Date.now()}@example.test`;
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
@@ -474,7 +460,6 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
 
   const guestContext = await browser.newContext();
   const guest = await guestContext.newPage();
-  await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await guest.goto(link);
   await guest.getByLabel(/^Give .* your name$/).fill('Linda');
   // A single day is two taps on it.
@@ -509,7 +494,6 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
 
   const newcomerContext = await browser.newContext();
   const newcomer = await newcomerContext.newPage();
-  await newcomer.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await newcomer.goto(link);
   await expect(newcomer.getByRole('heading', { name: 'This Venture has departed.' })).toBeVisible();
   await expect(newcomer.getByText(/has locked the date, so joining has closed\./)).toBeVisible();
@@ -525,7 +509,6 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
 
 test('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed date: a newcomer joins from the invite', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, `planner-${Date.now()}@example.test`);
   await page.goto('./new');
@@ -557,7 +540,6 @@ test('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed d
   for (const name of ['Noor', 'Theo']) {
     const guestContext = await browser.newContext();
     const guest = await guestContext.newPage();
-    await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
     await guest.goto(link);
     await guest.getByLabel(/^Give .* your name$/).fill(name);
     await guest.getByRole('button', { name: 'Count me in' }).click();
@@ -581,7 +563,6 @@ function passRsvpBy(inviteLink: string) {
 /** A Venture for four whose date locks after Linda and Marcus answer as guests. The Planner ends on the Plan Board. */
 async function lockedWithTwoGuests(page: Page, browser: Browser, context: BrowserContext) {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, `planner-${Date.now()}@example.test`);
   await page.goto('./new');
@@ -605,7 +586,6 @@ async function lockedWithTwoGuests(page: Page, browser: Browser, context: Browse
   const guests: Record<string, Page> = {};
   for (const name of ['Linda', 'Marcus']) {
     const guest = await (await browser.newContext()).newPage();
-    await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
     await guest.goto(link);
     await guest.getByLabel(/^Give .* your name$/).fill(name);
     const second = guest.locator('.crew-calendar button.mc-day').nth(1);
@@ -658,7 +638,6 @@ test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back
 
 test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, the Planner makes room, and only that person gets in from the same link', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.goto('./settings');
   await signInFromSettings(page, `planner-${Date.now()}@example.test`);
   await page.goto('./new');
@@ -678,7 +657,6 @@ test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, t
   const link = await page.evaluate(() => navigator.clipboard.readText());
   const visit = async () => {
     const guest = await (await browser.newContext()).newPage();
-    await guest.route('https://fonts.googleapis.com/**', (route) => route.abort());
     await guest.goto(link);
     return guest;
   };

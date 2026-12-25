@@ -5,7 +5,6 @@ import type { Trip } from '../domain/types';
 import { useStoreActions } from '../state/store';
 import { href } from './router';
 import { ShareMenu } from './ShareMenu';
-import { useThemePref } from './theme';
 import type { TabProps } from './TripView';
 import { useInviteShare } from './useInviteShare';
 
@@ -26,13 +25,12 @@ function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'd
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (focus) heading.current?.focus(); }, [focus]);
   const { saveInvitation, savePending } = useStoreActions();
-  const [, , theme] = useThemePref();
   const [open, setOpen] = useState(false);
   const url = `${window.location.origin}${href({ page: 'invite', token: trip.groupToken! })}`;
   const message = changeMessage(trip, kind);
   const sharer = useInviteShare({
     title: trip.name, url, text: message, mailText: message, resetKey: trip.id,
-    save: () => saveInvitation(trip, { cardTheme: theme, cardDateFormat: dateOrderOf() }),
+    save: () => saveInvitation(trip, { cardTheme: 'storm', cardDateFormat: dateOrderOf() }),
     // Saved at once: the Planner often leaves for the chat right after sharing.
     onShared: () => { update((t: Trip) => withShared(t)); void savePending(); },
   });

@@ -46,7 +46,7 @@ export interface VentureWrite {
   max_opt_ins: number | null;
   /** M3: **RSVP by** for a fixed or locked date (CREW-08); mirrors `planning_data`, like `opt_in_by`. */
   rsvp_by: string | null;
-  /** M3: the card's theme and date order, saved when the Planner shares (CREW-07). */
+  /** M3: the card's date order, saved when the Planner shares (CREW-07). `card_theme` marks a shared Venture; its value no longer changes the card. */
   card_theme: 'storm' | 'daylight' | null;
   card_date_format: 'month_first' | 'day_first' | null;
   budget_amount: number | null;

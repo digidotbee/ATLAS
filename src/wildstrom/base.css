@@ -4,6 +4,9 @@
 html {
   -webkit-text-size-adjust: 100%;
 }
+html {
+  background: var(--surface-foot);
+}
 body {
   margin: 0;
 }
@@ -28,7 +31,7 @@ textarea:focus,
 button:focus-visible,
 a:focus-visible {
   outline-offset: 1px;
-  border-color: var(--teal-2);
+  border-color: var(--accent);
 }
 textarea {
   resize: vertical;
@@ -58,10 +61,10 @@ textarea {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--ink-muted);
 }
 .sync-busy i {
-  background: var(--estimated);
+  background: var(--estimate);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sync-busy i {

@@ -6,7 +6,6 @@ import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpB
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
 import { href } from './router';
-import { useThemePref } from './theme';
 import type { TabProps } from './TripView';
 import { awaitsShare, isLockedDate, withShared } from '../domain/dateChange';
 import { RsvpByField } from './RsvpByField';
@@ -19,7 +18,7 @@ import { useInviteShare } from './useInviteShare';
  * fixed date, **RSVP by**; later shares show them filled in. **Share** opens the phone's share menu,
  * or on a computer ORIVOIR's own: **Copy invite**, **More apps** where the computer has a share
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
- * Planner's theme and date order, which the Venture card is drawn in (CREW-07).
+ * Planner's date order, which the Venture card is drawn in (CREW-07).
  */
 type InviteProps = TabProps & { onWho?: boolean; focus?: boolean; afterCard?: ReactNode; children?: ReactNode };
 
@@ -31,7 +30,6 @@ export function InviteCrew(props: InviteProps) {
 export function InvitePanel({ trip, update, onWho = false, focus = false, afterCard, children, saveInvitation, savePending }:
   InviteProps & Pick<StoreActions, 'saveInvitation' | 'savePending'>) {
   const [expanded, setExpanded] = useState(false);
-  const [, , theme] = useThemePref();
   const { cloud } = useCloud();
   const planner = cloud.mode === 'on' ? cloud.account?.displayName ?? '' : '';
   const limit = trip.maxCrewOptIns;
@@ -58,7 +56,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
 
   const sharer = useInviteShare({
     title: trip.name, url, text: '', mailText: mailMessage, resetKey: trip.id,
-    save: () => saveInvitation(trip, { ...(rsvpBy ? { rsvpBy } : {}), cardTheme: theme, cardDateFormat: dateOrderOf() }),
+    save: () => saveInvitation(trip, { ...(rsvpBy ? { rsvpBy } : {}), cardTheme: 'storm', cardDateFormat: dateOrderOf() }),
     // Any share sends the current card, so a changed date counts as shared too (D7).
     onShared: () => { if (trip.unsharedChange || (locked && !trip.dateShared)) { update(withShared); void savePending(); } },
   });
@@ -100,12 +98,12 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
       {/* **Share the date**'s menu, which stays after the share so **Invite copied** can be read. */}
       {!expanded && (sharer.menu || sharer.status || sharer.manual) && <div className="stack-sm"><ShareMenu sharer={sharer} /></div>}
       {/* On the Plan Board the card is the cover, always in view; on **Who** it opens with the panel. */}
-      {!onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
+      {!onWho && <VentureCardPreview trip={shared} planner={planner} />}
       {!expanded && !onWho && limit && !locked && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
       {/* On the Plan Board, what belongs with inviting (the headcount) sits between the card and the panel. */}
       {afterCard && <div className="board-setup board-setup-invite">{afterCard}</div>}
       {expanded && <div className="stack-sm invite-panel">
-        {onWho && <VentureCardPreview trip={shared} planner={planner} theme={theme} />}
+        {onWho && <VentureCardPreview trip={shared} planner={planner} />}
         {/* On **Who** the limit has its own field above, once it's set. */}
         {!(onWho && limit) && !locked && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
           <NumberInput value={limit ?? null} min={1} onChange={setLimit} aria-label="Max crew opt-ins" />
@@ -126,11 +124,11 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
 }
 
 /**
- * The Venture card as the Crew will see it (CREW-07): drawn in the theme and date order sharing
+ * The Venture card as the Crew will see it (CREW-07): drawn in the date order sharing
  * will save, from preview-safe fields only. The same drawing becomes the link-preview image.
  */
-function VentureCardPreview({ trip, planner, theme }: { trip: Trip; planner: string; theme: 'storm' | 'daylight' }) {
-  const fields = cardFieldsOf(trip, planner, theme, dateOrderOf());
+function VentureCardPreview({ trip, planner }: { trip: Trip; planner: string }) {
+  const fields = cardFieldsOf(trip, planner, dateOrderOf());
   return (
     <figure
       className="venture-card-preview"

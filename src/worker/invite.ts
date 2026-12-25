@@ -28,7 +28,6 @@ export interface InvitePreview {
   availability: Pick<Availability, 'proposedRanges' | 'struckDays'> | null;
   runs: DateRange[];
   deadline: string | null;
-  theme: 'storm' | 'daylight';
   date_order: 'month_first' | 'day_first';
 }
 
@@ -66,7 +65,6 @@ export function previewFields(p: InvitePreview): CardFields {
     runs: p.dated ? [] : planned,
     dated: p.dated,
     deadline: p.deadline,
-    theme: p.theme,
     dateOrder: p.date_order,
   };
 }
@@ -118,7 +116,7 @@ export function previewTags(fields: CardFields, pageUrl: string, imageUrl: strin
 export function withPreview(html: string, fields: CardFields, pageUrl: string, imageUrl: string | null): string {
   const title = imageUrl ? escapeAttr(previewLine(fields)) : `${escapeAttr(fields.title.trim() || 'ORIVOIR')} · ORIVOIR`;
   // The waves' darkest aqua as the page's theme color, a hint for the bar a chat draws under the preview.
-  const themeColor = `<meta name="theme-color" content="${previewBarColor(fields.theme)}" />`;
+  const themeColor = `<meta name="theme-color" content="${previewBarColor()}" />`;
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/\s*<meta name="theme-color"[^>]*>/, '')

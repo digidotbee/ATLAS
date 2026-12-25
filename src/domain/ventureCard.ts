@@ -2,7 +2,7 @@
 import { cardDate, type CardFields } from './card/fields';
 import { cardLayout } from './card/layout';
 
-export { cardDate, cardFieldsOf, runsInPlannerOrder, type CardTheme, type CardDateOrder, type CardFields } from './card/fields';
+export { cardDate, cardFieldsOf, runsInPlannerOrder, type CardDateOrder, type CardFields } from './card/fields';
 export { CARD_WIDTH, CARD_HEIGHT, PREVIEW_LIMITS, cardLayout, previewTitleLayout, type CardLayout } from './card/layout';
 export { textWidth } from './card/typography';
 export { previewBarColor, previewCardSvg, ventureCardSvg } from './card/svg';

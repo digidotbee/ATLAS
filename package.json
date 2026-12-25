@@ -15,8 +15,7 @@
     "test:db:local": "bash scripts/db-test-local.sh",
     "test:e2e:cloud": "bash scripts/e2e-cloud.sh",
     "sync:design": "node scripts/sync-wildstrom.mjs",
-    "check:design": "node scripts/sync-wildstrom.mjs --check",
-    "pretest:e2e": "node scripts/build-wildstrom-baseline.mjs"
+    "check:design": "node scripts/sync-wildstrom.mjs --check"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "^2.6.2",

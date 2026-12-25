@@ -8,7 +8,7 @@ For product work, find the affected story IDs in [user stories](user-stories.md)
 
 | Work | Additional reading and checks |
 | --- | --- |
-| Any visual change | Read the [design system](design-system.md) first. Inspect the component, owning stylesheet and tokens. Compare before and after in Storm and Daylight at phone and desktop widths. Follow all WILDSTROM checks. |
+| Any visual change | Read the [design system](design-system.md) first. Inspect the component, owning stylesheet and tokens. Compare before and after at phone and desktop widths. Follow all WILDSTROM checks. |
 | Wizard or scheduling | [Venture launch](venture-launch.md), plus [Crew invitations](crew-invitations.md) for shared dates and [reminders](calendar-reminders.md) for calendar exports |
 | Crew, sign-in or sharing | [Crew invitations](crew-invitations.md), relevant access rules, privacy requirements and tests |
 | Board or claims | [Plan Board](plan-board.md) and linked visibility rules |

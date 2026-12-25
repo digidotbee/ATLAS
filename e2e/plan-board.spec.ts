@@ -3,7 +3,6 @@ import { blankCandidate, createTrip, emptyData } from '../src/domain/factory';
 
 async function openDinner(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
-  await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
   const trip = createTrip({
     name: 'Saturday dinner', destination: 'Saturday dinner', region: '', timeZone: 'UTC',
@@ -133,7 +132,6 @@ test('BOARD-04 / 05: keep multiple votes, change one lock and remind the Planner
 });
 
 test('D8: reopen old bookmarks and keep earlier answers and independent choices through a duplicate', async ({ page }) => {
-  await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
   const trip = createTrip({
     name: 'Last summer', destination: 'The lake', region: '', currency: 'USD', adults: 2,
