@@ -29,7 +29,7 @@ As a Planner, I want to start with a place or a vibe so I can bring people toget
 
 - The illustrated homepage shows **Good things await.** and “Gather your people. Pick a date. Plan something worth looking forward to together.” Below the hero, I see my Ventures or an empty state.
 - **Start a Venture** opens **Set the Scene**. I can enter a destination, a spot, or a vibe. The Venture title and broader area are optional.
-- Both themes use compact 14px Fraunces 300 Venture card titles. Only the Next Venture receives the static 2px Horizon Edge. Selected scheduling method uses the In planning colors. See [WILDSTROM](design-system.md).
+- Venture rows are compact, and only the next Venture has the butter frame. What's chosen is sky. See the [design system](design-system.md).
 
 <a id="launch-02"></a>
 
@@ -93,7 +93,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Opt in by** deadline when one applies.
 - While joining is open, I enter my name under **Give [Planner] your name**, below **or just answer**, and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. Instead, I can tap **Continue with Google** or **Log in or sign up with email**, which sit above the name field; email opens the log in or sign up screen at the code; signing up asks for my name and an optional photo, filled in from Google when I used it, and I can change both. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
-- The invitation follows my phone’s light or dark setting and my date format, whatever theme the Planner uses. It shows the ORIVOIR wordmark, then the Venture card in the Planner’s theme with **[Planner] invited you to** above the title, then **Continue with Google**, **Log in or sign up with email**, **or just answer**, the name field and the RSVP actions or calendar. The card’s waves drift unless I’ve asked my device to reduce motion.
+- The invitation uses my date format. It shows the ORIVOIR wordmark, then the Venture card with **[Planner] invited you to** above the title, then **Continue with Google**, **Log in or sign up with email**, **or just answer**, the name field and the RSVP actions or calendar. The card’s waves drift unless I’ve asked my device to reduce motion.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 - Once an answer or RSVP saves, I see **Saved. [Planner] can see your answer.** under the buttons, or **…can see you’re in.** or **…can see you can’t make it.** for an RSVP, scrolled into view on a phone. A failed save shows its error instead, and my next tap on the calendar clears it until that change saves.
 
@@ -166,7 +166,7 @@ As an invitee, I want to tell the Planner which days I can come so they can incl
 As an invitee, I want the link in my group chat to show what the Venture is so I can open it with one tap.
 
 - The Venture card shows the title, the proposed or locked dates, the deadline and the Planner's first name. Before lock it reads **Pick your dates by [Opt in by]**; for a fixed date, **Count you in? Respond by: [RSVP by]**; for a locked date, a small lock beside the dates, **The date is set.** (or **The dates are set.**) and **RSVP by [RSVP by]** (PRD v0.61). It never shows Crew names, private links, addresses, the Venture brief, maps or paid links.
-- The card is drawn in the Planner's theme and date format when they share. The invitation page shows dates in my own format.
+- The card is drawn in the Planner's date format when they share. The invitation page shows dates in my own format.
 - The card's picture is five layered waves along the bottom, lit by the title and dates, with no sun. No shape touches any text, even with the longest title and dates, and the locked dates are only slightly larger than the proposed date chips.
 - A long title shrinks; it may use two lines, but stops at one line, ending in “…”, when the dates need the room: more than one proposed date range, or locked dates that cross a year. The card shows at most two proposed date ranges, the first two in the order the Planner proposed them, and any more appear as one **+N more** chip; if two ranges don’t fit on one row, it shows one range and **+N more**. Card dates use the short form.
 - In a chat, the preview's picture shows only the title, large enough to read at any size, over the lit waves, and never touching them. The line under it, in the chat's own type, reads "Pick your dates by [Opt in by]." or, for a fixed or locked date, "[dates]. RSVP by [RSVP by].", in at most two lines that never break inside a date, and the description carries the proposed dates (PRD v0.58). The picture keeps the navy ground in Storm, and the page's theme color is the waves' darkest aqua, for the bar a chat draws under the preview.

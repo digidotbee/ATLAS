@@ -1,6 +1,5 @@
 /* LAUNCH-02: optional times behind Add times, in the Plan Board's Add a brief pattern
-   (icon and bold accent text). Every rule stays inside .time-range: the parity gate
-   loads this file in both passes and rejects any rule outside that root. */
+   (icon and bold accent text). Every rule stays inside .time-range. */
 .time-range {
   display: flex;
   flex-direction: column;
@@ -10,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font: 700 14px/20px var(--sans);
+  font: 700 15px/20px var(--sans);
   color: var(--accent);
 }
 .time-range .time-range-add {
@@ -19,7 +18,6 @@
   padding: 0;
   border: 0;
   background: none;
-  box-shadow: none;
   cursor: pointer;
 }
 .time-range :is(.time-range-add, .time-range-label) svg {
@@ -35,10 +33,9 @@
   border: 0;
   padding: 0;
   background: none;
-  box-shadow: none;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

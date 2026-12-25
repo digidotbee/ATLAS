@@ -6,7 +6,6 @@ test('a Planner can create a fixed-date Venture, choose a cabin, and print the s
   const otherCabin = 'Lakeview Cabin';
 
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
-  await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
   await page.getByRole('link', { name: 'Start a Venture' }).click();
   await page.getByRole('textbox', { name: 'Destination' }).fill(destination);

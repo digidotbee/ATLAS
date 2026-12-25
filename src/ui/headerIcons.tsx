@@ -1,27 +1,9 @@
 /**
- * The app frame's own line icons: the header's theme, Family profile and Settings buttons and the
+ * The app frame's own line icons: the header's Family profile and Settings buttons and the
  * phone's bottom bar. Drawn by hand before WILDSTROM adopted Lucide (design system §7); kept as they
  * are so the header looks the same. Each is decorative: its link or button carries the name.
  */
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, 'aria-hidden': true } as const;
-
-export function SunIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" {...line}>
-      <circle cx="12" cy="12" r="4.2" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-    </svg>
-  );
-}
-
-export function StormIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" {...line}>
-      <path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z" />
-      <path d="m11.5 13-1.5 3h3l-1.5 3" />
-    </svg>
-  );
-}
 
 export function FamilyIcon() {
   return (

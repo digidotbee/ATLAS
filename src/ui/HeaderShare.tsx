@@ -6,7 +6,6 @@ import type { Trip } from '../domain/types';
 import { useStoreActions, useVentures } from '../state/store';
 import { href } from './router';
 import { ShareMenu } from './ShareMenu';
-import { useThemePref } from './theme';
 import { useInviteShare } from './useInviteShare';
 
 /**
@@ -24,12 +23,11 @@ export function HeaderShare({ id }: { id: string }) {
 
 function ShareButton({ trip, url }: { trip: Trip; url: string }) {
   const { saveInvitation, savePending, updateTrip } = useStoreActions();
-  const [, , theme] = useThemePref();
   const kind = trip.unsharedChange?.kind;
   const text = awaitsShare(trip) && (kind === 'date' || kind === 'proposed') ? changeMessage(trip, kind) : '';
   const sharer = useInviteShare({
     title: trip.name, url, text, mailText: text || inviteMessage(trip), resetKey: trip.id,
-    save: () => saveInvitation(trip, { cardTheme: theme, cardDateFormat: dateOrderOf() }),
+    save: () => saveInvitation(trip, { cardTheme: 'storm', cardDateFormat: dateOrderOf() }),
     onShared: () => {
       if (trip.unsharedChange || (isLockedDate(trip) && !trip.dateShared)) { updateTrip(trip.id, withShared); void savePending(); }
     },

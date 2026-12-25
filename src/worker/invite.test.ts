@@ -14,7 +14,6 @@ const open: InvitePreview = {
   },
   runs: [{ start: '2027-06-04', end: '2027-06-08' }],
   deadline: '2027-06-01',
-  theme: 'daylight',
   date_order: 'month_first',
 };
 
@@ -41,7 +40,6 @@ describe('invite link previews', () => {
       { start: '2027-06-13', end: '2027-06-14' },
       { start: '2027-06-04', end: '2027-06-08' },
     ]);
-    expect(fields.theme).toBe('daylight');
     expect(previewFields({ ...open, availability: null }).runs).toEqual(open.runs);
   });
 
@@ -66,14 +64,12 @@ describe('invite link previews', () => {
     expect(html).toContain('<meta property="og:description" content="ORIVOIR" />');
   });
 
-  it('CREW-07 the page offers the waves\' darkest aqua as its theme color, replacing the app\'s navy one', () => {
-    const shell = SHELL.replace('</title>', '</title><meta name="theme-color" content="#1d222f" />');
-    const storm = withPreview(shell, previewFields({ ...open, theme: 'storm' }), 'https://orivoir.com/x', 'https://img.test/card.png');
-    expect(storm).toContain('<meta name="theme-color" content="#07373F" />');
-    expect(storm).not.toContain('#1d222f');
-    expect(storm.match(/name="theme-color"/g)).toHaveLength(1);
-    const daylight = withPreview(SHELL, previewFields({ ...open, theme: 'daylight' }), 'https://orivoir.com/x', null);
-    expect(daylight).toContain('<meta name="theme-color" content="#3F8D79" />');
+  it('CREW-07 the page offers the waves\' darkest aqua as its theme color, replacing the app\'s own', () => {
+    const shell = SHELL.replace('</title>', '</title><meta name="theme-color" content="#102b34" />');
+    const html = withPreview(shell, previewFields(open), 'https://orivoir.com/x', 'https://img.test/card.png');
+    expect(html).toContain('<meta name="theme-color" content="#07373F" />');
+    expect(html).not.toContain('#102b34');
+    expect(html.match(/name="theme-color"/g)).toHaveLength(1);
   });
 
   it('CREW-07 without a picture the title leads and the card is in words; every field is escaped', () => {

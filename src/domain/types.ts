@@ -284,8 +284,9 @@ export interface Trip {
   openAfterLock?: boolean;
   /** **RSVP by** for a fixed or locked date (CREW-08), as a wall time in the Venture time zone. */
   rsvpBy?: string;
-  /** The theme and date order the Venture card is drawn in, saved when the Planner shares (CREW-07). */
+  /** Set when the Planner shares, so it says the Crew may have the link. There is one look now: always 'storm'; older Ventures may hold 'daylight'. */
   cardTheme?: 'storm' | 'daylight';
+  /** The date order the Venture card is drawn in, saved when the Planner shares (CREW-07). */
   cardDateFormat?: 'month_first' | 'day_first';
   /**
    * New dates the Crew hasn't been sent yet (D7, DATE-03): a date just locked, a changed fixed or

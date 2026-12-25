@@ -4,10 +4,9 @@ import { useCloud, useStoreActions, useSync, useVentures } from './state/store';
 import { downloadJson } from './storage/local';
 import { Banner } from './ui/common';
 import { href, parsePath, stripBase, useRoute, type Route } from './ui/router';
-import { useThemePref } from './ui/theme';
 import { noticeCount, NoticesProvider, useNotices } from './ui/Notices';
 import { MainNav, type NavLink } from './ui/MainNav';
-import { FamilyIcon, SettingsIcon, StormIcon, SunIcon } from './ui/headerIcons';
+import { FamilyIcon, SettingsIcon } from './ui/headerIcons';
 
 // Routes load on demand (refactor audit #7): the shell above is all a group link or the log in
 // screen shares with the planner, so /invite/… downloads only the invitation page's own code.
@@ -31,7 +30,6 @@ if (firstPage !== 'invite' && firstPage !== 'login') void loadPlanner();
 export function App() {
   const route = useRoute();
   const isPrint = route.page === 'print';
-  const [, setTheme, effectiveTheme] = useThemePref();
 
   // The log in or sign up screen is a focused page of its own, without the app's header (PRD v0.40).
   if (route.page === 'login') {
@@ -55,24 +53,13 @@ export function App() {
         <header className="app-header no-print">
           <a className="logo" href={href({ page: 'trips' })} aria-label="ORIVOIR home">
             <span className="logo-copy">
-              <span className="logo-word">
-                ORI<span className="logo-v">V</span>OIR
-              </span>
+              <span className="logo-word">ORIVOIR</span>
               <span className="logo-sub">Adventure planner</span>
             </span>
           </a>
           <AppNav route={route} className="app-nav" />
           {route.page === 'trip' && <Suspense fallback={null}><HeaderShare key={route.id} id={route.id} /></Suspense>}
           <div className="header-actions">
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setTheme(effectiveTheme === 'storm' ? 'daylight' : 'storm')}
-              aria-label={effectiveTheme === 'storm' ? 'Switch to Daylight' : 'Switch to Storm'}
-              title={effectiveTheme === 'storm' ? 'Daylight' : 'Storm'}
-            >
-              {effectiveTheme === 'storm' ? <SunIcon /> : <StormIcon />}
-            </button>
             <a className="icon-btn" href={href({ page: 'profile' })} aria-label="Family profile" title="Family profile">
               <FamilyIcon />
             </a>

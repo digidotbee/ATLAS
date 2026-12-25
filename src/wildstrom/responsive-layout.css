@@ -37,7 +37,7 @@
 
 .chips-label {
   align-self: center;
-  color: var(--muted);
+  color: var(--ink-muted);
   margin-right: 0.2rem;
 }
 
@@ -59,7 +59,7 @@
   margin: 0.4rem 0;
   padding-left: 1.2rem;
   font-size: 0.92rem;
-  color: var(--ink-2);
+  color: var(--ink-soft);
 }
 .leg details summary {
   cursor: pointer;
@@ -77,9 +77,6 @@
 /* v1.3 vacation-window planner */
 .checkbox input {
   width: auto;
-}
-.locked-card {
-  background: #fbfef9;
 }
 .locked-card h3 {
   margin: 0;

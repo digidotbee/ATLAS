@@ -7,7 +7,9 @@
   max-width: 8.5in;
   margin: 0 auto 1rem;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 8px;
 }
 .sheet {
   max-width: 8.5in;
@@ -33,7 +35,7 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 2px solid var(--teal);
+  border-bottom: 2px solid var(--ink);
   padding-bottom: 0.6rem;
 }
 .sheet-head p {
@@ -54,8 +56,8 @@
   color: #555;
 }
 .sheet-remaining strong {
-  font: 650 18pt var(--serif);
-  color: var(--verified);
+  font: 700 18pt var(--sans);
+  color: var(--ink);
 }
 .sheet-remaining.over strong {
   color: var(--danger);
@@ -116,7 +118,7 @@
 }
 .sheet-day-item::before {
   content: '• ';
-  color: var(--terra);
+  color: var(--accent);
 }
 .sheet-day-note {
   padding-left: 0.8rem;
@@ -144,7 +146,6 @@
     display: none !important;
   }
   .sheet {
-    box-shadow: none;
     padding: 0;
     max-width: none;
   }

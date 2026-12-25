@@ -5,33 +5,37 @@
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden;
-  background: var(--bg);
   color: var(--ink);
-  font: 400 14px/22px var(--sans);
+  font: 400 15px/22px var(--sans);
   /* Room for the waves (128px, 172px from 720px wide) plus 40px, so no wave touches the form. */
   padding-bottom: 168px;
   box-sizing: border-box;
 }
 .signin-head {
   box-sizing: border-box;
-  height: 76px;
+  height: 64px;
   display: flex;
   align-items: center;
   padding: 0 24px;
+  background: var(--deep);
   border-bottom: 1px solid var(--line);
 }
 .signin-wordmark {
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-decoration: none;
 }
 .signin-word {
-  font: 600 20px/20px var(--wordmark);
-  letter-spacing: 0.08em;
+  font: 400 32px/1 var(--wordmark);
+  letter-spacing: 0.02em;
+  color: var(--sky);
 }
 .signin-sub {
-  font: 700 10px/10px var(--sans);
-  letter-spacing: 0.32em;
+  font: 400 11px/16px var(--mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -52,8 +56,9 @@
 }
 .signin-screen h1 {
   margin: 0;
-  font: 500 28px/34px var(--sans);
-  letter-spacing: 0;
+  font: 850 38px/1.04 var(--headline);
+  letter-spacing: -0.04em;
+  text-transform: none;
   color: var(--ink);
 }
 .signin-screen h1:focus {
@@ -67,7 +72,7 @@
 .signin-sent,
 .signin-note {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 22px;
   color: var(--ink-soft);
 }
@@ -81,8 +86,8 @@
   gap: 8px;
 }
 .signin-field label {
-  font: 500 15px/20px var(--sans);
-  color: var(--ink-soft);
+  font: 700 15px/20px var(--sans);
+  color: var(--ink);
 }
 .signin-screen .signin-field input {
   box-sizing: border-box;
@@ -91,7 +96,7 @@
   padding: 0 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--control-border);
-  background: var(--paper);
+  background: var(--deep);
   color: var(--ink);
   font: 400 16px/24px var(--sans);
 }
@@ -109,13 +114,13 @@
 }
 .signin-hint {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--ink-soft);
 }
 .signin-error {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--danger);
 }
@@ -126,20 +131,20 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border-radius: var(--radius-sm);
-  font: 500 16px/20px var(--sans);
+  border-radius: var(--radius-pill);
+  font: 700 17px/20px var(--sans);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 .signin-primary {
   border: 0;
   background: var(--primary-action);
   color: var(--on-primary-action);
-  box-shadow: var(--button-shadow-raised);
 }
 .signin-screen .signin-secondary {
-  box-shadow: none;
-  border: 1px solid var(--control-border);
-  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  background: none;
   color: var(--ink);
 }
 .signin-primary:disabled,
@@ -152,8 +157,8 @@
   height: 20px;
   border-radius: var(--radius-pill);
   background: #ffffff;
-  color: #1d222f;
-  font: 700 13px/20px var(--sans);
+  color: var(--ink-dark);
+  font: 700 14px/20px var(--sans);
   text-align: center;
   box-shadow: 0 0 0 1px var(--control-border);
 }
@@ -162,7 +167,7 @@
   align-items: center;
   gap: 16px;
   color: var(--ink-soft);
-  font: 400 14px/20px var(--sans);
+  font: 400 15px/20px var(--sans);
 }
 .signin-or::before,
 .signin-or::after {
@@ -178,26 +183,17 @@
   gap: 4px;
   padding: 20px 16px;
   border-radius: var(--radius-md);
-  background: var(--paper);
+  background: var(--surface-200);
   text-align: center;
-}
-:root[data-theme='daylight'] .signin-box {
-  background: var(--selection-tint);
-}
-@media (prefers-color-scheme: light) {
-  :root[data-theme='auto'] .signin-box {
-    background: var(--selection-tint);
-  }
 }
 .signin-box p {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 20px;
   color: var(--ink-soft);
 }
 .signin-screen .signin-box a,
 .signin-screen .signin-box-actions button {
-  box-shadow: none;
   min-height: 32px;
   display: inline-flex;
   align-items: center;
@@ -205,7 +201,7 @@
   border: 0;
   background: none;
   color: var(--accent);
-  font: 500 15px/22px var(--sans);
+  font: 500 16px/22px var(--sans);
   text-decoration: none;
   cursor: pointer;
 }
@@ -238,7 +234,6 @@
     transform: none;
   }
   .signin-head {
-    height: 68px;
     padding: 0 40px;
   }
   .signin-main {
@@ -264,9 +259,9 @@
   overflow: hidden;
   border-radius: var(--radius-pill);
   border: 1px dashed var(--control-border);
-  background: var(--paper);
+  background: var(--surface-200);
   color: var(--ink-soft);
-  font: 300 24px/1 var(--serif);
+  font: 850 24px/1 var(--headline);
 }
 .profile-avatar.has-photo {
   border-style: solid;
@@ -290,7 +285,6 @@
   white-space: nowrap;
 }
 .profile-photo .profile-link {
-  box-shadow: none;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -299,7 +293,7 @@
   border: 0;
   background: none;
   color: var(--accent);
-  font: 500 15px/22px var(--sans);
+  font: 500 16px/22px var(--sans);
   text-decoration: none;
   cursor: pointer;
 }
@@ -321,7 +315,7 @@
 }
 .profile-error {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--danger);
 }
@@ -330,8 +324,7 @@
   width: 100%;
 }
 
-/* The sign-up step, What should we call you? (Dot, December 13): a Fraunces 300 heading, the one
-   exception to the sign-in screens' DM Sans; a 96px avatar preview with a camera badge, as one button;
+/* The sign-up step, What should we call you? (Dot, December 13): a 96px avatar preview with a camera badge, as one button;
    guidance under the field; one primary; a quiet Use another account. */
 .profile-step {
   gap: 28px;
@@ -341,9 +334,6 @@
   text-align: center;
   text-wrap: balance;
 }
-.signin-screen .profile-step .profile-step-heading {
-  font: 300 32px/40px var(--serif);
-}
 .profile-preview {
   display: flex;
   flex-direction: column;
@@ -351,7 +341,6 @@
   gap: 0;
 }
 .signin-screen .profile-preview-button {
-  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -362,7 +351,7 @@
   border-radius: var(--radius-md);
   background: none;
   color: var(--ink);
-  font: 500 15px/22px var(--sans);
+  font: 500 16px/22px var(--sans);
   cursor: pointer;
 }
 .signin-screen .profile-preview-button:focus-visible,
@@ -381,39 +370,20 @@
   justify-content: center;
   border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
-  background: var(--paper);
+  background: var(--surface-200);
   color: var(--ink);
-  font: 300 44px/1 var(--serif);
-}
-:root[data-theme='daylight'] .profile-preview-avatar {
-  background: var(--selection-tint);
-}
-@media (prefers-color-scheme: light) {
-  :root[data-theme='auto'] .profile-preview-avatar {
-    background: var(--selection-tint);
-  }
+  font: 850 44px/1 var(--headline);
 }
 /* No name and no photo yet (Dot, December 14): a wave gradient in the lit waves' landscape colors (design system §9), not a letter. */
 .profile-avatar.is-blank,
-.profile-preview-avatar.is-blank,
-:root[data-theme='daylight'] .profile-preview-avatar.is-blank {
+.profile-preview-avatar.is-blank {
   border: 1px solid var(--hairline);
   background:
     radial-gradient(120% 52% at 22% 112%, var(--landscape-ridge-front-3) 0 66%, transparent 69%),
     radial-gradient(110% 50% at 88% 100%, var(--landscape-ridge-middle-2) 0 66%, transparent 69%),
     radial-gradient(130% 50% at 30% 84%, var(--landscape-ridge-top-2) 0 66%, transparent 69%),
     radial-gradient(120% 46% at 85% 70%, var(--landscape-ridge-back-2) 0 66%, transparent 69%),
-    var(--paper);
-}
-@media (prefers-color-scheme: light) {
-  :root[data-theme='auto'] .profile-preview-avatar.is-blank {
-    background:
-      radial-gradient(120% 52% at 22% 112%, var(--landscape-ridge-front-3) 0 66%, transparent 69%),
-      radial-gradient(110% 50% at 88% 100%, var(--landscape-ridge-middle-2) 0 66%, transparent 69%),
-      radial-gradient(130% 50% at 30% 84%, var(--landscape-ridge-top-2) 0 66%, transparent 69%),
-      radial-gradient(120% 46% at 85% 70%, var(--landscape-ridge-back-2) 0 66%, transparent 69%),
-      var(--paper);
-  }
+    var(--surface-200);
 }
 .profile-preview-avatar img {
   width: 100%;
@@ -433,7 +403,7 @@
   justify-content: center;
   border-radius: var(--radius-pill);
   border: 1px solid var(--control-border);
-  background: var(--bg);
+  background: var(--surface-100);
   color: var(--ink);
 }
 .profile-preview-label .profile-optional {
@@ -442,13 +412,12 @@
 }
 .signin-screen .profile-preview-remove,
 .signin-screen .profile-other-account {
-  box-shadow: none;
   min-height: 44px;
   padding: 0 12px;
   border: 0;
   background: none;
   color: var(--ink-soft);
-  font: 400 14px/20px var(--sans);
+  font: 400 15px/20px var(--sans);
   cursor: pointer;
 }
 .signin-screen .profile-preview-remove:hover,
@@ -458,7 +427,7 @@
 }
 .profile-guide {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--ink-soft);
 }
@@ -489,18 +458,18 @@
   overflow: hidden;
   isolation: isolate;
   padding: 20px 20px 104px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--thicket) 12%, var(--paper));
+  border: 2px solid var(--frame-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
 }
 .invite-card h1 {
   margin: 4px 0 8px;
-  font: 300 30px/36px var(--serif);
-  letter-spacing: -0.01em;
+  font: 850 34px/1.05 var(--headline);
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 .invite-card p { margin: 4px 0 0; color: var(--ink-soft); }
-.invite-card .invite-from { margin: 0; font: 700 10px/16px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; }
+.invite-card .invite-from { margin: 0; font: 400 11px/16px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .invite-card .invite-dates { color: var(--ink); font-weight: 600; }
 .invite-card .invite-dates svg { margin-right: 8px; vertical-align: -3px; color: var(--accent); }
 .invite-card .invite-waves { position: absolute; inset: auto 0 0; height: 80px; z-index: -1; }
@@ -519,7 +488,7 @@
   border: 1px solid var(--accent);
   border-radius: var(--radius-md);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 22px;
   scroll-margin-block: 24px;
 }
@@ -540,9 +509,8 @@
   padding: 0;
   border: 0;
   background: none;
-  box-shadow: none;
   color: var(--accent);
-  font: 700 14px/20px var(--sans);
+  font: 700 15px/20px var(--sans);
   text-align: left;
   cursor: pointer;
 }

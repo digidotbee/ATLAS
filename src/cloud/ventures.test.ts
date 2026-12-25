@@ -148,16 +148,16 @@ describe('M1 Ventures as server rows', () => {
   });
 
   it('CREW-08 saves a fixed date\'s RSVP by as a moment, never after the start, and keeps the card settings', () => {
-    const trip: Trip = { ...fixedEvening(), rsvpBy: '2027-03-01T23:59', cardTheme: 'daylight', cardDateFormat: 'day_first' };
+    const trip: Trip = { ...fixedEvening(), rsvpBy: '2027-03-01T23:59', cardTheme: 'storm', cardDateFormat: 'day_first' };
     const row = tripToRow(trip);
     expect(row.rsvp_by).toBe(new Date(instantOf('2027-03-01T23:59', trip.timeZone!)!).toISOString());
-    expect(row.card_theme).toBe('daylight');
+    expect(row.card_theme).toBe('storm');
     expect(row.card_date_format).toBe('day_first');
     const late = tripToRow({ ...trip, rsvpBy: '2099-01-01T00:00' });
     const start = chosenDate(trip)!;
     expect(late.rsvp_by).toBe(new Date(instantOf(`${start.start}T${start.startTime || '00:00'}`, trip.timeZone!)!).toISOString());
     expect(tripToRow({ ...dateDecision(), rsvpBy: '2027-03-01T23:59' }).rsvp_by).toBeNull();
-    expect(rowToTrip(asRead(trip))).toMatchObject({ rsvpBy: '2027-03-01T23:59', cardTheme: 'daylight', cardDateFormat: 'day_first' });
+    expect(rowToTrip(asRead(trip))).toMatchObject({ rsvpBy: '2027-03-01T23:59', cardTheme: 'storm', cardDateFormat: 'day_first' });
   });
 
   it('LAUNCH-03 saves the length as length_nights and the proposed dates as unbroken runs', () => {

@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function launchBigBear(page: Page, adults: string) {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
-  await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./');
   await page.getByRole('link', { name: 'Start a Venture' }).click();
   await page.getByRole('textbox', { name: 'Destination' }).fill('Big Bear Lake');

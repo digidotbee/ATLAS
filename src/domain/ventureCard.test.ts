@@ -5,7 +5,7 @@ import { proposalAvailability } from './proposal';
 import { INSET, LOCKED_SIZE, LOCK_GAP, LOCK_SIZE } from './card/layout';
 import { PREVIEW_LIMITS, cardDate, cardDescription, textWidth, previewBarColor, cardFieldsOf, cardLayout, previewCardSvg, previewDates, previewLine, previewTitleLayout, runsInPlannerOrder, ventureCardSvg, type CardFields } from './ventureCard';
 
-const base: CardFields = { title: 'Cabin weekend', planner: 'Maximiliana Rosa', runs: [{ start: '2027-06-09', end: '2027-06-11' }], dated: null, deadline: '2027-05-15', theme: 'storm', dateOrder: 'month_first' };
+const base: CardFields = { title: 'Cabin weekend', planner: 'Maximiliana Rosa', runs: [{ start: '2027-06-09', end: '2027-06-11' }], dated: null, deadline: '2027-05-15', dateOrder: 'month_first' };
 const LONG = "Grandma Rosa's 90th birthday weekend at the lake house with everyone from both sides of the family";
 
 describe('The Venture card', () => {
@@ -31,8 +31,8 @@ describe('The Venture card', () => {
     const trip = createTrip({ name: 'Cabin weekend', destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 4, children: 0, flexibility: '', dateOptions: [] });
     const dated = { ...trip, chosenDateId: 'd', dateOptions: [{ id: 'd', label: '', start: '2027-06-09', end: '2027-06-11', flightPerPerson: null, flightStatus: 'estimated' as const, notes: '', fixedDates: true }] };
     const availability = proposalAvailability({ ranges: [{ start: '2027-06-09', end: '2027-06-20' }], struck: [] }, 2, '2027-05-15T18:00');
-    expect(cardFieldsOf({ ...dated, availability }, 'Dot', 'storm', 'month_first').locked).toBe(true);
-    expect(cardFieldsOf({ ...dated, availability: undefined }, 'Dot', 'storm', 'month_first')).not.toHaveProperty('locked');
+    expect(cardFieldsOf({ ...dated, availability }, 'Dot', 'month_first').locked).toBe(true);
+    expect(cardFieldsOf({ ...dated, availability: undefined }, 'Dot', 'month_first')).not.toHaveProperty('locked');
   });
 
   it('CREW-07 uses short dates in the Planner\'s order, with years only when locked dates cross a year', () => {
@@ -94,7 +94,7 @@ describe('The Venture card', () => {
     const trip = createTrip({ name: 'Cabin weekend', destination: '12 Secret Lane', region: 'Tahoe', timeZone: 'UTC', currency: 'USD', budgetTotal: 900, adults: 4, children: 0, flexibility: '', dateOptions: [] });
     trip.availability = proposalAvailability({ ranges: [{ start: '2027-06-09', end: '2027-06-11' }], struck: [] }, 2, '2027-05-15T18:00');
     const shared = { ...trip, groupToken: 'secret-token', answers: { feel: 'brief text' }, notes: 'private note' };
-    const svg = ventureCardSvg(cardFieldsOf(shared, 'Dot Planner', 'storm', 'month_first'));
+    const svg = ventureCardSvg(cardFieldsOf(shared, 'Dot Planner', 'month_first'));
     for (const secret of ['Secret Lane', 'Tahoe', 'secret-token', 'brief text', 'private note', 'Planner', '900']) {
       expect(svg).not.toContain(secret);
     }
@@ -102,17 +102,14 @@ describe('The Venture card', () => {
     expect(svg).toContain('Cabin weekend');
   });
 
-  it('CREW-07 escapes the title, and draws each theme from its own tokens', () => {
-    const storm = ventureCardSvg({ ...base, title: 'Tom & Jerry <3' });
-    expect(storm).toContain('Tom &amp; Jerry &lt;3');
-    expect(storm).toContain(tokens.storm['--surface-100']);
-    expect(storm).toContain(tokens.storm['--flare']);
-    const daylight = ventureCardSvg({ ...base, theme: 'daylight' });
-    expect(daylight).toContain(tokens.daylight['--surface-200']);
-    expect(daylight).toContain(tokens.daylight['--landscape-ridge-front-1']);
+  it('CREW-07 escapes the title, and draws only from the tokens', () => {
+    const svg = ventureCardSvg({ ...base, title: 'Tom & Jerry <3' });
+    expect(svg).toContain('Tom &amp; Jerry &lt;3');
+    expect(svg).toContain(tokens.card['--surface-100']);
+    expect(svg).toContain(tokens.card['--flare']);
     // No colors of its own: every hex is a token, except the masks' fixed strengths.
-    const tokenHexes = new Set([tokens.shared, tokens.storm, tokens.daylight].flatMap((set) => Object.values(set)).map((v) => String(v).toLowerCase()));
-    for (const hex of [...storm.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0].toLowerCase())) {
+    const tokenHexes = new Set([tokens.tokens, tokens.card].flatMap((set) => Object.values(set)).map((v) => String(v).toLowerCase()));
+    for (const hex of [...svg.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0].toLowerCase())) {
       expect(hex === '#3a3a3a' || hex === '#fff' || tokenHexes.has(hex)).toBe(true);
     }
   });
@@ -152,15 +149,12 @@ describe('The link-preview picture', () => {
     expect(previewDates(base)).toBe('Wed, Jun 9 – Fri, Jun 11');
   });
 
-  it('CREW-07 escapes the title, and draws each theme from its own tokens, Storm on navy with an aqua bar hint', () => {
+  it('CREW-07 escapes the title, and sits on the card\'s own ground with an aqua bar hint', () => {
     const escaped = previewCardSvg({ ...base, title: 'Tom & Jerry <3' });
     expect(escaped).toContain('Tom &amp; Jerry');
     expect(escaped).toContain('&lt;3');
-    // Storm keeps the navy ground behind the title (Dot).
-    expect(previewCardSvg(base)).toContain(`<rect width="1200" height="628" fill="${tokens.storm['--surface-100']}"/>`);
-    // The bar hint is each theme's darkest wave aqua.
-    expect(previewBarColor('storm')).toBe(tokens.storm['--landscape-ridge-front-5']);
-    expect(previewBarColor('daylight')).toBe(tokens.daylight['--landscape-ridge-front-1']);
-    expect(previewCardSvg({ ...base, theme: 'daylight' })).toContain(tokens.daylight['--surface-200']);
+    expect(previewCardSvg(base)).toContain(`<rect width="1200" height="628" fill="${tokens.card['--surface-100']}"/>`);
+    // The bar hint is the waves' darkest aqua.
+    expect(previewBarColor()).toBe(tokens.tokens['--landscape-ridge-front-5']);
   });
 });

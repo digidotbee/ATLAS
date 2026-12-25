@@ -4,7 +4,6 @@ test.use({ timezoneId: 'America/Los_Angeles' });
 
 async function launch(page: import('@playwright/test').Page, length: 'One day or evening' | null) {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
-  await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.goto('./new');
   await page.getByRole('textbox', { name: 'Destination' }).fill('Doomsday Christmas');
   await page.getByRole('button', { name: 'Next →', exact: true }).click();

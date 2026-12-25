@@ -1,8 +1,21 @@
 /* ---------- Base & type scale ---------- */
+/* The page: deep teal, worn like an old cover. Two fixed layers sit under everything: soft wear, then grain. */
+@media screen {
+  body { isolation: isolate; }
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  body::before { z-index: -2; background: url('./wear.svg'); opacity: 0.072; }
+  body::after { z-index: -1; background: url('./grain.svg'); opacity: 0.083; }
+}
 body {
-  background: var(--surface-100);
   color: var(--ink);
-  font: 400 15px/24px var(--sans);
+  font: 400 16px/24px var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 .lede {
   font-size: 18px;
@@ -11,7 +24,7 @@ body {
 }
 .small,
 .field-hint {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
 }
 .muted,
@@ -24,49 +37,40 @@ body {
 a {
   color: var(--accent);
 }
-/* label · 13/16 · 700 · uppercase always */
+/* small label · DM Mono 12/18 · uppercase always */
 .eyebrow,
 .chips-label,
 .tag,
 .badge {
-  font: 700 13px/16px var(--sans);
+  font: 400 12px/18px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* form labels per the system: 13 · 700 · .04em, not uppercase */
+/* form labels: 14 · 700, above the field */
 .field-label {
-  font: 700 13px/16px var(--sans);
-  letter-spacing: 0.04em;
+  font: 700 15px/20px var(--sans);
+  letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
 }
 
-/* ---------- Wordmark accent (header and sign-in) ---------- */
-.logo-v {
-  color: var(--accent);
-}
 .app-nav {
   gap: 2px;
 }
 .app-nav a {
-  color: var(--ink-soft);
-  border-radius: var(--radius-pill);
-  text-shadow: none;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 14px;
+  color: var(--ink);
+  font: 500 16px/20px var(--sans);
+  padding: 12px 14px;
 }
 .app-nav a.active,
 .app-nav a:hover {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
 }
 .sync-badge {
   color: var(--ink-muted);
-  text-shadow: none;
 }
 .sync-ok i {
-  background: var(--thicket);
+  background: var(--selected);
 }
 .icon-btn {
   display: inline-grid;
@@ -77,10 +81,8 @@ a {
   background: none;
   cursor: pointer;
   color: var(--ink);
-  text-shadow: none;
 }
 .icon-btn:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
 }
 
@@ -88,17 +90,18 @@ a {
 input,
 select,
 textarea {
-  background: var(--surface-200);
-  border: 1px solid color-mix(in srgb, var(--ink-soft) 55%, transparent);
+  background: var(--deep);
+  border: 1px solid var(--control-border);
   color: var(--ink);
-  padding: 10px 14px;
+  min-height: 48px;
+  padding: 11px 14px;
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: 16px;
 }
 input::placeholder,
 textarea::placeholder {
-  color: var(--ink-soft);
-  opacity: 0.55;
+  color: var(--ink-muted);
+  opacity: 1;
 }
 input:focus,
 select:focus,
@@ -115,85 +118,76 @@ a:focus-visible {
 textarea[readonly] {
   background: var(--surface-100);
 }
-:root:not([data-theme='daylight']) input[type='date']::-webkit-calendar-picker-indicator,
-:root:not([data-theme='daylight']) input[type='time']::-webkit-calendar-picker-indicator {
-  filter: invert(0.9);
-}
-@media (prefers-color-scheme: light) {
-  :root[data-theme='auto'] input[type='date']::-webkit-calendar-picker-indicator,
-  :root[data-theme='auto'] input[type='time']::-webkit-calendar-picker-indicator {
-    filter: none;
-  }
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  min-height: 0;
+  accent-color: var(--selected);
 }
 
 /* ---------- Buttons ---------- */
-/* Secondary (outline). Every button variant uses the 6px control radius. */
+/* Flat and round-ended, in capitals. Secondary: an outline on the page. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  font: 700 15px/1 var(--sans);
-  padding: 10px 20px;
+  gap: 10px;
+  min-height: 48px;
+  font: 700 17px/20px var(--sans);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  padding: 13px 22px;
   background: none;
-  border: 1px solid var(--ink-soft);
-  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
   color: var(--ink);
-  text-shadow: none;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
 }
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .btn:hover {
-  opacity: 0.88;
-  border-color: var(--ink-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
-/* Primary: accent, shadow-sunlit */
+/* Primary: coral, dark type */
 .btn-primary,
 .btn-choose {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sunlit);
+  background: var(--primary-action);
+  border-color: transparent;
+  color: var(--on-primary-action);
 }
 .btn-primary:hover,
 .btn-choose:hover {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--primary-hover);
+  color: var(--on-primary-action);
   border-color: transparent;
 }
-/* Sunlit */
-.btn-sunlit {
-  background: var(--sunlit);
-  color: #272c35;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sunlit);
+.btn-primary:active,
+.btn-choose:active {
+  background: var(--primary-pressed);
 }
-/* Ghost: accent text, accent hairline on hover */
+.btn:disabled,
+button:disabled {
+  cursor: not-allowed;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+/* Ghost: a coral text link with a button's tap target */
 .btn-ghost {
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-color: transparent;
   color: var(--accent);
-  text-shadow: none;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .btn-ghost:hover,
 .btn-ghost.active {
   border-color: var(--accent);
-  background: none;
 }
 .btn-small {
-  padding: 7px 12px;
-  font-size: 13px;
-}
-.btn-lg {
-  padding: 14px 24px;
-  font-size: 16px;
+  min-height: 44px;
+  padding: 11px 16px;
+  font-size: 15px;
 }
 .btn.danger,
 .danger {
@@ -203,85 +197,75 @@ textarea[readonly] {
   border-color: color-mix(in srgb, var(--danger) 55%, transparent);
 }
 
-/* ---------- Chips — always pills ---------- */
+/* ---------- Chips: square-shouldered, outlined; the chosen one is sky ---------- */
 .chip,
 .tag,
 .badge {
-  padding: 4px 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
 }
-/* filter chips = "In planning" style; selected = "Confirmed" */
 .chip {
-  font: 700 13px/16px var(--sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 500 15px/20px var(--sans);
   background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
+  border: 1px solid var(--control-border);
+  color: var(--ink);
 }
 .chip.on,
 .chip-base.on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-  text-shadow: none;
+  background: var(--selected);
+  border-color: var(--selected);
+  color: var(--on-selected);
+  font-weight: 700;
 }
 .chip .count {
   opacity: 0.7;
 }
-/* Draft */
 .tag {
-  background: var(--surface-200);
+  background: transparent;
   color: var(--ink-soft);
   border: 1px solid var(--line);
 }
-/* Thistle */
-.tag-good {
-  background: var(--thistle);
-  color: #1d222f;
-  border-color: var(--thistle);
-}
 /* Confirmed (verified) / In planning (estimate) */
 .badge-verified {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid var(--accent);
+  background: var(--selected);
+  color: var(--on-selected);
+  border: 1px solid var(--selected);
 }
 .badge-estimated {
   background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
+  color: var(--estimate);
+  border: 1px solid var(--estimate);
 }
-/* In progress */
+/* One choice of two or three: a deep track, the chosen part sky */
 .segmented {
-  background: var(--surface-100);
-  border: 1px solid var(--ink-soft);
+  padding: 4px;
+  background: var(--deep);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
 }
 .segmented button {
-  color: var(--ink-soft);
-  font: 700 12px/1 var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  min-height: 40px;
+  color: var(--ink);
+  font: 500 16px/20px var(--sans);
   padding: 8px 14px;
+  border-radius: var(--radius-xs);
 }
 .segmented button.on {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--selected);
+  color: var(--on-selected);
+  font-weight: 700;
 }
 
-/* ---------- Cards: the organic side ---------- */
+/* ---------- Cards ---------- */
 .card,
 fieldset.card {
-  background: var(--surface-200);
-  box-shadow: none;
   padding: var(--space-6);
 }
-/* Featured cards carry shadow-prism */
 legend {
-  font: 600 24px/30px var(--serif);
+  font: 700 24px/30px var(--sans);
 }
 .empty {
-  border: 1px dashed var(--hairline);
   color: var(--ink-muted);
 }
 .leg {
@@ -294,14 +278,12 @@ legend {
 details > summary,
 .leg details summary {
   color: var(--accent);
-  text-shadow: var(--shadow-glint);
 }
 
 /* ---------- Data surfaces: the cold side (flat, crisp, hairline) ---------- */
 .budget-panel,
 .budget-table {
   border-radius: var(--radius-xs);
-  box-shadow: none;
 }
 .budget-panel {
   background: var(--surface-100);
@@ -319,10 +301,10 @@ details > summary,
   border-radius: var(--radius-xs);
 }
 .meter-bar {
-  background: var(--free);
+  background: var(--budget-track);
 }
 .seg-free {
-  background: var(--free);
+  background: var(--budget-track);
   border-color: var(--hairline);
 }
 
@@ -343,8 +325,8 @@ details > summary,
   color: var(--ink);
 }
 .banner-info {
-  background: color-mix(in srgb, var(--thicket) 30%, transparent);
-  border-color: color-mix(in srgb, var(--thicket) 70%, transparent);
+  background: var(--selection-tint);
+  border-color: color-mix(in srgb, var(--sky) 45%, transparent);
   color: var(--ink);
 }
 
@@ -361,44 +343,23 @@ details > summary,
 }
 .footer-tag {
   margin: 0;
-  font-size: 10px;
-  line-height: 14px;
-  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-soft);
 }
-/* ---------- Printed one-sheet stays paper-white ---------- */
-.print-page {
-  background: var(--surface-100);
-}
+/* ---------- Printed one-sheet: ink on white ---------- */
 .sheet {
-  --ink: #1b1b1b;
-  --ink-soft: #474d57;
-  --ink-muted: #6b6f74;
-  --accent: #6b6418;
-  --teal: #262b33;
-  --terra: #6b6418;
-  --verified: #526c4c;
-  --danger: #b33a2e;
-  --line: #d8d6c7;
+  --ink: #102b34;
+  --ink-soft: #35505a;
+  --ink-muted: #476069;
+  --accent: #a4453f;
+  --heading: #a4453f;
+  --danger: #a4453f;
+  --line: #d5d2c5;
   background: #fff;
-  color: #1b1b1b;
+  color: var(--ink);
   border-radius: var(--radius-xs);
   font-family: var(--sans);
-}
-.sheet h1,
-.sheet h2,
-.sheet h3,
-.sheet a,
-.sheet .money {
-  text-shadow: none;
-}
-.sheet h1 {
-  color: #262b33;
-}
-.sheet h2 {
-  color: #6b6418;
-}
-.sheet-head {
-  border-bottom-color: #262b33;
 }
 @media print {
   body,
@@ -409,63 +370,39 @@ details > summary,
 
 /* ---------- Shared finishing rules ----------
    These come last in this module because they settle values the rules above leave open. */
-/* Headings: sans for interface headings, forms and numbers; serif only for
-   Venture names, the hero line and the wordmark. */
-h1,
+/* Headings. Titles are Bebas Neue capitals: a page's in coral, a section's in sky. The headline font is
+   kept for moments (Home, log in, the invitation). */
+h1 {
+  font: 400 clamp(46px, 38px + 2.6vw, 72px)/0.98 var(--title);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
 h2,
 h3,
 legend {
   font-family: var(--sans);
   font-weight: 700;
-  color: var(--ink);
-  text-shadow: none;
-  letter-spacing: -0.01em;
-}
-h1 {
-  font-size: 28px;
-  line-height: 34px;
+  letter-spacing: 0;
 }
 h2 {
-  font-size: 20px;
-  line-height: 26px;
+  color: var(--heading);
+  font: 400 28px/30px var(--title);
+  text-transform: uppercase;
 }
 h3,
 legend {
+  color: var(--ink);
   font-size: 16px;
   line-height: 22px;
 }
-/* Serif reserved for destinations and editorial moments */
-.trip-header h1,
-.trip-row h3,
-.sheet h1 {
-  font-family: var(--serif);
-  font-weight: 600;
-}
 .trip-header h1 {
-  font-size: 32px;
-  line-height: 38px;
-  color: var(--ink);
-}
-.trip-row h3 {
-  color: var(--ink);
-}
-.trip-row.featured h3 {
-  font-size: 26px;
-  line-height: 32px;
+  color: var(--accent);
 }
 /* Quiet labels and links */
 .eyebrow {
   color: var(--ink-muted);
-  text-shadow: none;
-}
-a,
-.chip,
-.badge-estimated,
-details > summary,
-.bottom-nav a.active,
-.app-nav a.active,
-.app-nav a:hover {
-  text-shadow: none;
 }
 /* Section titles sit inside their cards (browsers draw <legend> on the border by default). */
 fieldset.card > legend {
@@ -477,16 +414,34 @@ fieldset.card > legend {
 fieldset.card > legend + * {
   clear: both;
 }
-/* Only the featured trip glows */
 .locked-card {
   border: 1px solid var(--hairline);
-  box-shadow: none;
 }
+/* The stitched frame: a solid line with a dashed one inside it, on the bare page. Panels in other modules
+   take it by joining this list. */
 .card,
-fieldset.card {
-  border: 1px solid var(--hairline);
+fieldset.card,
+.empty,
+.trip-row,
+.home-empty,
+.plan-board .board-card,
+.plan-board .board-compose {
+  position: relative;
+  background-color: transparent;
+  border: 2px solid var(--frame-color);
+  border-radius: var(--radius-md);
 }
-/* One radius rule: containers 10px · controls 6px · chips pill. */
+@media screen {
+  :is(.card, .empty, .trip-row, .home-empty, .plan-board .board-card, .plan-board .board-compose)::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed var(--frame-color);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+}
+/* One radius rule: framed panels 10px · fields and chips 3px · buttons and icon buttons round. */
 .card,
 fieldset.card,
 .hero-card,
@@ -504,11 +459,6 @@ textarea,
 .banner {
   border-radius: var(--radius-sm);
 }
-.chip,
-.tag,
-.badge,
-.segmented,
-.segmented button,
 .more-btn,
 .icon-btn {
   border-radius: var(--radius-pill);

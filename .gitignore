@@ -3,7 +3,6 @@ dist
 /test-results/
 *.log
 .DS_Store
-/.wildstrom-parity/
 dist-cloud
 
 # Wrangler local state (wrangler dev)

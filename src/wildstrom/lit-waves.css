@@ -1,5 +1,4 @@
-/* Lit waves (design system §9, LitWaves in src/ui/LitWaves.tsx). Colors are tokens only: Storm
-   by default, Daylight (Meadow) in explicit Daylight and in Auto with a light system setting. */
+/* Lit waves (design system §9, LitWaves in src/ui/LitWaves.tsx). Colors are tokens only. */
 .lit-waves {
   display: block;
   width: 100%;
@@ -10,18 +9,6 @@
 .lit-waves .lw-fill-2 { fill: var(--landscape-ridge-middle-2); }
 .lit-waves .lw-fill-3 { fill: var(--landscape-ridge-front-3); }
 .lit-waves .lw-fill-4 { fill: var(--landscape-ridge-front-5); }
-:root[data-theme='daylight'] .lit-waves .lw-fill-0 { fill: var(--landscape-ridge-back-2); }
-:root[data-theme='daylight'] .lit-waves .lw-fill-1 { fill: var(--landscape-ridge-back-4); }
-:root[data-theme='daylight'] .lit-waves .lw-fill-2 { fill: var(--landscape-ridge-back-1); }
-:root[data-theme='daylight'] .lit-waves .lw-fill-3 { fill: var(--landscape-ridge-top-1); }
-:root[data-theme='daylight'] .lit-waves .lw-fill-4 { fill: var(--landscape-ridge-front-1); }
-@media (prefers-color-scheme: light) {
-  :root[data-theme='auto'] .lit-waves .lw-fill-0 { fill: var(--landscape-ridge-back-2); }
-  :root[data-theme='auto'] .lit-waves .lw-fill-1 { fill: var(--landscape-ridge-back-4); }
-  :root[data-theme='auto'] .lit-waves .lw-fill-2 { fill: var(--landscape-ridge-back-1); }
-  :root[data-theme='auto'] .lit-waves .lw-fill-3 { fill: var(--landscape-ridge-top-1); }
-  :root[data-theme='auto'] .lit-waves .lw-fill-4 { fill: var(--landscape-ridge-front-1); }
-}
 .lit-waves .lw-core-1 { stop-color: var(--landscape-sun-core-1); }
 .lit-waves .lw-core-2 { stop-color: var(--landscape-sun-core-2); }
 .lit-waves .lw-core-3 { stop-color: var(--landscape-sun-core-3); }

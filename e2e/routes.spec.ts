@@ -26,7 +26,6 @@ const id = '0b7f3c52-5d1e-4a9b-8c2d-7e6f5a4b3c21';
 data.trips[0].id = id;
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
   await page.addInitScript((saved) => {
     if (!localStorage.getItem('atlas:data:v1')) localStorage.setItem('atlas:data:v1', saved);
   }, JSON.stringify(data));

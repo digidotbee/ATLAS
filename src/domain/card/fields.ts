@@ -1,7 +1,6 @@
 import { chosenDate } from '../budget';
 import type { Availability, DateRange, Trip } from '../types';
 
-export type CardTheme = 'storm' | 'daylight';
 export type CardDateOrder = 'month_first' | 'day_first';
 
 /** Everything the card may show (CREW-07): never Crew names, links, addresses, the brief or maps. */
@@ -17,7 +16,6 @@ export interface CardFields {
   locked?: boolean;
   /** The wall date of **Opt in by** (open dates) or **RSVP by** (fixed or locked), YYYY-MM-DD. */
   deadline: string | null;
-  theme: CardTheme;
   dateOrder: CardDateOrder;
 }
 
@@ -87,7 +85,7 @@ export function runsInPlannerOrder(availability: Availability | undefined): Date
 }
 
 /** The card's fields for a Venture, as the Planner will share it (CREW-07). */
-export function cardFieldsOf(trip: Trip, planner: string, theme: CardTheme, dateOrder: CardDateOrder): CardFields {
+export function cardFieldsOf(trip: Trip, planner: string, dateOrder: CardDateOrder): CardFields {
   const chosen = chosenDate(trip);
   const dated = chosen ? { start: chosen.start, end: chosen.end || chosen.start } : null;
   const deadline = dated ? trip.rsvpBy : trip.availability?.optInBy;
@@ -98,7 +96,6 @@ export function cardFieldsOf(trip: Trip, planner: string, theme: CardTheme, date
     dated,
     ...(dated && trip.availability ? { locked: true } : {}),
     deadline: deadline && /^\d{4}-\d{2}-\d{2}/.test(deadline) ? deadline.slice(0, 10) : null,
-    theme,
     dateOrder,
   };
 }
