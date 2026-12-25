@@ -334,6 +334,8 @@ export interface FamilyProfile {
   defaultCurrency: string;
   defaultAdults: number;
   defaultChildren: number;
+  /** Set once the old built-in default of 2 adults and 2 children has been cleared (see oneAdultDefault). */
+  startsAtOneAdult?: true;
   interests: string[];
   notes: string;
 }

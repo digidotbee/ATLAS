@@ -25,6 +25,27 @@ function storedData() {
   return { schemaVersion: 1, updatedAt: '2026-11-01T10:00:00.000Z', profile: defaultProfile(), trips: [old] };
 }
 
+describe('LAUNCH-04 the headcount starts at one adult', () => {
+  const load = (profile: object) =>
+    parseAtlasData({ ...storedData(), profile: { ...defaultProfile(), startsAtOneAdult: undefined, ...profile } }, 'test');
+
+  it('LAUNCH-04 clears the old built-in 2 adults and 2 children and keeps saved Ventures as they were', () => {
+    const d = load({ familyName: 'Ruiz', defaultAdults: 2, defaultChildren: 2 });
+    expect(d.profile).toMatchObject({ familyName: 'Ruiz', defaultAdults: 1, defaultChildren: 0 });
+    expect(d.trips[0].travelers).toEqual({ adults: 2, children: 2 });
+  });
+
+  it('LAUNCH-04 keeps usual numbers a Planner typed in', () => {
+    expect(load({ defaultAdults: 2, defaultChildren: 1 }).profile).toMatchObject({ defaultAdults: 2, defaultChildren: 1 });
+  });
+
+  it('LAUNCH-04 clears them only once, so 2 and 2 can be chosen again', () => {
+    const d = load({ defaultAdults: 2, defaultChildren: 2 });
+    const chosen = { ...d, profile: { ...d.profile, defaultAdults: 2, defaultChildren: 2 } };
+    expect(parseAtlasData(JSON.parse(JSON.stringify(chosen)), 'test').profile).toMatchObject({ defaultAdults: 2, defaultChildren: 2 });
+  });
+});
+
 describe('Loading a Venture saved with children’s details', () => {
   it('drops the children’s ages and the old kids answer and keeps everything else', () => {
     const t = parseAtlasData(storedData(), 'test').trips[0];

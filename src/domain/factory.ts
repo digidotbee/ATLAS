@@ -43,8 +43,9 @@ export function defaultProfile(): FamilyProfile {
     familyName: '',
     homeAirport: '',
     defaultCurrency: 'USD',
-    defaultAdults: 2,
-    defaultChildren: 2,
+    defaultAdults: 1,
+    defaultChildren: 0,
+    startsAtOneAdult: true,
     interests: [...DEFAULT_INTERESTS],
     notes: '',
   };

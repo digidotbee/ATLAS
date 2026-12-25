@@ -113,7 +113,7 @@ describe('Venture creation wizard', () => {
     expect(screen.getByLabelText('Start time').closest('.when-time-row')).toBeTruthy();
   });
 
-  it('LAUNCH-04 launches a fixed evening with no budget and the household headcount', () => {
+  it('LAUNCH-04 launches a fixed evening with no budget and a headcount of one adult', () => {
     startAtSchedule('Mom’s House');
     const date = calendarDate(4);
     selectCalendarDate(date);
@@ -124,7 +124,7 @@ describe('Venture creation wizard', () => {
     launch();
 
     const [trip] = savedTrips();
-    expect(trip).toMatchObject({ budgetTotal: null, currency: 'USD', travelers: { adults: 2, children: 2 } });
+    expect(trip).toMatchObject({ budgetTotal: null, currency: 'USD', travelers: { adults: 1, children: 0 } });
     expect(trip.availability).toBeUndefined();
     expect(trip.dateOptions[0]).toMatchObject({ start: date.iso, end: date.iso, startTime: '18:00', endTime: '21:00' });
     expect(trip.chosenDateId).toBe(trip.dateOptions[0].id);
