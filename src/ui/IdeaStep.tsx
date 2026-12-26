@@ -24,7 +24,7 @@ export function IdeaStep({ draft, set, error, nameRef }: {
           value={draft.name}
           onChange={(e) => set({ name: e.target.value })}
           placeholder="e.g. Taco night"
-          aria-label="What’s the idea?"
+          aria-label="Destination, spot or vibe"
           aria-required="true"
           aria-invalid={!!error || undefined}
         />

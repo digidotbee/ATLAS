@@ -6,7 +6,7 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.goto('./');
   await page.getByRole('link', { name: 'Plan something' }).first().click();
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Lakeside picnic');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Lakeside picnic');
   const next = page.getByRole('button', { name: 'Pick dates →', exact: true });
   await next.click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();

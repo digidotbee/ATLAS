@@ -84,7 +84,7 @@
   font-size: 20px;
   padding: 14px 16px;
 }
-/* ---------- What's the idea? (LAUNCH-01): the card fills in under the name, or beside it on wide screens ---------- */
+/* ---------- Set the Scene (LAUNCH-01): the card fills in under the name, or beside it on wide screens ---------- */
 .idea-step { display: grid; gap: 24px; }
 .idea-name { display: grid; gap: 12px; }
 /* Focus brings the name back into view under the header when it's missing. */

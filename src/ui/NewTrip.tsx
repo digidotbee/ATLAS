@@ -23,10 +23,9 @@ interface SavedDraft {
   launchId: string;
 }
 
-/** `short` names a finished step on its way back. */
-const STEP_COPY: Record<NewTripStep, { title: string; short: string; hint: string }> = {
-  where: { title: 'What’s the idea?', short: 'Idea', hint: 'Give it a name your friends will get.' },
-  when: { title: 'Schedule', short: 'Schedule', hint: 'Set a date or give your Crew a window to choose from.' },
+const STEP_COPY: Record<NewTripStep, { title: string; hint: string }> = {
+  where: { title: 'Set the Scene', hint: 'Where does this Venture begin? Enter a destination, a spot, or a vibe.' },
+  when: { title: 'Schedule', hint: 'Set a date or give your Crew a window to choose from.' },
 };
 
 /**
@@ -192,11 +191,11 @@ export function NewTrip() {
             <li key={completed}>
               <button
                 type="button"
-                aria-label={`Edit ${STEP_COPY[completed].short}`}
+                aria-label={`Edit ${STEP_COPY[completed].title}`}
                 aria-description={summaries[completed]}
                 onClick={() => visit(completed)}
               >
-                <span>{STEP_COPY[completed].short}</span>
+                <span>{STEP_COPY[completed].title}</span>
                 {summaries[completed]}
               </button>
             </li>

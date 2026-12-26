@@ -20,8 +20,8 @@ function startAtSchedule(idea: string) {
       <TripState />
     </StoreProvider>,
   );
-  expect(screen.getByRole('heading', { name: 'What’s the idea?' })).toBeTruthy();
-  fireEvent.change(screen.getByLabelText('What’s the idea?'), { target: { value: idea } });
+  expect(screen.getByRole('heading', { name: 'Set the Scene' })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Destination, spot or vibe'), { target: { value: idea } });
   next();
 }
 
@@ -83,11 +83,11 @@ describe('Venture creation wizard', () => {
     const card = () => document.querySelector('.idea-card svg')!.innerHTML;
     const blank = card();
     next();
-    expect(screen.getByRole('alert').textContent).toBe('Give your idea a name.');
-    expect(document.activeElement).toBe(screen.getByLabelText('What’s the idea?'));
+    expect(screen.getByRole('alert').textContent).toBe('Add a destination, a spot, or a vibe.');
+    expect(document.activeElement).toBe(screen.getByLabelText('Destination, spot or vibe'));
     fireEvent.click(screen.getByRole('button', { name: 'Game night' }));
     expect(screen.queryByRole('alert')).toBeNull();
-    expect((screen.getByLabelText('What’s the idea?') as HTMLInputElement).value).toBe('Game night');
+    expect((screen.getByLabelText('Destination, spot or vibe') as HTMLInputElement).value).toBe('Game night');
     expect(screen.getByRole('button', { name: 'Game night' }).getAttribute('aria-pressed')).toBe('true');
     expect(card()).not.toBe(blank);
     next();
@@ -99,7 +99,7 @@ describe('Venture creation wizard', () => {
     const old = { destination: 'Tahoe', name: '', region: '', timeZone: 'America/Los_Angeles', currency: 'USD', whenMode: 'date', date: calendarDate(4).iso, endDate: '', startTime: '', endTime: '', singleDay: true, adults: 1, children: 0 };
     localStorage.setItem('atlas:draft:v1', JSON.stringify({ draft: old, step: 'where', launchId: 'v1' }));
     render(<StoreProvider><NewTrip /></StoreProvider>);
-    expect((screen.getByLabelText('What’s the idea?') as HTMLInputElement).value).toBe('Tahoe');
+    expect((screen.getByLabelText('Destination, spot or vibe') as HTMLInputElement).value).toBe('Tahoe');
     expect((screen.getByLabelText(/^Where/) as HTMLInputElement).value).toBe('');
   });
 
@@ -107,7 +107,7 @@ describe('Venture creation wizard', () => {
     startAtSchedule('Thanksgiving');
     expect(screen.getByRole('heading', { name: 'Schedule' })).toBeTruthy();
     expect(screen.getByText('Step 2 of 2')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Edit Idea' }).textContent).toContain('Thanksgiving');
+    expect(screen.getByRole('button', { name: 'Edit Set the Scene' }).textContent).toContain('Thanksgiving');
     expect(screen.queryByRole('button', { name: 'Pick dates →' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Launch Venture' })).toBeTruthy();
     // The Crew and Budget & Launch steps are gone (PRD v0.41).
@@ -244,7 +244,7 @@ describe('Venture creation wizard', () => {
         <TripState />
       </StoreProvider>,
     );
-    fireEvent.change(screen.getByLabelText('What’s the idea?'), { target: { value: 'Mom’s House' } });
+    fireEvent.change(screen.getByLabelText('Destination, spot or vibe'), { target: { value: 'Mom’s House' } });
     next();
     const zone = screen.getByLabelText(/^Time zone/) as HTMLSelectElement;
     expect(zone.value).toBe(deviceTimeZone());
@@ -266,7 +266,7 @@ describe('Venture creation wizard', () => {
         <TripState />
       </StoreProvider>,
     );
-    fireEvent.change(screen.getByLabelText('What’s the idea?'), { target: { value: 'Thanksgiving' } });
+    fireEvent.change(screen.getByLabelText('Destination, spot or vibe'), { target: { value: 'Thanksgiving' } });
     next();
     fireEvent.change(screen.getByLabelText(/^Time zone/), { target: { value: other } });
     expect(screen.getByText(`Times are in ${timeZoneOptionLabel(other)}`)).toBeTruthy();
@@ -300,7 +300,7 @@ describe('M1 sign-in at launch', () => {
     );
     await act(async () => {});
     fireEvent.change(screen.getByLabelText(/^Where/), { target: { value: 'Tahoe' } });
-    fireEvent.change(screen.getByLabelText('What’s the idea?'), { target: { value: 'Ski weekend' } });
+    fireEvent.change(screen.getByLabelText('Destination, spot or vibe'), { target: { value: 'Ski weekend' } });
     next();
     selectCalendarDate(calendarDate(9));
   }
@@ -348,7 +348,7 @@ describe('M1 sign-in at launch', () => {
     await act(async () => fireEvent.click(screen.getByRole('link', { name: 'Back to your draft' })));
     expect(window.location.pathname).toBe('/new');
     expect(screen.getByRole('heading', { name: 'Schedule' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Edit Idea' }).textContent).toContain('Ski weekend');
+    expect(screen.getByRole('button', { name: 'Edit Set the Scene' }).textContent).toContain('Ski weekend');
     expect(screen.queryByText(/You’re signed in as/)).toBeNull();
     cleanup();
 

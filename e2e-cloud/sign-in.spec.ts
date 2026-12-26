@@ -55,7 +55,7 @@ async function signInFromSettings(page: Page, email: string, newAccount = true) 
 async function draftToLaunch(page: Page) {
   await page.goto('./');
   await page.getByRole('link', { name: 'Plan something' }).first().click();
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Tide pools');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Tide pools');
   await page.getByLabel('Where?').fill('Point Reyes');
   const next = page.getByRole('button', { name: 'Pick dates →', exact: true });
   await next.click();
@@ -84,7 +84,7 @@ test('M1 sign-in at launch keeps the draft through a reload, then launches into 
   await page.getByRole('link', { name: 'Back to your draft' }).click();
   await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible();
   await expect(page.getByText('Step 2 of 2')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Edit Idea' })).toContainText('Tide pools');
+  await expect(page.getByRole('button', { name: 'Edit Set the Scene' })).toContainText('Tide pools');
 
   // After the reload, sign in again with a fresh code.
   await page.waitForTimeout(CODE_GAP_MS);
@@ -93,7 +93,7 @@ test('M1 sign-in at launch keeps the draft through a reload, then launches into 
 
   // Signing in shares and launches nothing: the same draft is waiting.
   await expect(page.getByText(`You’re signed in as ${email}.`, { exact: false })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Edit Idea' })).toContainText('Tide pools');
+  await expect(page.getByRole('button', { name: 'Edit Set the Scene' })).toContainText('Tide pools');
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
   await expect(page.getByRole('heading', { name: 'Tide pools' })).toBeVisible();
@@ -175,7 +175,7 @@ test('LAUNCH-03 proposed dates save to the account as one window per run and reo
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Marin Headlands');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Marin Headlands');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
   await page.getByRole('button', { name: 'One day or evening' }).click();
@@ -319,7 +319,7 @@ test('CREW-01 / CREW-04 / CREW-05 / CREW-09 a guest answers from the copied invi
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Cabin weekend');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Cabin weekend');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
   const days = page.locator('.proposal-calendar .mc-month').nth(1).locator('button.mc-day:not([disabled])');
@@ -380,7 +380,7 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Holiday dinner');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Holiday dinner');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
   // The months scroll; pick from next month, as a person paging forward would.
@@ -434,7 +434,7 @@ test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Lake dinner');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Lake dinner');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
   await page.locator('.mc-month').nth(1).locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
@@ -486,7 +486,7 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   await page.goto('./settings');
   await signInFromSettings(page, email);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Lake days');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Lake days');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
   await page.getByRole('button', { name: 'One day or evening' }).click();
@@ -557,7 +557,7 @@ test('DATE-03 / CREW-04 a date locked before anyone answers opens like a fixed d
   await page.goto('./settings');
   await signInFromSettings(page, `planner-${Date.now()}@example.test`);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Quiet cove');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Quiet cove');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
   await page.getByRole('button', { name: 'One day or evening' }).click();
@@ -611,7 +611,7 @@ async function lockedWithTwoGuests(page: Page, browser: Browser, context: Browse
   await page.goto('./settings');
   await signInFromSettings(page, `planner-${Date.now()}@example.test`);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Lake days');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Lake days');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
   await page.getByRole('button', { name: 'One day or evening' }).click();
@@ -686,7 +686,7 @@ test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, t
   await page.goto('./settings');
   await signInFromSettings(page, `planner-${Date.now()}@example.test`);
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Dim Sum');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Dim Sum');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
   await page.locator('.mc-month').nth(1).locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();

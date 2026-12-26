@@ -55,7 +55,7 @@ export function optInDeadlineAfter(hours: number, timeZone: string, now = Date.n
   return wallTimeAt(now + hours * 3_600_000, timeZone);
 }
 
-/** Two steps for R1 (PRD v0.41): **What’s the idea?**, then **Schedule**, which ends with **Launch Venture**. */
+/** Two steps for R1 (PRD v0.41): **Set the Scene**, then **Schedule**, which ends with **Launch Venture**. */
 export const NEW_TRIP_STEPS = ['where', 'when'] as const;
 export type NewTripStep = (typeof NEW_TRIP_STEPS)[number];
 
@@ -70,7 +70,7 @@ export function endsNextDay(dates: { start: string; end: string; startTime?: str
 /** Problems that block moving past a step. */
 export function stepErrors(step: NewTripStep, d: NewTripDraft): string[] {
   const e: string[] = [];
-  if (step === 'where' && !d.name.trim()) e.push('Give your idea a name.');
+  if (step === 'where' && !d.name.trim()) e.push('Add a destination, a spot, or a vibe.');
   if (step === 'when') {
     if (d.whenMode === 'date') {
       if (!d.date) e.push('Choose a date.');
