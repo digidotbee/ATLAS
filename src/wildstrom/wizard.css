@@ -84,6 +84,23 @@
   font-size: 20px;
   padding: 14px 16px;
 }
+/* ---------- What's the idea? (LAUNCH-01): the card fills in under the name, or beside it on wide screens ---------- */
+.idea-step { display: grid; gap: 24px; }
+.idea-name { display: grid; gap: 12px; }
+/* Focus brings the name back into view under the header when it's missing. */
+.idea-name .input-lg { scroll-margin-top: 180px; }
+.idea-name .chip { min-height: 44px; padding-inline: 14px; }
+.idea-card { margin: 0; }
+.idea-card .venture-slide { margin: 0 -6px; }
+.idea-card figcaption { margin-top: 10px; font: 400 16px/23px var(--sans); color: var(--ink-soft); text-wrap: pretty; }
+.idea-where { display: grid; gap: 6px; }
+.idea-where .field-label span { margin-left: 4px; font-weight: 400; color: var(--ink-muted); }
+@media (min-width: 900px) {
+  .wizard.wizard-idea { max-width: 1040px; }
+  .idea-step { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; gap: 28px 48px; }
+  .idea-card { grid-column: 2; grid-row: 1 / 3; margin-top: -84px; }
+  .idea-where { align-self: start; }
+}
 .budget-toggle {
   align-self: flex-start;
   max-width: 100%;

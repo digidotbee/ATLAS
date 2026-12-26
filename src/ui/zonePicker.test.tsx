@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe('D10 time-zone picker cost', () => {
-  it('D10 builds the zone list once while the Planner types in Set the Scene', () => {
+  it('D10 builds the zone list once while the Planner types the idea', () => {
     render(
       <StoreProvider>
         <NewTrip />
@@ -52,7 +52,7 @@ describe('D10 time-zone picker cost', () => {
     );
     const afterMount = optionsBuilt();
     expect(afterMount).toBeGreaterThan(0);
-    typeInto('Destination', 'Lisbon riverside');
+    typeInto('What’s the idea?', 'Lisbon riverside');
     expect(optionsBuilt()).toBe(afterMount);
   });
 

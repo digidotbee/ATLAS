@@ -19,16 +19,16 @@ The 51 MVP stories follow a Planner and their crew from a rough idea to a locked
 
 ## Launch a Venture
 
-The wizard follows **Set the Scene → Schedule**, then launches to the Plan Board (PRD v0.41). The design target is under 90 seconds. Travel-only fields stay out of casual Ventures.
+The wizard follows **What’s the idea? → Schedule**, then launches to the Plan Board (PRD v0.41). The design target is under 90 seconds. Travel-only fields stay out of casual Ventures.
 
 <a id="launch-01"></a>
 
 ### LAUNCH-01 · Start with a rough idea
 
-As a Planner, I want to start with a place or a vibe so I can bring people together while the details are still open.
+As a Planner, I want to start with just an idea so I can bring people together while the details are still open.
 
 - Before my first Venture, **Home** says what the app does and how: a printed picture, **Can we…?**, one sentence, **Plan something**, and three pictured steps under **How it works** (PRD v0.75). Once I have Ventures, **Home** opens with **Next up**, the next one’s slide and **Open it**.
-- **Plan something**, or **Start a Venture** once I have one, opens **Set the Scene**. I can enter a destination, a spot, or a vibe. The Venture title and broader area are optional.
+- **Plan something**, or **Start a Venture** once I have one, opens **What’s the idea?**. I name it, or tap one of three ideas, and the card my friends will get shows the name as I type. **Where?** is optional (PRD v0.78).
 - The masthead moves until I tap it, and stands still when my device asks for less motion.
 - **Also coming up** lists the others as rows with a small printed picture, soonest first; **View all** opens **Ventures**, where each row has its actions menu. A Venture that is over is never **Next up**; it’s under **Past** on **Ventures**. What's chosen is sky. See the [design system](design-system.md).
 

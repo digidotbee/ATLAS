@@ -24,11 +24,11 @@ const base: NewTripDraft = {
 };
 
 describe('new trip steps', () => {
-  it('LAUNCH-03 has two steps for R1: Set the Scene, then Schedule (PRD v0.41)', () => {
+  it('LAUNCH-03 has two steps for R1: the idea, then Schedule (PRD v0.41)', () => {
     expect(NEW_TRIP_STEPS).toEqual(['where', 'when']);
   });
-  it('requires a destination', () => {
-    expect(stepErrors('where', { ...base, destination: '  ' })).toHaveLength(1);
+  it('LAUNCH-01 requires a name for the idea, not a place', () => {
+    expect(stepErrors('where', { ...base, name: '  ' })).toHaveLength(1);
   });
   it('converts per-person spend using the final group size', () => {
     expect(budgetTotalForEntry(1000, 'perPerson', 2, 1)).toBe(3000);

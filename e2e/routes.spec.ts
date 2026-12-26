@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
 const ventureTabs = ['plan', 'dates', 'explore', 'itinerary', 'setup', 'budget'];
 const links: [hash: string, path: string, check: (page: import('@playwright/test').Page) => Promise<void>][] = [
   ['#/', '/', (p) => expect(p.getByRole('heading', { name: 'Next up: Sunday Picnic' })).toBeVisible()],
-  ['#/new', '/new', (p) => expect(p.getByRole('textbox', { name: 'Destination' })).toBeVisible()],
+  ['#/new', '/new', (p) => expect(p.getByRole('textbox', { name: 'What’s the idea?' })).toBeVisible()],
   ['#/all', '/ventures', (p) => expect(p.getByRole('heading', { name: 'Your Ventures', exact: true })).toBeVisible()],
   ['#/profile', '/profile', (p) => expect(p.locator('.page')).toBeVisible()],
   ['#/settings', '/settings', (p) => expect(p.getByRole('heading', { name: 'Saving & sync' })).toBeVisible()],

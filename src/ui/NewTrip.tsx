@@ -9,6 +9,7 @@ import { clearDraft, loadDraft, saveDraft, takeJustSignedIn } from '../storage/l
 import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, todayISO } from './common';
 import { LengthPicker, ProposedDates, runText } from './ProposedDates';
 import { CalendarPicker } from './CalendarPicker';
+import { IdeaStep } from './IdeaStep';
 import { TimeRangePicker } from './TimeRangePicker';
 import { go, href } from './router';
 
@@ -22,12 +23,10 @@ interface SavedDraft {
   launchId: string;
 }
 
-const STEP_COPY: Record<NewTripStep, { title: string; hint: string }> = {
-  where: {
-    title: 'Set the Scene',
-    hint: 'Where does this Venture begin? Enter a destination, a spot, or a vibe.',
-  },
-  when: { title: 'Schedule', hint: 'Set a date or give your Crew a window to choose from.' },
+/** `short` names a finished step on its way back. */
+const STEP_COPY: Record<NewTripStep, { title: string; short: string; hint: string }> = {
+  where: { title: 'What’s the idea?', short: 'Idea', hint: 'Give it a name your friends will get.' },
+  when: { title: 'Schedule', short: 'Schedule', hint: 'Set a date or give your Crew a window to choose from.' },
 };
 
 /**
@@ -70,6 +69,8 @@ export function NewTrip() {
   const [d, setD] = useState<NewTripDraft>(() => saved?.draft ? {
     // A draft saved before the two-step wizard has no proposal yet.
     ...saved.draft,
+    // Before PRD v0.78 the name was optional and the place stood in for it.
+    ...(saved.draft.name.trim() ? {} : { name: saved.draft.destination, destination: '' }),
     proposal: saved.draft.proposal ?? { ranges: [], struck: [] },
     lengthNights: saved.draft.lengthNights ?? null,
   } : {
@@ -102,6 +103,7 @@ export function NewTrip() {
     setErrors([]); // a correction clears the old message
   };
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const device = useMemo(deviceTimeZone, []);
   const zoneOptions = useMemo(() => timeZoneOptions(d.timeZone), [d.timeZone]);
   const otherZone = d.timeZone !== device;
@@ -156,6 +158,7 @@ export function NewTrip() {
     const errs = stepErrors(step, d);
     if (errs.length) {
       setErrors(errs);
+      if (step === 'where') nameRef.current?.focus();
       return;
     }
     if (step === 'when') create();
@@ -163,12 +166,12 @@ export function NewTrip() {
   }
 
   const summaries: Record<NewTripStep, string> = {
-    where: d.destination.trim(),
+    where: d.name.trim(),
     when: scheduleSummary(d, otherZone),
   };
 
   return (
-    <main className="page narrow wizard">
+    <main className={`page narrow wizard${step === 'where' ? ' wizard-idea' : ''}`}>
       <div className="wizard-top">
         <a className="crumb" href={href({ page: 'trips' })}>
           Cancel
@@ -189,11 +192,11 @@ export function NewTrip() {
             <li key={completed}>
               <button
                 type="button"
-                aria-label={`Edit ${STEP_COPY[completed].title}`}
+                aria-label={`Edit ${STEP_COPY[completed].short}`}
                 aria-description={summaries[completed]}
                 onClick={() => visit(completed)}
               >
-                <span>{STEP_COPY[completed].title}</span>
+                <span>{STEP_COPY[completed].short}</span>
                 {summaries[completed]}
               </button>
             </li>
@@ -207,37 +210,10 @@ export function NewTrip() {
         </h1>
         {STEP_COPY[step].hint && <p className="muted">{STEP_COPY[step].hint}</p>}
 
-        {step === 'where' && (
-          <div className="stack">
-            <input className="input-lg" value={d.destination} onChange={(e) => set({ destination: e.target.value })} placeholder="Destination or setting..." aria-label="Destination" autoFocus />
-            <details className="more" open={Boolean(d.name || d.region || otherZone)}>
-              <summary>Fine-tune the details (optional)</summary>
-              <div className="stack-sm">
-                <div className="grid-2">
-                  <Field label="Name this Venture">
-                    <input value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Pacific coast spring break" />
-                  </Field>
-                  <Field label="General area or neighborhood">
-                    <input value={d.region} onChange={(e) => set({ region: e.target.value })} placeholder="e.g. Central America" />
-                  </Field>
-                </div>
-                <Field label="Time zone" hint="Dates, times and the Opt in by deadline use this time zone.">
-                  <select value={d.timeZone} onChange={(e) => set({ timeZone: e.target.value })}>
-                    {zoneOptions.map(({ zone, label }) => (
-                      <option key={zone} value={zone}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-            </details>
-          </div>
-        )}
+        {step === 'where' && <IdeaStep draft={d} set={set} error={errors[0]} nameRef={nameRef} />}
 
         {step === 'when' && (
           <div className="stack when-step">
-            {otherZone && <p className="muted small">Times are in {timeZoneOptionLabel(d.timeZone)}.</p>}
             <ScheduleModeControl value={d.whenMode} onChange={whenMode => set({ whenMode })} />
             {d.whenMode === 'date' ? (
               <div className="stack when-mode-content">
@@ -289,7 +265,22 @@ export function NewTrip() {
           </div>
         )}
 
-        {errors.length > 0 && (
+        {step === 'when' && (
+          <details className="more">
+            <summary>Times are in {timeZoneOptionLabel(d.timeZone)}</summary>
+            <Field label="Time zone" hint="Dates, times and deadlines use this time zone.">
+              <select value={d.timeZone} onChange={(e) => set({ timeZone: e.target.value })}>
+                {zoneOptions.map(({ zone, label }) => (
+                  <option key={zone} value={zone}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </details>
+        )}
+
+        {step === 'when' && errors.length > 0 && (
           <Banner tone="error">
             {errors.length === 1 ? (
               errors[0]
@@ -317,7 +308,7 @@ export function NewTrip() {
           )}
           <div className="actions">
             <button className={`btn btn-primary ${step === 'when' ? '' : 'wizard-next'}`} type="submit" disabled={launching}>
-              {step === 'when' ? (launching ? 'Launching…' : 'Launch Venture') : 'Next →'}
+              {step === 'when' ? (launching ? 'Launching…' : 'Launch Venture') : 'Pick dates →'}
             </button>
           </div>
         </div>

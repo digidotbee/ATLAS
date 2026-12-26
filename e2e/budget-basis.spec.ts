@@ -4,8 +4,8 @@ async function launchBigBear(page: Page, adults: string) {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.goto('./');
   await page.getByRole('link', { name: 'Plan something' }).first().click();
-  await page.getByRole('textbox', { name: 'Destination' }).fill('Big Bear Lake');
-  const next = page.getByRole('button', { name: 'Next →', exact: true });
+  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Big Bear Lake');
+  const next = page.getByRole('button', { name: 'Pick dates →', exact: true });
   await next.click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
   await page.getByRole('checkbox', { name: 'Single day / evening' }).uncheck();

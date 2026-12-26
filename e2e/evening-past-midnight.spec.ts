@@ -6,8 +6,8 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.goto('./');
   await page.getByRole('link', { name: 'Plan something' }).first().click();
-  await page.getByRole('textbox', { name: 'Destination' }).fill(destination);
-  const next = page.getByRole('button', { name: 'Next →', exact: true });
+  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill(destination);
+  const next = page.getByRole('button', { name: 'Pick dates →', exact: true });
   await next.click();
   await page.getByRole('button', { name: /^set a date$/i }).click();
   await page.getByRole('button', { name: 'Select June 15, 2030' }).click();
