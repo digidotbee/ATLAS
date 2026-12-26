@@ -150,3 +150,13 @@ describe('The link-preview picture', () => {
     expect(previewBarColor()).toBe(tokens.tokens['--deep']);
   });
 });
+
+describe('A very long title', () => {
+  it('CREW-07 a pasted page of text is shortened at once, to the same line as its first words', () => {
+    const page = 'word '.repeat(20_000);
+    const started = performance.now();
+    const { title } = cardLayout({ ...base, title: page }, 'chat');
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(title).toBe(cardLayout({ ...base, title: 'word '.repeat(50) }, 'chat').title);
+  });
+});

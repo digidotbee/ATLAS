@@ -11,6 +11,7 @@
  */
 import { cardDescription, previewBarColor, previewDates, previewLine, runsInPlannerOrder, type CardFields } from '../domain/ventureCard';
 import { cardVersion } from './cardImage';
+import { secured } from './headers';
 import type { Availability, DateRange } from '../domain/types';
 
 export interface Env {
@@ -30,6 +31,9 @@ export interface InvitePreview {
   deadline: string | null;
   date_order: 'month_first' | 'day_first';
 }
+
+/** How long a page or picture waits for the database before going on without the preview. */
+const PREVIEW_TIMEOUT_MS = 3000;
 
 const INVITE_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/?$/;
 const CARD_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/card\.png$/;
@@ -117,10 +121,11 @@ export function withPreview(html: string, fields: CardFields, pageUrl: string, i
   const title = imageUrl ? escapeAttr(previewLine(fields)) : `${escapeAttr(fields.title.trim() || 'ORIVOIR')} · ORIVOIR`;
   // The app's own ground as the page's theme color, a hint for the bar a chat draws under the preview.
   const themeColor = `<meta name="theme-color" content="${previewBarColor()}" />`;
+  // Replacers are functions: in a replacement string, a title's "$$" or "$'" would be a pattern.
   return html
-    .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
     .replace(/\s*<meta name="theme-color"[^>]*>/, '')
-    .replace('</head>', `    ${themeColor}\n    ${previewTags(fields, pageUrl, imageUrl)}\n  </head>`);
+    .replace('</head>', () => `    ${themeColor}\n    ${previewTags(fields, pageUrl, imageUrl)}\n  </head>`);
 }
 
 export async function readPreview(env: Env, token: string, fetcher: typeof fetch = fetch): Promise<InvitePreview | null> {
@@ -133,6 +138,8 @@ export async function readPreview(env: Env, token: string, fetcher: typeof fetch
       accept: 'application/json',
     },
     body: JSON.stringify({ group_token: token }),
+    // A slow database can't hold up the invitation page: it opens without the preview's tags.
+    signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
   });
   if (!response.ok) return null;
   const preview = (await response.json()) as InvitePreview | null;
@@ -145,11 +152,11 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
   const imageToken = cardToken(url.pathname);
   if (imageToken && draw) return cardImage(request, env, imageToken, draw, cache);
   const token = inviteToken(url.pathname);
-  if (!token) return env.ASSETS.fetch(request);
+  if (!token) return secured(await env.ASSETS.fetch(request));
   // The app's shell: index.html, as the single-page app setting serves it for every route.
   const shell = await env.ASSETS.fetch(new Request(new URL('/', url), request));
   const preview = await readPreview(env, token).catch(() => null);
-  if (!preview || !shell.ok) return shell;
+  if (!preview || !shell.ok) return secured(shell);
   const fields = previewFields(preview);
   const image = draw ? cardImageUrl(url.origin, token, fields) : null;
   const html = withPreview(await shell.text(), fields, `${url.origin}${url.pathname}`, image);
@@ -158,7 +165,7 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
   headers.delete('etag');
   // The card changes when the Planner shares again, so previews are cached briefly.
   headers.set('cache-control', 'public, max-age=300');
-  return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers });
+  return secured(new Response(request.method === 'HEAD' ? null : html, { status: 200, headers }));
 }
 
 /**
@@ -168,14 +175,16 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
  */
 async function cardImage(request: Request, env: Env, token: string, draw: DrawCard, cache: ImageCache | null): Promise<Response> {
   const url = new URL(request.url);
-  const key = new Request(url.toString(), { method: 'GET' });
+  // Only the version names a picture, so nothing else added to the address makes the Worker draw again.
+  const version = url.searchParams.get('v') ?? '';
+  const key = new Request(`${url.origin}${url.pathname}?v=${encodeURIComponent(version)}`, { method: 'GET' });
   const cached = await cache?.match(key).catch(() => undefined);
   if (cached) return cached;
   const preview = await readPreview(env, token).catch(() => null);
   if (!preview) return new Response('Not found', { status: 404, headers: { 'cache-control': 'public, max-age=60' } });
   const fields = previewFields(preview);
   const current = cardImageUrl(url.origin, token, fields);
-  if (url.searchParams.get('v') !== cardVersion(fields)) {
+  if (version !== cardVersion(fields)) {
     return Response.redirect(current, 302);
   }
   const png = await draw(fields);

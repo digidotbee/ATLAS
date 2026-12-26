@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createTrip } from '../domain/factory';
 import { proposalAvailability } from '../domain/proposal';
 import type { Trip } from '../domain/types';
-import { CloudError, supabaseRepo, toUser } from './repo';
+import { CloudError, fetchPastClose, supabaseRepo, toUser } from './repo';
 import { tripToRow, type VentureRow } from './ventures';
 
 describe('Accounts from Supabase (PRD v0.40)', () => {
@@ -91,5 +91,23 @@ describe('Atomic Venture writes', () => {
     await expect(repo.saveVenture(trip)).rejects.toBeInstanceOf(CloudError);
     await repo.saveVenture(trip);
     expect(rpc.mock.calls[1]).toEqual(rpc.mock.calls[0]);
+  });
+});
+
+describe('Requests as the page closes', () => {
+  it('M1 a small save outlives a hidden page; a large one, or one on a visible page, is an ordinary request', async () => {
+    const sent = vi.fn(async () => new Response('{}'));
+    vi.stubGlobal('fetch', sent);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    const keepalive = async (state: DocumentVisibilityState, body: string) => {
+      visibility.mockReturnValue(state);
+      await fetchPastClose('https://example.test', { method: 'POST', body });
+      return ((sent.mock.lastCall as unknown[])[1] as RequestInit).keepalive ?? false;
+    };
+    expect(await keepalive('hidden', '{}')).toBe(true);
+    expect(await keepalive('hidden', 'é'.repeat(40_000))).toBe(false);
+    expect(await keepalive('visible', '{}')).toBe(false);
+    visibility.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

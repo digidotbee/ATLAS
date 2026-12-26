@@ -135,6 +135,18 @@ describe('M1 store with an account', () => {
     expect(store.data.trips.map((t) => t.name)).toEqual(['Cloud', 'Local']);
   });
 
+  it('M1 saves a waiting edit as soon as the tab is hidden, without the pause', async () => {
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await mount(repo);
+    const trip = venture('Cloud');
+    await act(() => store.launchTrip(trip));
+    act(() => store.updateTrip(trip.id, (t) => ({ ...t, notes: 'Last words' })));
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+    visibility.mockRestore();
+    expect(repo.rows.get(trip.id)!.planning_data.notes).toBe('Last words');
+  });
+
   it('M1 keeps an unsaved change on screen and retries it with Try again', async () => {
     vi.useFakeTimers();
     const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });

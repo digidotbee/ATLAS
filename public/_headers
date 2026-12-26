@@ -1,0 +1,10 @@
+# Headers for the static files Cloudflare serves (https://developers.cloudflare.com/workers/static-assets/headers/).
+# Worker responses (/invite/*) don't get these, so src/worker/headers.ts repeats the security ones;
+# a test keeps the two the same. GitHub Pages ignores this file.
+/*
+  Content-Security-Policy: base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+
+# The build adds a year-long cache rule for each built file below this line (src/buildHeaders.ts).
