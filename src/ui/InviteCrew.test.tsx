@@ -53,8 +53,18 @@ describe('Invite your Crew', () => {
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Max crew opt-ins' }), { target: { value: '6' } });
     expect(saved?.maxCrewOptIns).toBe(6);
     expect(saved?.travelers).toEqual({ adults: 4, children: 0 });
+    fireEvent.click(screen.getByRole('button', { name: 'Close invite' }));
+    expect(screen.queryByRole('spinbutton', { name: 'Max crew opt-ins' })).toBeNull();
+  });
+
+  it.each([false, true])('LAUNCH-04 opens its fields right under the button, above the card (on Who: %s)', (onWho) => {
+    render(<StoreProvider repo={fakeRepo()}>
+      <InvitePanel trip={launched()} update={() => {}} onWho={onWho} saveInvitation={async () => {}} savePending={async () => {}} afterCard={<p>Under the card</p>} />
+    </StoreProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Invite your Crew' }));
-    expect(screen.queryByText(/can opt in/)).toBeNull();
+    const order = [screen.getByRole('button', { name: 'Close invite' }), screen.getByRole('spinbutton', { name: 'Max crew opt-ins' }),
+      screen.getByRole('button', { name: 'Share' }), screen.getByRole('img', { name: /^Venture card preview/ }), screen.getByText('Under the card')];
+    order.slice(1).forEach((el, i) => expect(order[i]!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
   });
 
   it('LAUNCH-04 blocks Share until Max crew opt-ins is set', () => {
