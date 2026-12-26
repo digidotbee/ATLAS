@@ -44,7 +44,7 @@ describe('Homepage', () => {
     render(<StoreProvider repo={fakeRepo()}><TripList /></StoreProvider>);
     await act(async () => {});
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Can we…?');
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['1. Ask “Can we…?”', '2. See who can', '3. If can, can']);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['1. Start with an idea', '2. See who can', '3. If can, can']);
     expect(screen.getAllByRole('link', { name: /Plan something/ })[0].getAttribute('href')).toBe('/new');
     expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toMatch(/^\/login/);
   });
