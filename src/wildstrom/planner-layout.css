@@ -65,25 +65,29 @@
 .trip-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
+  align-items: center;
+  gap: 0 1rem;
   flex-wrap: wrap;
 }
 .trip-header + .trip-layout {
   margin-top: var(--space-6);
 }
 .trip-header h1 {
-  margin-bottom: 0.15rem;
+  flex-basis: 100%;
+  margin: 4px 0 0;
 }
 .trip-header p {
   margin: 0;
 }
+.trip-page { width: 100%; }
+.trip-page .chip { min-height: 44px; }
 .crumb {
-  font-size: 0.9rem;
   text-decoration: none;
-  font-weight: 600;
-  display: inline-block;
-  margin-bottom: 0.4rem;
+  font: 700 15px/20px var(--sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
 }
 .trip-layout {
   display: grid;
@@ -91,7 +95,7 @@
   gap: 1.75rem;
   align-items: start;
 }
-.budget-panel {
+.trip-layout > .budget-panel {
   position: sticky;
   top: 5rem;
 }

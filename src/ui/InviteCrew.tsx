@@ -74,12 +74,13 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
     if (value) update((t) => ({ ...t, rsvpBy: value }));
   };
 
-  const toggle = onWho ? 'btn btn-small' : 'board-link';
+  // Inviting is the page's main step until the panel is open, where **Share** takes over.
+  const toggle = expanded || (locked && trip.dateShared) ? 'btn btn-small' : 'btn btn-primary btn-small';
 
   return (
-    <div className={onWho ? 'card stack-sm invite-crew' : 'invite-crew'}>
+    <div className={onWho ? 'stack-sm invite-crew' : 'invite-crew'}>
       <div className="invite-head">
-        <button type="button" ref={shareButton} className={leads ? 'btn btn-primary btn-small' : toggle}
+        <button type="button" ref={shareButton} className={toggle}
           aria-expanded={leads ? undefined : expanded} disabled={leads && sharer.saving} aria-busy={leads && sharer.saving}
           onClick={() => {
             if (leads) { void sharer.share(); return; }
@@ -99,7 +100,6 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
       {!expanded && (sharer.menu || sharer.status || sharer.manual) && <div className="stack-sm"><ShareMenu sharer={sharer} /></div>}
       {/* On the Plan Board the card is the cover, always in view; on **Who** it opens with the panel. */}
       {!onWho && <VentureCardPreview trip={shared} planner={planner} />}
-      {!expanded && !onWho && limit && !locked && <p className="board-local">Up to {limit} {limit === 1 ? 'person' : 'people'} can opt in.</p>}
       {/* On the Plan Board, what belongs with inviting (the headcount) sits between the card and the panel. */}
       {afterCard && <div className="board-setup board-setup-invite">{afterCard}</div>}
       {expanded && <div className="stack-sm invite-panel">

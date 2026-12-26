@@ -1,7 +1,7 @@
 # WILDSTROM Design System
 ### Source of Truth — ifcancan Adventure Planner
 
-> **The look changed on December 25, 2026.** Dot is redesigning the app as **ifcancan**, in six steps. Step 1, the foundation (this document), sets the colors, type, buttons, fields, header and phone bar for every screen. Step 2 brought the slide and the invitation; step 3, with the new name, brought **Home**, **Ventures**, log in and the launch steps. The Plan Board and the remaining screens follow.
+> **The look changed on December 25, 2026.** Dot is redesigning the app as **ifcancan**, in six steps. Step 1, the foundation (this document), sets the colors, type, buttons, fields, header and phone bar for every screen. Step 2 brought the slide and the invitation; step 3, with the new name, brought **Home**, **Ventures**, log in and the launch steps. The remaining screens follow.
 >
 > `src/wildstrom/tokens.json` is the canonical token source; `tokens.generated.css` is generated and must not be hand edited. `src/theme.css` is the ordered entry point, and component rules live in the modules it imports. Every UI change updates its module, the tokens if affected and this document in the same pull request, and adds a line to the change log (§13).
 
@@ -11,7 +11,7 @@
 
 Lead with Venture title and time commitment. Place the date or proposed dates beneath the duration. Use a single primary action for the current person and decision. Present comparable proposals together and place plan-specific durations on their cards. Reserve travel details for plans that use them. [Planning together](user-stories.md#planning-together).
 
-The [Plan Board](plan-board.md) uses a single column. The **Plan Board** label and the actions menu sit above the cover. The cover is the Venture card the Crew receives (§9), with **Invite your Crew** and **Edit Venture** at its top; under the card the same cover holds what the card doesn't show (the optional place, spots and headcount, the time left to opt in) and the other setup actions: budget, **Review dates**, **Add adults and children** and **Add a brief** (PRD v0.47–v0.49). Budget, **Edit Venture** and, while dates are open, **Review dates** stay close to this summary. Editing replaces the summary in place. Use the actions menu for **Print one-sheet**.
+The [Plan Board](plan-board.md) uses a single column. **All Ventures**, the **Plan Board** label and the actions menu share one row above the cover. The cover is the Venture card the Crew receives (§9), with **Invite your Crew** and **Edit Venture** at its top; under the card the same cover holds what the card doesn't show (the optional place, spots and headcount, the time left to opt in) and the other setup actions: budget, **Review dates**, **Add adults and children** and **Add a brief** (PRD v0.47–v0.49). Budget, **Edit Venture** and, while dates are open, **Review dates** stay close to this summary. Editing replaces the summary in place. Use the actions menu for **Print one-sheet**.
 
 - **+ Add to the Venture** opens inline. Show category names beside icons. **Food** includes **Potluck**, **Cook together**, **Order in** and **Eat out**. Reserve **Stay** for overnight plans. **What to bring** opens a single list across days.
 - When the answer is empty, lead with **Ask Collaborators for ideas**. Once filled, lead with **Lock it in** and keep **Share as an idea** available. Use **Locked in** and **Open for ideas** as text labels. Preserve the answer when a Food prompt changes.
@@ -231,6 +231,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-26 | PRD v0.82, ifcancan redesign step 4. **Plan Board:** one top row (**All Ventures**, the label, the menu); **Invite your Crew** is the page's one coral button until its panel opens; setup actions are `.board-row`s (50px, ruled, ink text, coral icon, chevron) and `BudgetPill` takes `row`; day titles are Bebas Neue 28/30 in `--heading`. **Who:** the list comes first, an RSVP is a `.stamp` (DM Mono 13px, outlined, turned -1.5°, `--butter` for **Going**), and **Remove from Crew** is quiet. **Calendars:** days are 44px, or the column's width under about 350px; the lightest count fill is 38% `--selected`; on **Review dates** the proposed band has an outline. **Review dates**, **Who** and **Budget** share `.trip-page`: way back and menu on one row, save status at the foot. The budget panel no longer slides 80px down over what follows it. No new token. |
 | 2026-12-26 | PRD v0.81 ([LAUNCH-01](user-stories.md#launch-01)): the idea chips leave **Set the Scene**. No token change. |
 | 2026-12-26 | PRD v0.80 ([CREW-07](user-stories.md#crew-07)): **FROM [NAME]** on the slide, DM Mono 34px in `--ink-dark`, right-aligned in the top right corner across from the coral cross, clear of **MADE WITH ALOHA**. `PICTURE_DESIGN` is 6. |
 | 2026-12-26 | PRD v0.78 ([LAUNCH-01](user-stories.md#launch-01)): `.idea-step` in `wizard.css`, the first step of the launch wizard. The slide sits between the name and the place, or in its own column from 900px, where the step widens to 1040px. No new tokens. |

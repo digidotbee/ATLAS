@@ -310,7 +310,7 @@ details > summary,
 
 /* ---------- Tabs ---------- */
 .crumb {
-  color: var(--ink-muted);
+  color: var(--accent);
 }
 
 /* ---------- Banners ---------- */
@@ -480,7 +480,7 @@ textarea,
   }
   /* Trip header: actions in one tidy row */
   .trip-header {
-    gap: 12px;
+    gap: 0 12px;
   }
   /* Budget follows the step content and stays compact */
   .budget-panel {

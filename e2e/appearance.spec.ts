@@ -22,7 +22,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole('button', { name: 'Add times' }).click();
     await expect(page.getByRole('combobox', { name: 'Start time', exact: true })).toBeVisible();
     expect(await size()).toEqual(before);
-    if (width === 1280) expect(before).toEqual([390, 771]);
+    if (width === 1280) expect(before).toEqual([390, 781]);
     await expect(month.locator('.mc-day.solid')).toHaveCount(2);
     await expect(month.locator('.mc-cell.band')).toHaveCount(6);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

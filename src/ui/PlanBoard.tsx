@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { CalendarCheck, ChevronDown, ChevronLeft, NotebookPen, Plus, UsersRound } from 'lucide-react';
+import { CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
 import { chosenDate, travelerCount } from '../domain/budget';
@@ -46,8 +46,8 @@ function Headcount({ trip, update }: TabProps) {
     update(t => ({ ...t, planningHeadcount: undefined, headcountSet: true, travelers: { ...t.travelers, ...patch } }));
   return (
     <div className="board-brief board-headcount">
-      <button type="button" className="board-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        <UsersRound size={17} aria-hidden />{expanded ? 'Close adults and children' : 'Add adults and children'}
+      <button type="button" className="board-link board-row" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <UsersRound size={18} aria-hidden />{expanded ? 'Close adults and children' : 'Add adults and children'}<ChevronDown size={18} aria-hidden />
       </button>
       {expanded && <div className="stack-sm">
         <p className="muted small">Optional. Include yourself and anyone coming who won’t answer the invitation. This helps with the budget and doesn’t change who can join.</p>
@@ -67,8 +67,8 @@ function Brief({ trip, update }: TabProps) {
   const hasBrief = !!(trip.answers.purpose || trip.answers.avoid || trip.notes || earlier.length);
   return (
     <div className="board-brief">
-      <button type="button" className="board-link" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        <NotebookPen size={17} aria-hidden />{expanded ? 'Close note' : hasBrief ? 'Venture note' : 'Add a note'}
+      <button type="button" className="board-link board-row" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <NotebookPen size={18} aria-hidden />{expanded ? 'Close note' : hasBrief ? 'Venture note' : 'Add a note'}<ChevronDown size={18} aria-hidden />
       </button>
       {hasBrief && !trip.briefShared && <p className="board-local">Private draft · Only you can see these notes.</p>}
       {!expanded && <>
@@ -181,11 +181,11 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
 
   return (
     <main ref={board} className="page narrow plan-board">
-      <a className="board-link" href={href({ page: 'all' })}><ChevronLeft size={16} aria-hidden />All Ventures</a>
-      {/* The view is the Plan Board, so its label sits above the cover, beside the Venture's menu. */}
+      {/* The view is the Plan Board, so its label sits above the cover, between the way back and the Venture's menu. */}
       <div className="board-meta board-heading">
+        <a className="board-link" href={href({ page: 'all' })}><ChevronLeft size={16} aria-hidden />All Ventures</a>
         <span className="board-label">Plan Board</span>
-        {!editing && <TripMenu t={trip} workspace />}
+        <span className="board-heading-end">{!editing && <TripMenu t={trip} workspace />}</span>
       </div>
       {/* One card holds the invite and the Venture's setup: Invite your Crew, the Venture card the Crew
           receives (CREW-07), then the budget, details, dates, headcount and brief (PRD v0.49). */}
@@ -217,10 +217,10 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
           <Headcount trip={trip} update={update} />
         </>}>
           <Brief trip={trip} update={update} />
-          <div className="board-actions">
-            <BudgetPill trip={trip} active={false} />
-            {!fixed && <a className="board-link" href={href({page:'trip', id:trip.id, tab:'dates'})}>Review dates</a>}
-            {canChangeDate(trip) && <button ref={changeLink} type="button" className="board-link" onClick={() => setChanging(true)}>Change the date</button>}
+          <div className="board-rows">
+            <BudgetPill trip={trip} active={false} row />
+            {!fixed && <a className="board-link board-row" href={href({page:'trip', id:trip.id, tab:'dates'})}><CalendarDays size={18} aria-hidden />Review dates<ChevronRight size={18} aria-hidden /></a>}
+            {canChangeDate(trip) && <button ref={changeLink} type="button" className="board-link board-row" onClick={() => setChanging(true)}><CalendarDays size={18} aria-hidden />Change the date<ChevronRight size={18} aria-hidden /></button>}
           </div>
         </InviteCrew>
         </>}

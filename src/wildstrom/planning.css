@@ -47,7 +47,7 @@ ol.how > li > * + * {
 
 /* ---------- Who (M2 part 5, CREW-05, CREW-09) ---------- */
 /* Let your Crew know on Who (D7, December 23, 2026): the same message box as the Plan Board. */
-.who .let-crew-know h2 { margin: 0; font: 700 20px/1.25 var(--sans); outline: none; }
+.who .let-crew-know h2 { margin: 0; outline: none; }
 /* Share the date (DATE-03): the state beside its button, on Who and the Plan Board. */
 .invite-shared { color: var(--ink-soft); font: 600 15px/20px var(--sans); }
 .who-offered { display: block; color: var(--ink-soft); font: 400 14px/18px var(--sans); }
@@ -78,11 +78,9 @@ ol.how > li > * + * {
 .notices li + li { border-top: 1px solid var(--line); }
 .notices p { margin: 0; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
 .notices .btn { flex: none; min-height: 44px; }
-.who-spots {
-  margin: 0;
-  font: 600 18px/24px var(--sans);
-  color: var(--ink);
-}
+.who .invite-crew { margin-bottom: 20px; }
+.who-counts { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
+.who-counts p { margin: 0; font-weight: 700; }
 .who-list {
   list-style: none;
   margin: 0;
@@ -102,16 +100,43 @@ ol.how > li > * + * {
 .who-avatar.profile-avatar {
   width: 40px;
   height: 40px;
-  font-size: 18px;
+  font: 400 20px/1 var(--title);
 }
 .who-answer {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   color: var(--ink-soft);
 }
 .who-answer strong {
+  display: block;
   color: var(--ink);
+  font-size: 18px;
 }
+/* The name stands on its own line, so the dot between it and the answer is only heard. */
+.who-dot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* An RSVP is stamped beside the name: an inked outline, set by hand. */
+.who-answer .stamp {
+  display: inline-block;
+  margin: 4px 0 2px;
+  padding: 2px 8px 1px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font: 400 13px/18px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+.who-answer .stamp-in { color: var(--butter); }
+.who-row .who-remove { padding-inline: 8px; margin-right: -8px; color: var(--ink-soft); font-weight: 500; }
+.who-row .who-remove:hover { color: var(--accent); }
 .who-confirm {
   display: flex;
   flex-wrap: wrap;
@@ -158,7 +183,7 @@ ol.how > li > * + * {
   .stretch-option > svg,
   .reveal-link > svg { transition: transform 200ms cubic-bezier(.2, 0, .2, 1); }
 }
-.who-can-make h3 { margin: 0; }
+.who-can-make h3 { margin: 0; color: var(--heading); font: 400 28px/30px var(--title); text-transform: uppercase; }
 .reveal-toggle {
   display: flex;
   align-items: center;
@@ -169,8 +194,9 @@ ol.how > li > * + * {
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--ink);
+  color: inherit;
   font: inherit;
+  text-transform: inherit;
   text-align: left;
   cursor: pointer;
 }
@@ -178,6 +204,7 @@ ol.how > li > * + * {
   margin-left: auto;
   color: var(--ink-soft);
   font: 500 14px/18px var(--sans);
+  text-transform: none;
   text-align: right;
 }
 .reveal-link {
@@ -226,9 +253,10 @@ ol.how > li > * + * {
   background: transparent;
 }
 .best-stretches h4 {
-  margin: 0;
-  color: var(--ink);
-  font: 600 16px/22px var(--sans);
+  margin: 8px 0 0;
+  color: var(--heading);
+  font: 400 22px/26px var(--title);
+  text-transform: uppercase;
 }
 .stretch-list {
   margin: 0;
@@ -276,8 +304,8 @@ ol.how > li > * + * {
 .stretch-who strong { color: var(--ink); }
 
 /* Lock this date on Review dates (DATE-03): a short panel in the card's own type. */
-.lock-date h2 { margin: 0; font: 700 20px/1.25 var(--sans); outline: none; scroll-margin-block: 84px 109px; }
+.lock-date h2 { margin: 0; outline: none; scroll-margin-block: 84px 109px; }
 .lock-date-when { margin: 4px 0 0; color: var(--ink); }
 .lock-date .board-local { margin: 0; color: var(--ink-soft); font: 400 14px/19px var(--sans); }
-.lock-choice .btn { width: 100%; min-height: 44px; gap: 8px; }
+.lock-choice .btn { width: 100%; max-width: 400px; min-height: 44px; gap: 8px; }
 .lock-choice p { margin: 0 0 8px; }

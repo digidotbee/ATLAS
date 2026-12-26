@@ -42,26 +42,19 @@ export function WhoTab({ trip, update }: TabProps) {
 
   return (
     <div className="stack who">
-      <div className="intro">
+      <div className="intro who-counts">
         <h2>Who</h2>
+        {inAccount && <p>{limit ? `${filled} of ${limit} spots filled` : `${filled} ${filled === 1 ? 'person has' : 'people have'} opted in`}</p>}
       </div>
       {!inAccount && <p className="muted">Log in to see who has answered.</p>}
       {inAccount && <>
         <SpotRequests roster={roster} onWho />
-        <div className="card stack-sm">
-          <p className="who-spots">{limit ? `${filled} of ${limit} spots filled` : `${filled} ${filled === 1 ? 'person has' : 'people have'} opted in`}</p>
-          {(going + out + lapsed.length > 0 || (locked && filled > 0)) && <p className="small">{going} going · {out} can’t make it{locked && pending > 0 && ` · ${pending} yet to RSVP`}{lapsed.length > 0 && ` · ${lapsed.length} didn’t respond`}</p>}
-          <p className="muted small">Your planning headcount is {headcount}.</p>
-          {/* A lock closes joining, so more spots would change nothing. */}
-          {!locked && <Field label="Max crew opt-ins" hint="Raise it to make room for more people. It can't go below the spots already filled.">
-            <NumberInput value={limit ?? null} min={least} onChange={setLimit} aria-label="Max crew opt-ins" />
-          </Field>}
-        </div>
+          {(going + out + lapsed.length > 0 || (locked && filled > 0)) && <p>{going} going · {out} can’t make it{locked && pending > 0 && ` · ${pending} yet to RSVP`}{lapsed.length > 0 && ` · ${lapsed.length} didn’t respond`}</p>}
         {awaitsShare(trip) && trip.unsharedChange?.kind !== 'locked' && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}
         <InviteCrew trip={trip} update={update} onWho />
         {error && <p className="muted" role="alert">{error}</p>}
         {members === null && !error && <p className="muted" role="status">Loading your Crew…</p>}
-        {members?.length === 0 && lapsed.length === 0 && <p className="muted">No one has answered yet. People appear here once they answer.</p>}
+        {members?.length === 0 && lapsed.length === 0 && <p className="muted">No one has answered yet. People appear here once they do, because ifcancan never sees who you sent the link to.</p>}
         {members && members.length + lapsed.length > 0 && (
           <ul className="who-list">
             {[...members, ...lapsed].map((m) => (
@@ -70,8 +63,8 @@ export function WhoTab({ trip, update }: TabProps) {
                   {m.photoUrl ? <img src={m.photoUrl} alt="" /> : m.name.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="who-answer">
-                  <strong>{m.name}</strong> · {m.lapsed ? 'Didn’t respond' : m.rsvp === 'in' ? 'Going' : m.rsvp === 'out' ? 'Can’t make it'
-                    : m.answered && !locked ? answerLabel(m.days, proposed) : 'No answer yet'}
+                  <strong>{m.name}</strong><span className="who-dot"> · </span><span className={m.lapsed ? undefined : m.rsvp === 'in' ? 'stamp stamp-in' : m.rsvp === 'out' ? 'stamp' : undefined}>{m.lapsed ? 'Didn’t respond' : m.rsvp === 'in' ? 'Going' : m.rsvp === 'out' ? 'Can’t make it'
+                    : m.answered && !locked ? answerLabel(m.days, proposed) : 'No answer yet'}</span>
                   {locked && m.answered && <small className="who-offered">While voting: {answerLabel(m.days, proposed)}</small>}
                 </span>
                 {m.lapsed ? canLet && (
@@ -91,7 +84,14 @@ export function WhoTab({ trip, update }: TabProps) {
             ))}
           </ul>
         )}
-        <p className="muted small">Only people who answered appear here. ifcancan never sees who you sent the link to.</p>
+        {/* The people come first; how many can join, and the planning headcount, are settings under them. */}
+        <div className="card stack-sm">
+          {/* A lock closes joining, so more spots would change nothing. */}
+          {!locked && <Field label="Max crew opt-ins" hint="Raise it to make room for more people.">
+            <NumberInput value={limit ?? null} min={least} onChange={setLimit} aria-label="Max crew opt-ins" />
+          </Field>}
+          <p className="muted small">Your planning headcount is {headcount}.</p>
+        </div>
       </>}
     </div>
   );

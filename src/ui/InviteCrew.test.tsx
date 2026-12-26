@@ -54,7 +54,7 @@ describe('Invite your Crew', () => {
     expect(saved?.maxCrewOptIns).toBe(6);
     expect(saved?.travelers).toEqual({ adults: 4, children: 0 });
     fireEvent.click(screen.getByRole('button', { name: 'Invite your Crew' }));
-    expect(screen.getByText('Up to 6 people can opt in.')).toBeTruthy();
+    expect(screen.queryByText(/can opt in/)).toBeNull();
   });
 
   it('LAUNCH-04 blocks Share until Max crew opt-ins is set', () => {
