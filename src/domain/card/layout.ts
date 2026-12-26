@@ -28,9 +28,9 @@ export const LOCK_GAP_EM = 0.35;
 interface Frame { height: number; titleTop: number; titleHeight: number; titleMax: number; titleMin: number; windowBottom: number; windowLeft: number }
 /** The title's block and the window never move for long content; the title shrinks instead. */
 const FRAMES: Record<SlideUse, Frame> = {
-  board: { height: 780, titleTop: 92, titleHeight: 146, titleMax: 146, titleMin: 62, windowBottom: 574, windowLeft: 150 },
-  invite: { height: 700, titleTop: 92, titleHeight: 146, titleMax: 146, titleMin: 62, windowBottom: 552, windowLeft: 150 },
-  chat: { height: CARD_HEIGHT, titleTop: 88, titleHeight: 184, titleMax: 184, titleMin: 92, windowBottom: 506, windowLeft: 150 },
+  board: { height: 780, titleTop: 92, titleHeight: 146, titleMax: 146, titleMin: 62, windowBottom: 564, windowLeft: 150 },
+  invite: { height: 700, titleTop: 92, titleHeight: 146, titleMax: 146, titleMin: 62, windowBottom: 542, windowLeft: 150 },
+  chat: { height: CARD_HEIGHT, titleTop: 88, titleHeight: 160, titleMax: 160, titleMin: 80, windowBottom: 488, windowLeft: 150 },
 };
 const TITLE_GAP = 20;
 
