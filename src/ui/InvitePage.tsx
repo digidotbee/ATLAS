@@ -47,7 +47,7 @@ function Asked({ invite, closed, showDeadline }: { invite: Invitation; closed: s
   const fields: CardFields = {
     title: invite.title, planner: invite.planner, runs: invite.dated ? [] : invite.runs, dated: invite.dated ?? null, locked, deadline: null, dateOrder: visitorOrder(),
   };
-  const cut = cardLayout(fields, 'invite').titleLines.at(-1)!.endsWith('…');
+  const cut = cardLayout(fields, 'invite').title !== invite.title.trim();
   const to = cut ? ` to ${invite.title}` : '';
   return (
     <section className="invite-asked" aria-label="Invitation">

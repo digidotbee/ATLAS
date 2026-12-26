@@ -1,6 +1,6 @@
 /**
  * M3 part 3 (CREW-07): the link-preview picture as a PNG, drawn from `ventureSlideSvg` (the slide
- * with its title alone, PRD v0.71) by resvg, a Rust SVG renderer compiled to WebAssembly. Bebas Neue
+ * with its title and dates, PRD v0.73) by resvg, a Rust SVG renderer compiled to WebAssembly. Bebas Neue
  * and DM Mono travel with the Worker (SIL Open Font License, `fonts/`), so every chat sees the same
  * picture; no system fonts are used.
  */
@@ -40,7 +40,7 @@ export async function cardPng(fields: CardFields, wasm: WebAssembly.Module | Buf
 }
 
 /** Changes whenever the picture's design does, so cached pictures of an older design are left behind. */
-const PICTURE_DESIGN = 3;
+const PICTURE_DESIGN = 4;
 
 /** A short, stable version for the card's image address, so a changed card gets a new one. */
 export function cardVersion(fields: CardFields): string {

@@ -13,8 +13,8 @@ const TITLE_FACE = "'Bebas Neue', 'Arial Narrow', sans-serif";
 const MONO_FACE = "'DM Mono', Menlo, Consolas, monospace";
 /** How far the slide is turned, as if set down by hand. */
 const TILT = -1.2;
-/** The mount's edges inside the drawing, leaving room for its turn and its lower edge. */
-const MOUNT = { x: 20, top: 32, bottom: 38 };
+/** The mount's top and bottom inside the drawing, leaving room for its turn and its lower edge. */
+const MOUNT = { top: 32, bottom: 38 };
 
 function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -48,13 +48,45 @@ function printDefs(id: string): string {
     `<rect width="11" height="11" fill="#000"/><circle cx="5.5" cy="5.5" r="7.8" fill="url(#${id}-dot)"/></pattern>`;
 }
 
-/** Ink that didn't take everywhere: fine specks missing from the stamped title. */
+/**
+ * The slide's stamped letters (Dot, December 26, 2026, after a 1981 surf magazine's slide cover).
+ * `stamp` is a rubber stamp: flat ink with soft, slightly uneven edges, thinner in places, a few worn
+ * specks that never break a stroke, and a hairline of light where the stamp pressed the card.
+ * `press` is an inkless die: letters sunk in the card, seen only by their shade and light.
+ */
 function stampDefs(id: string): string {
-  return `<filter id="${id}-worn" x="-2%" y="-5%" width="104%" height="110%" color-interpolation-filters="sRGB">` +
-    '<feTurbulence type="fractalNoise" baseFrequency="0.11 0.16" numOctaves="3" seed="7" result="n"/>' +
-    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.35" result="holes"/>' +
-    '<feComposite in="SourceGraphic" in2="holes" operator="in"/></filter>';
+  const box = 'x="-2%" y="-10%" width="104%" height="122%" color-interpolation-filters="sRGB"';
+  const alpha = (row: string) => `type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${row}"`;
+  return `<filter id="${id}-stamp" ${box}>` +
+    // Uneven edges: rounded corners, then a slight wander.
+    '<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="wander"/>' +
+    '<feGaussianBlur in="SourceGraphic" stdDeviation="1.5"/><feComponentTransfer result="round"><feFuncA type="linear" slope="4" intercept="-2.2"/></feComponentTransfer>' +
+    '<feDisplacementMap in="round" in2="wander" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="shape"/>' +
+    // Uneven ink: broad thin patches, then fine specks.
+    '<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11"/>' +
+    `<feColorMatrix ${alpha('1.8 0 0 0 0.02')} result="patches"/>` +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="2" seed="7"/>' +
+    `<feColorMatrix ${alpha('8 0 0 0 -2')}/><feComponentTransfer result="specks"><feFuncA type="linear" slope="0.5" intercept="0.5"/></feComponentTransfer>` +
+    '<feComposite in="shape" in2="patches" operator="in"/><feComposite in2="specks" operator="in" result="worn"/>' +
+    '<feComponentTransfer in="shape" result="base"><feFuncA type="linear" slope="0.7"/></feComponentTransfer>' +
+    '<feOffset in="shape" dy="2" result="low"/><feFlood flood-color="#fff"/><feComposite in2="low" operator="in"/><feComposite in2="shape" operator="out" result="lip"/>' +
+    '<feMerge><feMergeNode in="lip"/><feMergeNode in="base"/><feMergeNode in="worn"/></feMerge></filter>' +
+    `<filter id="${id}-press" ${box}>` +
+    '<feOffset in="SourceAlpha" dy="2.6" result="low"/><feGaussianBlur in="low" stdDeviation="0.8" result="soft"/>' +
+    '<feFlood flood-color="#000" flood-opacity="0.55"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="soft" operator="out" result="dent"/>' +
+    '<feFlood flood-color="#fff"/><feComposite in2="low" operator="in"/><feComposite in2="SourceAlpha" operator="out" result="lip"/>' +
+    '<feComponentTransfer in="SourceGraphic" result="floor"><feFuncA type="linear" slope="0.1"/></feComponentTransfer><feMerge><feMergeNode in="lip"/><feMergeNode in="floor"/><feMergeNode in="dent"/></feMerge></filter>';
 }
+
+/**
+ * MADE WITH ALOHA in plain grotesque capitals, like the maker's line on an old slide mount (Dot, December
+ * 26, 2026). Drawn as outlines from Archivo Medium (SIL Open Font License), 21 high and 3 apart, so
+ * no page and no chat picture loads another font for one line.
+ */
+const ALOHA = {
+  width: 332,
+  path: 'M2.5 0V-21H7.8L11.9 -8.3Q12.1 -7.7 12.3 -7Q12.5 -6.3 12.6 -5.7Q12.8 -5 12.9 -4.5H13.1Q13.2 -5 13.3 -5.6Q13.5 -6.3 13.7 -7Q13.8 -7.7 14 -8.3L18.1 -21H23.4V0H20V-11.5Q20 -12.7 20 -13.9Q20 -15.2 20.1 -16.2Q20.1 -17.1 20.1 -17.4H19.9Q19.8 -17.1 19.6 -16.3Q19.3 -15.5 19.1 -14.5Q18.8 -13.6 18.6 -12.9L14.4 0H11.3L7.1 -12.9Q6.9 -13.5 6.7 -14.3Q6.5 -15.1 6.3 -15.9Q6.1 -16.8 5.9 -17.4H5.7Q5.7 -16.7 5.7 -15.6Q5.7 -14.5 5.8 -13.5Q5.8 -12.4 5.8 -11.5V0ZM29.1 0 37.3 -21H41.7L50 0H46.3L44.4 -4.9H34.5L32.6 0ZM35.6 -7.8H43.3L40.9 -13.9Q40.8 -14.2 40.7 -14.7Q40.5 -15.2 40.3 -15.8Q40.1 -16.3 39.9 -16.9Q39.7 -17.6 39.5 -18H39.3Q39.1 -17.4 38.9 -16.6Q38.6 -15.8 38.3 -15.1Q38.1 -14.4 37.9 -13.9ZM55.7 0V-21H63.8Q67 -21 69.3 -19.9Q71.6 -18.8 72.8 -16.5Q74.1 -14.1 74.1 -10.5Q74.1 -6.9 72.8 -4.6Q71.6 -2.2 69.3 -1.1Q67 0 63.8 0ZM59.1 -2.9H63.7Q65.4 -2.9 66.6 -3.4Q67.9 -3.8 68.8 -4.7Q69.6 -5.6 70.1 -6.9Q70.5 -8.3 70.5 -10.2V-10.8Q70.5 -12.7 70.1 -14.1Q69.6 -15.4 68.8 -16.3Q67.9 -17.2 66.6 -17.6Q65.4 -18.1 63.7 -18.1H59.1ZM81 0V-21H97.3V-18.1H84.5V-12.2H96V-9.3H84.5V-2.9H97.5V0ZM119.3 0 113.5 -21H117.2L120.7 -7.2Q120.8 -6.8 120.9 -6.2Q121.1 -5.7 121.2 -5Q121.3 -4.4 121.4 -3.9H121.6Q121.7 -4.3 121.7 -4.7Q121.8 -5.2 121.9 -5.7Q122 -6.1 122 -6.5Q122.1 -6.9 122.2 -7.2L125.5 -21H129.9L133.2 -7.2Q133.3 -6.8 133.4 -6.2Q133.5 -5.7 133.6 -5Q133.8 -4.4 133.8 -3.9H134Q134.1 -4.3 134.2 -4.7Q134.3 -5.2 134.4 -5.6Q134.5 -6.1 134.6 -6.5Q134.7 -6.9 134.7 -7.2L138.3 -21H141.6L135.8 0H131.8L128.2 -14Q128.1 -14.5 128 -15.1Q127.9 -15.7 127.8 -16.3Q127.7 -16.9 127.6 -17.4H127.5Q127.4 -16.9 127.3 -16.3Q127.2 -15.6 127.1 -15Q127 -14.4 126.9 -14L123.4 0ZM147.4 0V-21H150.8V0ZM163.9 0V-18H157V-21H174.3V-18H167.3V0ZM180.5 0V-21H183.9V-12.2H194.6V-21H198V0H194.6V-9.3H183.9V0ZM214.7 0 222.9 -21H227.3L235.6 0H231.9L230 -4.9H220.1L218.2 0ZM221.2 -7.8H228.9L226.5 -13.9Q226.4 -14.2 226.2 -14.7Q226.1 -15.2 225.9 -15.8Q225.7 -16.3 225.5 -16.9Q225.3 -17.6 225.1 -18H224.9Q224.7 -17.4 224.5 -16.6Q224.2 -15.8 223.9 -15.1Q223.7 -14.4 223.5 -13.9ZM241.3 0V-21H244.7V-3H255.2V0ZM270.7 0.4Q267.4 0.4 265 -0.8Q262.7 -2 261.4 -4.4Q260.1 -6.8 260.1 -10.5Q260.1 -14.2 261.4 -16.6Q262.7 -19 265 -20.2Q267.4 -21.4 270.7 -21.4Q274 -21.4 276.3 -20.2Q278.7 -19 280 -16.6Q281.2 -14.2 281.2 -10.5Q281.2 -6.8 280 -4.4Q278.7 -2 276.3 -0.8Q274 0.4 270.7 0.4ZM270.7 -2.5Q272.3 -2.5 273.6 -3Q274.9 -3.5 275.9 -4.4Q276.8 -5.4 277.2 -6.8Q277.7 -8.2 277.7 -10.1V-10.8Q277.7 -12.8 277.2 -14.2Q276.8 -15.6 275.9 -16.6Q274.9 -17.5 273.6 -18Q272.3 -18.5 270.7 -18.5Q269 -18.5 267.7 -18Q266.4 -17.5 265.5 -16.6Q264.6 -15.6 264.1 -14.2Q263.7 -12.8 263.7 -10.8V-10.1Q263.7 -8.2 264.1 -6.8Q264.6 -5.4 265.5 -4.4Q266.4 -3.5 267.7 -3Q269 -2.5 270.7 -2.5ZM288.2 0V-21H291.6V-12.2H302.3V-21H305.7V0H302.3V-9.3H291.6V0ZM311.4 0 319.6 -21H324L332.2 0H328.5L326.7 -4.9H316.7L314.9 0ZM317.8 -7.8H325.5L323.2 -13.9Q323.1 -14.2 322.9 -14.7Q322.7 -15.2 322.5 -15.8Q322.3 -16.3 322.1 -16.9Q321.9 -17.6 321.8 -18H321.6Q321.4 -17.4 321.1 -16.6Q320.9 -15.8 320.6 -15.1Q320.3 -14.4 320.2 -13.9Z',
+};
 
 /** Grays for the five waves, back to front; each catches light along its crest and falls into its own shade. */
 const WAVE_GRAYS = ['#9c9c9c', '#747474', '#525252', '#343434', '#161616'];
@@ -76,6 +108,20 @@ function picture(id: string, box: { x: number; y: number; width: number; height:
     '</g></g>';
 }
 
+/** Fibers in the card: short, faint curls, scattered the same way every time, clear of the pressed letters. */
+function fibers(width: number, height: number): string {
+  let seed = 7;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const marks: string[] = [];
+  for (let i = 0; i < 190; i++) {
+    const [x, y, turn, length] = [next() * width, next() * height, next() * Math.PI, 2 + next() * 9];
+    if (y < 60 && Math.abs(x - width / 2) < 220) continue;
+    const [dx, dy] = [Math.cos(turn) * length, Math.sin(turn) * length];
+    marks.push(`M${x.toFixed(0)} ${y.toFixed(0)}q${(dx / 2 + dy / 4).toFixed(1)} ${(dy / 2 - dx / 4).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}`);
+  }
+  return marks.join('');
+}
+
 /** Lucide's lock (design system §7), for the SVG card. */
 const LOCK_PATH = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
 
@@ -93,42 +139,44 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   const paper = p['--paper'];
   const brick = p['--brick'];
   const w = L.window;
-  const left = MOUNT.x;
-  const right = CARD_WIDTH - MOUNT.x;
+  const left = L.mountX;
+  const right = CARD_WIDTH - L.mountX;
   const top = MOUNT.top;
   const bottom = height - MOUNT.bottom;
-  const cut = 16;
-  const mount = `M${left + cut} ${top}H${right - cut}L${right} ${top + cut}V${bottom - cut}L${right - cut} ${bottom}H${left + cut}L${left} ${bottom - cut}V${top + cut}Z`;
+  const face = `x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="28"`;
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${height}" width="${CARD_WIDTH}" height="${height}">`);
   out.push('<defs>', printDefs(id), stampDefs(id));
   out.push(`<linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c9c9c"/><stop offset="0.45" stop-color="#ededed"/></linearGradient>`);
   LIT_WAVE_PATHS.forEach((wave, i) => out.push(`<clipPath id="${id}-wave${i}"><path d="${wave.fill}"/></clipPath>`));
+  out.push(`<linearGradient id="${id}-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
+  out.push(`<clipPath id="${id}-mount"><rect ${face}/></clipPath>`);
   out.push(`<clipPath id="${id}-window"><rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16"/></clipPath>`);
   out.push('</defs>');
   if (use === 'chat') out.push(`<rect width="${CARD_WIDTH}" height="${height}" fill="${p['--deep']}"/>`);
   out.push(`<g transform="rotate(${TILT} ${mid} ${height / 2})">`);
-  // The mount: its lower edge in shade, its face, and a line of light along the top.
-  out.push(`<path d="${mount}" transform="translate(0 9)" fill="${use === 'chat' ? p['--reef'] : p['--deep']}"/>`);
-  out.push(`<path d="${mount}" fill="${paper}"/>`);
-  out.push(`<path d="M${left + cut} ${top + 2}H${right - cut}" stroke="#fff" stroke-width="3"/>`);
+  // The mount: its shadow, the layers of card along its lower edge, then its face and fibers.
+  out.push(`<rect ${face} transform="translate(3 17)" fill="#000" fill-opacity="0.42"/>`);
+  for (const [drop, shade] of [[10, 0.4], [7, 0.22], [4, 0.34], [2, 0.16]]) {
+    out.push(`<g transform="translate(0 ${drop})"><rect ${face} fill="${paper}"/><rect ${face} fill="#000" fill-opacity="${shade}"/></g>`);
+  }
+  out.push(`<rect ${face} fill="${paper}"/><rect ${face} fill="url(#${id}-sheen)"/>`);
+  out.push(`<g clip-path="url(#${id}-mount)"><path transform="translate(${left} ${top})" d="${fibers(right - left, bottom - top)}" fill="none" stroke="#000" stroke-opacity="0.09" stroke-width="1.4"/></g>`);
 
   // The mount's own marks: pressed letters, the corner cross, the film size and the arrow.
-  const press = `x="${mid}" text-anchor="middle" font-family="${TITLE_FACE}" font-size="26" letter-spacing="4"`;
-  out.push(`<g aria-hidden="true"><text ${press} y="${top + 41}" fill="#fff">MADE WITH ALOHA</text><text ${press} y="${top + 39}" fill="${ink}" fill-opacity="0.26">MADE WITH ALOHA</text></g>`);
+  // The die was set down by hand: a little left of center, tipped against the mount's edge.
+  out.push(`<path aria-hidden="true" d="${ALOHA.path}" transform="translate(${mid - 18} ${top + 31}) rotate(-2.2) translate(${-ALOHA.width / 2} 11)" fill="${ink}" filter="url(#${id}-press)"/>`);
   out.push(`<path d="M${left + 44} ${top + 48}h28m-14 -14v28" stroke="${p['--coral']}" stroke-width="5" fill="none"/>`);
   out.push(`<text transform="translate(${left + 72} ${w.y + w.height / 2}) rotate(-90)" text-anchor="middle" font-family="${MONO_FACE}" font-size="22" letter-spacing="5" fill="${ink}" fill-opacity="0.72">35 MM / 01</text>`);
-  const rowY = bottom - 34;
+  const rowY = bottom - (use === 'chat' ? 24 : 34);
   out.push(`<text x="${left + 36}" y="${rowY}" font-family="${TITLE_FACE}" font-size="40" letter-spacing="1.5" fill="${brick}">ORIVOIR</text>`);
   out.push(`<path d="M${right - 62} ${rowY}h26l-13 -24z" fill="${ink}" fill-opacity="0.62"/>`);
 
-  // The title, stamped. Bebas Neue's capitals are 0.7 em tall, centred in each line.
-  const lines = L.titleLines
-    .map((line, i) => `<tspan x="${mid}" y="${Math.round(L.titleTop + i * L.titleSize + L.titleSize * 0.85)}">${titleWords(line)}</tspan>`)
-    .join('');
-  out.push(`<text text-anchor="middle" font-family="${TITLE_FACE}" font-size="${L.titleSize}" letter-spacing="${(L.titleSize * TITLE_TRACKING).toFixed(1)}" fill="${brick}" filter="url(#${id}-worn)">${lines}</text>`);
+  // The title, stamped. Bebas Neue's capitals are 0.7 em tall, centred in the line.
+  out.push(`<text x="${mid}" y="${Math.round(L.titleTop + L.titleSize * 0.85)}" text-anchor="middle" font-family="${TITLE_FACE}" font-size="${L.titleSize}" letter-spacing="${(L.titleSize * TITLE_TRACKING).toFixed(1)}" fill="${brick}" filter="url(#${id}-stamp)">${titleWords(L.title)}</text>`);
 
-  // The window, in its dark frame.
+  // The window, in its dark frame, with light on the card's cut edge below it.
+  out.push(`<rect x="${w.x - 4}" y="${w.y}" width="${w.width + 8}" height="${w.height + 8}" rx="20" fill="#fff"/>`);
   out.push(picture(id, w));
   out.push(`<rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16" fill="none" stroke="${ink}" stroke-width="9"/>`);
 
@@ -136,7 +184,7 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
     const { text, size } = L.foot;
     const lock = f.locked ? (LOCK_EM + LOCK_GAP_EM) * size : 0;
     const start = mid - (textWidth(text, size, 'mono') + lock) / 2;
-    const y = use === 'invite' ? rowY : w.y + w.height + 72;
+    const y = use === 'board' ? w.y + w.height + 82 : rowY;
     if (f.locked) {
       // The lock's middle sits on the middle of the capitals.
       const scale = (LOCK_EM * size) / 24;

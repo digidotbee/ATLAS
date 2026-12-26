@@ -43,7 +43,7 @@ describe('invite link previews', () => {
     expect(previewFields({ ...open, availability: null }).runs).toEqual(open.runs);
   });
 
-  it('CREW-07 with the picture, which shows only the title, the chat\'s line gives the deadline, and the description has the dates', () => {
+  it('CREW-07 with the picture, which shows the title and dates, the chat\'s line gives the deadline, and the description has the dates', () => {
     const html = withPreview(SHELL, previewFields(open), `https://orivoir.com/invite/${TOKEN}`, 'https://img.test/card.png');
     const line = 'Pick your dates by\u00a0Tue,\u00a0Jun\u00a01.';
     expect(html).toContain(`<title>${line}</title>`);

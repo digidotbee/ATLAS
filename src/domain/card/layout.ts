@@ -1,6 +1,6 @@
 import { cardDate, crossesYear, rangeText } from './dates';
 import type { CardFields } from './fields';
-import { ellipsize, textWidth, wrap } from './typography';
+import { ellipsize, textWidth } from './typography';
 import { setDateText } from './words';
 
 export const CARD_WIDTH = 1200;
@@ -10,7 +10,7 @@ export const CARD_HEIGHT = 628;
 /**
  * Where the slide is used. **board**: the Plan Board's cover, with its dates and deadline.
  * **invite**: the invitation page, whose own words carry the deadline. **chat**: the link preview,
- * title alone, because small words shrink with the picture in a chat bubble (PRD v0.54).
+ * with the title and the dates (Dot, PRD v0.73); the chat's own line under it has the deadline.
  */
 export type SlideUse = 'board' | 'invite' | 'chat';
 
@@ -25,20 +25,38 @@ export const DEADLINE_SIZE = 42;
 export const LOCK_EM = 0.95;
 export const LOCK_GAP_EM = 0.35;
 
-interface Frame { height: number; titleTop: number; titleHeight: number; titleMax: number; titleMin: number; windowBottom: number; windowLeft: number }
-/** The title's block and the window never move for long content; the title shrinks instead. */
+interface Frame {
+  height: number;
+  /** How far the mount stands in from the drawing's sides. */
+  mountX: number;
+  titleTop: number;
+  /** The largest and smallest type for the title's one line, and that line's width. */
+  titleMax: number;
+  titleMin: number;
+  titleWidth: number;
+  windowBottom: number;
+  windowLeft: number;
+  /** The dates' room, between the name and the arrow where they share a row. */
+  footWidth: number;
+  datesMax: number;
+}
+/**
+ * The picture is most of the slide (Dot's picture, December 26, 2026). It sits right under the
+ * title's one line and never moves; a long title shrinks, then ends in "…" (Dot, December 26, 2026).
+ */
 const FRAMES: Record<SlideUse, Frame> = {
-  board: { height: 780, titleTop: 92, titleHeight: 146, titleMax: 146, titleMin: 62, windowBottom: 574, windowLeft: 150 },
-  invite: { height: 700, titleTop: 92, titleHeight: 146, titleMax: 146, titleMin: 62, windowBottom: 552, windowLeft: 150 },
-  chat: { height: CARD_HEIGHT, titleTop: 88, titleHeight: 184, titleMax: 184, titleMin: 92, windowBottom: 506, windowLeft: 150 },
+  board: { height: 780, mountX: 20, titleTop: 86, titleMax: 108, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 564, windowLeft: 150, footWidth: TEXT_WIDTH, datesMax: DATES_MAX },
+  invite: { height: 700, mountX: 20, titleTop: 86, titleMax: 108, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 542, windowLeft: 150, footWidth: 720, datesMax: DATES_MAX },
+  chat: { height: CARD_HEIGHT, mountX: 95, titleTop: 80, titleMax: 90, titleMin: 54, titleWidth: 800, windowBottom: 508, windowLeft: 200, footWidth: 560, datesMax: 46 },
 };
-const TITLE_GAP = 20;
+const TITLE_GAP = 14;
 
 export interface CardLayout {
   height: number;
+  mountX: number;
   titleSize: number;
-  titleLines: string[];
-  /** Top of the first title line; the block is centred in its own space. */
+  /** The title as drawn: whole, or ending in "…". */
+  title: string;
   titleTop: number;
   titleBottom: number;
   window: { x: number; y: number; width: number; height: number };
@@ -46,7 +64,7 @@ export interface CardLayout {
   chips: string[];
   /** The fixed or locked dates' line. */
   datesLine: string | null;
-  /** What the slide's foot reads, in capitals, and its size. Null in a chat. */
+  /** What the slide's foot reads, in capitals, and its size. */
   foot: { text: string; size: number } | null;
   /** The deadline as the Plan Board's slide shows it. */
   deadlineLine: string | null;
@@ -63,53 +81,41 @@ function chipsFor(f: CardFields): string[] {
   return fits(row.join(JOIN), DATES_MIN, TEXT_WIDTH) ? row : [texts[0], `+${texts.length - 1} more`];
 }
 
-/** "Jun 9 – Jun 11": the invitation's own sentence, right under its slide, has the weekdays. */
+/** "Jun 9 – Jun 11": the words right under the slide, on the invitation and in a chat, have the weekdays. */
 const withoutWeekdays = (text: string) => text.replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat), /g, '');
 
-function titleFor(title: string, frame: Frame): { size: number; lines: string[] } {
-  const largest = (max: number) => {
-    for (let size = Math.min(frame.titleMax, Math.floor(frame.titleHeight / max)); size >= frame.titleMin; size--) {
-      const lines = wrap(title, size, TEXT_WIDTH, max, TITLE_TRACKING);
-      if (lines) return { size, lines };
-    }
-    return null;
-  };
-  const one = largest(1);
-  const two = largest(2);
-  if (one && (!two || one.size >= two.size)) return one;
-  if (two) return two;
-  // Even at the smallest size it doesn't fit: fill the first line, then end the second one with "…".
-  const size = frame.titleMin;
-  const words = title.split(/\s+/);
-  const first: string[] = [];
-  while (words.length > 1 && textWidth([...first, words[0]].join(' '), size, 'title', TITLE_TRACKING) <= TEXT_WIDTH) first.push(words.shift()!);
-  return { size, lines: [...(first.length ? [first.join(' ')] : []), ellipsize(words.join(' '), size, TEXT_WIDTH, 'title', TITLE_TRACKING)] };
+/** One line, always: as many whole words as fit at the smallest size, then the largest type that holds them. */
+function titleFor(title: string, frame: Frame): { size: number; text: string } {
+  const width = frame.titleWidth;
+  const text = ellipsize(title, frame.titleMin, width, 'title', TITLE_TRACKING);
+  let size = frame.titleMax;
+  while (size > frame.titleMin && textWidth(text, size, 'title', TITLE_TRACKING) > width) size--;
+  return { size, text };
 }
 
 export function cardLayout(f: CardFields, use: SlideUse = 'board'): CardLayout {
   const frame = FRAMES[use];
   const title = titleFor(f.title.trim() || 'A Venture', frame);
-  const blockHeight = title.lines.length * title.size;
-  const titleTop = frame.titleTop + Math.round((frame.titleHeight - blockHeight) / 2);
-  const windowTop = frame.titleTop + frame.titleHeight + TITLE_GAP;
+  // A smaller title keeps to the middle of the line, so the window never moves.
+  const titleTop = frame.titleTop + Math.round((frame.titleMax - title.size) / 2);
+  const windowTop = frame.titleTop + frame.titleMax + TITLE_GAP;
   const chips = f.dated ? [] : chipsFor(f);
   const datesLine = f.dated ? rangeText(f.dated, f.dateOrder, crossesYear(f.dated)) : null;
   const dates = datesLine ?? chips.join(JOIN);
-  const text = (use === 'invite' ? withoutWeekdays(dates) : dates).toUpperCase();
+  const text = (use === 'board' ? dates : withoutWeekdays(dates)).toUpperCase();
   const lock = f.locked ? LOCK_EM + LOCK_GAP_EM : 0;
-  // On the invitation the dates share their row with the name and the arrow, so they get less width.
-  const footWidth = use === 'invite' ? 720 : TEXT_WIDTH;
-  const size = text ? Math.min(DATES_MAX, Math.floor(footWidth / (textWidth(text, 1, 'mono') + lock))) : DATES_MAX;
+  const size = text ? Math.min(frame.datesMax, Math.floor(frame.footWidth / (textWidth(text, 1, 'mono') + lock))) : frame.datesMax;
   return {
     height: frame.height,
+    mountX: frame.mountX,
     titleSize: title.size,
-    titleLines: title.lines,
+    title: title.text,
     titleTop,
-    titleBottom: titleTop + blockHeight,
+    titleBottom: titleTop + title.size,
     window: { x: frame.windowLeft, y: windowTop, width: CARD_WIDTH - frame.windowLeft * 2, height: frame.windowBottom - windowTop },
     chips,
     datesLine,
-    foot: use === 'chat' || !text ? null : { text, size },
+    foot: text ? { text, size } : null,
     deadlineLine: f.deadline ? `${f.dated ? 'RSVP by' : 'Pick your dates by'} ${cardDate(f.deadline, f.dateOrder)}` : null,
   };
 }

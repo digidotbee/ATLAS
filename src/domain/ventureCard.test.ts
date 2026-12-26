@@ -67,14 +67,14 @@ describe('The Venture\'s slide', () => {
     ]);
   });
 
-  it('CREW-07 shrinks a long title, onto two lines when that reads larger, then ends it at a whole word with …', () => {
+  it('CREW-07 keeps the title on one line: a long one shrinks, then ends at a whole word with …', () => {
     const short = cardLayout(base);
-    expect(short.titleLines).toEqual(['Cabin weekend']);
-    const twoLines = cardLayout({ ...base, title: "Grandma Rosa's 90th birthday weekend at the lake house" });
-    expect(twoLines.titleLines).toHaveLength(2);
-    expect(twoLines.titleSize).toBeLessThan(short.titleSize);
-    expect(cardLayout({ ...base, title: LONG }).titleLines.at(-1)).toMatch(/ with everyone from…$/);
-    expect(cardLayout({ ...base, title: 'Blood on the Clocktower' }, 'chat').titleSize).toBeGreaterThanOrEqual(92);
+    expect(short.title).toBe('Cabin weekend');
+    const smaller = cardLayout({ ...base, title: 'Cabin weekend with the whole Crew' });
+    expect(smaller.title).toBe('Cabin weekend with the whole Crew');
+    expect(smaller.titleSize).toBeLessThan(short.titleSize);
+    for (const use of USES) expect(cardLayout({ ...base, title: LONG }, use).title).toMatch(/^Grandma Rosa's 90th birthday( \w+)*…$/);
+    expect(cardLayout({ ...base, title: 'Blood on the Clocktower' }, 'chat').titleSize).toBeGreaterThanOrEqual(80);
   });
 
   it('CREW-07 keeps the title and dates inside the mount and clear of the window, even at their longest', () => {
@@ -88,8 +88,7 @@ describe('The Venture\'s slide', () => {
     ];
     for (const use of USES) for (const c of cases) {
       const L = cardLayout({ ...base, ...c }, use);
-      expect(L.titleLines.length).toBeLessThanOrEqual(2);
-      for (const line of L.titleLines) expect(textWidth(line, L.titleSize, 'title', TITLE_TRACKING)).toBeLessThanOrEqual(TEXT_WIDTH);
+      expect(textWidth(L.title, L.titleSize, 'title', TITLE_TRACKING)).toBeLessThanOrEqual(TEXT_WIDTH);
       expect(L.titleBottom).toBeLessThan(L.window.y);
       // Long content never moves the window.
       expect(L.window).toEqual(cardLayout(base, use).window);
@@ -123,11 +122,11 @@ describe('The Venture\'s slide', () => {
 });
 
 describe('The link-preview picture', () => {
-  it('CREW-07 shows only the title on the slide, with no dates, deadline or name', () => {
+  it('CREW-07 shows the title and the dates on the slide, with no weekdays, deadline or name', () => {
     const svg = ventureSlideSvg(base, 'chat');
     expect(svg).toContain('CABIN WEEKEND');
-    for (const small of ['JUN', 'PICK YOUR DATES', 'MAXIMILIANA']) expect(svg).not.toContain(small);
-    expect(cardLayout(base, 'chat').titleSize).toBeGreaterThan(cardLayout(base).titleSize);
+    expect(svg).toContain('JUN 9 – JUN 11');
+    for (const small of ['WED', 'PICK YOUR DATES', 'MAXIMILIANA']) expect(svg).not.toContain(small);
   });
 
 

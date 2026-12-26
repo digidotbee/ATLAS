@@ -21,7 +21,7 @@ body { font: 400 17px/24px var(--sans); }
 }
 .trip-row:has(.stretched:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .trip-row-main { gap: 2px; }
-.trip-row h3, .trip-row.featured h3 { font: 700 22px/25px var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+.trip-row h3, .trip-row.featured h3 { font: 700 22px/28px var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trip-row .eyebrow, .trip-row .trip-row-region { font: 400 11px/16px var(--mono); letter-spacing: 0.04em; color: var(--ink-soft); }
 .trip-row-when { font: 400 14px/19px var(--sans); white-space: normal; color: var(--ink-soft); }
 .trip-row-when span { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
