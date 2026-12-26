@@ -21,6 +21,8 @@ The 51 MVP stories follow a Planner and their crew from a rough idea to a locked
 
 The wizard follows **Set the Scene → Schedule**, then launches to the Plan Board (PRD v0.41). The design target is under 90 seconds. Travel-only fields stay out of casual Ventures.
 
+In every story, a part that expands or collapses uses the one expanding motion in [design system §10](design-system.md#10-motion) (Dot, December 26, 2026), new parts included.
+
 <a id="launch-01"></a>
 
 ### LAUNCH-01 · Start with a rough idea

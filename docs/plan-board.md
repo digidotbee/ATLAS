@@ -2,6 +2,8 @@
 
 The [PRD](prd.md#plan-board) defines the full product. This guide describes what a Planner can do in this branch, how existing Ventures carry over and what still needs Crew access.
 
+Everything here that opens or closes, and anything added later, uses the one expanding motion in [design system §10](design-system.md#10-motion).
+
 ## Start with the plan
 
 A Saturday dinner can be complete with one entry. Open **+ Add to the Venture → Food**, type “Pizza on the terrace” and choose **Lock it in**. The choice appears on the itinerary and print view. A price, if entered, counts once. No poll, stay or travel details are required.

@@ -2,6 +2,8 @@
 
 Use this document for the creation wizard and the four MVP roles in the [ifcancan living PRD v0.41](prd.md), dated December 13, 2026. The backend, sharing rules and test cases for inviting the Crew are in [Crew invitations](crew-invitations.md).
 
+Everything here that opens or closes, and anything added later, uses the one expanding motion in [design system §10](design-system.md#10-motion).
+
 ## Creation wizard
 
 **Plan something**, or **Start a Venture** once there is one, opens **Set the Scene**. Aim for a launch in under 90 seconds. A Planner can fill out both screens before signing in; **Launch Venture** asks them to log in or sign up first (PRD v0.41).

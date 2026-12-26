@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BoardAction } from '../domain/board';
 import { useStoreActions } from '../state/store';
+import { scrollWhenRevealed } from './Reveal';
 
 export const keyOf = (day: number | null) => String(day ?? 'whole');
 
@@ -25,7 +26,7 @@ export function useBoardControls(tripId: string, days: string[]) {
     const card = Array.from(board.current?.querySelectorAll<HTMLElement>('[data-decision]') ?? [])
       .find(el => el.dataset.decision === revealId);
     card?.focus({ preventScroll: true });
-    card?.scrollIntoView({ block: 'nearest' });
+    scrollWhenRevealed(card);
     setRevealId(undefined);
   }, [revealId]);
   function reveal(day: number | null) { setOpen(previous => ({ ...previous, [keyOf(day)]: true })); }

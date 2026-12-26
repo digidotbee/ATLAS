@@ -1,0 +1,84 @@
+/* Everything that expands (Dot, December 26, 2026): the space opens while the content rises 64px into
+   it and fades in, half a second in all, after the wallet Dot picked (design system §10). The height
+   follows the content through grid rows. It clips only while it's closed or moving, so focus rings
+   and day rings show in full once it's open. */
+.reveal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  overflow: clip;
+}
+/* Closed, it takes no room in a stack either. */
+.reveal:not([data-open]) { margin-block: 0; }
+.reveal[data-open] { grid-template-rows: 1fr; }
+.reveal[data-open]:not([data-moving]) { overflow: visible; }
+.reveal > .reveal-inner { min-width: 0; min-height: 0; }
+/* Closed content is neither laid out nor drawn, so a board with many closed days stays quick. */
+.reveal[inert]:not([data-moving]) > .reveal-inner { visibility: hidden; content-visibility: hidden; }
+/* The slide's print texture is slow to draw. On its own layer it's drawn once, then only moved, as
+   the parts above it open. */
+.invite-crew .venture-slide { will-change: transform; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal,
+  .reveal > .reveal-inner { transition: 500ms cubic-bezier(.5, 1, .89, 1); }
+  .reveal { transition-property: grid-template-rows, margin; }
+  .reveal > .reveal-inner { transition-property: opacity, transform; }
+  .reveal:not([data-open]) > .reveal-inner {
+    opacity: 0;
+    transform: translateY(64px);
+  }
+  /* A part that opens inside one that's already rising goes up with it, not twice as far. */
+  .reveal[data-moving] .reveal > .reveal-inner { transform: none; }
+  :is(.reveal-toggle, .stretch-option, .reveal-link, .board-row, .board-toggle, .board-add) > svg:last-child {
+    transition: transform 500ms cubic-bezier(.5, 1, .89, 1);
+  }
+  .trip-menu-list { animation: menu-open 280ms cubic-bezier(.5, 1, .89, 1); }
+}
+@keyframes menu-open {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+.reveal-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.reveal-toggle small {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font: 500 14px/18px var(--sans);
+  text-transform: none;
+  text-align: right;
+}
+.reveal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 15px/20px var(--sans);
+  cursor: pointer;
+}
+.reveal-toggle:focus-visible,
+.reveal-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.reveal-toggle[aria-expanded='true'] > svg,
+.stretch-option[aria-expanded='true'] > svg,
+.reveal-link[aria-expanded='true'] > svg { transform: rotate(180deg); }

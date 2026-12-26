@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Backpack, Check, ChevronDown, Pencil, Plus } from 'lucide-react';
 import {
   canPack, changeGear, claimed, myShare, outstanding, planner,
@@ -6,6 +6,7 @@ import {
 } from '../domain/gear';
 import { newId } from '../domain/factory';
 import { Field } from './common';
+import { Reveal, scrollWhenRevealed } from './Reveal';
 import type { TabProps } from './TripView';
 
 type EditorProps = {
@@ -22,7 +23,7 @@ function GearEditor({ item, items, save, cancel }: EditorProps) {
   const [error, setError] = useState('');
   const minimum = item ? Math.max(1, claimed(item)) : 1;
   const form = useRef<HTMLFormElement>(null);
-  useEffect(() => { form.current?.scrollIntoView({ block: 'nearest' }); }, []);
+  useEffect(() => { scrollWhenRevealed(form.current); }, []);
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError('Name the item you need.');
@@ -99,6 +100,7 @@ interface GearProps {
 }
 
 export function GearList({ tripId, items, member, nameFor, send, expanded, toggle, intro }: GearProps) {
+  const id = useId();
   const isPlanner = member.role === 'planner';
   const [mine, setMine] = useState(false);
   const [editing, setEditing] = useState<string>();
@@ -164,7 +166,8 @@ export function GearList({ tripId, items, member, nameFor, send, expanded, toggl
           {!mine && isPlanner && !editing && <button type="button" className="board-tool" aria-label={'Edit ' + item.name}
             onClick={() => setEditing(item.id)}><Pencil size={16} aria-hidden /></button>}
         </div>
-        {editing === item.id ? <GearEditor key={item.id} item={item} items={items} save={save} cancel={closeEditor} /> : <>
+        <Reveal open={editing === item.id} lazy><GearEditor key={item.id} item={item} items={items} save={save} cancel={closeEditor} /></Reveal>
+        <Reveal open={editing !== item.id} lazy>
           {mine ? <p>{isShared ? 'For the group' : 'For yourself'}</p> :
             isShared ? <>
               <p>{claimed(item)} of {item.quantity} claimed · {open > 0 ? open + ' needed' : 'Covered'}</p>
@@ -181,17 +184,17 @@ export function GearList({ tripId, items, member, nameFor, send, expanded, toggl
               </button>}
             </>}
           </div>
-        </>}
+        </Reveal>
       </li>
     );
   }
   return (
     <section className="gear" aria-label="What to bring">
-      <h2><button type="button" ref={heading} className="board-toggle" aria-expanded={expanded} onClick={toggle}>
+      <h2><button type="button" ref={heading} className="board-toggle" aria-expanded={expanded} aria-controls={id} onClick={toggle}>
         <Backpack size={20} aria-hidden /><span>What to bring</span>
         <small>{summary}</small><ChevronDown size={18} aria-hidden />
       </button></h2>
-      {expanded && <div className="gear-content">
+      <Reveal id={id} open={expanded} lazy><div className="gear-content">
         {intro}
         <div className="gear-switch" role="group" aria-label="Packing list">
           <button type="button" aria-pressed={!mine} onClick={() => { setMine(false); setMessage(''); }}>All gear</button>
@@ -207,14 +210,15 @@ export function GearList({ tripId, items, member, nameFor, send, expanded, toggl
           {!!shared.length && <><h3>Shared gear</h3><ul>{shared.map(row)}</ul></>}
           {!!own.length && <><h3>Bring your own</h3><ul>{own.map(row)}</ul></>}
           {!items.length && !editing && <p>Add gear, food or supplies for this Venture.</p>}
-          {isPlanner && !editItem && (editing === 'new'
-            ? <GearEditor items={items} save={save} cancel={closeEditor} />
-            : <button ref={addButton} type="button" className="board-link" onClick={() => setEditing('new')}>
+          {isPlanner && !editItem && <div>
+            <Reveal open={editing === 'new'} lazy><GearEditor items={items} save={save} cancel={closeEditor} /></Reveal>
+            <Reveal open={editing !== 'new'} lazy><button ref={addButton} type="button" className="board-link" onClick={() => setEditing('new')}>
               <Plus size={17} aria-hidden />Add an item
-            </button>)}
+            </button></Reveal>
+          </div>}
         </>}
         <div role="status" className="gear-message">{message && <><Check size={16} aria-hidden />{message}</>}</div>
-      </div>}
+      </div></Reveal>
     </section>
   );
 }

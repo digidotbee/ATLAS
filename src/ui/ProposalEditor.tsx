@@ -4,6 +4,7 @@ import { lengthLabel, proposalAvailability, proposalErrors, proposalOf, proposed
 import { ventureTimeZone } from '../domain/timeZone';
 import type { Trip } from '../domain/types';
 import { Banner, Field } from './common';
+import { Reveal } from './Reveal';
 import { LengthPicker, ProposedDates, runText } from './ProposedDates';
 
 /** A proposal to edit: the saved one, or one range per run of an older Venture's window. */
@@ -64,44 +65,41 @@ export function ProposalEditor({ trip, update, children, onSaved }: {
     onSaved?.(changed);
   }
 
-  if (!open) {
-    return (
-      <div className="stack-sm proposed-dates">
+  return (
+    <div>
+      <Reveal open={!open} lazy><div className="stack-sm proposed-dates">
         <p>Proposed dates{summary ? ` · ${summary}` : ''}</p>
         <button type="button" className="proposal-link" onClick={() => { reset(); setOpen(true); }}>
           Change proposed dates
         </button>
         {children}
-      </div>
-    );
-  }
-
-  return (
-    <div className="stack" role="group" aria-label="Change proposed dates">
-      <div className="stack-sm">
-        <h3>How long? (optional)</h3>
-        <LengthPicker value={length} onChange={setLength} />
-      </div>
-      <div className="stack-sm">
-        <h3>Which dates could work?</h3>
-        <ProposedDates proposal={proposal} onChange={setProposal} />
-      </div>
-      <Field label="Opt in by" hint="Your Crew answers by this time.">
-        <input type="datetime-local" value={optInBy} onChange={(e) => setOptInBy(e.target.value)} />
-      </Field>
-      <div className="chips" role="group" aria-label="Deadline shortcuts">
-        <button type="button" className="chip" onClick={() => setOptInBy(optInDeadlineAfter(24, zone))}>In 24 hours</button>
-        <button type="button" className="chip" onClick={() => setOptInBy(optInDeadlineAfter(72, zone))}>In 3 days</button>
-      </div>
-      {errors.length > 0 && (
-        <Banner tone="error">
-          {errors.length === 1 ? errors[0] : <ul>{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
-        </Banner>
-      )}
-      <div className="actions">
-        <button type="button" className="btn btn-primary btn-small" onClick={save}>Save proposed dates</button>
-        <button type="button" className="btn btn-ghost btn-small" onClick={() => { reset(); setOpen(false); }}>Cancel</button>
-      </div>
+      </div></Reveal>
+      <Reveal open={open} lazy><div className="stack" role="group" aria-label="Change proposed dates">
+        <div className="stack-sm">
+          <h3>How long? (optional)</h3>
+          <LengthPicker value={length} onChange={setLength} />
+        </div>
+        <div className="stack-sm">
+          <h3>Which dates could work?</h3>
+          <ProposedDates proposal={proposal} onChange={setProposal} />
+        </div>
+        <Field label="Opt in by" hint="Your Crew answers by this time.">
+          <input type="datetime-local" value={optInBy} onChange={(e) => setOptInBy(e.target.value)} />
+        </Field>
+        <div className="chips" role="group" aria-label="Deadline shortcuts">
+          <button type="button" className="chip" onClick={() => setOptInBy(optInDeadlineAfter(24, zone))}>In 24 hours</button>
+          <button type="button" className="chip" onClick={() => setOptInBy(optInDeadlineAfter(72, zone))}>In 3 days</button>
+        </div>
+        {errors.length > 0 && (
+          <Banner tone="error">
+            {errors.length === 1 ? errors[0] : <ul>{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+          </Banner>
+        )}
+        <div className="actions">
+          <button type="button" className="btn btn-primary btn-small" onClick={save}>Save proposed dates</button>
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => { reset(); setOpen(false); }}>Cancel</button>
+        </div>
+      </div></Reveal>
     </div>
   );
 }

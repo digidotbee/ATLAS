@@ -43,6 +43,7 @@ Keep the [Venture supply list](user-stories.md#board-09), claims and packed chec
 - On the invitation, as soon as it opens and before anyone answers: **Get a reminder before [Opt in by]**, offering **Subscribe** and **Add to calendar** (Dot, December 10). The people who most need the deadline alarm are the ones who haven't answered yet. Tapping it creates no entry, takes no spot and records nothing about the person.
 - On the locked card’s page and the Plan Board after the lock: the same, for the dates and **RSVP by**.
 - It sits below the main action, so answering stays the first thing a guest does.
+- If its choices open in place, they use the one expanding motion in [design system §10](design-system.md#10-motion).
 
 The button wording is Claude’s and Dot may revise it.
 

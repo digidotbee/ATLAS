@@ -8,6 +8,8 @@ ifcancan sends no Crew invitations, neither texts nor emails, and keeps no recor
 
 This is the implementation contract for the [living PRD v0.41](prd.md). The [user stories](user-stories.md) define acceptance criteria for each story ID, and the [implementation plan](implementation-plan.md) sets the order: group joining in M2, sharing and the Venture card in M3, Date Lock-In, **RSVP by**, and calendar reminders and Planner nudges in M4 ([Calendar reminders](calendar-reminders.md)). This branch previews the invitation and opens the [Planner’s board](plan-board.md). The save destination depends on the build. Group participation still needs the shared services below. Start with [the wizard](../src/ui/NewTrip.tsx), [the store](../src/state/store.tsx) and [the launch guide](venture-launch.md).
 
+Everything here that opens or closes, and anything added later, uses the one expanding motion in [design system §10](design-system.md#10-motion).
+
 ## Planner and guest experience
 
 | Moment | Behavior |

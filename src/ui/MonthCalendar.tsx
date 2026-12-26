@@ -1,6 +1,7 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { addDays, addMonths, isIsoDay, monthOfDay, monthSpan, monthsFrom, monthTitle, monthWeeks, weekdayNames } from '../domain/calendarDays';
 import { todayISO } from './common';
+import { Reveal } from './Reveal';
 
 /**
  * How one day looks and behaves. `pick` days are buttons; `read` days are shown, read-only, at
@@ -56,6 +57,9 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
   const Heading: 'h2' | 'h3' = `h${headingLevel}`;
   const today = todayISO();
   const root = useRef<HTMLDivElement>(null);
+  // Months added later (**Show more months**) open into place; the first ones are simply there.
+  const added = useRef(false);
+  useEffect(() => { added.current = true; }, []);
   const weekdays = weekdayNames();
   const grids = months.map((month) => ({ month, weeks: monthWeeks(month, onlyWeeksWith) }));
   const pickable = grids.flatMap((g) => g.weeks.flat()).filter((d): d is string => d !== null && look(d).kind === 'pick');
@@ -85,7 +89,7 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
   }
 
   const body = grids.map(({ month, weeks }) => (
-    <div key={month} className="mc-month" role="group" aria-label={monthTitle(month)} data-month={month}>
+    <Reveal key={month} open enter={added.current}><div className="mc-month" role="group" aria-label={monthTitle(month)} data-month={month}>
       <Heading className="mc-month-title">{monthTitle(month)}</Heading>
       <div className="mc-days">
         {weeks.flat().map((day, i, cells) => {
@@ -125,7 +129,7 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
           );
         })}
       </div>
-    </div>
+    </div></Reveal>
   ));
 
   return (

@@ -1,5 +1,6 @@
 import { legLabel, legTimeline, type TravelLeg } from '../domain/moves';
 import type { Move } from '../domain/types';
+import { Details } from './Reveal';
 import { Field, Money, NumberInput, PriceBadge } from './common';
 
 export function LegPanel({ leg, currency, people, onChange }: { leg: TravelLeg; currency: string; people: number; onChange: (p: Partial<Move>) => void }) {
@@ -18,8 +19,7 @@ export function LegPanel({ leg, currency, people, onChange }: { leg: TravelLeg; 
           <li key={step}>{step}</li>
         ))}
       </ol>
-      <details>
-        <summary>Edit travel time & costs (per person × {people})</summary>
+      <Details summary={`Edit travel time & costs (per person × ${people})`}>
         <div className="grid-4">
           <Field label="Ride">
             <input value={m.mode} onChange={(e) => onChange({ mode: e.target.value })} placeholder="e.g. Shinkansen" />
@@ -52,7 +52,7 @@ export function LegPanel({ leg, currency, people, onChange }: { leg: TravelLeg; 
             <input value={m.notes} onChange={(e) => onChange({ notes: e.target.value })} placeholder="Seat reservations, luggage…" />
           </Field>
         </div>
-      </details>
+      </Details>
       {m.notes && <p className="small muted">{m.notes}</p>}
     </div>
   );
