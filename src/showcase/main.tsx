@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { blankCandidate, createTrip } from '../domain/factory';
 import { summarize } from '../domain/budget';
-import { Landscape } from '../ui/Landscape';
 import { VentureCard } from '../ui/VentureCard';
 import { ScheduleModeControl, type ScheduleMode } from '../ui/ScheduleModeControl';
 import { CalendarPicker } from '../ui/CalendarPicker';
@@ -48,7 +47,7 @@ function Showcase() {
   const [menu,setMenu]=useState(false);
   return <main className="page wildstrom-showcase">
     <header className="showcase-head"><div><p className="eyebrow">ORIVOIR · Developer preview</p><h1>WILDSTROM</h1><p className="muted">Living components · Fictional data only</p></div></header>
-    <section className="hero-card"><Landscape/><div className="hero-copy"><h2 className="hero-title">Good things <span className="accent">await.</span></h2><p className="hero-subtitle">Gather your people. Pick a date. Plan something worth looking forward to together.</p><button className="btn btn-primary btn-lg" onClick={()=>setNotice('Primary action previewed.')}>Start a Venture <span aria-hidden="true">→</span></button></div></section>
+    <section className="hero-card"><div className="hero-copy"><h2 className="hero-title">Good things <span className="accent">await.</span></h2><p className="hero-subtitle">Gather your people. Pick a date. Plan something worth looking forward to together.</p><button className="btn btn-primary btn-lg" onClick={()=>setNotice('Primary action previewed.')}>Start a Venture <span aria-hidden="true">→</span></button></div></section>
     <section className="home" aria-label="Venture cards"><div className="section-head"><h2 className="section-label">Upcoming · 2</h2></div><VentureCard t={sample} featured upcoming link="#cards" actions={<div className="trip-menu"><button type="button" className="more-btn" aria-label="Example actions" aria-haspopup="menu" aria-expanded={menu} onClick={()=>setMenu(v=>!v)}>···</button>{menu&&<div className="trip-menu-list" role="menu"><button type="button" role="menuitem" onClick={()=>{setMenu(false);setNotice('Example action only.');}}>Open example</button></div>}</div>}/><div id="cards" className="trip-stack"><VentureCard t={second} upcoming link="#cards"/><VentureCard t={draft} link="#cards"/></div></section>
     <div className="showcase-grid">
       <section className="card stack"><h2>Actions</h2><div className="actions"><button className="btn btn-primary" onClick={()=>setNotice('Primary action previewed.')}>Primary</button><button className="btn" onClick={()=>setNotice('Secondary action previewed.')}>Secondary</button><button className="btn btn-ghost" onClick={()=>setNotice('Optional action previewed.')}>Skip for now</button><button className="btn danger" onClick={()=>setNotice('Nothing was removed.')}>Remove</button><button className="btn btn-primary" disabled>Unavailable</button></div><p role="status" className="small muted">{notice}</p></section>

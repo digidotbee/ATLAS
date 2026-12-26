@@ -86,47 +86,6 @@ test('the busy sync dot pulses only when motion is allowed', async ({ page }) =>
 });
 
 for (const width of [390, 1280]) {
-  test(`LAUNCH-01: landscape preserves geometry and uses the token palette at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto('./');
-    const art = page.locator('svg.hero-landscape');
-    await expect(art).toBeVisible();
-    await expect(art).toHaveAttribute('aria-hidden', 'true');
-    const comparison = await art.evaluate(async svg => {
-      const response = await fetch(new URL('hero/orivoir-landscape.svg', document.baseURI));
-      if (!response.ok) throw new Error('Original SVG reference unavailable');
-      const original = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
-      const probe = document.createElement('span');
-      document.body.append(probe);
-      const originalStops = Array.from(original.querySelectorAll('stop'), stop => {
-        probe.style.color = stop.getAttribute('stop-color') ?? '';
-        return [getComputedStyle(probe).color, Number(stop.getAttribute('stop-opacity') ?? '1'), Number(stop.getAttribute('offset') ?? '0')];
-      });
-      probe.remove();
-      const currentStops = Array.from(svg.querySelectorAll('stop'), stop => [
-        getComputedStyle(stop).stopColor, Number(getComputedStyle(stop).stopOpacity), Number(stop.getAttribute('offset') ?? '0'),
-      ]);
-      const paths = (root: ParentNode) => Array.from(root.querySelectorAll('path'), path => path.getAttribute('d'));
-      const shape = (root: ParentNode, tag: string, attrs: string[]) => attrs.map(attr => root.querySelector(tag)?.getAttribute(attr));
-      const bounds = svg.getBoundingClientRect();
-      return {
-        originalStops, currentStops,
-        originalPaths: paths(original), currentPaths: paths(svg),
-        originalCircle: shape(original, 'circle', ['cx', 'cy', 'r']),
-        currentCircle: shape(svg, 'circle', ['cx', 'cy', 'r']),
-        aspect: bounds.width / bounds.height,
-        opacity: getComputedStyle(svg).opacity,
-      };
-    });
-    expect(comparison.currentStops).toEqual(comparison.originalStops);
-    expect(comparison.currentPaths).toEqual(comparison.originalPaths);
-    expect(comparison.currentCircle).toEqual(comparison.originalCircle);
-    expect(comparison.aspect).toBeCloseTo(800 / 180, 2);
-    expect(comparison.opacity).toBe(width <= 640 ? '0.6' : '0.9');
-  });
-}
-
-for (const width of [390, 1280]) {
   test(`LAUNCH-01: compact Venture cards and one marked next Venture at ${width}px`, async ({ page }, testInfo) => {
     const data = emptyData();
     data.trips = ['Sunday Picnic', 'Ridge to Cove'].map((name, index) => createTrip({

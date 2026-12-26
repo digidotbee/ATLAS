@@ -176,7 +176,7 @@ import { Icon } from '@/ui/Icon';
 
 - **Header:** a deep teal bar, 68px (64px on phones), with the name in sky at the left and text links, Family profile and Settings at the right.
 - **Phone bar:** Home, Ventures and Planner on deep teal, each an icon over its label; the current one is coral with a thin rule under it.
-- **Hero:** `.hero-card` holds the inline `Landscape` (`src/ui/Landscape.tsx`) until step 3 replaces it. Its geometry and 28 colors match `public/hero/orivoir-landscape.svg`.
+- **Hero:** `.hero-card` holds only the headline, subtitle and **Start a Venture**. The sun-and-waves landscape that sat at its lower right is gone (Dot, December 25, 2026); step 3's full redesign will replace this hero again.
 - **Lit waves (reusable, from the approved C Waves art, Dot, December 3, 2026):** WILDSTROM's wave art for any view that needs it, not only the Venture card. Five layered waves along the bottom of a surface, with no sun; the crests catch the light. Reuse this exact drawing; don't redraw it.
   - **Geometry**, in a 1200 × 628 frame (scale the whole SVG to other sizes): the waves have their own band, 170 high from y 458, drawn in a 1440 × 320 space stretched to the band. Each wave is a sine of cubic curves, `[baseline, amplitude, period]` back to front: `[78, -42, 720]`, `[130, 36, 720]`, `[180, -32, 1440]`, `[228, 28, 1440]`, `[272, -20, 1440]`, with control points at each sixth of the period. Paths run 2880 wide, two periods, so a drift loops without a seam. Back waves are shorter, front waves longer, as with distance.
   - **Colour**, back to front: `--landscape-ridge-back-2`, `--landscape-ridge-top-2`, `--landscape-ridge-middle-2`, `--landscape-ridge-front-3`, `--landscape-ridge-front-5`.
@@ -231,6 +231,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-25 | [LAUNCH-01](user-stories.md#launch-01): the sun and waves are gone from **Home**'s hero, on Dot's request, ahead of redesign step 3. `Landscape`, its styles, its tests and its SVG are removed; the `landscape` colors stay for the lit waves. |
 | 2026-12-25 | Review of redesign step 2 (PRD v0.72). On the invitation, the calendar is a plain well inside the stitched frame with its proposed days at 3:1, a saved RSVP is sky with a check, and a date never breaks across lines. The slide's deadline is larger. No new token. |
 | 2026-12-25 | PRD v0.71, ifcancan redesign step 2. The Venture card is now a 35 mm slide on the Plan Board's cover, the invitation and the link preview; the invitation page follows Dot's approved mockup. The `card` colors, Fraunces 300 and 400 and DM Sans are gone. No new token. |
 | 2026-12-25 | PRD v0.70, ifcancan redesign step 1, the foundation. One look for everyone: Storm, Daylight, Auto and the theme setting are gone. The vintage-issue look Dot approved from their own page: worn teal, coral pill buttons, stitched frames; Bebas Neue, Barlow Semi Condensed, DM Mono and one cut of Fraunces, all self-hosted; new fields, chips, header and phone bar. The #57 parity gate is retired. Sections 1 to 6, 8 and 10 to 12 rewritten; the lines below describe the look before this. |
