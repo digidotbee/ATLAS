@@ -52,8 +52,8 @@
   text-transform: uppercase;
   color: var(--heading);
 }
-.how-steps { display: grid; gap: 28px; margin: 0 0 28px; padding: 0; list-style: none; }
-.how-steps > li { display: grid; gap: 12px; }
+.how-steps { display: grid; gap: 44px; margin: 0 0 28px; padding: 0; list-style: none; }
+.how-steps > li { display: grid; gap: 18px; }
 .how-steps h3 {
   margin: 0 0 4px;
   font: 400 30px/32px var(--title);

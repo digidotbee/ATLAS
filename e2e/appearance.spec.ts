@@ -6,8 +6,8 @@ for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.clock.setFixedTime(new Date('2026-12-13T12:00:00Z'));
     await page.goto('./new');
-    await page.getByRole('textbox', { name: 'Destination' }).fill('Fishing');
-    await page.getByRole('button', { name: 'Next →' }).click();
+    await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Fishing');
+    await page.getByRole('button', { name: 'Pick dates →' }).click();
     await page.getByRole('checkbox', { name: 'Single day / evening' }).uncheck();
     await page.getByRole('button', { name: 'Select December 13, 2026' }).click();
     await page.getByRole('button', { name: 'Select December 18, 2026' }).click();
@@ -150,8 +150,8 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('./');
     await page.getByRole('link', { name: 'Plan something' }).first().click();
-    await page.getByRole('textbox', { name: 'Destination' }).fill('Sunday Picnic');
-    await page.getByRole('button', { name: 'Next →', exact: true }).click();
+    await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Sunday Picnic');
+    await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
     const modes = page.getByRole('group', { name: 'Date planning mode' });
     for (const name of ['Set a date', 'Set for date decision']) {
       const selected = modes.getByRole('button', { name: new RegExp('^' + name + '$','i') });

@@ -36,7 +36,7 @@ export function Welcome() {
       <section className="how" aria-labelledby="how-title">
         <h2 id="how-title">How it works</h2>
         <ol className="how-steps" role="list">
-          <Step n={1} title="Ask “Can we…?”" picture={<Ideas />}>
+          <Step n={1} title="Start with an idea" picture={<Ideas />}>
             Taco night, a beach day or a week away. We call it a Venture.
           </Step>
           <Step n={2} title="See who can" picture={<Chat />}>
