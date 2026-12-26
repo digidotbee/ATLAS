@@ -13,9 +13,9 @@ async function startAutosave() {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => { release = resolve; });
   const save = repo.saveVenture;
-  const writes = vi.spyOn(repo, 'saveVenture').mockImplementationOnce(async (snapshot) => {
+  const writes = vi.spyOn(repo, 'saveVenture').mockImplementationOnce(async (snapshot, version) => {
     await gate;
-    return save(snapshot);
+    return save(snapshot, version);
   });
   const edit = (notes: string) => act(() => result.current.updateTrip(trip.id, (t) => ({ ...t, notes })));
   edit('First');

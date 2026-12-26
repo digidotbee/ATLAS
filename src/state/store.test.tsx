@@ -146,7 +146,7 @@ describe('split store contexts (refactor audit item 2)', () => {
         'cloud', 'crew', 'importOfferDismissed',
         'loadError', 'saveError', 'sync', 'syncSettings', 'gistExportOnly',
         'importLocal', 'dismissImportOffer', 'addTrip', 'launchTrip', 'saveInvitation', 'savePending', 'saveChange', 'sendCode', 'verifyCode', 'signInWithGoogle',
-        'signOut', 'saveAccountProfile', 'refreshCloud', 'updateTrip', 'dispatchBoard', 'deleteTrip', 'updateProfile',
+        'signOut', 'saveAccountProfile', 'refreshCloud', 'reloadVentures', 'dismissReplaced', 'updateTrip', 'dispatchBoard', 'deleteTrip', 'updateProfile',
         'saveClimate', 'replaceAll', 'resetCorruptLocal', 'connectSync', 'disconnectSync', 'syncNow', 'resolveConflict',
       ].sort(),
     );

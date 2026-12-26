@@ -1,5 +1,6 @@
 import type { BoardAction } from '../domain/board';
 import type { AccountProfile, AccountProfileInput, CloudUser, ImportResult } from '../cloud/repo';
+import type { ReplacedVenture } from './useCloudVentures';
 import type { SyncSettings } from '../storage/local';
 import type { CrewApi } from '../cloud/crew';
 import type { AtlasData, ClimateMonth, FamilyProfile, Trip } from '../domain/types';
@@ -36,6 +37,8 @@ export type CloudStatus =
       loading: boolean;
       saving: boolean;
       error: string | null;
+      /** The last change here wasn't saved, because the account held a newer version (PRD v0.76). */
+      replaced: ReplacedVenture | null;
     };
 
 /**
@@ -113,6 +116,10 @@ export interface StoreActions {
   saveAccountProfile(input: AccountProfileInput): Promise<void>;
   /** Loads the account's Ventures again, and retries any save that failed. */
   refreshCloud(): Promise<void>;
+  /** Loads the account's Ventures again after the database changed one, keeping edits still waiting to save. */
+  reloadVentures(): Promise<void>;
+  /** The person has read that their last change wasn't saved. */
+  dismissReplaced(): void;
   updateTrip(id: string, fn: (t: Trip) => Trip): void;
   dispatchBoard(id: string, action: BoardAction): void;
   deleteTrip(id: string): void;

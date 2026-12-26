@@ -63,6 +63,8 @@ export interface VentureRow extends VentureWrite {
   group_token?: string;
   /** M4: locked before anyone answered, so new people still join by RSVP; the server sets it. */
   open_after_lock?: boolean;
+  /** The saved version's ID: new on every change, whoever makes it (PRD v0.76). */
+  revision?: string;
   launched_at: string | null;
   created_at: string;
   updated_at: string;
@@ -75,7 +77,7 @@ export interface VentureRow extends VentureWrite {
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
   'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,length_nights,' +
-  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,group_token,open_after_lock,' +
+  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,group_token,open_after_lock,revision,' +
   'launched_at,created_at,updated_at';
 
 /** Trip fields that live in their own columns, so `planning_data` leaves them out. */
@@ -93,6 +95,7 @@ const COLUMN_FIELDS = [
   'maxCrewOptIns',
   'groupToken',
   'openAfterLock',
+  'revision',
   'contingencyPct',
   'createdAt',
   'updatedAt',
@@ -227,6 +230,7 @@ export function rowToTrip(row: VentureRow): Trip {
     ...(row.max_opt_ins ? { maxCrewOptIns: row.max_opt_ins } : {}),
     ...(row.group_token ? { groupToken: row.group_token } : {}),
     ...(row.open_after_lock ? { openAfterLock: true } : {}),
+    ...(row.revision ? { revision: row.revision } : {}),
     currency: row.currency,
     budgetTotal: numberOrNull(row.group_budget),
     budgetBasis: perPerson ? 'perPerson' : 'total',

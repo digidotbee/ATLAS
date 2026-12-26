@@ -37,7 +37,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     const row = tripToRow(trip);
     const people = row.planning_headcount;
     const groupBudget = row.budget_amount === null ? null : row.budget_basis === 'per_person' ? row.budget_amount * people : row.budget_amount;
-    return { ...row, group_token: trip.groupToken, group_budget: groupBudget, launched_at: launchedAt, created_at: createdAt, updated_at: new Date().toISOString() };
+    return { ...row, group_token: trip.groupToken, group_budget: groupBudget, launched_at: launchedAt, created_at: createdAt, updated_at: new Date().toISOString(), revision: crypto.randomUUID() };
   };
   const repo: FakeRepo = {
     rows: new Map(),
@@ -111,15 +111,17 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       if (!repo.rows.has(trip.id)) repo.rows.set(trip.id, toRow(trip, new Date().toISOString(), new Date().toISOString()));
       return rowToTrip(repo.rows.get(trip.id)!);
     },
-    async saveVenture(trip) {
+    async saveVenture(trip, version) {
       repo.calls.push(`saveVenture ${trip.id}`);
       if (repo.failNext) {
         repo.failNext = false;
         throw new CloudError("Couldn't save the Venture: Failed to fetch");
       }
       const existing = repo.rows.get(trip.id);
+      if (!existing && version) return { outcome: 'gone' };
       if (!existing) throw new CloudError('Couldn’t save the Venture: it isn’t in your account any more.');
-      const next = toRow(trip, existing.launched_at, existing.created_at);
+      if (version && !version.madeFrom.includes(existing.revision!)) return { outcome: 'outdated', trip: rowToTrip(existing) };
+      const next = { ...toRow(trip, existing.launched_at, existing.created_at), ...(version ? { revision: version.savingAs } : {}) };
       // Like the database (D7): a new fixed or locked date sends every RSVP back to pending.
       const when = (r: typeof next) => [r.schedule_start_date, r.schedule_end_date, r.schedule_start_time, r.schedule_end_time].join('|');
       if (when(existing) !== when(next)) {
@@ -129,7 +131,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       next.open_after_lock = next.status === 'planning' && (existing.status === 'voting'
         ? (repo.rosters.get(trip.id) ?? []).length === 0 : existing.open_after_lock);
       repo.rows.set(trip.id, next);
-      return rowToTrip(repo.rows.get(trip.id)!);
+      return { outcome: 'saved', trip: rowToTrip(next) };
     },
     async deleteVenture(id) {
       repo.calls.push(`deleteVenture ${id}`);
@@ -261,13 +263,13 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
         if (!asked || !row) continue;
         if (asked.back) {
           const list = repo.rosters.get(spot.venture ?? '') ?? [];
-          if (list.filter((m) => !m.lapsed).length >= (row.max_opt_ins ?? 0)) row.max_opt_ins = (row.max_opt_ins ?? 0) + 1;
+          if (list.filter((m) => !m.lapsed).length >= (row.max_opt_ins ?? 0)) { row.max_opt_ins = (row.max_opt_ins ?? 0) + 1; row.revision = crypto.randomUUID(); }
           repo.rosters.set(spot.venture ?? '', list.map((m) => (m.name === asked.name ? { ...m, lapsed: false, letBackIn: true } : m)));
           spot.requests = spot.requests.filter((r) => r !== asked);
           return { outcome: 'made', limit: row.max_opt_ins ?? 0, emailed: !!asked.emailMe };
         }
         if (spot.open === false) return { outcome: 'closed' };
-        if (!asked.made) row.max_opt_ins = (row.max_opt_ins ?? 0) + 1;
+        if (!asked.made) { row.max_opt_ins = (row.max_opt_ins ?? 0) + 1; row.revision = crypto.randomUUID(); }
         asked.made = true;
         asked.emailed = !!asked.emailMe;
         return { outcome: 'made', limit: row.max_opt_ins ?? 0 };
@@ -281,7 +283,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
         const row = repo.rows.get(spot.venture ?? '');
         if (!asked || !row) continue;
         spot.requests = spot.requests.filter((r) => r !== asked);
-        if (asked.made) row.max_opt_ins = (row.max_opt_ins ?? 1) - 1;
+        if (asked.made) { row.max_opt_ins = (row.max_opt_ins ?? 1) - 1; row.revision = crypto.randomUUID(); }
         return { limit: row.max_opt_ins ?? 0 };
       }
       throw new CloudError("Couldn't change that request: Only the Planner can answer a request");

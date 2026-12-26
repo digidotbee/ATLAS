@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
 import { blankDateOption, createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
-import { StoreProvider } from '../state/store';
+import { StoreProvider, useStoreActions, useVentures } from '../state/store';
 import { WhoTab } from './WhoTab';
 import { DayCounts } from './CrewCalendar';
 import { countsByDay, daysOfRuns } from '../domain/crewAnswer';
@@ -16,6 +16,15 @@ function Harness({ start }: { start: Trip }) {
   return <WhoTab trip={trip} update={(fn) => setTrip((t) => fn(t))} />;
 }
 
+/** The Venture as the signed-in account has it, which a change made in the database reaches by a reload. */
+function AccountHarness({ id }: { id: string }) {
+  const { data } = useVentures();
+  const { updateTrip } = useStoreActions();
+  const trip = data.trips.find((t) => t.id === id);
+  saved = trip ?? null;
+  return trip ? <WhoTab trip={trip} update={(fn) => updateTrip(id, fn)} /> : null;
+}
+
 const weekend = (): Trip => ({
   ...createTrip({ name: 'Cabin weekend', destination: '', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null, adults: 4, children: 0, flexibility: '', dateOptions: [] }),
   maxCrewOptIns: 3,
@@ -23,8 +32,7 @@ const weekend = (): Trip => ({
   availability: { earliestDeparture: '2027-06-04', latestReturn: '2027-06-06', preferredRanges: [], excludedRanges: [], proposedRanges: [{ start: '2027-06-04', end: '2027-06-06' }], struckDays: [], lengthNights: 2 },
 });
 
-function withCrew(trip: Trip): FakeRepo {
-  const repo = fakeRepo();
+function withCrew(trip: Trip, repo = fakeRepo()): FakeRepo {
   repo.rosters.set(trip.id, [
     { id: 'm2', name: 'Cora Bell', loggedIn: true, photoUrl: 'https://storage.example/c.jpg', answered: true, days: ['2027-06-04', '2027-06-05', '2027-06-06'], rsvp: null },
     { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: true, days: ['2027-06-05'], rsvp: null },
@@ -32,6 +40,7 @@ function withCrew(trip: Trip): FakeRepo {
   return repo;
 }
 const open = (repo: FakeRepo, trip: Trip) => render(<StoreProvider repo={repo}><Harness start={trip} /></StoreProvider>);
+const openAccount = (repo: FakeRepo, trip: Trip) => render(<StoreProvider repo={repo}><AccountHarness id={trip.id} /></StoreProvider>);
 
 afterEach(() => {
   cleanup();
@@ -129,20 +138,20 @@ describe('Who', () => {
   });
 
   /** Two people in a Venture for two, and Priya asking to join. */
-  function askedToJoin(): { repo: FakeRepo; trip: Trip } {
+  async function askedToJoin(): Promise<{ repo: FakeRepo; trip: Trip }> {
     const trip = { ...weekend(), maxCrewOptIns: 2 };
-    const repo = withCrew(trip);
-    repo.rows.set(trip.id, { max_opt_ins: 2 } as never);
+    const repo = withCrew(trip, fakeRepo({ id: 'u1', email: 'dot@example.test' }));
+    await repo.launchVenture(trip);
     repo.spots.set('g1', { venture: trip.id, requests: [{ id: 's1', name: 'Priya', made: false, account: 'u2', emailed: false }] });
     return { repo, trip };
   }
 
   it('CREW-08 someone who missed RSVP by asks to come back, and Let back in makes room if it has to', async () => {
-    const { repo, trip } = askedToJoin();
+    const { repo, trip } = await askedToJoin();
     repo.rosters.get(trip.id)!.push({ id: 'm9', name: 'Marcus', loggedIn: true, photoUrl: null, answered: true, days: [], rsvp: null, lapsed: true });
     // Joining has closed, which doesn't stop this.
     repo.spots.set('g1', { venture: trip.id, open: false, requests: [{ id: 's2', name: 'Marcus', made: false, emailed: false, back: true, emailMe: true, account: 'u3' }] });
-    open(repo, trip);
+    openAccount(repo, trip);
     const asking = within(await screen.findByLabelText('Asking for a spot'));
     expect(asking.getByText('Marcus').closest('p')!.textContent).toBe('Marcus missed RSVP by and asked to come back.');
     fireEvent.click(asking.getByRole('button', { name: 'Let Marcus back in' }));
@@ -152,21 +161,21 @@ describe('Who', () => {
   });
 
   it('CREW-05 Make room says ifcancan emailed someone who chose that', async () => {
-    const { repo, trip } = askedToJoin();
+    const { repo, trip } = await askedToJoin();
     repo.spots.get('g1')!.requests[0].emailMe = true;
-    open(repo, trip);
+    openAccount(repo, trip);
     fireEvent.click(await screen.findByRole('button', { name: 'Make room for Priya' }));
     expect((await screen.findByText(/We emailed them the link/)).textContent).toBe('There’s room for Priya now. We emailed them the link.');
   });
 
   it('CREW-05 Make room raises the limit by one for someone who asked, and says to tell them', async () => {
-    const { repo, trip } = askedToJoin();
-    open(repo, trip);
+    const { repo, trip } = await askedToJoin();
+    openAccount(repo, trip);
     expect((await screen.findByText('Priya')).closest('p')!.textContent).toBe('Priya asked to join.');
     fireEvent.click(screen.getByRole('button', { name: 'Make room for Priya' }));
     expect(await screen.findByText(/There’s room for/)).toBeTruthy();
     expect(screen.getByText('2 of 3 spots filled')).toBeTruthy();
-    // This screen's copy takes the new limit, or the next autosave would put the old one back.
+    // This screen takes the version with the new limit, or its next save would be refused as older.
     expect(saved?.maxCrewOptIns).toBe(3);
     // The held spot counts, so the limit can't drop under it.
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Max crew opt-ins' }), { target: { value: '2' } });
@@ -177,17 +186,17 @@ describe('Who', () => {
   });
 
   it('CREW-05 Not now clears the request and leaves the limit', async () => {
-    const { repo, trip } = askedToJoin();
-    open(repo, trip);
+    const { repo, trip } = await askedToJoin();
+    openAccount(repo, trip);
     fireEvent.click(await screen.findByRole('button', { name: 'Not now, Priya' }));
     await waitFor(() => expect(screen.queryByText('Priya')).toBeNull());
     expect(saved?.maxCrewOptIns).toBe(2);
   });
 
   it('CREW-05 once joining closes, a request stays listed without Make room', async () => {
-    const { repo, trip } = askedToJoin();
+    const { repo, trip } = await askedToJoin();
     repo.spots.get('g1')!.open = false;
-    open(repo, trip);
+    openAccount(repo, trip);
     expect(await screen.findByText('Joining has closed, so there’s no room to make.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Make room for Priya' })).toBeNull();
   });

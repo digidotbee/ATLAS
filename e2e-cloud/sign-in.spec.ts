@@ -125,6 +125,52 @@ test('M1 a launched Venture reopens in another browser session after sign-in', a
   await other.close();
 });
 
+/** Renames the open Venture in **Edit Venture**. */
+async function rename(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Rename Venture', exact: true }).click();
+  await page.getByLabel('Venture name').fill(name);
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+}
+
+test('LAUNCH-03 a second session showing an older version can’t save over a newer one, and says so', async ({ page, browser }) => {
+  const email = `planner-${Date.now()}@example.test`;
+  await draftToLaunch(page);
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await signIn(page, email);
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
+  const setup = page.url().replace(/plan$/, 'setup');
+
+  await page.waitForTimeout(CODE_GAP_MS);
+  const other = await browser.newContext();
+  const second = await other.newPage();
+  await second.goto('./settings');
+  await signInFromSettings(second, email, false);
+  await second.goto(setup);
+  await expect(second.getByRole('heading', { name: 'Tide pools' })).toBeVisible();
+
+  await page.goto(setup);
+  const saved = page.waitForResponse((r) => r.url().includes('/rpc/write_venture') && r.ok());
+  await rename(page, 'Tide pools at dawn');
+  await saved;
+
+  // The second session still shows the first title, and edits it.
+  await rename(second, 'Older session');
+  const notice = second.getByText('Tide pools at dawn was changed in another tab or on another device. This is the newer version, so your last change wasn’t saved.');
+  await expect(notice).toBeVisible();
+  await expect(second.getByRole('heading', { name: 'Tide pools at dawn' })).toBeVisible();
+  await second.getByRole('button', { name: 'Got it' }).click();
+  await expect(notice).toBeHidden();
+
+  // From the newer version, its next edit saves.
+  const again = second.waitForResponse((r) => r.url().includes('/rpc/write_venture') && r.ok());
+  await rename(second, 'Dawn, together');
+  await again;
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Dawn, together' })).toBeVisible();
+  await other.close();
+});
+
 test('LAUNCH-03 proposed dates save to the account as one window per run and reopen in another session', async ({ page, browser }) => {
   const email = `planner-${Date.now()}@example.test`;
   await page.goto('./settings');
