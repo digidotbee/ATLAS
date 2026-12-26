@@ -172,7 +172,7 @@ describe('invite link previews', () => {
   it('CREW-07 a title with dollar signs reaches the preview as typed', () => {
     const fields = previewFields({ ...open, title: "$$ night $' $& $`" });
     const html = withPreview(SHELL, fields, 'https://orivoir.com/invite/x', null);
-    expect(html).toContain("<title>$$ night $' $&amp; $` · ORIVOIR</title>");
+    expect(html).toContain("<title>$$ night $' $&amp; $` · ifcancan</title>");
     expect(html).toContain('<meta property="og:title" content="$$ night $\' $&amp; $`" />');
     expect(html.match(/<\/html>/g)).toHaveLength(1);
   });

@@ -27,10 +27,10 @@ The wizard follows **Set the Scene → Schedule**, then launches to the Plan Boa
 
 As a Planner, I want to start with a place or a vibe so I can bring people together while the details are still open.
 
-- Before my first Venture, **Home** shows a printed picture, **Good things await.** and “Gather your people. Pick a date. Plan something together.” Under them, **Your Ventures** says none are here yet. Once I have Ventures, **Home** opens with the next one’s slide and **Open it** (PRD v0.74).
-- **Start a Venture** opens **Set the Scene**. I can enter a destination, a spot, or a vibe. The Venture title and broader area are optional.
+- Before my first Venture, **Home** says what the app does and how: a printed picture, **Can we…?**, one sentence, **Plan something**, and three pictured steps under **How it works** (PRD v0.75). Once I have Ventures, **Home** opens with **Next up**, the next one’s slide and **Open it**.
+- **Plan something**, or **Start a Venture** once I have one, opens **Set the Scene**. I can enter a destination, a spot, or a vibe. The Venture title and broader area are optional.
 - The masthead moves until I tap it, and stands still when my device asks for less motion.
-- **Your Ventures** lists the others as rows with a small printed picture, soonest first; **View all** opens **Ventures**, where each row has its actions menu. What's chosen is sky. See the [design system](design-system.md).
+- **Also coming up** lists the others as rows with a small printed picture, soonest first; **View all** opens **Ventures**, where each row has its actions menu. A Venture that is over is never **Next up**; it’s under **Past** on **Ventures**. What's chosen is sky. See the [design system](design-system.md).
 
 <a id="launch-02"></a>
 
@@ -70,7 +70,7 @@ As a Planner, I want to distinguish how many people can opt in from how many I e
 
 As a Planner, I want to launch as soon as I know what and when, so I can invite my Crew to a Venture that already exists.
 
-- **Launch Venture** is the final action of **Schedule**; there are no Crew or Budget steps and no **Skip for now**. Signed out, it opens log in or sign up; after **Continue with Google** or the email one-time code, I return with the same draft. Completing sign-in alone never launches or shares anything. Signed out on the homepage, **Log in** sits beside **Start a Venture**.
+- **Launch Venture** is the final action of **Schedule**; there are no Crew or Budget steps and no **Skip for now**. Signed out, it opens log in or sign up; after **Continue with Google** or the email one-time code, I return with the same draft. Completing sign-in alone never launches or shares anything. Signed out on the homepage, **Log in** sits beside **Plan something**.
 - **Launch Venture** creates the Venture and opens its Plan Board, led by **Invite your Crew**. Its panel previews the Venture card before the share menu opens, and the first time asks for **Max crew opt-ins** and, for fixed dates, **RSVP by** ([CREW-08](#crew-08)). The budget is optional on the board (**+Set budget**) and never blocks.
 - Retrying a launch after a network interruption returns to the same Venture.
 
@@ -293,6 +293,7 @@ As an opted-in Attendee or Collaborator, I want to see the time the Planner chos
 - My RSVP covers the whole locked Venture; I can’t choose part of it (D6). The Planner still sees the days I offered while voting.
 - The Planner sees confirmed, declined, and pending attendance. My RSVP stays pending after I offer days, for all of the locked dates or part of them, until I answer for the locked date. Availability and attendance totals remain distinct.
 - I can change my answer until **RSVP by**. If it passes without an answer, I see the departure screen unless the Planner lets me back in ([CREW-08](#crew-08)).
+- Once I’m in, the same link also shows me the plan: a simple, read-only view, without the Planner’s private contact data (D6; before the R1 pilot, Dot, December 26, 2026). Suggesting and voting come with M5.
 
 ## Follow a Venture
 

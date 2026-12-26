@@ -54,7 +54,7 @@ async function signInFromSettings(page: Page, email: string, newAccount = true) 
 
 async function draftToLaunch(page: Page) {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Start a Venture' }).click();
+  await page.getByRole('link', { name: 'Plan something' }).first().click();
   await page.getByRole('textbox', { name: 'Destination' }).fill('Point Reyes');
   await page.getByText('Fine-tune the details (optional)').click();
   await page.getByLabel('Name this Venture').fill('Tide pools');
@@ -776,7 +776,7 @@ test('CREW-08 / CREW-05 someone who missed RSVP by asks to come back, and both p
   await Marcus.getByRole('button', { name: 'Count me in' }).click();
   await expect(Marcus.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
   await Marcus.goto('./');
-  await expect(Marcus.getByRole('link', { name: 'Start a Venture' })).toBeVisible();
+  await expect(Marcus.getByRole('link', { name: 'Plan something' }).first()).toBeVisible();
   await expect(Marcus.getByLabel('Waiting on you')).toHaveCount(0);
   await Marcus.context().close();
 });

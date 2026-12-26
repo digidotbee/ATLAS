@@ -106,7 +106,7 @@ for (const width of [320, 390, 1280]) {
     const saying = (await track.locator('svg').first().boundingBox())!;
     expect(saying.x).toBeGreaterThanOrEqual(0);
     expect(saying.x + saying.width).toBeLessThanOrEqual(width);
-    await expect(page.getByRole('heading', { name: 'Good things await.' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Can we…?' })).toBeVisible();
     await expect.poll(() => page.locator('.welcome-picture img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   });
 }
@@ -123,7 +123,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./');
-    await expect(page.getByRole('heading', { level: 1, name: 'Next: Harvest Table' })).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1, name: 'Next up: Harvest Table' })).toBeAttached();
     await expect(page.locator('.next-venture .venture-slide > svg')).toBeVisible();
     const rows = page.locator('.venture-row');
     await expect(rows.locator('h3')).toHaveText(['Sunday Picnic', 'Ridge to Cove']);
@@ -149,7 +149,7 @@ for (const width of [390, 1280]) {
   test(`LAUNCH-01: selected scheduling method is the sky one at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('./');
-    await page.getByRole('link', { name: 'Start a Venture' }).click();
+    await page.getByRole('link', { name: 'Plan something' }).first().click();
     await page.getByRole('textbox', { name: 'Destination' }).fill('Sunday Picnic');
     await page.getByRole('button', { name: 'Next →', exact: true }).click();
     const modes = page.getByRole('group', { name: 'Date planning mode' });

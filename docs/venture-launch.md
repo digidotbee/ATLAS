@@ -4,7 +4,7 @@ Use this document for the creation wizard and the four MVP roles in the [ifcanca
 
 ## Creation wizard
 
-**Start a Venture** opens **Set the Scene**. Aim for a launch in under 90 seconds. A Planner can fill out both screens before signing in; **Launch Venture** asks them to log in or sign up first (PRD v0.41).
+**Plan something**, or **Start a Venture** once there is one, opens **Set the Scene**. Aim for a launch in under 90 seconds. A Planner can fill out both screens before signing in; **Launch Venture** asks them to log in or sign up first (PRD v0.41).
 
 | Step | Planner action |
 | --- | --- |

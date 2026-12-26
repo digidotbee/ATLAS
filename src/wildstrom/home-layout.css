@@ -35,16 +35,80 @@
 }
 .welcome-title {
   margin: 0;
-  font: 850 clamp(36px, 10.2vw, 44px) / 1.04 var(--headline);
+  font: 850 clamp(52px, 16vw, 68px) / 1.04 var(--headline);
   letter-spacing: -0.04em;
   text-transform: none;
   color: var(--ink);
 }
-.welcome-title em { color: var(--accent); }
+.welcome-title em { margin-left: 0.03em; letter-spacing: 0; color: var(--accent); }
 .welcome-copy p { margin: 0; font: 400 19px/27px var(--sans); }
 .welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 4px; }
 
+/* ---------- How it works: three steps, each with a small picture of the app ---------- */
+.how { padding-top: 28px; }
+.how h2 {
+  margin: 0 0 18px;
+  font: 400 clamp(38px, 34px + 1vw, 48px) / 1 var(--title);
+  text-transform: uppercase;
+  color: var(--heading);
+}
+.how-steps { display: grid; gap: 28px; margin: 0 0 28px; padding: 0; list-style: none; }
+.how-steps > li { display: grid; gap: 12px; }
+.how-steps h3 {
+  margin: 0 0 4px;
+  font: 400 30px/32px var(--title);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.how-steps h3 span { color: var(--accent); }
+.how-steps p { margin: 0; font: 400 18px/26px var(--sans); text-wrap: pretty; }
+.how-picture { max-width: 440px; }
+.how-chat { display: grid; justify-items: end; gap: 8px; }
+.how-chat p {
+  padding: 9px 16px;
+  font: 500 17px/22px var(--sans);
+  color: var(--ink-dark);
+  background: var(--sky);
+  border-radius: 18px 18px 4px 18px;
+}
+.how-chat ul { display: flex; flex-wrap: wrap; gap: 6px; justify-self: start; margin: 4px 0 0; padding: 0; list-style: none; }
+.how-chat li { padding: 5px 12px; font: 600 16px/22px var(--sans); color: var(--butter); background: var(--deep); border-radius: var(--radius-pill); }
+.how-chat .venture-slide { width: 100%; margin: 0; }
+.how-ideas { display: grid; padding: 4px 0 10px; }
+.how-ideas .venture-slide { grid-area: 1 / 1; width: 74%; margin: 0; }
+.how-ideas .venture-slide:nth-child(1) { rotate: -5deg; }
+.how-ideas .venture-slide:nth-child(2) { justify-self: end; margin-top: 21%; rotate: 5deg; }
+.how-ideas .venture-slide:nth-child(3) { justify-self: center; margin-top: 44%; rotate: -1deg; }
+.how-why { padding-top: 28px; border-top: 1px solid var(--frame-color); }
+.how-why h2 { margin-bottom: 8px; }
+.how-why p { margin: 0 0 20px; font: 400 19px/27px var(--sans); text-wrap: pretty; }
+.how-weeks {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 8px;
+  padding: 14px 12px 16px;
+  text-align: center;
+  background: var(--deep);
+  border-radius: var(--radius-sm);
+}
+.how-weeks b { font: 400 13px/20px var(--mono); color: var(--ink-soft); }
+.how-weeks span { display: grid; align-content: center; height: 44px; font: 500 17px/20px var(--sans); }
+.how-weeks .from, .how-weeks .to { background: var(--selected); color: var(--on-selected); font-weight: 700; }
+.how-weeks .from { border-radius: 19px 0 0 22px; }
+.how-weeks .to { border-radius: 0 22px 22px 0; }
+.how-weeks small { font: 500 12px/14px var(--mono); }
+/* Fewer people, fainter; the best days take the full sky. */
+.how-weeks :is(.from, .to):not(.best) { background: color-mix(in srgb, var(--selected) 24%, var(--deep)); color: var(--ink); }
+.how-weeks p { grid-column: 1 / -1; margin: 4px 0 0; font: 600 17px/24px var(--sans); color: var(--butter); }
+
 /* ---------- The next Venture, as its slide ---------- */
+.next-venture > h1 {
+  margin: 0 0 12px;
+  font: 400 clamp(38px, 34px + 1vw, 48px) / 1 var(--title);
+  text-transform: uppercase;
+  color: var(--heading);
+}
 .next-venture .venture-slide { max-width: 620px; margin: 0 -6px; }
 .next-venture-foot {
   display: flex;
@@ -67,6 +131,7 @@
   margin: 28px 0 10px;
 }
 .home > .section-head { margin-top: 4px; }
+.home > .venture-list + .section-head { margin-top: 32px; }
 .section-head :is(h1, h2) {
   margin: 0;
   font: 400 clamp(38px, 34px + 1vw, 48px) / 1 var(--title);
@@ -144,9 +209,13 @@
     gap: 40px;
     padding-bottom: 36px;
   }
-  .welcome-title { font-size: clamp(44px, 5.4vw, 68px); }
-  .welcome-title em { display: block; }
+  .welcome-title { font-size: clamp(56px, 7vw, 88px); }
   .home-empty { padding: 30px 32px; }
+  .how { padding-top: 36px; }
+  .how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-bottom: 32px; }
+  .how-steps > li { grid-template-rows: subgrid; grid-row: span 2; gap: 16px; }
+  .how-picture { align-self: center; }
+  .next-venture > h1 { grid-column: 1 / -1; margin: 0 0 -10px; }
   .next-venture {
     display: grid;
     grid-template-columns: minmax(0, 620px) minmax(180px, 1fr);

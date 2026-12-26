@@ -5,7 +5,7 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
 
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.goto('./');
-  await page.getByRole('link', { name: 'Start a Venture' }).click();
+  await page.getByRole('link', { name: 'Plan something' }).first().click();
   await page.getByRole('textbox', { name: 'Destination' }).fill(destination);
   const next = page.getByRole('button', { name: 'Next →', exact: true });
   await next.click();
@@ -31,6 +31,6 @@ test('LAUNCH-02 a single evening past midnight says next day in the list, the da
   await expect(page.getByRole('article')).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
 
   await page.goto('./');
-  const card = page.getByRole('region', { name: 'Next: ' + destination });
+  const card = page.getByRole('region', { name: 'Next up: ' + destination });
   await expect(card).toContainText(/9:00\s?PM.*1:00\s?AM.*\(next\sday\)/);
 });
