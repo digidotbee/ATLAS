@@ -22,7 +22,7 @@ function drawable(title: string): string {
 
 export async function cardPng(fields: CardFields, wasm: WebAssembly.Module | BufferSource, fonts: Uint8Array[]): Promise<Uint8Array> {
   await initRenderer(wasm);
-  const svg = ventureSlideSvg({ ...fields, title: drawable(fields.title) }, 'chat', 'p');
+  const svg = ventureSlideSvg({ ...fields, title: drawable(fields.title), planner: drawable(fields.planner) }, 'chat', 'p');
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: CARD_WIDTH },
     font: { fontBuffers: fonts, loadSystemFonts: false, defaultFontFamily: 'Bebas Neue' },
@@ -40,7 +40,7 @@ export async function cardPng(fields: CardFields, wasm: WebAssembly.Module | Buf
 }
 
 /** Changes whenever the picture's design does, so cached pictures of an older design are left behind. */
-const PICTURE_DESIGN = 5;
+const PICTURE_DESIGN = 6;
 
 /** A short, stable version for the card's image address, so a changed card gets a new one. */
 export function cardVersion(fields: CardFields): string {

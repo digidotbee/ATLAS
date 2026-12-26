@@ -9,6 +9,7 @@ import { useVentures, useStoreActions } from '../state/store';
 import { ImportOffer } from './ImportOffer';
 import { NoticeList } from './Notices';
 import { useCrewCounts } from './useCrewRoster';
+import { usePlannerName } from './usePlannerName';
 import { placeLine, standing, VentureCard, whenText } from './VentureCard';
 import { todayISO } from './common';
 import { go, href } from './router';
@@ -103,7 +104,8 @@ export function inOrder(trips: Trip[], today = todayISO()): { next: Trip | null;
 /** The next Venture as its slide, the way the Crew sees it, with the way in under it. */
 function NextVenture({ t, spots }: { t: Trip; spots: number | null }) {
   const id = `next-${useId()}`;
-  const fields = cardFieldsOf(t, '', dateOrderOf());
+  const planner = usePlannerName();
+  const fields = cardFieldsOf(t, planner, dateOrderOf());
   const lines = [placeLine(t), standing(t, spots)].filter(Boolean);
   const date = chosenDate(t);
   const timed = !!(date?.startTime || date?.endTime);

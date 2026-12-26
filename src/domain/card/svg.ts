@@ -5,7 +5,7 @@ import type { CardFields } from './fields';
 import {
   CARD_WIDTH, DEADLINE_SIZE, LOCK_EM, LOCK_GAP_EM, TITLE_TRACKING, cardLayout, type SlideUse,
 } from './layout';
-import { textWidth } from './typography';
+import { ellipsize, textWidth } from './typography';
 
 /** A picture can't read CSS variables, so its colors come straight from the tokens. */
 const p: Record<string, string> = tokens.tokens;
@@ -159,6 +159,14 @@ function wavesSvg(id: string, size: { width: number; height: number }, ink: stri
 /** Lucide's lock (design system §7), for the SVG card. */
 const LOCK_PATH = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
 
+/** **FROM [NAME]**, short enough to clear **MADE WITH ALOHA**: a long name ends in "…". */
+const FROM_SIZE = 34;
+const FROM_NAME_WIDTH = 165;
+function fromLine(planner: string): string {
+  const first = planner.trim().split(/\s+/)[0].toUpperCase();
+  return first && `FROM ${ellipsize(first, FROM_SIZE, FROM_NAME_WIDTH, 'mono')}`;
+}
+
 /**
  * The Venture as a 35 mm slide (design system §9), as an SVG document: a paper mount with the title
  * stamped on it, the lit waves in its window, and the dates at its foot. `id` keeps gradient and
@@ -201,6 +209,9 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   out.push(`<path aria-hidden="true" d="${ALOHA.path}" transform="translate(${mid - 18} ${top + 31}) rotate(-2.2) translate(${-ALOHA.width / 2} 11)" fill="${ink}" filter="url(#${id}-press)"/>`);
   out.push(`<path d="M${left + 44} ${top + 48}h28m-14 -14v28" stroke="${p['--coral']}" stroke-width="5" fill="none"/>`);
   out.push(`<text transform="translate(${left + 72} ${w.y + w.height / 2}) rotate(-90)" text-anchor="middle" font-family="${MONO_FACE}" font-size="22" letter-spacing="5" fill="${ink}" fill-opacity="0.72">35 MM / 01</text>`);
+  // Who's asking, in the corner across from the cross (Dot, PRD v0.80).
+  const from = fromLine(f.planner);
+  if (from) out.push(`<text x="${right - 44}" y="${top + 54}" text-anchor="end" font-family="${MONO_FACE}" font-size="${FROM_SIZE}" fill="${ink}">${esc(from)}</text>`);
   const rowY = bottom - (use === 'chat' ? 24 : 34);
   // The app's mark and name, small, on the foot's row. A long line of dates leaves room for the mark alone.
   const beside = use !== 'board' ? L.foot : L.deadlineLine ? { text: L.deadlineLine.toUpperCase(), size: DEADLINE_SIZE } : null;

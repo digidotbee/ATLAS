@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pencil, Send } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureSlideSvg } from '../domain/ventureCard';
-import { useCloud, useStoreActions, type StoreActions } from '../state/store';
+import { useStoreActions, type StoreActions } from '../state/store';
 import { dateOrderOf, inviteMessage, needsRsvpBy, rsvpByChoice, rsvpByFor, rsvpBySettled, rsvpClosedReason, shortDate } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
@@ -11,6 +11,7 @@ import { awaitsShare, isLockedDate, withShared } from '../domain/dateChange';
 import { RsvpByField } from './RsvpByField';
 import { ShareMenu } from './ShareMenu';
 import { useInviteShare } from './useInviteShare';
+import { usePlannerName } from './usePlannerName';
 
 /**
  * **Invite your Crew** (LAUNCH-04, LAUNCH-06, PRD *Crew opt-in and sharing*), at the top of the
@@ -30,8 +31,7 @@ export function InviteCrew(props: InviteProps) {
 export function InvitePanel({ trip, update, onWho = false, focus = false, afterCard, children, saveInvitation, savePending }:
   InviteProps & Pick<StoreActions, 'saveInvitation' | 'savePending'>) {
   const [expanded, setExpanded] = useState(false);
-  const { cloud } = useCloud();
-  const planner = cloud.mode === 'on' ? cloud.account?.displayName ?? '' : '';
+  const planner = usePlannerName();
   const limit = trip.maxCrewOptIns;
   const asksRsvp = needsRsvpBy(trip);
   const choice = rsvpByChoice(trip);
