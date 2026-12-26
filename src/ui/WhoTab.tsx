@@ -7,6 +7,7 @@ import { Field, NumberInput } from './common';
 import { InviteCrew } from './InviteCrew';
 import { LetCrewKnow } from './LetCrewKnow';
 import { SpotRequests } from './SpotRequests';
+import { Reveal } from './Reveal';
 import type { TabProps } from './TripView';
 import { useCrewRoster } from './useCrewRoster';
 
@@ -70,15 +71,14 @@ export function WhoTab({ trip, update }: TabProps) {
                 {m.lapsed ? canLet && (
                   <button type="button" className="btn btn-small" disabled={letting !== null} aria-label={`Let ${m.name} back in`}
                     onClick={() => { setLetting(m.id); void letBackIn(m).finally(() => setLetting(null)); }}>Let back in</button>
-                ) : confirming === m.id ? (
-                  <span className="who-confirm" role="group" aria-label={`Remove ${m.name}?`}>
+                ) : <>
+                  {confirming !== m.id && <button type="button" className="btn btn-small btn-ghost who-remove" onClick={() => setConfirming(m.id)}>Remove from Crew</button>}
+                  <Reveal open={confirming === m.id} lazy><span className="who-confirm" role="group" aria-label={`Remove ${m.name}?`}>
                     <span className="small">Remove {m.name} from the Crew? {locked ? 'Their RSVP stops counting, and they can’t rejoin now that the date is locked.' : 'Their answer stops counting and their spot opens up.'}</span>
                     <button type="button" className="btn btn-small danger" onClick={() => { setConfirming(null); void remove(m.id); }}>Remove</button>
                     <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirming(null)}>Keep</button>
-                  </span>
-                ) : (
-                  <button type="button" className="btn btn-small btn-ghost who-remove" onClick={() => setConfirming(m.id)}>Remove from Crew</button>
-                )}
+                  </span></Reveal>
+                </>}
                 {m.letBackIn && !m.rsvp && <small className="who-offered who-note">Let them know: their link works again until the Venture starts.</small>}
               </li>
             ))}

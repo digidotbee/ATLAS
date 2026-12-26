@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Pencil, Send, X } from 'lucide-react';
 import { cardDescription, cardFieldsOf, ventureSlideSvg } from '../domain/ventureCard';
 import { useStoreActions, type StoreActions } from '../state/store';
@@ -8,6 +8,7 @@ import { Field, NumberInput } from './common';
 import { href } from './router';
 import type { TabProps } from './TripView';
 import { awaitsShare, isLockedDate, withShared } from '../domain/dateChange';
+import { Reveal } from './Reveal';
 import { RsvpByField } from './RsvpByField';
 import { ShareMenu } from './ShareMenu';
 import { useInviteShare } from './useInviteShare';
@@ -30,6 +31,7 @@ export function InviteCrew(props: InviteProps) {
 
 export function InvitePanel({ trip, update, onWho = false, focus = false, afterCard, children, saveInvitation, savePending }:
   InviteProps & Pick<StoreActions, 'saveInvitation' | 'savePending'>) {
+  const id = useId();
   const [expanded, setExpanded] = useState(false);
   const planner = usePlannerName();
   const limit = trip.maxCrewOptIns;
@@ -81,7 +83,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
     <div className={onWho ? 'stack-sm invite-crew' : 'invite-crew'}>
       <div className="invite-head">
         <button type="button" ref={shareButton} className={toggle}
-          aria-expanded={leads ? undefined : expanded} disabled={leads && sharer.saving} aria-busy={leads && sharer.saving}
+          aria-expanded={leads ? undefined : expanded} aria-controls={leads ? undefined : id} disabled={leads && sharer.saving} aria-busy={leads && sharer.saving}
           onClick={() => {
             if (leads) { void sharer.share(); return; }
             clearShare();
@@ -99,7 +101,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
       {/* **Share the date**'s menu, which stays after the share so **Invite copied** can be read. */}
       {!expanded && (sharer.menu || sharer.status || sharer.manual) && <div className="stack-sm"><ShareMenu sharer={sharer} /></div>}
       {/* Right under its button, never below the card, where it opened out of sight (Dot, December 26, 2026). */}
-      {expanded && <div className="stack-sm invite-panel">
+      <Reveal id={id} open={expanded} lazy className="invite-reveal"><div className="stack-sm invite-panel">
         {/* On **Who** the limit has its own field above, once it's set. */}
         {!(onWho && limit) && !locked && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
           <NumberInput value={limit ?? null} min={1} onChange={setLimit} aria-label="Max crew opt-ins" />
@@ -113,9 +115,10 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
           ? <p className="board-local">Log in to share a group link.</p>
           : <button type="button" className="btn btn-primary btn-small" disabled={!ready || sharer.saving} aria-busy={sharer.saving} onClick={() => { if (ready) void sharer.share(); }}>Share</button>}
         <ShareMenu sharer={sharer} ready={ready} />
-      </div>}
+        {onWho && <VentureCardPreview trip={shared} planner={planner} />}
+      </div></Reveal>
       {/* The card follows what the panel asks, so tapping the button always shows the next step in place. */}
-      {(!onWho || expanded) && <VentureCardPreview trip={shared} planner={planner} />}
+      {!onWho && <VentureCardPreview trip={shared} planner={planner} />}
       {afterCard && <div className="board-setup board-setup-invite">{afterCard}</div>}
       {children && <div className="board-setup">{children}</div>}
     </div>

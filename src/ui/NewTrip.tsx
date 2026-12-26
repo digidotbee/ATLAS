@@ -11,6 +11,7 @@ import { LengthPicker, ProposedDates, runText } from './ProposedDates';
 import { CalendarPicker } from './CalendarPicker';
 import { IdeaStep } from './IdeaStep';
 import { TimeRangePicker } from './TimeRangePicker';
+import { Details } from './Reveal';
 import { go, href } from './router';
 
 /** What the wizard keeps in this browser while the Planner signs in (M1 part 2). */
@@ -265,8 +266,7 @@ export function NewTrip() {
         )}
 
         {step === 'when' && (
-          <details className="more">
-            <summary>Times are in {timeZoneOptionLabel(d.timeZone)}</summary>
+          <Details className="more" summary={`Times are in ${timeZoneOptionLabel(d.timeZone)}`}>
             <Field label="Time zone" hint="Dates, times and deadlines use this time zone.">
               <select value={d.timeZone} onChange={(e) => set({ timeZone: e.target.value })}>
                 {zoneOptions.map(({ zone, label }) => (
@@ -276,7 +276,7 @@ export function NewTrip() {
                 ))}
               </select>
             </Field>
-          </details>
+          </Details>
         )}
 
         {step === 'when' && errors.length > 0 && (

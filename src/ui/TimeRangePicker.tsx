@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Clock } from 'lucide-react';
+import { Reveal } from './Reveal';
 import { Field, formatLocalTime } from './common';
 
 /** Shortcuts for the usual parts of a day. All day is also what opening the times fills in. */
@@ -63,56 +64,54 @@ interface Props {
 export function TimeRangePicker({ startTime, endTime, onChange }: Props) {
   const [open, setOpen] = useState(() => !!(startTime || endTime));
   const presetsId = useId();
-  if (!open) {
-    return (
-      <div className="time-range">
+  return (
+    <div className="time-range">
+      <Reveal open={!open} lazy>
         <button type="button" className="time-range-add" aria-expanded={false} onClick={() => {
           setOpen(true);
           onChange({ startTime: DEFAULT_TIMES.start, endTime: DEFAULT_TIMES.end });
         }}>
           <Clock size={17} aria-hidden />Add times
         </button>
-      </div>
-    );
-  }
-  return (
-    <div className="time-range stack-sm">
-      <div className="time-range-head">
-        <span className="time-range-label" id={presetsId}><Clock size={17} aria-hidden />Times</span>
-        <button type="button" className="time-range-remove" onClick={() => {
-          setOpen(false);
-          onChange({ startTime: '', endTime: '' });
-        }}>Remove times</button>
-      </div>
-      <div className="chips" role="group" aria-labelledby={presetsId}>
-        {TIME_PRESETS.map(p => {
-          const on = p.start === startTime && p.end === endTime;
-          return (
-            <button key={p.label} type="button" className={`chip${on ? ' on' : ''}`} aria-pressed={on}
-              aria-label={`${p.label}, ${presetText(p.start, p.end)}`}
-              onClick={() => onChange({ startTime: p.start, endTime: p.end })}>
-              {p.label}<span className="chip-time" aria-hidden>{presetText(p.start, p.end)}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="grid-2 when-time-row">
-        <Field label="Start time">
-          <select value={startTime} onChange={e => {
-            const next = e.target.value;
-            onChange({ startTime: next, endTime: shiftEnd(startTime, next, endTime) });
-          }}>
-            <option value="">No start time</option>
-            {optionsFor(startTime).map(t => <option key={t} value={t}>{formatLocalTime(t)}</option>)}
-          </select>
-        </Field>
-        <Field label="End time">
-          <select value={endTime} onChange={e => onChange({ startTime, endTime: e.target.value })}>
-            <option value="">No end time</option>
-            {optionsFor(endTime).map(t => <option key={t} value={t}>{formatLocalTime(t)}</option>)}
-          </select>
-        </Field>
-      </div>
+      </Reveal>
+      <Reveal open={open} lazy><div className="stack-sm">
+        <div className="time-range-head">
+          <span className="time-range-label" id={presetsId}><Clock size={17} aria-hidden />Times</span>
+          <button type="button" className="time-range-remove" onClick={() => {
+            setOpen(false);
+            onChange({ startTime: '', endTime: '' });
+          }}>Remove times</button>
+        </div>
+        <div className="chips" role="group" aria-labelledby={presetsId}>
+          {TIME_PRESETS.map(p => {
+            const on = p.start === startTime && p.end === endTime;
+            return (
+              <button key={p.label} type="button" className={`chip${on ? ' on' : ''}`} aria-pressed={on}
+                aria-label={`${p.label}, ${presetText(p.start, p.end)}`}
+                onClick={() => onChange({ startTime: p.start, endTime: p.end })}>
+                {p.label}<span className="chip-time" aria-hidden>{presetText(p.start, p.end)}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid-2 when-time-row">
+          <Field label="Start time">
+            <select value={startTime} onChange={e => {
+              const next = e.target.value;
+              onChange({ startTime: next, endTime: shiftEnd(startTime, next, endTime) });
+            }}>
+              <option value="">No start time</option>
+              {optionsFor(startTime).map(t => <option key={t} value={t}>{formatLocalTime(t)}</option>)}
+            </select>
+          </Field>
+          <Field label="End time">
+            <select value={endTime} onChange={e => onChange({ startTime, endTime: e.target.value })}>
+              <option value="">No end time</option>
+              {optionsFor(endTime).map(t => <option key={t} value={t}>{formatLocalTime(t)}</option>)}
+            </select>
+          </Field>
+        </div>
+      </div></Reveal>
     </div>
   );
 }

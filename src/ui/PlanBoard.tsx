@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
@@ -23,6 +23,7 @@ import { stretchName } from './BestStretches';
 import { proposedRuns } from '../domain/proposal';
 import { leadingStretch, worksFor } from '../domain/stretches';
 import { ventureTimeZone, wallTimeAt } from '../domain/timeZone';
+import { Details, Reveal } from './Reveal';
 import { SyncBadge } from './SyncBadge';
 import { TripMenu } from './TripList';
 import type { Trip } from '../domain/types';
@@ -40,43 +41,45 @@ import { VentureDetails } from './VentureDetails';
  * **Decide which dates** otherwise; PRD v0.43), and the time left to opt in.
  */
 function Headcount({ trip, update }: TabProps) {
+  const id = useId();
   const [expanded, setExpanded] = useState(false);
   const { adults, children } = trip.travelers;
   const set = (patch: { adults?: number; children?: number }) =>
     update(t => ({ ...t, planningHeadcount: undefined, headcountSet: true, travelers: { ...t.travelers, ...patch } }));
   return (
     <div className="board-brief board-headcount">
-      <button type="button" className="board-link board-row" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      <button type="button" className="board-link board-row" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
         <UsersRound size={18} aria-hidden />{expanded ? 'Close adults and children' : 'Add adults and children'}<ChevronDown size={18} aria-hidden />
       </button>
-      {expanded && <div className="stack-sm">
+      <Reveal id={id} open={expanded}><div className="stack-sm">
         <p className="muted small">Optional. Include yourself and anyone coming who won’t answer the invitation. This helps with the budget and doesn’t change who can join.</p>
         <div className="detail-pair">
           <Field label="Adults"><NumberInput value={adults} min={1} onChange={v => set({ adults: v !== null && v >= 1 ? Math.round(v) : 1 })} aria-label="Adults" /></Field>
           <Field label="Children"><NumberInput value={children} min={0} onChange={v => set({ children: v !== null && v >= 0 ? Math.round(v) : 0 })} aria-label="Children" /></Field>
         </div>
-      </div>}
+      </div></Reveal>
     </div>
   );
 }
 
 function Brief({ trip, update }: TabProps) {
+  const id = useId();
   const [expanded, setExpanded] = useState(false);
   const earlier = FOLLOW_UP_QUESTIONS.filter(q => q.id !== 'purpose' && q.id !== 'avoid' && trip.answers[q.id]?.trim());
   const answer = (key: string, value: string) => update(t => ({ ...t, answers: { ...t.answers, [key]: value } }));
   const hasBrief = !!(trip.answers.purpose || trip.answers.avoid || trip.notes || earlier.length);
   return (
     <div className="board-brief">
-      <button type="button" className="board-link board-row" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      <button type="button" className="board-link board-row" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
         <NotebookPen size={18} aria-hidden />{expanded ? 'Close note' : hasBrief ? 'Venture note' : 'Add a note'}<ChevronDown size={18} aria-hidden />
       </button>
       {hasBrief && !trip.briefShared && <p className="board-local">Private draft · Only you can see these notes.</p>}
-      {!expanded && <>
+      {(trip.answers.purpose || trip.answers.avoid || trip.notes) && <Reveal open={!expanded}>
         {trip.answers.purpose && <p className="board-text">{trip.answers.purpose}</p>}
         {trip.answers.avoid && <p className="board-text"><strong>Please avoid</strong> · {trip.answers.avoid}</p>}
         {trip.notes && <p className="board-text">{trip.notes}</p>}
-      </>}
-      {expanded && <div className="stack-sm">
+      </Reveal>}
+      <Reveal id={id} open={expanded} lazy><div className="stack-sm">
         <p className="muted small">These three lines are optional. {trip.briefShared
           ? 'The Crew will see them when sharing is connected. Viewers won’t.'
           : 'Review these notes before sharing them with the Crew. Viewers won’t see them.'}</p>
@@ -88,11 +91,10 @@ function Brief({ trip, update }: TabProps) {
         }} /></Field>
         {!trip.briefShared && <button type="button" className="board-link" onClick={() => update(t => ({ ...t, briefShared: true }))}>Share with crew</button>}
         <p className="board-local">Preview only. No messages are sent.</p>
-        {earlier.length > 0 && <details>
-          <summary>Earlier planning notes · Planner only</summary>
+        {earlier.length > 0 && <Details summary="Earlier planning notes · Planner only">
           {earlier.map(q => <p key={q.id}><strong>{q.question}</strong> {trip.answers[q.id]}</p>)}
-        </details>}
-      </div>}
+        </Details>}
+      </div></Reveal>
     </div>
   );
 }
@@ -118,6 +120,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
   const roster = useCrewRoster(trip);
   const { inAccount, members, reload } = roster;
   const filled = inAccount && members ? members.length : null;
+  const ids = useId();
   const [changing, setChanging] = useState(false);
   const [dateSaved, setDateSaved] = useState(false);
   const changeLink = useRef<HTMLButtonElement>(null);
@@ -149,7 +152,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
     return (
       <section className={flat ? 'board-day flat' : 'board-day'} key={key} aria-label={flat && !fixed ? 'One day or evening' : description}>
         {!flat && <h2>
-          <button type="button" className="board-toggle" aria-expanded={expanded}
+          <button type="button" className="board-toggle" aria-expanded={expanded} aria-controls={`${ids}-${key}`}
             onClick={() => toggleSection(key, expanded)}>
             <span>{description}</span>
             <small>{items.length ? pending + ' open · ' + count + ' decided'
@@ -157,24 +160,22 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
             <ChevronDown size={18} aria-hidden />
           </button>
         </h2>}
-        <div className="board-stack" hidden={!expanded}>
+        <Reveal id={`${ids}-${key}`} open={expanded}><div className="board-stack">
           {items.map(entry => <DecisionCard key={entry.id} {...{ entry, trip, days, send }} />)}
           <BoardComposer day={day} onGear={showGear} offerGear={day === 0 && !trip.gear?.length && !gearOpen} hasPotluck={items.some(item => item.foodStyle === 'potluck')} overnight={overnight} empty={day === 0 && empty} onSave={send} />
           {day !== null && (note || items.length > 0 || days.length > 1) && (
-            <details className="board-notes">
-              <summary>{note ? 'Day notes' : 'Add a day note'}</summary>
+            <Details className="board-notes" summary={note ? 'Day notes' : 'Add a day note'}>
               <textarea aria-label={'Notes for ' + description} rows={2} value={note ?? ''} onChange={e => {
                 const value = e.target.value;
                 update(t => ({ ...t, dayNotes: { ...t.dayNotes, [key]: value } }));
               }} />
-            </details>
+            </Details>
           )}
-          {!!info?.legs.length && <details className="board-notes">
-            <summary>Travel time and costs · Planner only</summary>
+          {!!info?.legs.length && <Details className="board-notes" summary="Travel time and costs · Planner only">
             {info.legs.map(leg => <LegPanel key={leg.key} leg={leg} currency={trip.currency} people={travelerCount(trip)}
               onChange={patch => update(t => ({ ...t, moves: { ...t.moves, [leg.key]: { ...(t.moves?.[leg.key] ?? leg.move), ...patch } } }))} />)}
-          </details>}
-        </div>
+          </Details>}
+        </div></Reveal>
       </section>
     );
   }

@@ -7,6 +7,7 @@ import { timeZoneOptions, ventureTimeZone } from '../domain/timeZone';
 import { BudgetPill } from './BudgetTab';
 import { Field } from './common';
 import { ChangeDate } from './ChangeDate';
+import { Details, Reveal } from './Reveal';
 import { go, href } from './router';
 import type { TabProps } from './TripView';
 import { whenText } from './VentureCard';
@@ -64,10 +65,9 @@ function Editor({ trip, update, part, close, changeDate }: TabProps & { part: Pa
         <Field label="Place (optional)"><input placeholder="A spot or a neighborhood" value={place} onChange={e => setPlace(e.target.value)} /></Field>
         {shared && !place.trim() && name.trim() !== trip.name &&
           <label className="board-line"><input type="checkbox" checked={keepSetting} onChange={e => setKeepSetting(e.target.checked)} />Keep “{trip.destination}” as the place</label>}
-        <details open={!!trip.region}>
-          <summary>More about the area</summary>
+        <Details defaultOpen={!!trip.region} summary="More about the area">
           <Field label="Area (optional)"><input value={region} onChange={e => setRegion(e.target.value)} /></Field>
-        </details>
+        </Details>
       </>}
       {part === 'crew' && <>
         <h2>How many people are you planning for?</h2>
@@ -81,8 +81,10 @@ function Editor({ trip, update, part, close, changeDate }: TabProps & { part: Pa
           ? <button type="button" className="board-link" onClick={changeDate}>Change the date · {whenText(trip, 'board')}</button>
           : dated ? <p className="small">The date can’t change once the Venture has started.</p>
           : <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Review dates</a>}
-        {editingZone ? <ZonePicker zone={zone} change={setZone} /> :
-          <button type="button" className="board-link" onClick={() => setEditingZone(true)}>Change time zone · {zone.replaceAll('_', ' ')}</button>}
+        <div>
+          <Reveal open={editingZone} lazy><ZonePicker zone={zone} change={setZone} /></Reveal>
+          <Reveal open={!editingZone} lazy><button type="button" className="board-link" onClick={() => setEditingZone(true)}>Change time zone · {zone.replaceAll('_', ' ')}</button></Reveal>
+        </div>
       </>}
       {error && <p role="alert">{error}</p>}
       <div className="board-actions">

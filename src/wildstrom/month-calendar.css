@@ -21,7 +21,7 @@
   font: 400 11px/16px var(--mono);
   letter-spacing: 0.04em;
 }
-.month-calendar .mc-month + .mc-month { margin-top: 8px; }
+.month-calendar .reveal + .reveal .mc-month { margin-top: 8px; }
 .month-calendar .mc-month-title {
   text-transform: none;
   margin: 0;

@@ -20,6 +20,7 @@ The planner and the invitation page keep their current visual design. The next d
 | Launch | `src/domain/newTrip.ts` | Convert a validated draft with its stable launch ID. The wizard owns navigation. |
 | Crew responses | `src/ui/useInvitationResponse.ts` | Keep drafts separate from confirmed responses and scope request keys to an invitation. |
 | Plan Board | `src/domain/boardSchedule.ts`, `src/ui/useBoardControls.ts` | Group days and overflow separately from disclosure, focus and announcements. |
+| Everything that expands | `src/ui/Reveal.tsx`, `src/wildstrom/reveal.css` | Open and close every expanding part the same way, new ones included ([design system §10](design-system.md#10-motion)). |
 | Budget | `src/domain/budget.ts`, `budgetDisplay.ts` | Keep calculations independent of currency formatting and labels. |
 | Venture cards | `src/domain/ventureCard.ts`, `src/domain/card/` | Keep the shared planner and Worker interface. Separate fields, text measurement, layout and SVG drawing. |
 

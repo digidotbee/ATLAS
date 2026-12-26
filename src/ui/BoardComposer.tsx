@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Backpack, BedDouble, CarFront, Check, ChevronDown, LockKeyhole, MessagesSquare, Mountain, Pencil, Plane, Plus, Shapes, Utensils } from 'lucide-react';
 import type { FoodStyle } from '../domain/types';
+import { Reveal, scrollWhenRevealed } from './Reveal';
 import { createDecision, foodStyles, prompts, type BoardAction, type BoardKind } from '../domain/board';
 
 const icons = { activities: Mountain, food: Utensils, lodging: BedDouble, flights: Plane, transport: CarFront, other: Shapes };
@@ -35,8 +36,7 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
   useEffect(() => {
     if (!expanded) return;
     const panel = composer.current;
-    const target = panel?.querySelector('.board-editor') ?? panel;
-    target?.scrollIntoView({ block: 'nearest' });
+    scrollWhenRevealed(panel?.querySelector('.board-editor') ?? panel?.querySelector('.board-kinds'));
   }, [expanded, kind, activeFood]);
 
   function choose(key: BoardKind) {
@@ -61,7 +61,6 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
   }
   function close() {
     setExpanded(false);
-    setKind(null);
     setEditing(false);
   }
   function save(direct: boolean) {
@@ -87,21 +86,21 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
       <button type="button" className="board-add" aria-expanded={expanded} aria-controls={id} onClick={() => expanded ? close() : setExpanded(true)}>
         <Plus size={19} aria-hidden /> Add to the Venture <ChevronDown size={17} aria-hidden />
       </button>
-      {!expanded && empty && (
-        <div className="board-starters">
+      {empty && (
+        <Reveal open={!expanded}><div className="board-starters">
           {(['activities', 'food', 'lodging'] as const).filter(key => overnight || key !== 'lodging').map(key => {
             const Icon = icons[key];
             return <button type="button" key={key} onClick={() => choose(key)}><Icon size={17} aria-hidden />{starters[key]}</button>;
           })}
           {offerGear && <button type="button" onClick={onGear}><Backpack size={17} aria-hidden />What to bring</button>}
-        </div>
+        </div></Reveal>
       )}
-      {!expanded && hasPotluck && (
-        <button type="button" className="board-link" onClick={() => pickFood('potluck')}>
+      {hasPotluck && (
+        <Reveal open={!expanded}><button type="button" className="board-link" onClick={() => pickFood('potluck')}>
           <Plus size={16} aria-hidden /> Add another dish
-        </button>
+        </button></Reveal>
       )}
-      <div id={id} hidden={!expanded}>
+      <Reveal id={id} open={expanded} lazy onClosed={() => setKind(null)}>
         <div className="board-kinds" role="group" aria-label="Add a category">
           {kinds.map(key => {
             const Icon = icons[key];
@@ -116,7 +115,7 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
           <Backpack size={19} aria-hidden />What to bring
         </button>}
         {kind && draft && prompt && (
-          <div className="board-editor">
+          <Reveal open enter><div className="board-editor">
             {kind === 'lodging' && <span className="board-label">Whole Venture</span>}
             {editing ? (
               <div className="board-line">
@@ -158,9 +157,9 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
               </button>
             </div>
             <p className="board-local">Only you can add ideas and vote in this preview. No invites are sent.</p>
-          </div>
+          </div></Reveal>
         )}
-      </div>
+      </Reveal>
     </div>
   );
 }

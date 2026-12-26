@@ -199,7 +199,17 @@ import { Icon } from '@/ui/Icon';
 
 ## 10. Motion
 
-Color and border changes take 120 to 150ms, fades 200ms, panels 280ms with `cubic-bezier(.2,0,.2,1)`. Animate `transform` and `opacity`, not layout; **Who can make it?** on Review dates is the one exception (Dot, December 23, 2026). Anything decorative runs only inside `prefers-reduced-motion: no-preference`.
+Color and border changes take 120 to 150ms, fades 200ms, panels 280ms with `cubic-bezier(.2,0,.2,1)`. Animate `transform` and `opacity`, not layout; parts that expand are the one exception (Dot, December 23 and 26, 2026). Anything decorative runs only inside `prefers-reduced-motion: no-preference`.
+
+**Everything that expands uses `Reveal`** (`src/ui/Reveal.tsx`, styles in `reveal.css`), never a bare `{open && …}`, `hidden` or `<details>`. This is the treatment for every new expanding part added to the app (Dot, December 26, 2026), and `src/ui/Reveal.guard.test.ts` fails when a toggle opens something without it. The space opens through `grid-template-rows` while the content rises 64px into it and fades in, all over 500ms `cubic-bezier(.5,1,.89,1)`; closing plays it back, and a tap halfway turns it around. The timing and direction come from [the wallet Dot picked](https://codepen.io/gokulramesh94/pen/RwrzJGr) (GSAP, 0.5s, its default ease), rebuilt in CSS with no new dependency.
+- `lazy` keeps content only while it's open: for forms, and for a button and the form that replaces it (one `Reveal` each, so one closes as the other opens).
+- `enter` opens content as it arrives, such as the months **Show more months** adds.
+- `Details` is the same motion on a native `<details>`.
+- `scrollWhenRevealed` waits for the full height before scrolling to something inside.
+- Anything slow to draw that moves as a part opens, such as the slide with its print texture, gets its own layer (`will-change: transform`), so it isn't drawn again on every frame.
+- Closed content is skipped by the browser (`content-visibility: hidden`), so closed days on a long Venture cost no layout or drawing.
+- Don’t write a second expanding animation or change the timing in one place. Change `Reveal` and `reveal.css`, and everything follows.
+- The ⋯ menu floats over the page, so it only fades and rises 16px over 280ms.
 
 ## 11. Accessibility
 
@@ -221,7 +231,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 ## 12. Files and guardrails
 
 - Edit colors and type in `src/wildstrom/tokens.json` only, then run `npm run sync:design`. CI's `npm run check:design` rejects stale CSS, missing imports, unknown variables and theme rules.
-- Put a rule in the module that owns the component: masthead, header and `.wordmark` in `shell.css`; buttons, fields, chips, headings in `primitives.css`; pointer transitions in `editorial-controls.css`; Home, Venture rows and the phone bar in `home-layout.css`; `@font-face` in `fonts.css`. No override layer at the end of the manifest.
+- Put a rule in the module that owns the component: masthead, header and `.wordmark` in `shell.css`; buttons, fields, chips, headings in `primitives.css`; pointer transitions in `editorial-controls.css`; Home, Venture rows and the phone bar in `home-layout.css`; `@font-face` in `fonts.css`; everything that opens and closes, with its toggles and chevrons, in `reveal.css`. No override layer at the end of the manifest.
 - `plan-board.css`, `month-calendar.css`, `proposed-dates.css` and `time-range.css` keep every selector inside their own root.
 - `npm run dev`, then `/wildstrom.html`, shows the components with made-up data. It isn't in the production build.
 - `VentureCard` only presents; its parent owns actions and storage.
@@ -231,6 +241,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-26 | PRD v0.83: one expanding motion everywhere (§10). `.reveal` moves from an 8px slide down over 280ms to a 64px rise and fade over 500ms, clips only while closed or moving, and takes no room in a stack when closed. Chevrons turn over the same 500ms. The rules move from `planning.css` to their own `reveal.css`. No token change. |
 | 2026-12-26 | PRD v0.82, ifcancan redesign step 4. **Plan Board:** one top row (**All Ventures**, the label, the menu); **Invite your Crew** is the page's one coral button until its panel opens right under it, above the card (`.invite-panel`), where the button becomes an outlined **Close invite** and **Share** takes the coral; setup actions are `.board-row`s (50px, ruled, ink text, coral icon, chevron) and `BudgetPill` takes `row`; day titles are Bebas Neue 28/30 in `--heading`. **Who:** the list comes first, an RSVP is a `.stamp` (DM Mono 13px, outlined, turned -1.5°, `--butter` for **Going**), and **Remove from Crew** is quiet. **Calendars:** days are 44px, or the column's width under about 350px; the lightest count fill is 38% `--selected`; on **Review dates** the proposed band has an outline. **Review dates**, **Who** and **Budget** share `.trip-page`: way back and menu on one row, save status at the foot. The budget panel no longer slides 80px down over what follows it. No new token. |
 | 2026-12-26 | PRD v0.81 ([LAUNCH-01](user-stories.md#launch-01)): the idea chips leave **Set the Scene**. No token change. |
 | 2026-12-26 | PRD v0.80 ([CREW-07](user-stories.md#crew-07)): **FROM [NAME]** on the slide, DM Mono 34px in `--ink-dark`, right-aligned in the top right corner across from the coral cross, clear of **MADE WITH ALOHA**. `PICTURE_DESIGN` is 6. |

@@ -65,7 +65,7 @@ describe('Review dates, the voting workspace (DATE-01)', () => {
   it('DATE-01 shows each answer as a pill, a pending answer apart from None of these work, with the time left to opt in', async () => {
     const trip = proposal(2);
     open(withCrew(trip, [member('a', 'Ana', all), member('b', 'Ben', []), member('c', 'Cy', [], false)]), trip);
-    const pills = within(await screen.findByRole('list', { name: 'Answers' })).getAllByRole('listitem');
+    const pills = within(await screen.findByRole('list', { name: 'Answers', hidden: true })).getAllByRole('listitem', { hidden: true });
     expect(pills.map((p) => p.textContent)).toEqual(['Ana · Friday–Sunday work', 'Ben · None of these work', 'Cy · No answer yet']);
     expect(pills[2].className).toBe('pending');
     expect(screen.getByText(/^Remaining time to opt in: /)).toBeTruthy();
@@ -121,7 +121,7 @@ describe('Review dates, the voting workspace (DATE-01)', () => {
   it('DATE-01 lists no stretch before anyone can make a day', async () => {
     const trip = proposal(2);
     open(withCrew(trip, [member('b', 'Ben', [])]), trip);
-    await screen.findByRole('list', { name: 'Answers' });
+    await screen.findByRole('list', { name: 'Answers', hidden: true });
     expect(screen.queryByText('Best stretches')).toBeNull();
   });
 

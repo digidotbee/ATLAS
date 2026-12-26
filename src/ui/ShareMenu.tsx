@@ -1,4 +1,5 @@
 import { Field } from './common';
+import { Reveal } from './Reveal';
 import type { useInviteShare } from './useInviteShare';
 
 /**
@@ -9,7 +10,7 @@ import type { useInviteShare } from './useInviteShare';
 export function ShareMenu({ sharer, ready = true }: { sharer: ReturnType<typeof useInviteShare>; ready?: boolean }) {
   const { menu, status, manual, manualRef, copy, moreApps, mail } = sharer;
   return <>
-    {menu && ready && (
+    <Reveal open={!!menu && ready} lazy enter>
       <div className="actions invite-menu" role="group" aria-label="Share your invite">
         <button type="button" className="btn btn-small" onClick={() => void copy()}>Copy invite</button>
         {typeof navigator.share === 'function' && (
@@ -17,7 +18,7 @@ export function ShareMenu({ sharer, ready = true }: { sharer: ReturnType<typeof 
         )}
         <a className="btn btn-small btn-ghost" href={mail} onClick={sharer.mailed}>Email</a>
       </div>
-    )}
+    </Reveal>
     {status && <p className="board-local" role="status">{status}</p>}
     {manual && (
       <Field label="Copy this invite" hint="Your browser blocked copying. Copy the text yourself and paste it into your group chat.">

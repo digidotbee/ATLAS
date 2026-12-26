@@ -6,6 +6,7 @@ import type { Candidate, Trip } from '../domain/types';
 import { endsNextDay } from '../domain/newTrip';
 import { formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
 import { IdeaDetails } from './IdeaDetails';
+import { Details, Reveal } from './Reveal';
 
 interface Props {
   trip: Trip;
@@ -99,56 +100,55 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
       {!!options.length && <div ref={optionsRow} className="board-options">
         {options.map(c => (
           <div className="board-option" key={c.id}>
-            {editingId === c.id ? (
+            <Reveal open={editingId === c.id} lazy>
               <IdeaDetails candidate={c} currency={trip.currency} onCancel={() => setEditingId(undefined)} onSave={edit} />
-            ) : (
-              <>
-                {(options.length > 1 || c.name !== heading) && <strong>{c.name}{chosen === c && ' · Locked in'}</strong>}
-                <div className="board-data">
-                  {c.time ? <span>{formatLocalTime(c.time)}</span> : !privateLeg && category !== 'lodging' && chosen === c && (
-                    <span>{shape.days === 1 && date?.startTime && date.endTime
-                      ? formatLocalTime(date.startTime) + ' – ' + formatLocalTime(date.endTime) + (endsNextDay(date) ? NEXT_DAY_SUFFIX : '') : 'Time TBD'}</span>
-                  )}
-                  {c.location && <span>{c.location}</span>}
-                  {c.booked && <strong>Booked</strong>}
-                  {c.price > 0 && <span>{c.priceStatus === 'estimated' ? 'Estimate' : 'Verified'} · {candidateCost(c, shape) > 0
-                    ? <Money amount={candidateCost(c, shape)} currency={trip.currency} /> : 'Check dates and units'}</span>}
-                  {c.url && /^https?:\/\//i.test(c.url) && <a target="_blank" rel="noopener noreferrer" href={c.url}>Source</a>}
-                </div>
-                {c.notes && <p className="board-text">{c.notes}</p>}
-                <div className="board-actions">
-                  {c.status === 'rejected' ? (
-                    <button type="button" className="btn btn-small" onClick={() => send({ type: 'restore', id, optionId: c.id })}>Restore idea</button>
-                  ) : mode === 'question' && (
-                    <>
-                      {!privateLeg && <button type="button" className="btn btn-small" aria-label={'Vote for ' + c.name}
-                        aria-pressed={!!c.plannerVote} onClick={() => send({ type: 'vote', id, optionId: c.id })}>
-                        <ThumbsUp size={15} aria-hidden />{c.plannerVote ? 'Voted' : 'Vote'}
-                      </button>}
-                      {chosen !== c && <button type="button" className="btn btn-small" onClick={() => lock(c)}>Lock this option</button>}
-                    </>
-                  )}
-                  <button type="button" className="board-link" onClick={() => setEditingId(c.id)}>Edit details</button>
-                  {mode === 'question' && chosen !== c && <button type="button" className="board-link" onClick={() => {
-                    if (confirm('Remove “' + c.name + '” from this question?')) send({ type: 'removeIdea', id, optionId: c.id });
-                  }}>Remove idea</button>}
-                </div>
-              </>
-            )}
+            </Reveal>
+            <Reveal open={editingId !== c.id} lazy>
+              {(options.length > 1 || c.name !== heading) && <strong>{c.name}{chosen === c && ' · Locked in'}</strong>}
+              <div className="board-data">
+                {c.time ? <span>{formatLocalTime(c.time)}</span> : !privateLeg && category !== 'lodging' && chosen === c && (
+                  <span>{shape.days === 1 && date?.startTime && date.endTime
+                    ? formatLocalTime(date.startTime) + ' – ' + formatLocalTime(date.endTime) + (endsNextDay(date) ? NEXT_DAY_SUFFIX : '') : 'Time TBD'}</span>
+                )}
+                {c.location && <span>{c.location}</span>}
+                {c.booked && <strong>Booked</strong>}
+                {c.price > 0 && <span>{c.priceStatus === 'estimated' ? 'Estimate' : 'Verified'} · {candidateCost(c, shape) > 0
+                  ? <Money amount={candidateCost(c, shape)} currency={trip.currency} /> : 'Check dates and units'}</span>}
+                {c.url && /^https?:\/\//i.test(c.url) && <a target="_blank" rel="noopener noreferrer" href={c.url}>Source</a>}
+              </div>
+              {c.notes && <p className="board-text">{c.notes}</p>}
+              <div className="board-actions">
+                {c.status === 'rejected' ? (
+                  <button type="button" className="btn btn-small" onClick={() => send({ type: 'restore', id, optionId: c.id })}>Restore idea</button>
+                ) : mode === 'question' && (
+                  <>
+                    {!privateLeg && <button type="button" className="btn btn-small" aria-label={'Vote for ' + c.name}
+                      aria-pressed={!!c.plannerVote} onClick={() => send({ type: 'vote', id, optionId: c.id })}>
+                      <ThumbsUp size={15} aria-hidden />{c.plannerVote ? 'Voted' : 'Vote'}
+                    </button>}
+                    {chosen !== c && <button type="button" className="btn btn-small" onClick={() => lock(c)}>Lock this option</button>}
+                  </>
+                )}
+                <button type="button" className="board-link" onClick={() => setEditingId(c.id)}>Edit details</button>
+                {mode === 'question' && chosen !== c && <button type="button" className="board-link" onClick={() => {
+                  if (confirm('Remove “' + c.name + '” from this question?')) send({ type: 'removeIdea', id, optionId: c.id });
+                }}>Remove idea</button>}
+              </div>
+            </Reveal>
           </div>
         ))}
       </div>}
-      {mode === 'question' && !archived && !privateLeg && (adding ? (
-        <form className="board-line" onSubmit={e => { e.preventDefault(); add(); }}>
+      {mode === 'question' && !archived && !privateLeg && <div>
+        <Reveal open={!adding} lazy>
+          <button className="board-link" type="button" onClick={() => setAdding(true)}><Plus size={17} aria-hidden />Add an idea</button>
+        </Reveal>
+        <Reveal open={adding} lazy><form className="board-line" onSubmit={e => { e.preventDefault(); add(); }}>
           <input type="text" autoFocus aria-label="Your idea" placeholder="Name your idea" value={idea} onChange={e => setIdea(e.target.value)} />
           <button type="submit" disabled={!idea.trim()} className="btn btn-primary">Add idea</button>
           <button type="button" className="board-link" onClick={() => setAdding(false)}>Cancel</button>
-        </form>
-      ) : (
-        <button className="board-link" type="button" onClick={() => setAdding(true)}><Plus size={17} aria-hidden />Add an idea</button>
-      ))}
-      <details className="board-tools">
-        <summary>Move or remove</summary>
+        </form></Reveal>
+      </div>}
+      <Details className="board-tools" summary="Move or remove">
         <div className="board-line">
           <select aria-label="Move to" value={day ?? ''} onChange={e => {
             send({ type: 'move', id, day: e.target.value === '' ? null : Number(e.target.value) });
@@ -162,7 +162,7 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
               send({ type: 'remove', id });
           }}>Remove from plan</button>
         </div>
-      </details>
+      </Details>
     </article>
   );
 }

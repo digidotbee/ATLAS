@@ -4,6 +4,7 @@ import { dateOrderOf } from '../domain/share';
 import type { Trip } from '../domain/types';
 import { useStoreActions } from '../state/store';
 import { href } from './router';
+import { Reveal } from './Reveal';
 import { ShareMenu } from './ShareMenu';
 import type { TabProps } from './TripView';
 import { useInviteShare } from './useInviteShare';
@@ -36,31 +37,30 @@ function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'd
   });
   const what = kind === 'date' ? 'New date' : 'New dates';
 
-  if (snoozed && !open) {
-    return (
-      <p className="board-local let-crew-reminder">
+  const asks = !snoozed || open;
+  return (
+    <div>
+      <Reveal open={!asks} lazy><p className="board-local let-crew-reminder">
         {what} · <strong>Not shared yet</strong>{' '}
         <button type="button" className="board-link" onClick={() => setOpen(true)}>Let your Crew know</button>
-      </p>
-    );
-  }
-  return (
-    <section className="let-crew-know stack-sm" aria-labelledby={`let-crew-${trip.id}`}>
-      <h2 id={`let-crew-${trip.id}`} ref={heading} tabIndex={-1}>Let your Crew know</h2>
-      <p className="board-local">{kind === 'date'
-        ? 'The new date is saved. Your Crew won’t see it until you share it.'
-        : 'Your new dates are saved. Your Crew won’t see them until you share.'}</p>
-      <p className="let-crew-message" aria-label="Your message">{message}</p>
-      <div className="board-actions">
-        <button type="button" className="btn btn-primary btn-small" disabled={sharer.saving} aria-busy={sharer.saving}
-          onClick={() => void sharer.share()}>Share</button>
-        <button type="button" className="btn btn-ghost btn-small" onClick={() => {
-          sharer.clear();
-          setOpen(false);
-          if (!snoozed) update((t) => ({ ...t, unsharedChange: t.unsharedChange && { ...t.unsharedChange, snoozed: true } }));
-        }}>Not now</button>
-      </div>
-      <ShareMenu sharer={sharer} />
-    </section>
+      </p></Reveal>
+      <Reveal open={asks} lazy><section className="let-crew-know stack-sm" aria-labelledby={`let-crew-${trip.id}`}>
+        <h2 id={`let-crew-${trip.id}`} ref={heading} tabIndex={-1}>Let your Crew know</h2>
+        <p className="board-local">{kind === 'date'
+          ? 'The new date is saved. Your Crew won’t see it until you share it.'
+          : 'Your new dates are saved. Your Crew won’t see them until you share.'}</p>
+        <p className="let-crew-message" aria-label="Your message">{message}</p>
+        <div className="board-actions">
+          <button type="button" className="btn btn-primary btn-small" disabled={sharer.saving} aria-busy={sharer.saving}
+            onClick={() => void sharer.share()}>Share</button>
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => {
+            sharer.clear();
+            setOpen(false);
+            if (!snoozed) update((t) => ({ ...t, unsharedChange: t.unsharedChange && { ...t.unsharedChange, snoozed: true } }));
+          }}>Not now</button>
+        </div>
+        <ShareMenu sharer={sharer} />
+      </section></Reveal>
+    </div>
   );
 }
