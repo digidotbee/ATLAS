@@ -5,8 +5,6 @@ import { dateOrderOf } from '../domain/share';
 import { Banner } from './common';
 import { usePlannerName } from './usePlannerName';
 
-const IDEAS = ['Beach day', 'Game night', 'Cabin weekend'];
-
 /** The wizard's first step (LAUNCH-01): name the idea, see the card friends will get, and say where if it's known. */
 export function IdeaStep({ draft, set, error, nameRef }: {
   draft: NewTripDraft;
@@ -30,13 +28,6 @@ export function IdeaStep({ draft, set, error, nameRef }: {
           aria-invalid={!!error || undefined}
         />
         {error && <Banner tone="error">{error}</Banner>}
-        <div className="chips" role="group" aria-label="Ideas to start from">
-          {IDEAS.map((idea) => (
-            <button key={idea} type="button" className={title === idea ? 'chip on' : 'chip'} aria-pressed={title === idea} onClick={() => set({ name: idea })}>
-              {idea}
-            </button>
-          ))}
-        </div>
       </div>
       <figure className="idea-card">
         <Card title={title || 'Can we…?'} />

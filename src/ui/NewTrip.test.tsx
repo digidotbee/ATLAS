@@ -85,10 +85,8 @@ describe('Venture creation wizard', () => {
     next();
     expect(screen.getByRole('alert').textContent).toBe('Add a destination, a spot, or a vibe.');
     expect(document.activeElement).toBe(screen.getByLabelText('Destination, spot or vibe'));
-    fireEvent.click(screen.getByRole('button', { name: 'Game night' }));
+    fireEvent.change(screen.getByLabelText('Destination, spot or vibe'), { target: { value: 'Game night' } });
     expect(screen.queryByRole('alert')).toBeNull();
-    expect((screen.getByLabelText('Destination, spot or vibe') as HTMLInputElement).value).toBe('Game night');
-    expect(screen.getByRole('button', { name: 'Game night' }).getAttribute('aria-pressed')).toBe('true');
     expect(card()).not.toBe(blank);
     next();
     launch();
