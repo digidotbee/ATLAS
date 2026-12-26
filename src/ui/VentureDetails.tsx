@@ -137,7 +137,7 @@ export function VentureDetails({ trip, update, members = [] }: TabProps & { memb
             <Icon size={18} aria-hidden /><span>{text}</span><ChevronRight size={16} aria-hidden />
           </button>
         ))}
-        <div className="board-actions"><BudgetPill trip={trip} active={false} /></div>
+        <BudgetPill trip={trip} active={false} row />
       </>}
     </section>
   );

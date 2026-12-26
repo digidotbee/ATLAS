@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react';
 import type { Trip } from '../domain/types';
 import { useVentures, useStoreActions } from '../state/store';
 import { BudgetPanel } from './BudgetPanel';
@@ -28,15 +29,13 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
   const props: TabProps = { trip, update: fn => updateTrip(id, fn) };
   if (tab === 'plan' || tab === 'setup') return <PlanBoard key={trip.id} {...props} editing={tab === 'setup'} />;
   return (
-    <div className="page wide">
+    <div className={tab === 'budget' ? 'page wide trip-page' : 'page wide trip-page about-crew'}>
       <header className="trip-header">
-        <div>
-          <a className="crumb" href={href({ page: 'trip', id, tab: 'plan' })}>← Back to Plan Board</a>
-          <h1>{trip.name}</h1>
-          <BudgetPill trip={trip} active={tab === 'budget'} />
-          <SyncBadge tripId={trip.id} />
-        </div>
+        <a className="crumb" href={href({ page: 'trip', id, tab: 'plan' })}><ChevronLeft size={16} aria-hidden />Plan Board</a>
         <TripMenu key={tab} t={trip} workspace />
+        <h1>{trip.name}</h1>
+        {/* The budget panel beside these pages says the target; the budget page's own tab marks itself. */}
+        {tab === 'budget' && <BudgetPill trip={trip} active />}
       </header>
       <div className="trip-layout">
         <main className="trip-main">
@@ -46,6 +45,7 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
         </main>
         <BudgetPanel trip={trip} />
       </div>
+      <SyncBadge tripId={trip.id} />
     </div>
   );
 }

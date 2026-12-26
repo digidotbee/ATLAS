@@ -72,7 +72,7 @@ As a Planner, I want to distinguish how many people can opt in from how many I e
 As a Planner, I want to launch as soon as I know what and when, so I can invite my Crew to a Venture that already exists.
 
 - **Launch Venture** is the final action of **Schedule**; there are no Crew or Budget steps and no **Skip for now**. Signed out, it opens log in or sign up; after **Continue with Google** or the email one-time code, I return with the same draft. Completing sign-in alone never launches or shares anything. Signed out on the homepage, **Log in** sits beside **Plan something**.
-- **Launch Venture** creates the Venture and opens its Plan Board, led by **Invite your Crew**. Its panel previews the Venture card before the share menu opens, and the first time asks for **Max crew opt-ins** and, for fixed dates, **RSVP by** ([CREW-08](#crew-08)). The budget is optional on the board (**+Set budget**) and never blocks.
+- **Launch Venture** creates the Venture and opens its Plan Board, led by **Invite your Crew**. Its panel opens right under the button, with the Venture card below it as the preview, and the first time asks for **Max crew opt-ins** and, for fixed dates, **RSVP by** ([CREW-08](#crew-08)). The budget is optional on the board (**+Set budget**) and never blocks.
 - Retrying a launch after a network interruption returns to the same Venture.
 
 <a id="launch-06"></a>

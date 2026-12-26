@@ -1,7 +1,7 @@
 /* The one month grid (December 2026): setting a date, proposing dates, the Crew's answer and the
    counts per day all draw days through src/ui/MonthCalendar.tsx. Scoped: every selector starts at
    .month-calendar.
-   Existing tokens only. Rows are 48px with 40px round days; a range is one tinted band with
+   Existing tokens only. Rows are 48px with 44px round days (as wide as the column on the narrowest phones); a range is one tinted band with
    rounded ends; first, last and chosen days are solid; today carries a small dot; days that
    can't be chosen are simply quieter; the counts are three stepped fills. */
 .month-calendar {
@@ -36,24 +36,25 @@
   display: grid;
   place-items: center;
   height: 48px;
+  container-type: inline-size;
 }
 .month-calendar .mc-cell.band::before {
   content: "";
   position: absolute;
-  inset: 4px 0;
+  inset: 2px 0;
   background: color-mix(in srgb, var(--selected) 18%, transparent);
 }
 .month-calendar .mc-cell.band-start::before {
   left: 50%;
-  margin-left: -20px;
-  border-top-left-radius: 20px;
-  border-bottom-left-radius: 20px;
+  margin-left: max(-22px, -50cqw);
+  border-top-left-radius: 22px;
+  border-bottom-left-radius: 22px;
 }
 .month-calendar .mc-cell.band-end::before {
   right: 50%;
-  margin-right: -20px;
-  border-top-right-radius: 20px;
-  border-bottom-right-radius: 20px;
+  margin-right: max(-22px, -50cqw);
+  border-top-right-radius: 22px;
+  border-bottom-right-radius: 22px;
 }
 .month-calendar .mc-day {
   position: relative;
@@ -61,11 +62,11 @@
   grid-auto-rows: auto;
   align-content: center;
   justify-items: center;
-  width: 40px;
-  height: 40px;
+  width: min(44px, 100%);
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 22px;
   background: transparent;
   color: var(--ink);
   font: 500 14px/1 var(--sans);
@@ -102,7 +103,7 @@
   outline: 2px dashed var(--ink-muted);
   outline-offset: -2px;
 }
-.month-calendar .mc-day.heat-1 { background: color-mix(in srgb, var(--selected) 30%, var(--surface-100)); }
+.month-calendar .mc-day.heat-1 { background: color-mix(in srgb, var(--selected) 38%, var(--surface-100)); }
 .month-calendar .mc-day.heat-2 {
   background: color-mix(in srgb, var(--selected) 82%, var(--surface-100));
   color: var(--on-selected);

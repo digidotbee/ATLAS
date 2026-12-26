@@ -3,10 +3,13 @@
   .trip-layout {
     grid-template-columns: 1fr;
   }
-  .budget-panel {
-    position: static;
-    order: -1;
+  .trip-layout > .budget-panel {
+    position: relative;
+    top: auto;
+    order: 2;
   }
+  /* On a phone these pages are about dates and people; the budget has its own row on the Plan Board. */
+  .trip-page.about-crew .budget-panel { display: none; }
 }
 @media (max-width: 640px) {
   .app-nav {

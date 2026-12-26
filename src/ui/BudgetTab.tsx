@@ -1,3 +1,4 @@
+import { ChevronRight, Wallet } from 'lucide-react';
 import { budgetTargetLabel, formatMoney } from '../domain/budgetDisplay';
 import {
   budgetBasisOf,
@@ -17,16 +18,17 @@ const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
  * Header pill (BUDGET-01): the target as entered, such as "$150 per person" or "$600 total",
  * or "+Set budget" when none is set. Every state opens the Budget view.
  */
-export function BudgetPill({ trip, active }: { trip: Trip; active: boolean }) {
+/** The budget target. On the Plan Board it is one of the setup `row`s, with an icon and a chevron. */
+export function BudgetPill({ trip, active, row = false }: { trip: Trip; active: boolean; row?: boolean }) {
   const label = budgetTargetLabel(trip);
   return (
     <a
-      className={`budget-pill ${label === null ? 'unset' : ''} ${active ? 'active' : ''}`}
+      className={row ? 'board-link board-row' : `budget-pill ${label === null ? 'unset' : ''} ${active ? 'active' : ''}`}
       href={href({ page: 'trip', id: trip.id, tab: 'budget' })}
       aria-label={label === null ? 'Set budget' : `Budget: ${label}`}
       aria-current={active ? 'page' : undefined}
     >
-      {label ?? '+Set budget'}
+      {row && <Wallet size={18} aria-hidden />}{label ?? '+Set budget'}{row && <ChevronRight size={18} aria-hidden />}
     </a>
   );
 }

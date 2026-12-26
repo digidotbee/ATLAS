@@ -68,8 +68,7 @@ export function CrewCalendar({ runs, selected, onChange, readOnly = false }: Cal
 /** The heat map's legend, shared with **Change the date** (D7). */
 export function HeatKeys() {
   return <>
-    <span><span className="crew-key heat-1" aria-hidden="true" /><span className="crew-key heat-2" aria-hidden="true" /><span className="crew-key heat-3" aria-hidden="true" />Fewer to more of your Crew</span>
-    <span>The small number is how many people can make that day</span>
+    <span><span className="crew-key heat-1" aria-hidden="true" /><span className="crew-key heat-2" aria-hidden="true" /><span className="crew-key heat-3" aria-hidden="true" />How many can make it</span>
   </>;
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /** A phone shares through its own menu; a computer gets ifcancan's (LAUNCH-06). */
 export function sharesNatively(): boolean {
@@ -37,7 +37,8 @@ export function useInviteShare({ title, url, text, mailText, save, onShared, res
   const message = text ? `${text}\n${url}` : url;
   const shareData: ShareData = text ? { title, text, url } : { title, url };
 
-  useEffect(() => {
+  // Before paint, so the text is already selected when the box appears.
+  useLayoutEffect(() => {
     if (manual) manualRef.current?.select();
   }, [manual]);
 

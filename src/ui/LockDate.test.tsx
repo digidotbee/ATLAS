@@ -307,7 +307,7 @@ describe('Change the date after a lock (D7)', () => {
     expect(sat.className).toContain('heat-3');
     expect(sat.querySelector('.mc-sub')!.textContent).toBe('3');
     expect(screen.getByRole('button', { name: 'Select January 28, 2027, 0 of 3 can make it' })).toBeTruthy();
-    expect(screen.getByText('Fewer to more of your Crew')).toBeTruthy();
+    expect(screen.getByText('How many can make it')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Select January 30, 2027' }));
     fireEvent.click(screen.getByRole('button', { name: 'Select January 31, 2027' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save new date' }));

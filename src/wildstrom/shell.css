@@ -155,8 +155,9 @@
   background: var(--surface-100);
 }
 
-/* Planner: save status sits under the venture title */
-.trip-header .sync-badge {
+/* Planner: save status sits at the foot of the page, as on the Plan Board */
+:is(.trip-page, .plan-board > .board-meta) > .sync-badge {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
