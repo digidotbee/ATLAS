@@ -1,6 +1,6 @@
 import { cardDate, crossesYear, rangeText } from './dates';
 import type { CardFields } from './fields';
-import { ellipsize, textWidth, wrap } from './typography';
+import { ellipsize, textWidth } from './typography';
 import { setDateText } from './words';
 
 export const CARD_WIDTH = 1200;
@@ -30,9 +30,8 @@ interface Frame {
   /** How far the mount stands in from the drawing's sides. */
   mountX: number;
   titleTop: number;
-  /** The largest type for a title on one line, and for each line of a title on two. */
+  /** The largest and smallest type for the title's one line, and that line's width. */
   titleMax: number;
-  twoLineMax: number;
   titleMin: number;
   titleWidth: number;
   windowBottom: number;
@@ -42,13 +41,13 @@ interface Frame {
   datesMax: number;
 }
 /**
- * The picture is most of the slide (Dot's picture, December 26, 2026). Its sides and foot never move;
- * its top sits right under the title, so only a second line of title takes a little of its height.
+ * The picture is most of the slide (Dot's picture, December 26, 2026). It sits right under the
+ * title's one line and never moves; a long title shrinks, then ends in "…" (Dot, December 26, 2026).
  */
 const FRAMES: Record<SlideUse, Frame> = {
-  board: { height: 780, mountX: 20, titleTop: 86, titleMax: 108, twoLineMax: 68, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 564, windowLeft: 150, footWidth: TEXT_WIDTH, datesMax: DATES_MAX },
-  invite: { height: 700, mountX: 20, titleTop: 86, titleMax: 108, twoLineMax: 68, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 542, windowLeft: 150, footWidth: 720, datesMax: DATES_MAX },
-  chat: { height: CARD_HEIGHT, mountX: 95, titleTop: 80, titleMax: 90, twoLineMax: 64, titleMin: 56, titleWidth: 800, windowBottom: 508, windowLeft: 200, footWidth: 560, datesMax: 46 },
+  board: { height: 780, mountX: 20, titleTop: 86, titleMax: 108, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 564, windowLeft: 150, footWidth: TEXT_WIDTH, datesMax: DATES_MAX },
+  invite: { height: 700, mountX: 20, titleTop: 86, titleMax: 108, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 542, windowLeft: 150, footWidth: 720, datesMax: DATES_MAX },
+  chat: { height: CARD_HEIGHT, mountX: 95, titleTop: 80, titleMax: 90, titleMin: 54, titleWidth: 800, windowBottom: 508, windowLeft: 200, footWidth: 560, datesMax: 46 },
 };
 const TITLE_GAP = 14;
 
@@ -56,8 +55,8 @@ export interface CardLayout {
   height: number;
   mountX: number;
   titleSize: number;
-  titleLines: string[];
-  /** Top of the first title line. */
+  /** The title as drawn: whole, or ending in "…". */
+  title: string;
   titleTop: number;
   titleBottom: number;
   window: { x: number; y: number; width: number; height: number };
@@ -85,42 +84,21 @@ function chipsFor(f: CardFields): string[] {
 /** "Jun 9 – Jun 11": the words right under the slide, on the invitation and in a chat, have the weekdays. */
 const withoutWeekdays = (text: string) => text.replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat), /g, '');
 
-/** Two lines of near equal length, so a long title never leaves one short word on its own. */
-function balanced(lines: string[], size: number): string[] {
-  const words = lines.join(' ').split(' ');
-  const longest = (pair: string[]) => Math.max(...pair.map((line) => textWidth(line, size, 'title', TITLE_TRACKING)));
-  return words.slice(1)
-    .map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
-    .reduce((best, pair) => (longest(pair) < longest(best) ? pair : best), lines);
-}
-
-function titleFor(title: string, frame: Frame): { size: number; lines: string[] } {
+/** One line, always: as many whole words as fit at the smallest size, then the largest type that holds them. */
+function titleFor(title: string, frame: Frame): { size: number; text: string } {
   const width = frame.titleWidth;
-  const largest = (max: number) => {
-    for (let size = max === 1 ? frame.titleMax : frame.twoLineMax; size >= frame.titleMin; size--) {
-      const lines = wrap(title, size, width, max, TITLE_TRACKING);
-      if (lines) return { size, lines };
-    }
-    return null;
-  };
-  const one = largest(1);
-  const two = largest(2);
-  if (one && (!two || one.size >= two.size)) return one;
-  if (two) return { size: two.size, lines: balanced(two.lines, two.size) };
-  // Even at the smallest size it doesn't fit: fill the first line, then end the second one with "…".
-  const size = frame.titleMin;
-  const words = title.split(/\s+/);
-  const first: string[] = [];
-  while (words.length > 1 && textWidth([...first, words[0]].join(' '), size, 'title', TITLE_TRACKING) <= width) first.push(words.shift()!);
-  return { size, lines: [...(first.length ? [first.join(' ')] : []), ellipsize(words.join(' '), size, width, 'title', TITLE_TRACKING)] };
+  const text = ellipsize(title, frame.titleMin, width, 'title', TITLE_TRACKING);
+  let size = frame.titleMax;
+  while (size > frame.titleMin && textWidth(text, size, 'title', TITLE_TRACKING) > width) size--;
+  return { size, text };
 }
 
 export function cardLayout(f: CardFields, use: SlideUse = 'board'): CardLayout {
   const frame = FRAMES[use];
   const title = titleFor(f.title.trim() || 'A Venture', frame);
-  const blockHeight = title.lines.length * title.size;
-  const titleTop = frame.titleTop;
-  const windowTop = titleTop + blockHeight + TITLE_GAP;
+  // A smaller title keeps to the middle of the line, so the window never moves.
+  const titleTop = frame.titleTop + Math.round((frame.titleMax - title.size) / 2);
+  const windowTop = frame.titleTop + frame.titleMax + TITLE_GAP;
   const chips = f.dated ? [] : chipsFor(f);
   const datesLine = f.dated ? rangeText(f.dated, f.dateOrder, crossesYear(f.dated)) : null;
   const dates = datesLine ?? chips.join(JOIN);
@@ -131,9 +109,9 @@ export function cardLayout(f: CardFields, use: SlideUse = 'board'): CardLayout {
     height: frame.height,
     mountX: frame.mountX,
     titleSize: title.size,
-    titleLines: title.lines,
+    title: title.text,
     titleTop,
-    titleBottom: titleTop + blockHeight,
+    titleBottom: titleTop + title.size,
     window: { x: frame.windowLeft, y: windowTop, width: CARD_WIDTH - frame.windowLeft * 2, height: frame.windowBottom - windowTop },
     chips,
     datesLine,

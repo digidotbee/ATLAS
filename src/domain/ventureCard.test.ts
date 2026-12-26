@@ -67,15 +67,13 @@ describe('The Venture\'s slide', () => {
     ]);
   });
 
-  it('CREW-07 shrinks a long title, onto two lines when that reads larger, then ends it at a whole word with …', () => {
+  it('CREW-07 keeps the title on one line: a long one shrinks, then ends at a whole word with …', () => {
     const short = cardLayout(base);
-    expect(short.titleLines).toEqual(['Cabin weekend']);
-    const twoLines = cardLayout({ ...base, title: "Grandma Rosa's 90th birthday weekend at the lake house" });
-    expect(twoLines.titleLines).toHaveLength(2);
-    expect(twoLines.titleSize).toBeLessThan(short.titleSize);
-    // The lines are balanced, so one short word never sits alone.
-    expect(cardLayout({ ...base, title: 'Grandma Kealoha’s eightieth birthday weekend' }).titleLines).toEqual(['Grandma Kealoha’s', 'eightieth birthday weekend']);
-    expect(cardLayout({ ...base, title: LONG }).titleLines.at(-1)).toMatch(/ with everyone from…$/);
+    expect(short.title).toBe('Cabin weekend');
+    const smaller = cardLayout({ ...base, title: 'Cabin weekend with the whole Crew' });
+    expect(smaller.title).toBe('Cabin weekend with the whole Crew');
+    expect(smaller.titleSize).toBeLessThan(short.titleSize);
+    for (const use of USES) expect(cardLayout({ ...base, title: LONG }, use).title).toMatch(/^Grandma Rosa's 90th birthday( \w+)*…$/);
     expect(cardLayout({ ...base, title: 'Blood on the Clocktower' }, 'chat').titleSize).toBeGreaterThanOrEqual(80);
   });
 
@@ -90,13 +88,10 @@ describe('The Venture\'s slide', () => {
     ];
     for (const use of USES) for (const c of cases) {
       const L = cardLayout({ ...base, ...c }, use);
-      expect(L.titleLines.length).toBeLessThanOrEqual(2);
-      for (const line of L.titleLines) expect(textWidth(line, L.titleSize, 'title', TITLE_TRACKING)).toBeLessThanOrEqual(TEXT_WIDTH);
+      expect(textWidth(L.title, L.titleSize, 'title', TITLE_TRACKING)).toBeLessThanOrEqual(TEXT_WIDTH);
       expect(L.titleBottom).toBeLessThan(L.window.y);
-      // The window keeps its sides and its foot; only a second line of title takes some of its height.
-      const usual = cardLayout(base, use).window;
-      expect([L.window.x, L.window.width, L.window.y + L.window.height]).toEqual([usual.x, usual.width, usual.y + usual.height]);
-      expect(L.window.height).toBeGreaterThan(usual.height * 0.85);
+      // Long content never moves the window.
+      expect(L.window).toEqual(cardLayout(base, use).window);
       if (L.foot) {
         expect(textWidth(L.foot.text, L.foot.size, 'mono')).toBeLessThanOrEqual(TEXT_WIDTH);
         expect(L.window.y + L.window.height).toBeLessThan(L.height - DATES_MAX);

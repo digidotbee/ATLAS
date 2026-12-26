@@ -172,11 +172,8 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   out.push(`<text x="${left + 36}" y="${rowY}" font-family="${TITLE_FACE}" font-size="40" letter-spacing="1.5" fill="${brick}">ORIVOIR</text>`);
   out.push(`<path d="M${right - 62} ${rowY}h26l-13 -24z" fill="${ink}" fill-opacity="0.62"/>`);
 
-  // The title, stamped. Bebas Neue's capitals are 0.7 em tall, centred in each line.
-  const lines = L.titleLines
-    .map((line, i) => `<tspan x="${mid}" y="${Math.round(L.titleTop + i * L.titleSize + L.titleSize * 0.85)}">${titleWords(line)}</tspan>`)
-    .join('');
-  out.push(`<text text-anchor="middle" font-family="${TITLE_FACE}" font-size="${L.titleSize}" letter-spacing="${(L.titleSize * TITLE_TRACKING).toFixed(1)}" fill="${brick}" filter="url(#${id}-stamp)">${lines}</text>`);
+  // The title, stamped. Bebas Neue's capitals are 0.7 em tall, centred in the line.
+  out.push(`<text x="${mid}" y="${Math.round(L.titleTop + L.titleSize * 0.85)}" text-anchor="middle" font-family="${TITLE_FACE}" font-size="${L.titleSize}" letter-spacing="${(L.titleSize * TITLE_TRACKING).toFixed(1)}" fill="${brick}" filter="url(#${id}-stamp)">${titleWords(L.title)}</text>`);
 
   // The window, in its dark frame, with light on the card's cut edge below it.
   out.push(`<rect x="${w.x - 4}" y="${w.y}" width="${w.width + 8}" height="${w.height + 8}" rx="20" fill="#fff"/>`);

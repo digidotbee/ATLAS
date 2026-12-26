@@ -18,26 +18,6 @@ export function textWidth(text: string, size: number, face: Face, tracking = 0):
   return em * size;
 }
 
-/** Breaks a title into at most `max` lines of `width`, or null if it doesn't fit. */
-export function wrap(text: string, size: number, width: number, max: number, tracking = 0): string[] | null {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = '';
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (textWidth(next, size, 'title', tracking) <= width) {
-      line = next;
-      continue;
-    }
-    if (!line || textWidth(word, size, 'title', tracking) > width) return null;
-    lines.push(line);
-    line = word;
-    if (lines.length >= max) return null;
-  }
-  if (line) lines.push(line);
-  return lines.length <= max ? lines : null;
-}
-
 /** Shortens `text` to fit `width`, ending in "…". */
 export function ellipsize(text: string, size: number, width: number, face: Face, tracking = 0): string {
   if (textWidth(text, size, face, tracking) <= width) return text;
