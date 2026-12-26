@@ -82,25 +82,6 @@
   background: var(--surface-100);
 }
 
-/* Home hero: landscape anchored to the card's lower-right edge */
-.hero-card {
-  position: relative;
-  overflow: hidden;
-}
-.hero-card > .hero-copy {
-  position: relative;
-  z-index: 1;
-}
-.hero-landscape {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: min(480px, 52%);
-  height: auto;
-  z-index: 0;
-  opacity: 0.9;
-  pointer-events: none;
-}
 
 /* Planner: save status sits under the venture title */
 .trip-header .sync-badge {
@@ -131,10 +112,6 @@
     flex-basis: 38px;
     width: 38px;
     height: 38px;
-  }
-  .hero-landscape {
-    width: 60%;
-    opacity: 0.6;
   }
 }
 

@@ -6,7 +6,6 @@ import type { Trip } from '../domain/types';
 import { useVentures, useCloud, useStoreActions } from '../state/store';
 import { ImportOffer } from './ImportOffer';
 import { NoticeList } from './Notices';
-import { Landscape } from './Landscape';
 import { VentureCard } from './VentureCard';
 import { go, href } from './router';
 
@@ -109,7 +108,6 @@ export function TripList() {
     <div className="page home">
       <NoticeList />
       <section className="hero-card">
-        <Landscape />
         <div className="hero-copy">
           <h1 className="hero-title">
             Good things <span className="accent">await.</span>
