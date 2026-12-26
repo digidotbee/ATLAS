@@ -378,6 +378,17 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
   };
 }
 
+/** Browsers refuse a keepalive request whose body passes 64 KiB, so larger saves go without it. */
+const KEEPALIVE_MAX_BYTES = 60_000;
+
+/** A request made as the page closes finishes anyway, so the last edit isn't lost with the tab. */
+export const fetchPastClose: typeof fetch = (input, init) => {
+  const body = init?.body;
+  const closing = document.visibilityState === 'hidden' && typeof body === 'string'
+    && new Blob([body]).size <= KEEPALIVE_MAX_BYTES;
+  return fetch(input, closing ? { ...init, keepalive: true } : init);
+};
+
 export function repoFor(config: CloudConfig): CloudRepo | null {
   if (config.state !== 'on') return null;
   return supabaseRepo(async () => {
@@ -385,6 +396,7 @@ export function repoFor(config: CloudConfig): CloudRepo | null {
     return createClient(config.url, config.publishableKey, {
       // PKCE: Google's sign-in returns with a one-time code that the client exchanges on load.
       auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' },
+      global: { fetch: fetchPastClose },
     });
   });
 }

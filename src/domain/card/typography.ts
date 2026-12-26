@@ -18,17 +18,22 @@ export function textWidth(text: string, size: number, face: Face, tracking = 0):
   return em * size;
 }
 
+const LONGEST_LINE = 300;
+
 /** Shortens `text` to fit `width`, ending in "…". */
 export function ellipsize(text: string, size: number, width: number, face: Face, tracking = 0): string {
   if (textWidth(text, size, face, tracking) <= width) return text;
+  // No line on the slide holds this many letters, and shortening a pasted page of text letter by
+  // letter would freeze the page and the Worker.
+  const start = [...text].slice(0, LONGEST_LINE);
   // Whole words when at least one fits; a single long word is cut inside.
-  const words = text.split(' ');
+  const words = start.join('').split(' ');
   while (words.length > 1) {
     words.pop();
     const whole = `${words.join(' ')}…`;
     if (textWidth(whole, size, face, tracking) <= width) return whole;
   }
-  const cut = [...text];
+  const cut = start;
   while (cut.length > 1 && textWidth(`${cut.join('').trimEnd()}…`, size, face, tracking) > width) cut.pop();
   return `${cut.join('').trimEnd()}…`;
 }

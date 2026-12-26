@@ -142,11 +142,17 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [repo, loadCloud, hasPendingWrites]);
 
-  // Save pending changes before the page closes.
+  // Save pending changes before the page closes. Phones often close a hidden tab without a pagehide,
+  // so leaving the tab saves too.
   useEffect(() => {
     const onHide = () => void flushCloud();
+    const onHidden = () => { if (document.visibilityState === 'hidden') onHide(); };
+    document.addEventListener('visibilitychange', onHidden);
     window.addEventListener('pagehide', onHide);
-    return () => window.removeEventListener('pagehide', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('pagehide', onHide);
+    };
   }, [flushCloud]);
 
   const prepareSignOut = useCallback(async () => {

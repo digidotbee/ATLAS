@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import headersFile from '../../public/_headers?raw';
+import { SECURITY_HEADERS } from './headers';
 import { cardImageUrl, handle, inviteToken, previewFields, readPreview, withPreview, type Env, type InvitePreview } from './invite';
 
 const SHELL = '<!doctype html><html><head><title>ORIVOIR · Adventure Planner</title></head><body><div id="root"></div></body></html>';
@@ -165,5 +167,53 @@ describe('invite link previews', () => {
     expect(res.status).toBe(404);
     expect(draw).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+
+  it('CREW-07 a title with dollar signs reaches the preview as typed', () => {
+    const fields = previewFields({ ...open, title: "$$ night $' $& $`" });
+    const html = withPreview(SHELL, fields, 'https://orivoir.com/invite/x', null);
+    expect(html).toContain("<title>$$ night $' $&amp; $` · ORIVOIR</title>");
+    expect(html).toContain('<meta property="og:title" content="$$ night $\' $&amp; $`" />');
+    expect(html.match(/<\/html>/g)).toHaveLength(1);
+  });
+
+  it('CREW-07 a database that never answers doesn\'t hold up the invitation page', async () => {
+    const { env: e } = env(open);
+    const abort = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(abort.signal);
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal!.addEventListener('abort', () => reject(new Error('timed out')));
+      abort.abort();
+    })));
+    const res = await handle(new Request(`https://orivoir.com/invite/${TOKEN}`), e, null);
+    expect(timeout).toHaveBeenCalledWith(3000);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(SHELL);
+    timeout.mockRestore();
+  });
+
+  it('CREW-07 words added to a picture\'s address don\'t draw it again', async () => {
+    const { env: e } = env(open);
+    const draw = vi.fn(async () => new Uint8Array([1]));
+    const kept = new Map<string, Response>();
+    const cache = {
+      match: async (r: Request) => kept.get(r.url)?.clone(),
+      put: async (r: Request, res: Response) => { kept.set(r.url, res); },
+    };
+    const url = cardImageUrl('https://orivoir.com', TOKEN, previewFields(open));
+    for (const extra of ['', '&x=1', '&x=2']) {
+      expect((await handle(new Request(url + extra), e, draw, cache)).status).toBe(200);
+    }
+    expect(draw).toHaveBeenCalledTimes(1);
+  });
+
+  it('invitation pages carry the same security headers as the static files', async () => {
+    const block = /^\/\*\n((?: {2}.+\n)+)/m.exec(headersFile)![1];
+    const written = Object.fromEntries(block.trim().split('\n').map((l) => l.trim().split(/: (.*)/).slice(0, 2)));
+    expect(written).toEqual(SECURITY_HEADERS);
+    for (const preview of [open, null]) {
+      const res = await handle(new Request(`https://orivoir.com/invite/${TOKEN}`), env(preview).env, null);
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(res.headers.get(name)).toBe(value);
+    }
   });
 });
