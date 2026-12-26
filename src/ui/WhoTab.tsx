@@ -47,7 +47,7 @@ export function WhoTab({ trip, update }: TabProps) {
       </div>
       {!inAccount && <p className="muted">Log in to see who has answered.</p>}
       {inAccount && <>
-        <SpotRequests update={update} roster={roster} onWho />
+        <SpotRequests roster={roster} onWho />
         <div className="card stack-sm">
           <p className="who-spots">{limit ? `${filled} of ${limit} spots filled` : `${filled} ${filled === 1 ? 'person has' : 'people have'} opted in`}</p>
           {(going + out + lapsed.length > 0 || (locked && filled > 0)) && <p className="small">{going} going · {out} can’t make it{locked && pending > 0 && ` · ${pending} yet to RSVP`}{lapsed.length > 0 && ` · ${lapsed.length} didn’t respond`}</p>}

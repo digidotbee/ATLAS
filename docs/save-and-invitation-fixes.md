@@ -17,4 +17,4 @@ Items 5 and 6 can be reviewed independently. The four store changes and the hook
 
 Run `npm run typecheck`, `npm test`, `npm run check:design`, `npm run build` and `npm run test:e2e` in a checkout with the historical WILDSTROM baseline commit available. Run `npm run test:db:local` with PostgreSQL and `npm run test:e2e:cloud` with the local Supabase stack and Mailpit running.
 
-The client tests control request completion order with the fake repository. Their scope is the current browser session. They do not establish cross-device conflict resolution or guarantee delivery if a browser process is terminated.
+The client tests control request completion order with the fake repository. Their scope is the current browser session. Since PRD v0.76 the database refuses a save made from an older version (see the handoff's *Older tabs can't overwrite*). They do not guarantee delivery if a browser process is terminated.

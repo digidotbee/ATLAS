@@ -12,6 +12,18 @@ export function errorText(e: unknown): string {
   return e instanceof CloudError ? e.message : `Something went wrong talking to your account: ${(e as Error).message}`;
 }
 
+/** Named with each save until the account answers; more than this many lost answers in a row isn't expected. */
+const MAX_UNCONFIRMED = 50;
+
+/** A tab back in use asks for newer versions at most this often: returning to it can fire two events. */
+const RELOAD_GAP_MS = 1000;
+
+/** A Venture whose change here wasn't saved, because the account held a newer version or it was deleted. */
+export interface ReplacedVenture {
+  title: string;
+  deleted: boolean;
+}
+
 /** Use server order, retaining any row that changed locally during the request. */
 function mergeCloudTrips(current: Trip[], trips: Trip[], settled: ReadonlyMap<string, Trip>): Trip[] {
   const local = new Map(current.filter((t) => settled.get(t.id) !== t).map((t) => [t.id, t]));
@@ -31,6 +43,8 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   const [cloudLoading, setCloudLoading] = useState(false);
   const [cloudSaving, setCloudSaving] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
+  const [replaced, setReplaced] = useState<ReplacedVenture | null>(null);
+  const dismissReplaced = useCallback(() => setReplaced(null), []);
   const cloudTripsRef = useRef(cloudTrips);
   // Event handlers and promise completions can run before the next React render.
   const publish = useCallback((trips: Trip[]) => {
@@ -40,6 +54,12 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   /** An ID may be in both sets when a second edit arrives during its save. */
   const dirtyIds = useRef(new Set<string>());
   const inFlightIds = useRef(new Set<string>());
+  /**
+   * The versions this tab has saved, by Venture: the last one confirmed, then any whose answer never
+   * came. The account may hold any of them, and none is someone else's change.
+   */
+  const ownVersions = useRef(new Map<string, string[]>());
+  const replacements = useRef(0);
   const activeFlush = useRef<Promise<void> | null>(null);
   const hasPendingWrites = useCallback(() => dirtyIds.current.size > 0 || inFlightIds.current.size > 0, []);
   const pendingDeletes = useRef(new Map<string, Promise<void>>());
@@ -52,8 +72,10 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
     setCloudLoading(false);
   }, []);
 
+  const lastLoad = useRef(0);
   const loadCloud = useCallback(async () => {
     if (!repo || !cloudUserRef.current) return;
+    lastLoad.current = Date.now();
     const generation = ++listGeneration.current;
     setCloudLoading(true);
     // updateTrip creates a new object on every edit. Remember only settled revisions
@@ -80,6 +102,8 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
     pendingDeletes.current = new Map();
     dirtyIds.current = new Set();
     inFlightIds.current = new Set();
+    ownVersions.current = new Map();
+    setReplaced(null);
     activeFlush.current = null;
     setCloudSaving(false);
     invalidateLists();
@@ -105,7 +129,26 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
         if (!trip) continue;
         saving.add(id);
         try {
-          await repo.saveVenture(trip);
+          const own = ownVersions.current.get(id) ?? [];
+          const savingAs = crypto.randomUUID();
+          const version = trip.revision ? { madeFrom: [trip.revision, ...own], savingAs } : undefined;
+          if (version) ownVersions.current.set(id, [...own, savingAs].slice(-MAX_UNCONFIRMED));
+          const result = await repo.saveVenture(trip, version);
+          if (queued !== dirtyIds.current) return;
+          if (result.outcome === 'saved') {
+            if (version) ownVersions.current.set(id, [savingAs]);
+          } else {
+            // Edits made while this save was on its way started from the same older version, so they go too.
+            queued.delete(id);
+            ownVersions.current.delete(id);
+            if (!cloudTripsRef.current.some((t) => t.id === id)) continue;
+            replacements.current++;
+            invalidateLists(); // A list asked for before this may be older.
+            publish(result.outcome === 'gone'
+              ? cloudTripsRef.current.filter((t) => t.id !== id)
+              : cloudTripsRef.current.map((t) => (t.id === id ? result.trip : t)));
+            setReplaced({ title: result.outcome === 'gone' ? trip.name : result.trip.name, deleted: result.outcome === 'gone' });
+          }
         } catch (e) {
           if (queued !== dirtyIds.current) return;
           if (!cloudTripsRef.current.some((t) => t.id === id)) continue;
@@ -124,7 +167,7 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
       setCloudSaving(false);
     });
     return activeFlush.current;
-  }, [repo]);
+  }, [repo, publish, invalidateLists]);
 
   const scheduleCloudSave = useCallback((id: string) => {
     dirtyIds.current.add(id);
@@ -136,10 +179,15 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   useEffect(() => {
     if (!repo) return;
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && !hasPendingWrites()) void loadCloud();
+      if (document.visibilityState === 'visible' && !hasPendingWrites() && Date.now() - lastLoad.current >= RELOAD_GAP_MS) void loadCloud();
     };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    // Two windows side by side are both visible; the one just clicked takes the other's changes.
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
   }, [repo, loadCloud, hasPendingWrites]);
 
   // Save pending changes before the page closes. Phones often close a hidden tab without a pagehide,
@@ -157,6 +205,7 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
 
   const prepareSignOut = useCallback(async () => {
     const queued = dirtyIds.current;
+    const replacedBefore = replacements.current;
     // A failed optimistic delete can restore an edit that still needs saving.
     do {
       if (pendingDeletes.current.size) await Promise.all(pendingDeletes.current.values());
@@ -167,6 +216,8 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
         throw new CloudError('Some changes haven’t saved to your account yet. Try again when you’re back online, or they’ll be lost.');
       }
     } while (pendingDeletes.current.size);
+    // Signing out now would hide that the last change wasn't saved.
+    if (replacements.current !== replacedBefore) throw new CloudError('Your last change wasn’t saved. Review it, then sign out again.');
     return true;
   }, [flushCloud, hasPendingWrites]);
 
@@ -259,7 +310,7 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   }, [repo, scheduleCloudSave, invalidateLists, publish]);
 
   return {
-    cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
+    cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError, replaced, dismissReplaced,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
     launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
   };

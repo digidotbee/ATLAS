@@ -129,7 +129,7 @@ function AppBanners({ route }: { route: Route }) {
   const isPrint = route.page === 'print';
   const { loadError, saveError, sync } = useSync();
   const { cloud } = useCloud();
-  const { resetCorruptLocal, refreshCloud } = useStoreActions();
+  const { resetCorruptLocal, refreshCloud, dismissReplaced } = useStoreActions();
   return (
     <div className="banners no-print">
       {loadError && (
@@ -160,6 +160,18 @@ function AppBanners({ route }: { route: Route }) {
             <button type="button" className="btn btn-small" onClick={() => void refreshCloud()}>
               Try again
             </button>
+          </div>
+        </Banner>
+      )}
+      {cloud.mode === 'on' && cloud.replaced && !isPrint && (
+        <Banner tone="warn">
+          <p>
+            {cloud.replaced.deleted
+              ? <><strong>{cloud.replaced.title}</strong> was deleted in another tab or on another device, so your last change wasn’t saved.</>
+              : <><strong>{cloud.replaced.title}</strong> was changed in another tab or on another device. This is the newer version, so your last change wasn’t saved.</>}
+          </p>
+          <div className="actions">
+            <button type="button" className="btn btn-small" onClick={dismissReplaced}>Got it</button>
           </div>
         </Banner>
       )}

@@ -13,7 +13,7 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   const sessionVersion = useRef(0);
   const profileRead = useRef(0);
   const {
-    cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError,
+    cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError, replaced, dismissReplaced,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
     launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
   } = useCloudVentures(repo, cloudUserRef);
@@ -103,11 +103,11 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   const cloud = useMemo<CloudStatus>(() => {
     if (invalidConfig) return { mode: 'invalid', message: invalidConfig };
     if (!repo) return { mode: 'off' };
-    return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, account, accountError, loading: cloudLoading, saving: cloudSaving, error: cloudError };
-  }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, account, accountError, cloudLoading, cloudSaving, cloudError]);
+    return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, account, accountError, loading: cloudLoading, saving: cloudSaving, error: cloudError, replaced };
+  }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, account, accountError, cloudLoading, cloudSaving, cloudError, replaced]);
 
   return {
     cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, flushCloud,
-    sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud,
+    sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud, dismissReplaced,
   };
 }

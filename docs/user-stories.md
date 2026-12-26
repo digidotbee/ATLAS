@@ -53,6 +53,7 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 - **Opt in by** is required. I can choose 24 hours, 3 days, or a custom deadline. The deadline appears on the invite preview.
 - Launching opens the Plan Board in **voting**, with **Review dates** available. The Venture card and the group link ask for availability by **Opt in by**.
 - After launch, **Change proposed dates** on **Review dates** edits the same proposal. When **Save proposed dates** changes the days, the length or **Opt in by**, I return to the Plan Board, where **Let your Crew know** shares the link with "[Title] has new dates to choose from. Pick the ones that work for you by [Opt in by]." if my Crew may already have the link; **Not now** leaves **New dates · Not shared yet** until I share (PRD v0.57). Answers already given are kept; asking again is [DATE-02](#date-02).
+- If I have the Venture open in two tabs or on two devices, an older one never saves over a newer version, so it can't reopen a locked date, reset RSVPs or lower **Max crew opt-ins**. It loads the newer version and tells me my last change wasn't saved (PRD v0.76).
 
 <a id="launch-04"></a>
 

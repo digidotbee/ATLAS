@@ -203,7 +203,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <h1 className="board-title">{trip.name}</h1>
         {/* After a new date is saved, sharing it comes first (D7; Dot, December 23, 2026). */}
         <LetCrewKnow trip={trip} update={update} focus={dateSaved} />
-        <SpotRequests update={update} roster={roster} />
+        <SpotRequests roster={roster} />
         {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card,
             above the panel's fields; then the note, then the budget and details last. */}
         <InviteCrew trip={trip} update={update} focus={dateSaved} afterCard={<>

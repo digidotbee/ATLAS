@@ -30,4 +30,4 @@ The planner and the invitation page keep their current visual design. The next d
 3. Apply [the additive migration](../supabase/migrations/20261221230000_atomic_venture_write.sql) to the target database **before deploying the new client**. Confirm the API exposes `write_venture` to signed-in planners. Keep `set_proposed_dates` for existing clients and the new function. A client rollback can leave the migration in place.
 4. Check a fixed date and multiple proposed ranges across two browser sessions. On a real phone, try a slow save, a failed save followed by retry, and a canceled native share. Check a fresh link because a messaging app may cache an older preview.
 
-This change preserves the [earlier save and response protections](save-and-invitation-fixes.md). It does not reconcile simultaneous edits from different devices or guarantee delivery after the browser process terminates.
+This change preserves the [earlier save and response protections](save-and-invitation-fixes.md). Since PRD v0.76, an edit made from an older version is refused rather than merged. It does not guarantee delivery after the browser process terminates.

@@ -43,6 +43,15 @@ export interface ImportResult {
   added: number;
 }
 
+/** Which saved versions a save may replace, and the ID its own version gets (PRD v0.76). */
+export interface SaveVersion {
+  madeFrom: string[];
+  savingAs: string;
+}
+
+/** `outdated`: the account holds a newer version, returned here, and nothing was saved. `gone`: it was deleted. */
+export type SaveResult = { outcome: 'saved' | 'outdated'; trip: Trip } | { outcome: 'gone' };
+
 export interface CloudRepo extends CrewApi {
   /** The signed-in account restored from this browser, if any. */
   currentUser(): Promise<CloudUser | null>;
@@ -65,7 +74,8 @@ export interface CloudRepo extends CrewApi {
    * returns the Venture already saved instead of a second one.
    */
   launchVenture(trip: Trip): Promise<Trip>;
-  saveVenture(trip: Trip): Promise<Trip>;
+  /** Without a `version`, the save replaces whatever the account holds. */
+  saveVenture(trip: Trip, version?: SaveVersion): Promise<SaveResult>;
   deleteVenture(id: string): Promise<void>;
   /**
    * Copies Ventures saved in this browser into the account, launched (D9, plan 5.5). Idempotent:
@@ -122,13 +132,16 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
   let pending: Promise<SupabaseClient> | null = null;
   const db = () => (pending ??= connect());
   // One RPC commits the row and its candidate windows. Never retry as separate writes.
-  const writeVenture = async (trip: Trip, launching: boolean): Promise<Trip> => {
+  const writeVenture = async (trip: Trip, launching: boolean, version?: SaveVersion): Promise<SaveResult> => {
     const client = await db();
     const { data, error } = await client.rpc('write_venture', {
       payload: tripToRow(trip), runs: proposedRunsOf(trip), launching,
+      ...(version ? { made_from: version.madeFrom, saving_as: version.savingAs } : {}),
     });
     if (error || !data) fail(launching ? "Couldn't launch the Venture" : "Couldn't save the Venture", error);
-    return rowToTrip(data as VentureRow);
+    const reply = data as VentureRow & { outdated?: boolean; gone?: boolean };
+    if (reply.gone) return { outcome: 'gone' };
+    return { outcome: reply.outdated ? 'outdated' : 'saved', trip: rowToTrip(reply) };
   };
   return {
     async currentUser() {
@@ -222,8 +235,12 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       if (error || !data) fail("Couldn't load your Ventures", error);
       return (data as unknown as VentureRow[]).map(rowToTrip);
     },
-    launchVenture: (trip) => writeVenture(trip, true),
-    saveVenture: (trip) => writeVenture(trip, false),
+    async launchVenture(trip) {
+      const result = await writeVenture(trip, true);
+      if (result.outcome === 'gone') fail("Couldn't launch the Venture", null);
+      return result.trip;
+    },
+    saveVenture: (trip, version) => writeVenture(trip, false, version),
     async deleteVenture(id) {
       const client = await db();
       const { error } = await client.from('ventures').delete().eq('id', id);

@@ -85,6 +85,18 @@ describe('Atomic Venture writes', () => {
     expect(rpc).toHaveBeenLastCalledWith('write_venture', expect.objectContaining({ runs: [] }));
   });
 
+  it('LAUNCH-03 a save names the versions it was made from, and reads back a newer or deleted Venture', async () => {
+    const { trip, rpc, repo } = setup();
+    const version = { madeFrom: ['r1'], savingAs: 'r2' };
+    rpc.mockResolvedValueOnce({ data: { ...asRead({ ...trip, name: 'Newer' }), revision: 'r9', outdated: true }, error: null });
+    expect(await repo.saveVenture(trip, version)).toMatchObject({ outcome: 'outdated', trip: { name: 'Newer', revision: 'r9' } });
+    expect(rpc).toHaveBeenLastCalledWith('write_venture', expect.objectContaining({ made_from: ['r1'], saving_as: 'r2' }));
+    rpc.mockResolvedValueOnce({ data: { gone: true }, error: null });
+    expect(await repo.saveVenture(trip, version)).toEqual({ outcome: 'gone' });
+    // The version is the account's to keep, never part of what the board saves.
+    expect(tripToRow({ ...trip, revision: 'r9' })).toEqual(tripToRow(trip));
+  });
+
   it('surfaces a failed transaction and retries the whole write', async () => {
     const { trip, rpc, repo } = setup();
     rpc.mockResolvedValueOnce({ data: null, error: { message: 'Failed to fetch' } });

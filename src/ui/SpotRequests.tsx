@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { CrewSpotRequest } from '../cloud/crew';
 import { useCloud, useStoreActions } from '../state/store';
 import { useNotices } from './Notices';
-import type { TabProps } from './TripView';
 import type { useCrewRoster } from './useCrewRoster';
 
 /**
@@ -13,10 +12,10 @@ import type { useCrewRoster } from './useCrewRoster';
  * Someone who missed **RSVP by** can ask to come back (CREW-08): **Let back in** returns their entry at once.
  * **Who** keeps a held spot listed until it's answered; the board shows it only on this visit.
  */
-export function SpotRequests({ update, roster, onWho = false }:
-  Pick<TabProps, 'update'> & { roster: ReturnType<typeof useCrewRoster>; onWho?: boolean }) {
+export function SpotRequests({ roster, onWho = false }:
+  { roster: ReturnType<typeof useCrewRoster>; onWho?: boolean }) {
   const { crew } = useCloud();
-  const { savePending } = useStoreActions();
+  const { savePending, reloadVentures } = useStoreActions();
   const { refresh } = useNotices();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,15 +25,15 @@ export function SpotRequests({ update, roster, onWho = false }:
   const shown = onWho ? requests : requests.filter((r) => (r.made ? justMade.includes(r.id) : open || r.back));
   if (!crew || (!shown.length && !justBack.length && !error)) return null;
 
-  // The database changes the limit, so an edit still waiting to save goes first, and this screen's
-  // copy takes the new limit; otherwise the next autosave would put the old one back.
-  const change = async (send: () => Promise<number | null>) => {
+  // The database changes the limit, so an edit still waiting to save goes first, and this screen then
+  // takes the new version; otherwise the next edit would be refused as made from the old one.
+  const change = async (send: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
       await savePending();
-      const limit = await send();
-      if (limit !== null) update((t) => (t.maxCrewOptIns === limit ? t : { ...t, maxCrewOptIns: limit }));
+      await send();
+      await reloadVentures();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -47,13 +46,12 @@ export function SpotRequests({ update, roster, onWho = false }:
     const result = await crew.makeRoom(asked.id);
     if (result.outcome === 'closed') {
       setError(asked.back ? `${asked.name} can’t be let back in now.` : `Joining has closed, so ${asked.name} can’t be let in.`);
-      return null;
+      return;
     }
     if (asked.back) setJustBack((list) => [...list, { ...asked, emailed: !!result.emailed }]);
     else setJustMade((ids) => [...ids, asked.id]);
-    return result.limit;
   });
-  const dismiss = (asked: CrewSpotRequest) => change(async () => (await crew.dismissSpotRequest(asked.id)).limit);
+  const dismiss = (asked: CrewSpotRequest) => change(async () => { await crew.dismissSpotRequest(asked.id); });
 
   return (
     <section className={onWho ? 'card spot-requests' : 'spot-requests'} aria-label="Asking for a spot">
