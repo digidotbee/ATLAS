@@ -52,7 +52,7 @@ describe('D10 time-zone picker cost', () => {
     );
     const afterMount = optionsBuilt();
     expect(afterMount).toBeGreaterThan(0);
-    typeInto('What’s the idea?', 'Lisbon riverside');
+    typeInto('Destination, spot or vibe', 'Lisbon riverside');
     expect(optionsBuilt()).toBe(afterMount);
   });
 

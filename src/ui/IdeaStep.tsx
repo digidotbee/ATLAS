@@ -3,6 +3,7 @@ import { ventureSlideSvg } from '../domain/card/svg';
 import type { NewTripDraft } from '../domain/newTrip';
 import { dateOrderOf } from '../domain/share';
 import { Banner } from './common';
+import { usePlannerName } from './usePlannerName';
 
 const IDEAS = ['Beach day', 'Game night', 'Cabin weekend'];
 
@@ -24,7 +25,7 @@ export function IdeaStep({ draft, set, error, nameRef }: {
           value={draft.name}
           onChange={(e) => set({ name: e.target.value })}
           placeholder="e.g. Taco night"
-          aria-label="What’s the idea?"
+          aria-label="Destination, spot or vibe"
           aria-required="true"
           aria-invalid={!!error || undefined}
         />
@@ -53,9 +54,10 @@ export function IdeaStep({ draft, set, error, nameRef }: {
 
 /** The slide with the title typed so far. The dates join it in the next step. */
 function Card({ title }: { title: string }) {
+  const planner = usePlannerName();
   const svg = useMemo(
-    () => ventureSlideSvg({ title, planner: '', runs: [], dated: null, deadline: null, dateOrder: dateOrderOf() }, 'invite', 'idea'),
-    [title],
+    () => ventureSlideSvg({ title, planner, runs: [], dated: null, deadline: null, dateOrder: dateOrderOf() }, 'invite', 'idea'),
+    [title, planner],
   );
   return <div className="venture-slide" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 }

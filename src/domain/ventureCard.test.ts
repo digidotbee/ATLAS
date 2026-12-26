@@ -110,6 +110,15 @@ describe('The Venture\'s slide', () => {
     expect(svg).toContain('CABIN WEEKEND');
   });
 
+  it('CREW-07 says who is asking on every slide: the first name alone, short enough for its corner', () => {
+    for (const use of USES) {
+      expect(ventureSlideSvg({ ...base, planner: 'Dot Planner' }, use)).toContain('>FROM DOT</text>');
+      expect(ventureSlideSvg(base, use)).toMatch(/>FROM MAX\w*…<\/text>/);
+      expect(ventureSlideSvg({ ...base, planner: ' ' }, use)).not.toContain('FROM');
+    }
+    expect(ventureSlideSvg({ ...base, planner: '<b>&' })).toContain('>FROM &lt;B&gt;&amp;</text>');
+  });
+
   it('CREW-07 escapes the title, keeps an ʻokina drawable, and draws only from the tokens', () => {
     const svg = ventureSlideSvg({ ...base, title: 'Tom & Jerry <3 at Haleʻiwa' });
     expect(svg).toContain('TOM &amp; JERRY &lt;3 AT HALE‘IWA');
@@ -122,11 +131,11 @@ describe('The Venture\'s slide', () => {
 });
 
 describe('The link-preview picture', () => {
-  it('CREW-07 shows the title and the dates on the slide, with no weekdays, deadline or name', () => {
+  it('CREW-07 shows the title and the dates on the slide, with no weekdays or deadline', () => {
     const svg = ventureSlideSvg(base, 'chat');
     expect(svg).toContain('CABIN WEEKEND');
     expect(svg).toContain('JUN 9 – JUN 11');
-    for (const small of ['WED', 'PICK YOUR DATES', 'MAXIMILIANA']) expect(svg).not.toContain(small);
+    for (const small of ['WED', 'PICK YOUR DATES']) expect(svg).not.toContain(small);
   });
 
 

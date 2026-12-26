@@ -19,7 +19,7 @@ The 51 MVP stories follow a Planner and their crew from a rough idea to a locked
 
 ## Launch a Venture
 
-The wizard follows **What’s the idea? → Schedule**, then launches to the Plan Board (PRD v0.41). The design target is under 90 seconds. Travel-only fields stay out of casual Ventures.
+The wizard follows **Set the Scene → Schedule**, then launches to the Plan Board (PRD v0.41). The design target is under 90 seconds. Travel-only fields stay out of casual Ventures.
 
 <a id="launch-01"></a>
 
@@ -28,7 +28,7 @@ The wizard follows **What’s the idea? → Schedule**, then launches to the Pla
 As a Planner, I want to start with just an idea so I can bring people together while the details are still open.
 
 - Before my first Venture, **Home** says what the app does and how: a printed picture, **Can we…?**, one sentence, **Plan something**, and three pictured steps under **How it works** (PRD v0.75). Once I have Ventures, **Home** opens with **Next up**, the next one’s slide and **Open it**.
-- **Plan something**, or **Start a Venture** once I have one, opens **What’s the idea?**. I name it, or tap one of three ideas, and the card my friends will get shows the name as I type. **Where?** is optional (PRD v0.78).
+- **Plan something**, or **Start a Venture** once I have one, opens **Set the Scene**. I enter a destination, a spot, or a vibe, or tap one of three ideas, and it becomes the title on the card my friends will get as I type. **Where?** is optional (PRD v0.79).
 - The masthead moves until I tap it, and stands still when my device asks for less motion.
 - **Also coming up** lists the others as rows with a small printed picture, soonest first; **View all** opens **Ventures**, where each row has its actions menu. A Venture that is over is never **Next up**; it’s under **Past** on **Ventures**. What's chosen is sky. See the [design system](design-system.md).
 
@@ -167,11 +167,11 @@ As an invitee, I want to tell the Planner which days I can come so they can incl
 
 As an invitee, I want the link in my group chat to show what the Venture is so I can open it with one tap.
 
-- The Venture card is a 35 mm slide (PRD v0.71) with the title and the proposed or locked dates. On the Plan Board it also carries the deadline: **Pick your dates by [Opt in by]** before lock, **RSVP by [RSVP by]** for a fixed or locked date, and a small lock beside locked dates. The link preview’s slide shows the title alone. It never shows Crew names, private links, addresses, the Venture brief, maps or paid links.
+- The Venture card is a 35 mm slide (PRD v0.71) with the title, the proposed or locked dates and **FROM [the Planner’s first name]** (PRD v0.80). On the Plan Board it also carries the deadline: **Pick your dates by [Opt in by]** before lock, **RSVP by [RSVP by]** for a fixed or locked date, and a small lock beside locked dates. It never shows Crew names, private links, addresses, the Venture brief, maps or paid links.
 - The card is drawn in the Planner's date format when they share. The invitation page shows dates in my own format.
 - The card's picture is five layered waves along the bottom, lit by the title and dates, with no sun. No shape touches any text, even with the longest title and dates, and the locked dates are only slightly larger than the proposed date chips.
 - A long title shrinks, but stays on one line and ends in “…” when it doesn’t fit (PRD v0.73). The card shows at most two proposed date ranges, the first two in the order the Planner proposed them, and any more appear as one **+N more** chip; if two ranges don’t fit on one row, it shows one range and **+N more**. Card dates use the short form.
-- In a chat, the preview's picture is the Venture's slide with the title and the dates, without weekdays (PRD v0.73). The line under it, in the chat's own type, reads "Pick your dates by [Opt in by]." or, for a fixed or locked date, "[dates]. RSVP by [RSVP by].", in at most two lines that never break inside a date, and the description carries the proposed dates (PRD v0.58). The picture keeps the navy ground in Storm, and the page's theme color is the waves' darkest aqua, for the bar a chat draws under the preview.
+- In a chat, the preview's picture is the Venture's slide with the title, the dates and who it’s from, without weekdays (PRD v0.73). The line under it, in the chat's own type, reads "Pick your dates by [Opt in by]." or, for a fixed or locked date, "[dates]. RSVP by [RSVP by].", in at most two lines that never break inside a date, and the description carries the proposed dates (PRD v0.58). The picture keeps the navy ground in Storm, and the page's theme color is the waves' darkest aqua, for the bar a chat draws under the preview.
 - Tapping the card opens the Venture in my browser. A preview or an open takes no spot, and a message shown without a card still has a readable link.
 
 <a id="crew-08"></a>

@@ -5,7 +5,7 @@ test.use({ timezoneId: 'America/Los_Angeles' });
 async function launch(page: import('@playwright/test').Page, length: 'One day or evening' | null) {
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.goto('./new');
-  await page.getByRole('textbox', { name: 'What’s the idea?' }).fill('Doomsday Christmas');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Doomsday Christmas');
   await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
   await page.getByRole('button', { name: /^set for date decision$/i }).click();
   if (length) await page.getByRole('button', { name: length }).click();
