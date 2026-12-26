@@ -89,7 +89,6 @@
 .idea-name { display: grid; gap: 12px; }
 /* Focus brings the name back into view under the header when it's missing. */
 .idea-name .input-lg { scroll-margin-top: 180px; }
-.idea-name .chip { min-height: 44px; padding-inline: 14px; }
 .idea-card { margin: 0; }
 .idea-card .venture-slide { margin: 0 -6px; }
 .idea-card figcaption { margin-top: 10px; font: 400 16px/23px var(--sans); color: var(--ink-soft); text-wrap: pretty; }

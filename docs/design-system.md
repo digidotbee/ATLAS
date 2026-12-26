@@ -231,6 +231,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-26 | PRD v0.81 ([LAUNCH-01](user-stories.md#launch-01)): the idea chips leave **Set the Scene**. No token change. |
 | 2026-12-26 | PRD v0.80 ([CREW-07](user-stories.md#crew-07)): **FROM [NAME]** on the slide, DM Mono 34px in `--ink-dark`, right-aligned in the top right corner across from the coral cross, clear of **MADE WITH ALOHA**. `PICTURE_DESIGN` is 6. |
 | 2026-12-26 | PRD v0.78 ([LAUNCH-01](user-stories.md#launch-01)): `.idea-step` in `wizard.css`, the first step of the launch wizard. The slide sits between the name and the place, or in its own column from 900px, where the step widens to 1040px. No new tokens. |
 | 2026-12-26 | PRD v0.77 ([LAUNCH-01](user-stories.md#launch-01)): **How it works** on phones: 44px between steps (was 28), 18px between a picture and its words (was 12). |
