@@ -102,6 +102,8 @@ The rules every lane follows are in [`AGENTS.md`](../AGENTS.md#working-in-lanes)
 
 ## Link preview with the title alone, as built
 
+Since PRD v0.73 the picture also shows the dates.
+
 [Build notes](archive/build-history.md#link-preview-with-the-title-alone-as-built)
 
 ## Site icon in link previews, as built

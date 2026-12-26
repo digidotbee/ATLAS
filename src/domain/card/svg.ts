@@ -13,8 +13,8 @@ const TITLE_FACE = "'Bebas Neue', 'Arial Narrow', sans-serif";
 const MONO_FACE = "'DM Mono', Menlo, Consolas, monospace";
 /** How far the slide is turned, as if set down by hand. */
 const TILT = -1.2;
-/** The mount's edges inside the drawing, leaving room for its turn and its lower edge. */
-const MOUNT = { x: 20, top: 32, bottom: 38 };
+/** The mount's top and bottom inside the drawing, leaving room for its turn and its lower edge. */
+const MOUNT = { top: 32, bottom: 38 };
 
 function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -139,8 +139,8 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   const paper = p['--paper'];
   const brick = p['--brick'];
   const w = L.window;
-  const left = MOUNT.x;
-  const right = CARD_WIDTH - MOUNT.x;
+  const left = L.mountX;
+  const right = CARD_WIDTH - L.mountX;
   const top = MOUNT.top;
   const bottom = height - MOUNT.bottom;
   const face = `x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="28"`;
@@ -168,7 +168,7 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   out.push(`<path aria-hidden="true" d="${ALOHA.path}" transform="translate(${mid - 18} ${top + 31}) rotate(-2.2) translate(${-ALOHA.width / 2} 11)" fill="${ink}" filter="url(#${id}-press)"/>`);
   out.push(`<path d="M${left + 44} ${top + 48}h28m-14 -14v28" stroke="${p['--coral']}" stroke-width="5" fill="none"/>`);
   out.push(`<text transform="translate(${left + 72} ${w.y + w.height / 2}) rotate(-90)" text-anchor="middle" font-family="${MONO_FACE}" font-size="22" letter-spacing="5" fill="${ink}" fill-opacity="0.72">35 MM / 01</text>`);
-  const rowY = bottom - 34;
+  const rowY = bottom - (use === 'chat' ? 24 : 34);
   out.push(`<text x="${left + 36}" y="${rowY}" font-family="${TITLE_FACE}" font-size="40" letter-spacing="1.5" fill="${brick}">ORIVOIR</text>`);
   out.push(`<path d="M${right - 62} ${rowY}h26l-13 -24z" fill="${ink}" fill-opacity="0.62"/>`);
 
@@ -187,7 +187,7 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
     const { text, size } = L.foot;
     const lock = f.locked ? (LOCK_EM + LOCK_GAP_EM) * size : 0;
     const start = mid - (textWidth(text, size, 'mono') + lock) / 2;
-    const y = use === 'invite' ? rowY : w.y + w.height + 82;
+    const y = use === 'board' ? w.y + w.height + 82 : rowY;
     if (f.locked) {
       // The lock's middle sits on the middle of the capitals.
       const scale = (LOCK_EM * size) / 24;

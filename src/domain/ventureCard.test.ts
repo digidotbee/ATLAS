@@ -73,8 +73,10 @@ describe('The Venture\'s slide', () => {
     const twoLines = cardLayout({ ...base, title: "Grandma Rosa's 90th birthday weekend at the lake house" });
     expect(twoLines.titleLines).toHaveLength(2);
     expect(twoLines.titleSize).toBeLessThan(short.titleSize);
+    // The lines are balanced, so one short word never sits alone.
+    expect(cardLayout({ ...base, title: 'Grandma Kealoha’s eightieth birthday weekend' }).titleLines).toEqual(['Grandma Kealoha’s', 'eightieth birthday weekend']);
     expect(cardLayout({ ...base, title: LONG }).titleLines.at(-1)).toMatch(/ with everyone from…$/);
-    expect(cardLayout({ ...base, title: 'Blood on the Clocktower' }, 'chat').titleSize).toBeGreaterThanOrEqual(92);
+    expect(cardLayout({ ...base, title: 'Blood on the Clocktower' }, 'chat').titleSize).toBeGreaterThanOrEqual(80);
   });
 
   it('CREW-07 keeps the title and dates inside the mount and clear of the window, even at their longest', () => {
@@ -91,8 +93,10 @@ describe('The Venture\'s slide', () => {
       expect(L.titleLines.length).toBeLessThanOrEqual(2);
       for (const line of L.titleLines) expect(textWidth(line, L.titleSize, 'title', TITLE_TRACKING)).toBeLessThanOrEqual(TEXT_WIDTH);
       expect(L.titleBottom).toBeLessThan(L.window.y);
-      // Long content never moves the window.
-      expect(L.window).toEqual(cardLayout(base, use).window);
+      // The window keeps its sides and its foot; only a second line of title takes some of its height.
+      const usual = cardLayout(base, use).window;
+      expect([L.window.x, L.window.width, L.window.y + L.window.height]).toEqual([usual.x, usual.width, usual.y + usual.height]);
+      expect(L.window.height).toBeGreaterThan(usual.height * 0.85);
       if (L.foot) {
         expect(textWidth(L.foot.text, L.foot.size, 'mono')).toBeLessThanOrEqual(TEXT_WIDTH);
         expect(L.window.y + L.window.height).toBeLessThan(L.height - DATES_MAX);
@@ -123,11 +127,11 @@ describe('The Venture\'s slide', () => {
 });
 
 describe('The link-preview picture', () => {
-  it('CREW-07 shows only the title on the slide, with no dates, deadline or name', () => {
+  it('CREW-07 shows the title and the dates on the slide, with no weekdays, deadline or name', () => {
     const svg = ventureSlideSvg(base, 'chat');
     expect(svg).toContain('CABIN WEEKEND');
-    for (const small of ['JUN', 'PICK YOUR DATES', 'MAXIMILIANA']) expect(svg).not.toContain(small);
-    expect(cardLayout(base, 'chat').titleSize).toBeGreaterThan(cardLayout(base).titleSize);
+    expect(svg).toContain('JUN 9 – JUN 11');
+    for (const small of ['WED', 'PICK YOUR DATES', 'MAXIMILIANA']) expect(svg).not.toContain(small);
   });
 
 
