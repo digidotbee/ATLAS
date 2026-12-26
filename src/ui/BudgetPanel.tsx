@@ -21,15 +21,15 @@ export function BudgetMeter({ summary: s, currency, compact }: { summary: Budget
       </div>
       {!compact && (
         <ul className="meter-legend">
-          <li>
+          {s.verified > 0 && <li>
             <i className="dot seg-verified" /> Verified <Money amount={s.verified} currency={currency} />
-          </li>
-          <li>
+          </li>}
+          {s.estimated > 0 && <li>
             <i className="dot seg-estimated" /> Estimated <Money amount={s.estimated} currency={currency} />
-          </li>
-          <li>
+          </li>}
+          {s.contingency > 0 && <li>
             <i className="dot seg-contingency" /> Cushion <Money amount={s.contingency} currency={currency} />
-          </li>
+          </li>}
           <li className={over ? 'over' : ''}>
             <i className="dot seg-free" />{' '}
             {s.remaining === null ? (
@@ -98,7 +98,7 @@ export function BudgetPanel({ trip }: { trip: Trip }) {
         · {s.shape.people} people{s.shape.nights > 0 && ` · ${s.shape.nights} nights`}
       </p>
       <BudgetMeter summary={s} currency={trip.currency} />
-      <table className="budget-table">
+      {CATEGORIES.some((c) => s.byCategory[c.id] > 0) && <table className="budget-table">
         <tbody>
           {CATEGORIES.map((c) =>
             s.byCategory[c.id] > 0 ? (
@@ -112,16 +112,8 @@ export function BudgetPanel({ trip }: { trip: Trip }) {
               </tr>
             ) : null,
           )}
-          {s.budget !== null && (
-            <tr className="subtle">
-              <th>Cushion ({trip.contingencyPct}%)</th>
-              <td>
-                <Money amount={s.contingency} currency={trip.currency} />
-              </td>
-            </tr>
-          )}
         </tbody>
-      </table>
+      </table>}
       {s.consideringTotal > 0 && (
         <p className="small muted">
           Still considering: <Money amount={s.consideringTotal} currency={trip.currency} /> if you took everything.

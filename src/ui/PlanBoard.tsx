@@ -48,7 +48,7 @@ function Headcount({ trip, update }: TabProps) {
     update(t => ({ ...t, planningHeadcount: undefined, headcountSet: true, travelers: { ...t.travelers, ...patch } }));
   return (
     <div className="board-brief board-headcount">
-      <button type="button" className="board-link board-row" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
+      <button type="button" className="list-row" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
         <UsersRound size={18} aria-hidden />{expanded ? 'Close adults and children' : 'Add adults and children'}<ChevronDown size={18} aria-hidden />
       </button>
       <Reveal id={id} open={expanded}><div className="stack-sm">
@@ -70,7 +70,7 @@ function Brief({ trip, update }: TabProps) {
   const hasBrief = !!(trip.answers.purpose || trip.answers.avoid || trip.notes || earlier.length);
   return (
     <div className="board-brief">
-      <button type="button" className="board-link board-row" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
+      <button type="button" className="list-row" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
         <NotebookPen size={18} aria-hidden />{expanded ? 'Close note' : hasBrief ? 'Venture note' : 'Add a note'}<ChevronDown size={18} aria-hidden />
       </button>
       {hasBrief && !trip.briefShared && <p className="board-local">Private draft · Only you can see these notes.</p>}
@@ -218,10 +218,10 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
           <Headcount trip={trip} update={update} />
         </>}>
           <Brief trip={trip} update={update} />
-          <div className="board-rows">
-            <BudgetPill trip={trip} active={false} row />
-            {!fixed && <a className="board-link board-row" href={href({page:'trip', id:trip.id, tab:'dates'})}><CalendarDays size={18} aria-hidden />Review dates<ChevronRight size={18} aria-hidden /></a>}
-            {canChangeDate(trip) && <button ref={changeLink} type="button" className="board-link board-row" onClick={() => setChanging(true)}><CalendarDays size={18} aria-hidden />Change the date<ChevronRight size={18} aria-hidden /></button>}
+          <div className="board-rows list-rows">
+            <BudgetPill trip={trip} />
+            {!fixed && <a className="list-row" href={href({page:'trip', id:trip.id, tab:'dates'})}><CalendarDays size={18} aria-hidden />Review dates<ChevronRight size={18} aria-hidden /></a>}
+            {canChangeDate(trip) && <button ref={changeLink} type="button" className="list-row" onClick={() => setChanging(true)}><CalendarDays size={18} aria-hidden />Change the date<ChevronRight size={18} aria-hidden /></button>}
           </div>
         </InviteCrew>
         </>}

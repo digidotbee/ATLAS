@@ -30,7 +30,7 @@
   }
   /* A part that opens inside one that's already rising goes up with it, not twice as far. */
   .reveal[data-moving] .reveal > .reveal-inner { transform: none; }
-  :is(.reveal-toggle, .stretch-option, .reveal-link, .board-row, .board-toggle, .board-add) > svg:last-child {
+  :is(.reveal-toggle, .stretch-option, .reveal-link, .list-row, .board-toggle, .board-add) > svg:last-child {
     transition: transform 500ms cubic-bezier(.5, 1, .89, 1);
   }
   .trip-menu-list { animation: menu-open 280ms cubic-bezier(.5, 1, .89, 1); }

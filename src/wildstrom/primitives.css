@@ -245,7 +245,7 @@ button:disabled {
   border-radius: var(--radius-sm);
 }
 .segmented button {
-  min-height: 40px;
+  min-height: 44px;
   color: var(--ink);
   font: 500 16px/20px var(--sans);
   padding: 8px 14px;
@@ -256,6 +256,36 @@ button:disabled {
   color: var(--on-selected);
   font-weight: 700;
 }
+
+/* ---------- List rows: a contents list, one ruled line each, in the page's ink ---------- */
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 17px/22px var(--sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.list-row > svg { flex: none; }
+.list-row > svg:first-child { color: var(--accent); }
+.list-row > svg:last-child:not(:first-child) { margin-left: auto; color: var(--ink-soft); }
+.list-row > small {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font: 400 15px/20px var(--sans);
+  text-align: right;
+}
+.list-row > small + svg:last-child:not(:first-child) { margin-left: 0; }
+.list-row[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
+.list-row:is(:hover, :focus-visible) { color: var(--accent); text-decoration: none; }
+.list-rows > * + * { border-top: 1px solid var(--line); }
 
 /* ---------- Cards ---------- */
 .card,

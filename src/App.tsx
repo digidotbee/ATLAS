@@ -88,7 +88,7 @@ export function App() {
       {route.page === 'notFound' && (
         <div className="page narrow">
           <h1>Page not found</h1>
-          <a href={href({ page: 'trips' })}>Back to Ventures</a>
+          <a className="btn" href={href({ page: 'trips' })}>Back to Home</a>
         </div>
       )}
       {!isPrint && (

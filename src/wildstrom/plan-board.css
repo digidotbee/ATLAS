@@ -31,7 +31,6 @@
   border-bottom: 1px solid var(--frame-color);
 }
 .plan-board .board-cover:not(:has(.board-rows)) { padding-bottom: 20px; }
-.plan-board .venture-details > .board-row { border-top: 1px solid var(--line); }
 .plan-board .board-cover:has(.more-btn[aria-expanded=true]) { z-index: 4; }
 .plan-board > .board-meta.board-heading { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 4px; }
 .plan-board .board-heading-end { justify-self: end; }
@@ -58,22 +57,8 @@
 .plan-board .board-people .board-link { font-size: inherit; line-height: inherit; }
 .plan-board .board-setup > p { margin: 4px 0; color: var(--ink-soft); }
 .plan-board .board-setup .board-optin { margin-top: 4px; }
-/* What sets the Venture up reads as a contents list: one ruled row each, in the page's ink, so the
-   coral stays with inviting. */
-.plan-board .board-link.board-row {
-  display: flex;
-  width: 100%;
-  min-height: 50px;
-  gap: 12px;
-  color: var(--ink);
-  font: 500 17px/22px var(--sans);
-}
-.plan-board .board-row > svg:first-child { color: var(--accent); }
-.plan-board .board-row > svg:last-child { margin-left: auto; color: var(--ink-soft); }
-.plan-board .board-row[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
-.plan-board .board-row:is(:hover, :focus-visible) { color: var(--accent); }
+/* What sets the Venture up is a contents list (`.list-row`, primitives.css), so the coral stays with inviting. */
 .plan-board .board-setup > .board-brief,
-.plan-board .board-rows > .board-row + .board-row,
 .plan-board .board-rows { border-top: 1px solid var(--line); }
 .plan-board .board-setup > .board-headcount { margin-top: 12px; }
 .plan-board .board-day.flat { border-top: 0; margin-top: 12px; }
@@ -227,7 +212,7 @@
 .plan-board .board-card .board-actions { margin-top: 6px; }
 .plan-board .board-tools { border-top: 1px solid var(--line); margin-top: 6px; padding-bottom: 4px; }
 .plan-board .board-tools[open], .plan-board .board-notes[open] { padding-bottom: 14px; }
-.plan-board :is(.board-tools, .board-notes) summary { font: 500 15px/20px var(--sans); padding: 12px 0; color: var(--ink-soft); list-style: none; }
+.plan-board :is(.board-tools, .board-notes) summary { box-sizing: border-box; min-height: 44px; font: 500 15px/20px var(--sans); padding: 12px 0; color: var(--ink-soft); list-style: none; }
 .plan-board :is(.board-tools, .board-notes) summary::-webkit-details-marker { display: none; }
 .plan-board :is(.board-tools, .board-notes) summary::before { content: '+' / ''; display: inline-block; width: 20px; color: var(--accent); font: 400 16px/20px var(--mono); }
 .plan-board :is(.board-tools, .board-notes)[open] > summary::before { content: '–' / ''; }
@@ -260,25 +245,7 @@
 }
 .plan-board .detail-name h1 { margin: 0; }
 .plan-board .detail-name .board-tool { color: var(--accent); min-width: 44px; justify-content: center; }
-.plan-board .detail-row {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 50px;
-  padding: 10px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  text-align: left;
-  font: 500 16px/21px var(--sans);
-  background: none;
-  color: var(--ink);
-}
-.plan-board .detail-row svg { color: var(--ink-soft); }
-.plan-board .detail-row svg:first-child,
-.plan-board .detail-row:is(:hover,:focus-visible) { color: var(--accent); }
+.plan-board .venture-details > .list-rows { border-top: 1px solid var(--line); }
 .plan-board .detail-edit { padding-top: 8px; }
 /* Change the date and Let your Crew know (D7, December 23, 2026): inside the cover, existing tokens only. */
 .plan-board :is(.change-date, .let-crew-know) h2 { margin: 0; outline: none; scroll-margin-block: 84px 109px; }

@@ -442,8 +442,8 @@ As a Crew member, I want to see what the group needs and claim my share so we ar
 
 As a Planner, I want the budget to remember the amount and basis I chose so the crew can still tell what I meant when the headcount changes.
 
-- A new or edited target preserves its amount, currency, and basis. The planning header shows, for example, **$150 per person** or **$600 total**. An older Venture with only a saved total displays that total and can be edited to use a per-person basis.
-- A Venture launches without a target and shows **+Set budget** until I set one. Every header state opens the Budget view, where I can set or edit the target. The Venture can select and confirm costs while the target is unset.
+- A new or edited target preserves its amount, currency, and basis. The Plan Board shows, for example, **$150 per person** or **$600 total**. An older Venture with only a saved total displays that total and can be edited to use a per-person basis.
+- A Venture launches without a target and shows **+Set budget** until I set one. Every state opens the Budget view, where I can set or edit the target. The Venture can select and confirm costs while the target is unset.
 
 <a id="budget-02"></a>
 

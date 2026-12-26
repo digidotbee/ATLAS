@@ -1,4 +1,5 @@
-import { ChevronRight, Wallet } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronRight, SlidersHorizontal, UsersRound, Wallet } from 'lucide-react';
 import { budgetTargetLabel, formatMoney } from '../domain/budgetDisplay';
 import {
   budgetBasisOf,
@@ -9,32 +10,29 @@ import {
 } from '../domain/budget';
 import type { Trip } from '../domain/types';
 import { Field, NumberInput } from './common';
+import { Reveal } from './Reveal';
 import { href } from './router';
 import type { TabProps } from './TripView';
 
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 
 /**
- * Header pill (BUDGET-01): the target as entered, such as "$150 per person" or "$600 total",
- * or "+Set budget" when none is set. Every state opens the Budget view.
+ * The way into the Budget view (BUDGET-01), on the Plan Board and in **Edit Venture**: the target as
+ * entered, such as "$150 per person" or "$600 total", or "+Set budget" when none is set.
  */
-/** The budget target. On the Plan Board it is one of the setup `row`s, with an icon and a chevron. */
-export function BudgetPill({ trip, active, row = false }: { trip: Trip; active: boolean; row?: boolean }) {
+export function BudgetPill({ trip }: { trip: Trip }) {
   const label = budgetTargetLabel(trip);
   return (
-    <a
-      className={row ? 'board-link board-row' : `budget-pill ${label === null ? 'unset' : ''} ${active ? 'active' : ''}`}
-      href={href({ page: 'trip', id: trip.id, tab: 'budget' })}
-      aria-label={label === null ? 'Set budget' : `Budget: ${label}`}
-      aria-current={active ? 'page' : undefined}
-    >
-      {row && <Wallet size={18} aria-hidden />}{label ?? '+Set budget'}{row && <ChevronRight size={18} aria-hidden />}
+    <a className="list-row" href={href({ page: 'trip', id: trip.id, tab: 'budget' })}
+      aria-label={label === null ? 'Set budget' : `Budget: ${label}`}>
+      <Wallet size={18} aria-hidden />{label ?? '+Set budget'}<ChevronRight size={18} aria-hidden />
     </a>
   );
 }
 
 /** Budget view: set or edit the target and see the planning headcount it uses (BUDGET-01, BUDGET-03). */
 export function BudgetTab({ trip, update }: TabProps) {
+  const [more, setMore] = useState(false);
   const basis = budgetBasisOf(trip);
   const count = travelerCount(trip);
   const perPerson = basis === 'perPerson';
@@ -45,50 +43,44 @@ export function BudgetTab({ trip, update }: TabProps) {
     : undefined;
 
   return (
-    <div className="stack">
+    <div className="stack budget-view">
       <h2>Budget</h2>
-      <p className="muted">
-        Set a target for the whole Venture or for each person. A per-person target stays as you entered it, and the group target follows the
-        planning headcount. You can choose and confirm costs without a target.
-      </p>
-      <div className="card stack-sm">
-        <div className="segmented" role="group" aria-label="Budget type">
-          <button type="button" className={basis === 'total' ? 'on' : ''} aria-pressed={basis === 'total'} onClick={() => update((t) => setBudgetBasis(t, 'total'))}>
-            Total (Everything included)
-          </button>
-          <button type="button" className={perPerson ? 'on' : ''} aria-pressed={perPerson} onClick={() => update((t) => setBudgetBasis(t, 'perPerson'))}>
-            Per person
-          </button>
-        </div>
-        <div className="grid-3">
-          <Field label={perPerson ? 'Budget per person' : 'Total budget'} hint={groupHint}>
-            <NumberInput
-              value={enteredBudget(trip)}
-              onChange={(v) => update((t) => setBudgetAmount(t, v))}
-              step={perPerson ? 10 : 100}
-              aria-label={perPerson ? 'Budget per person' : 'Total budget'}
-              placeholder="No target set"
-            />
-          </Field>
-          <Field label="Currency" hint="3-letter code">
-            <input value={trip.currency} maxLength={3} onChange={(e) => update((t) => ({ ...t, currency: e.target.value.toUpperCase() }))} />
-          </Field>
-          <Field label="Cushion for surprises (%)" hint="Held back from what's left to plan">
-            <NumberInput value={trip.contingencyPct} onChange={(v) => update((t) => ({ ...t, contingencyPct: Math.min(50, v ?? 0) }))} aria-label="Contingency percent" />
-          </Field>
-        </div>
+      <div className="segmented" role="group" aria-label="Budget type">
+        <button type="button" className={perPerson ? '' : 'on'} aria-pressed={!perPerson} onClick={() => update((t) => setBudgetBasis(t, 'total'))}>
+          Total
+        </button>
+        <button type="button" className={perPerson ? 'on' : ''} aria-pressed={perPerson} onClick={() => update((t) => setBudgetBasis(t, 'perPerson'))}>
+          Per person
+        </button>
       </div>
-      <div className="card stack-sm">
-        <h3>Planning headcount</h3>
-        <p>
-          <strong>{people(count)}</strong>{' '}
-          <a href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>Change planning headcount</a>
-        </p>
-        <p className="muted small">
-          {perPerson
-            ? 'Changing the headcount recalculates the group target. The per-person target stays the same.'
-            : 'A total target stays the same when the headcount changes.'}
-        </p>
+      <Field label={perPerson ? 'Budget per person' : 'Total budget'} hint={groupHint}>
+        <NumberInput
+          value={enteredBudget(trip)}
+          onChange={(v) => update((t) => setBudgetAmount(t, v))}
+          step={perPerson ? 10 : 100}
+          aria-label={perPerson ? 'Budget per person' : 'Total budget'}
+          placeholder="No target set"
+        />
+      </Field>
+      <div className="list-rows">
+        <a className="list-row" href={href({ page: 'trip', id: trip.id, tab: 'setup' })} aria-label={`Change planning headcount · ${people(count)}`}>
+          <UsersRound size={18} aria-hidden /><span>{people(count)}</span><ChevronRight size={18} aria-hidden />
+        </a>
+        <div>
+          <button type="button" className="list-row" aria-expanded={more} aria-controls="budget-more" onClick={() => setMore(!more)}>
+            <SlidersHorizontal size={18} aria-hidden />Currency and cushion<small>{trip.currency} · {trip.contingencyPct}%</small><ChevronDown size={18} aria-hidden />
+          </button>
+          <Reveal id="budget-more" open={more}>
+            <div className="grid-2 budget-more">
+              <Field label="Currency" hint="3-letter code">
+                <input value={trip.currency} maxLength={3} onChange={(e) => update((t) => ({ ...t, currency: e.target.value.toUpperCase() }))} />
+              </Field>
+              <Field label="Cushion for surprises (%)" hint="Held back from what’s left to plan">
+                <NumberInput value={trip.contingencyPct} onChange={(v) => update((t) => ({ ...t, contingencyPct: Math.min(50, v ?? 0) }))} aria-label="Contingency percent" />
+              </Field>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </div>
   );

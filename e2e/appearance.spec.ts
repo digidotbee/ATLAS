@@ -60,7 +60,8 @@ for (const width of [390, 1280]) {
     await expect(page.locator('body')).toHaveCSS('color', 'rgb(245, 243, 236)');
     await expect(page.getByRole('group', { name: 'Theme' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Switch to/ })).toHaveCount(0);
-    // Fonts are the app's own files: no page asks Google for them.
+    // Fonts are the app's own files: no page asks Google for them. Home uses all three.
+    await page.goto('./');
     await page.evaluate(() => document.fonts.ready);
     const loaded = () => page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')));
     await expect.poll(loaded).toEqual(expect.arrayContaining(['Bebas Neue', 'Barlow Semi Condensed', 'DM Mono']));

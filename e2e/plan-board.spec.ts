@@ -161,7 +161,7 @@ test('Edit Venture keeps the dinner board visible, saves one change at a time an
   await openDinner(page, 585);
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const showDetails = page.getByRole('link', { name: 'Edit Venture', exact: true });
-  const details = page.getByRole('region', { name: 'Venture details' });
+  const details = page.getByRole('region', { name: 'Edit Venture' });
   const done = page.getByRole('link', { name: 'Done', exact: true });
   const save = button('Save changes');
   await button('Actions for Saturday dinner').click();
