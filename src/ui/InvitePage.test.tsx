@@ -110,7 +110,7 @@ describe('The invitation page', () => {
     open(withInvite());
     expect(await screen.findByText('Maya invited you.')).toBeTruthy();
     // The title is set in an effect, which can run just after the card is on screen.
-    await waitFor(() => expect(document.title).toBe('Cabin weekend · ORIVOIR'));
+    await waitFor(() => expect(document.title).toBe('Cabin weekend · ifcancan'));
   });
 
   it('CREW-01 submitting without a name asks for one; a name in use offers an initial', async () => {

@@ -13,7 +13,7 @@ vi.mock('./photo', () => {
     PhotoError,
     PHOTO_SIZE: 256,
     squarePhoto: vi.fn(async (file: Blob) => {
-      if ((file as File).name === 'notes.txt') throw new PhotoError('That file isn’t a photo ORIVOIR can read. Try a JPEG or PNG.');
+      if ((file as File).name === 'notes.txt') throw new PhotoError('That file isn’t a photo ifcancan can read. Try a JPEG or PNG.');
       return new Blob(['jpeg'.repeat(10)], { type: 'image/jpeg' });
     }),
     photoFromUrl: vi.fn(async () => new Blob(['google'.repeat(5)], { type: 'image/jpeg' })),
@@ -113,7 +113,7 @@ describe('The sign-up step, What should we call you? (M2, PRD v0.40)', () => {
     await signUp(repo);
     const input = screen.getByLabelText('Choose a photo');
     await act(async () => fireEvent.change(input, { target: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] } }));
-    expect(screen.getByRole('alert').textContent).toBe('That file isn’t a photo ORIVOIR can read. Try a JPEG or PNG.');
+    expect(screen.getByRole('alert').textContent).toBe('That file isn’t a photo ifcancan can read. Try a JPEG or PNG.');
     expect(document.querySelector('.profile-preview-avatar img')).toBeNull();
 
     await act(async () => fireEvent.change(input, { target: { files: [new File(['x'], 'me.heic', { type: 'image/heic' })] } }));

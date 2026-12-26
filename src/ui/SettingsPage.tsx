@@ -25,16 +25,22 @@ export function SettingsPage() {
       <ImportOffer where="settings" />
 
       <section className="card stack-sm">
+        <h2>Family profile</h2>
+        <p className="muted small">Who you usually travel with and what you like. Only you see it.</p>
+        <div className="actions"><a className="btn btn-small" href={href({ page: 'profile' })}>Open Family profile</a></div>
+      </section>
+
+      <section className="card stack-sm">
         <h2>{gistExportOnly ? 'Copy to a GitHub Gist' : 'Sync across devices'}</h2>
         {gistExportOnly ? (
           <p className="muted small">
             Your account keeps your Ventures on every device where you sign in. A connected private GitHub Gist gets a copy of everything after each
-            change, for safekeeping; ORIVOIR never reads it back. To restore from it, download its file from GitHub and use Restore from backup below.
+            change, for safekeeping; ifcancan never reads it back. To restore from it, download its file from GitHub and use Restore from backup below.
             The token stays on this device and is never stored in the Gist.
           </p>
         ) : (
           <p className="muted small">
-            ORIVOIR always saves in this browser. To use it on your phone and laptop, connect a private GitHub Gist — ORIVOIR keeps all your Ventures
+            ifcancan always saves in this browser. To use it on your phone and laptop, connect a private GitHub Gist — ifcancan keeps all your Ventures
             in one private file there. The token stays on this device and is never stored in the Gist.
           </p>
         )}
@@ -43,7 +49,7 @@ export function SettingsPage() {
             <p>
               <strong>Connected.</strong>{' '}
               <a href={`https://gist.github.com/${syncSettings.gistId}`} target="_blank" rel="noreferrer noopener">
-                View your ORIVOIR Gist ↗
+                View your ifcancan Gist ↗
               </a>
             </p>
             <div className="actions">
@@ -80,7 +86,7 @@ export function SettingsPage() {
                 </a>
                 .
               </li>
-              <li>Name it “ORIVOIR”, pick an expiration, and under <em>Account permissions</em> set <strong>Gists: Read and write</strong>. Nothing else is needed.</li>
+              <li>Name it “ifcancan”, pick an expiration, and under <em>Account permissions</em> set <strong>Gists: Read and write</strong>. Nothing else is needed.</li>
               <li>Generate the token, then paste it below.</li>
             </ol>
             <Field label="GitHub token">
@@ -99,7 +105,7 @@ export function SettingsPage() {
         <h2>Backup file</h2>
         <p className="muted small">Download everything (Ventures, research, profile) as one file, or restore from one.</p>
         <div className="actions">
-          <button type="button" className="btn" onClick={() => downloadJson(data, `orivoir-backup-${new Date().toISOString().slice(0, 10)}.json`)}>
+          <button type="button" className="btn" onClick={() => downloadJson(data, `ifcancan-backup-${new Date().toISOString().slice(0, 10)}.json`)}>
             Download backup
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
@@ -116,7 +122,7 @@ export function SettingsPage() {
               if (!f) return;
               try {
                 const parsed = parseAtlasData(JSON.parse(await f.text()), f.name);
-                if (!confirm(`Replace everything in ORIVOIR with “${f.name}” (${parsed.trips.length} Ventures)?`)) return;
+                if (!confirm(`Replace everything in ifcancan with “${f.name}” (${parsed.trips.length} Ventures)?`)) return;
                 replaceAll(parsed);
                 setImportMsg({ tone: 'info', text: `Restored ${parsed.trips.length} Ventures.` });
               } catch (err) {

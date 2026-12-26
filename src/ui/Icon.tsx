@@ -19,7 +19,7 @@ export type { IconName };
  */
 
 interface IconProps {
-  /** ORIVOIR semantic icon name */
+  /** ifcancan semantic icon name */
   name: IconName;
   /** Icon size in px; sets both width and height. Default: 24 */
   size?: number;
@@ -68,7 +68,7 @@ export default Icon;
 
 /**
  * Alias for `Icon` — use whichever reads better in context.
- * Both are identical; `OrivoirIcon` signals ORIVOIR semantic names
+ * Both are identical; `OrivoirIcon` signals ifcancan semantic names
  * rather than raw Lucide names.
  */
 export const OrivoirIcon = Icon;

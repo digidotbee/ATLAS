@@ -422,8 +422,6 @@ fieldset.card > legend + * {
 .card,
 fieldset.card,
 .empty,
-.trip-row,
-.home-empty,
 .invite-answer,
 .plan-board .board-card,
 .plan-board .board-compose {
@@ -433,7 +431,7 @@ fieldset.card,
   border-radius: var(--radius-md);
 }
 @media screen {
-  :is(.card, .empty, .trip-row, .home-empty, .invite-answer, .plan-board .board-card, .plan-board .board-compose)::after {
+  :is(.card, .empty, .invite-answer, .plan-board .board-card, .plan-board .board-compose)::after {
     content: '';
     position: absolute;
     inset: 5px;
@@ -445,8 +443,6 @@ fieldset.card,
 /* One radius rule: framed panels 10px · fields and chips 3px · buttons and icon buttons round. */
 .card,
 fieldset.card,
-.hero-card,
-.trip-row,
 .budget-panel,
 .empty,
 .locked-card,

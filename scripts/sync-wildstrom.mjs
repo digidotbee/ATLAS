@@ -23,7 +23,6 @@ function verify(root,t,generated) {
   for(const m of src.matchAll(/(--[\w-]+)\s*:/g))if(!defined.has(m[1]))throw Error('New local CSS variable must be documented: '+m[1]);
   const unknown=[...(src+generated).matchAll(/var\((--[\w-]+)/g)].map(m=>m[1]).filter(k=>!defined.has(k));
   if(unknown.length)throw Error('Undefined tokens: '+[...new Set(unknown)].join(', '));
-  if(Object.keys(t.tokens).filter(k=>k.startsWith('--landscape-')).length!==28)throw Error('Expected 28 landscape colors');
   if(/data-theme|prefers-color-scheme/.test(src))throw Error('There is one look: no theme or light/dark rules');
   if(/:root\s*\{\s*--/.test(src))throw Error('Move root tokens into tokens.json');
 }

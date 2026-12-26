@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { AtlasData } from './domain/types';
 import { useCloud, useStoreActions, useSync, useVentures } from './state/store';
 import { downloadJson } from './storage/local';
@@ -6,7 +6,8 @@ import { Banner } from './ui/common';
 import { href, parsePath, stripBase, useRoute, type Route } from './ui/router';
 import { noticeCount, NoticesProvider, useNotices } from './ui/Notices';
 import { MainNav, type NavLink } from './ui/MainNav';
-import { FamilyIcon, SettingsIcon } from './ui/headerIcons';
+import { Masthead, Wordmark } from './ui/Masthead';
+import { SettingsIcon } from './ui/headerIcons';
 
 // Routes load on demand (refactor audit #7): the shell above is all a group link or the log in
 // screen shares with the planner, so /invite/… downloads only the invitation page's own code.
@@ -30,6 +31,9 @@ if (firstPage !== 'invite' && firstPage !== 'login') void loadPlanner();
 export function App() {
   const route = useRoute();
   const isPrint = route.page === 'print';
+  const home = route.page === 'trips';
+  // Stopping the masthead lasts until the page is reloaded, on every visit to Home.
+  const [paused, setPaused] = useState(false);
 
   // The log in or sign up screen is a focused page of its own, without the app's header (PRD v0.40).
   if (route.page === 'login') {
@@ -50,24 +54,24 @@ export function App() {
   return (
     <NoticesProvider at={JSON.stringify(route)}>
       {!isPrint && (
-        <header className="app-header no-print">
-          <a className="logo" href={href({ page: 'trips' })} aria-label="ORIVOIR home">
-            <span className="logo-copy">
-              <span className="logo-word">ORIVOIR</span>
-              <span className="logo-sub">Adventure planner</span>
-            </span>
-          </a>
-          <AppNav route={route} className="app-nav" />
-          {route.page === 'trip' && <Suspense fallback={null}><HeaderShare key={route.id} id={route.id} /></Suspense>}
+        <>
+        {home && <Masthead paused={paused} onToggle={() => setPaused((p) => !p)} />}
+        <header className={`app-header no-print${home ? ' cover-header' : ''}`}>
+          {home ? <>
+            <span className="cover-volume">Vol. {__APP_VERSION__}</span>
+            <span className="cover-label">Adventure planner</span>
+          </> : (
+            <a className="logo" href={href({ page: 'trips' })} aria-label="ifcancan home"><Wordmark /></a>
+          )}
           <div className="header-actions">
-            <a className="icon-btn" href={href({ page: 'profile' })} aria-label="Family profile" title="Family profile">
-              <FamilyIcon />
-            </a>
+            <AppNav route={route} className="app-nav" />
+            {route.page === 'trip' && <Suspense fallback={null}><HeaderShare key={route.id} id={route.id} /></Suspense>}
             <a className="icon-btn" href={href({ page: 'settings' })} aria-label="Settings" title="Settings">
               <SettingsIcon />
             </a>
           </div>
         </header>
+        </>
       )}
 
       <AppBanners route={route} />
@@ -90,7 +94,7 @@ export function App() {
       {!isPrint && (
         <footer className="app-footer no-print">
           <div className="footer-inner">
-            <p className="footer-tag">Orivoir was engineered with love for family and friends.</p>
+            <p className="footer-tag">The ifcancan app was built with aloha for friends and fam.</p>
           </div>
         </footer>
       )}
@@ -134,7 +138,7 @@ function AppBanners({ route }: { route: Route }) {
             <strong>Saved data in this browser couldn't be read.</strong> {loadError.error} Nothing has been overwritten.
           </p>
           <div className="actions">
-            <button type="button" className="btn btn-small" onClick={() => downloadJson({ raw: loadError!.raw }, 'orivoir-unreadable-data.json')}>
+            <button type="button" className="btn btn-small" onClick={() => downloadJson({ raw: loadError!.raw }, 'ifcancan-unreadable-data.json')}>
               Download the unreadable data
             </button>
             <button
@@ -187,7 +191,7 @@ function ConflictBanner({ remote }: { remote: AtlasData }) {
         <button type="button" className="btn btn-small" onClick={() => void resolveConflict('local')}>
           Keep this device's version
         </button>
-        <button type="button" className="btn btn-small btn-ghost" onClick={() => downloadJson(localData, 'orivoir-this-device.json')}>
+        <button type="button" className="btn btn-small btn-ghost" onClick={() => downloadJson(localData, 'ifcancan-this-device.json')}>
           Download this device's copy first
         </button>
       </div>

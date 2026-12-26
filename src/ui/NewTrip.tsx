@@ -168,7 +168,7 @@ export function NewTrip() {
   };
 
   return (
-    <div className="page narrow wizard">
+    <main className="page narrow wizard">
       <div className="wizard-top">
         <a className="crumb" href={href({ page: 'trips' })}>
           Cancel
@@ -330,6 +330,6 @@ export function NewTrip() {
           </Banner>
         </div>
       )}
-    </div>
+    </main>
   );
 }

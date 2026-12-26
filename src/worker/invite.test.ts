@@ -3,7 +3,7 @@ import headersFile from '../../public/_headers?raw';
 import { SECURITY_HEADERS } from './headers';
 import { cardImageUrl, handle, inviteToken, previewFields, readPreview, withPreview, type Env, type InvitePreview } from './invite';
 
-const SHELL = '<!doctype html><html><head><title>ORIVOIR · Adventure Planner</title></head><body><div id="root"></div></body></html>';
+const SHELL = '<!doctype html><html><head><title>ifcancan · Adventure Planner</title></head><body><div id="root"></div></body></html>';
 const TOKEN = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
 
 const open: InvitePreview = {
@@ -63,7 +63,7 @@ describe('invite link previews', () => {
     const fixed = previewFields({ ...open, dated: { start: '2027-06-28', end: '2027-06-28' }, deadline: '2027-06-17' });
     const html = withPreview(SHELL, fixed, 'https://orivoir.com/x', 'https://img.test/card.png');
     expect(html).toContain('<meta property="og:title" content="Mon,\u00a0Jun\u00a028. RSVP\u00a0by\u00a0Thu,\u00a0Jun\u00a017." />');
-    expect(html).toContain('<meta property="og:description" content="ORIVOIR" />');
+    expect(html).toContain('<meta property="og:description" content="ifcancan" />');
   });
 
   it('CREW-07 the page offers the slide picture\'s ground as its theme color, replacing the app\'s own', () => {
@@ -77,7 +77,7 @@ describe('invite link previews', () => {
   it('CREW-07 without a picture the title leads and the card is in words; every field is escaped', () => {
     const tricky = previewFields({ ...open, title: 'Tom & "Jerry" <3' });
     const plain = withPreview(SHELL, tricky, `https://orivoir.com/invite/${TOKEN}`, null);
-    expect(plain).toContain('<title>Tom &amp; &quot;Jerry&quot; &lt;3 · ORIVOIR</title>');
+    expect(plain).toContain('<title>Tom &amp; &quot;Jerry&quot; &lt;3 · ifcancan</title>');
     expect(plain).toContain('<meta property="og:title" content="Tom &amp; &quot;Jerry&quot; &lt;3" />');
     expect(plain).toMatch(/<meta property="og:description" content="Thu, Jun 10 – Fri, Jun 11, \+2 more\. Pick your dates by Tue, Jun 1" \/>/);
     expect(plain).not.toContain('og:image');
@@ -98,7 +98,7 @@ describe('invite link previews', () => {
     const html = await res.text();
     expect(calls).toEqual(['/']);
     expect(res.status).toBe(200);
-    expect(html).toContain('<title>Cabin weekend · ORIVOIR</title>');
+    expect(html).toContain('<title>Cabin weekend · ifcancan</title>');
     expect(html).toContain('<div id="root"></div>');
     expect(res.headers.get('cache-control')).toBe('public, max-age=300');
     const [url, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
@@ -172,7 +172,7 @@ describe('invite link previews', () => {
   it('CREW-07 a title with dollar signs reaches the preview as typed', () => {
     const fields = previewFields({ ...open, title: "$$ night $' $& $`" });
     const html = withPreview(SHELL, fields, 'https://orivoir.com/invite/x', null);
-    expect(html).toContain("<title>$$ night $' $&amp; $` · ORIVOIR</title>");
+    expect(html).toContain("<title>$$ night $' $&amp; $` · ifcancan</title>");
     expect(html).toContain('<meta property="og:title" content="$$ night $\' $&amp; $`" />');
     expect(html.match(/<\/html>/g)).toHaveLength(1);
   });

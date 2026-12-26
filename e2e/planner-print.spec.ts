@@ -7,7 +7,7 @@ test('a Planner can create a fixed-date Venture, choose a cabin, and print the s
 
   await page.clock.setFixedTime(new Date('2030-06-10T12:00:00Z'));
   await page.goto('./');
-  await page.getByRole('link', { name: 'Start a Venture' }).click();
+  await page.getByRole('link', { name: 'Plan something' }).first().click();
   await page.getByRole('textbox', { name: 'Destination' }).fill(destination);
   const next = page.getByRole('button', { name: 'Next →', exact: true });
   await next.click();

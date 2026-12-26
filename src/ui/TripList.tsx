@@ -1,15 +1,18 @@
-import { useCrewCounts } from './useCrewRoster';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { chosenDate } from '../domain/budget';
+import { cardFieldsOf } from '../domain/card/fields';
+import { ventureSlideSvg } from '../domain/card/svg';
+import { dateOrderOf } from '../domain/share';
 import { duplicateTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
-import { useVentures, useCloud, useStoreActions } from '../state/store';
+import { useVentures, useStoreActions } from '../state/store';
 import { ImportOffer } from './ImportOffer';
 import { NoticeList } from './Notices';
-import { VentureCard } from './VentureCard';
+import { useCrewCounts } from './useCrewRoster';
+import { placeLine, standing, VentureCard, whenText } from './VentureCard';
+import { todayISO } from './common';
 import { go, href } from './router';
-
-export { tripStatus } from './VentureCard';
+import { Welcome } from './Welcome';
 
 export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolean }) {
   const { addTrip, deleteTrip } = useStoreActions();
@@ -83,120 +86,103 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
   );
 }
 
-function TripCard({ t, featured, upcoming, counts }: { t: Trip; featured?: boolean; upcoming?: boolean; counts: Record<string, number> }) {
-  return <VentureCard t={t} featured={featured} upcoming={upcoming} spots={counts[t.id] ?? null} link={href({ page: 'trip', id: t.id, tab: 'plan' })} actions={<TripMenu t={t} />} />;
+function VentureRow({ t, counts, heading, menu }: { t: Trip; counts: Record<string, number>; heading: 'h2' | 'h3'; menu?: boolean }) {
+  return <VentureCard t={t} heading={heading} spots={counts[t.id] ?? null} link={href({ page: 'trip', id: t.id, tab: 'plan' })} actions={menu && <TripMenu t={t} />} />;
 }
 
-function split(trips: Trip[]) {
-  const upcoming = trips.filter((t) => chosenDate(t)).sort((a, b) => chosenDate(a)!.start.localeCompare(chosenDate(b)!.start));
-  const planning = trips.filter((t) => !chosenDate(t)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return { upcoming, planning };
+/** Soonest first, then the ones still finding a date (latest edit first). A Venture that's over is never next. */
+export function inOrder(trips: Trip[], today = todayISO()): { next: Trip | null; rest: Trip[]; past: Trip[] } {
+  const start = (t: Trip) => chosenDate(t)!.start;
+  const over = (t: Trip) => (chosenDate(t)!.end || start(t)) < today;
+  const dated = trips.filter((t) => chosenDate(t)).sort((a, b) => start(a).localeCompare(start(b)));
+  const open = trips.filter((t) => !chosenDate(t)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [next = null, ...rest] = [...dated.filter((t) => !over(t)), ...open];
+  return { next, rest, past: dated.filter(over).reverse() };
 }
+
+/** The next Venture as its slide, the way the Crew sees it, with the way in under it. */
+function NextVenture({ t, spots }: { t: Trip; spots: number | null }) {
+  const id = `next-${useId()}`;
+  const fields = cardFieldsOf(t, '', dateOrderOf());
+  const lines = [placeLine(t), standing(t, spots)].filter(Boolean);
+  const date = chosenDate(t);
+  const timed = !!(date?.startTime || date?.endTime);
+  const link = href({ page: 'trip', id: t.id, tab: 'plan' });
+  return (
+    <section className="next-venture" aria-labelledby={`${id}-name`}>
+      <h1 id={`${id}-name`} aria-label={`Next up: ${t.name}`}>Next up</h1>
+      <a className="venture-slide" href={link} tabIndex={-1} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ventureSlideSvg(fields, 'invite', id) }} />
+      <div className="next-venture-foot">
+        <div>
+          {/* The slide shows the dates; only an evening with set times needs them said again. */}
+          <p className={timed ? undefined : 'sr-only'}>{whenText(t)}</p>
+          {lines.map((line) => <p key={line}>{line}</p>)}
+        </div>
+        <a className="btn btn-primary" href={link} aria-label={`Open it: ${t.name}`}>Open it <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  );
+}
+
+/** How many Ventures Home lists under the next one; the rest are one tap away on **Ventures**. */
+const ON_HOME = 4;
 
 export function TripList() {
   const counts = useCrewCounts();
   const { data } = useVentures();
-  const { cloud } = useCloud();
-  const { upcoming, planning } = split(data.trips);
-  const start = (
-    <a className="btn btn-primary btn-lg" href={href({ page: 'new' })}>
-      Start a Venture <span aria-hidden="true">→</span>
-    </a>
-  );
-  const [next, ...laterTrips] = upcoming;
+  const { next, rest, past } = inOrder(data.trips);
+  if (data.trips.length === 0) {
+    return (
+      <main className="page home">
+        <NoticeList />
+        {/* The key carries its "Imported" message over to the list when the first Venture arrives. */}
+        <ImportOffer key="import" where="home" />
+        <Welcome />
+      </main>
+    );
+  }
+  // With nothing ahead, the ones that are over take the list, so Home is never blank.
+  const listed = next ? rest : past;
   return (
-    <div className="page home">
+    <main className="page home">
       <NoticeList />
-      <section className="hero-card">
-        <div className="hero-copy">
-          <h1 className="hero-title">
-            Good things <span className="accent">await.</span>
-          </h1>
-          <p className="hero-subtitle">
-            Gather your people. Pick a date. Plan something worth looking forward to together.
-          </p>
-          {/* LAUNCH-05: signed out, a Planner who already has an account logs in beside Start a Venture. */}
-          {cloud.mode === 'on' && !cloud.checking && !cloud.user
-            ? <div className="hero-actions">{start}<a className="btn btn-lg hero-login" href={href({ page: 'login', next: '/' })}>Log in</a></div>
-            : start}
-        </div>
+      {next && <NextVenture t={next} spots={counts[next.id] ?? null} />}
+      <ImportOffer key="import" where="home" />
+      <section aria-label="Your Ventures">
+        {(listed.length > 0 || past.length > 0) && <div className="section-head">
+          {next ? <h2>{rest.length > 0 ? 'Also coming up' : 'Your Ventures'}</h2> : <h1>Past Ventures</h1>}
+          <a className="text-link" href={href({ page: 'all' })}>View all</a>
+        </div>}
+        {listed.length > 0 && <div className="venture-list">{listed.slice(0, ON_HOME).map((t) => <VentureRow key={t.id} t={t} counts={counts} heading={next ? 'h3' : 'h2'} />)}</div>}
+        <a className={`btn home-start${next ? '' : ' btn-primary'}`} href={href({ page: 'new' })}>Start a Venture <span aria-hidden="true">→</span></a>
       </section>
-
-      <ImportOffer where="home" />
-
-      {data.trips.length === 0 ? (
-        <div className="empty home-empty">
-          <p>No Ventures yet. Your Ventures appear here and are saved automatically.</p>
-        </div>
-      ) : (
-        <>
-          {upcoming.length > 0 && (
-            <section className="trip-section">
-              <div className="section-head">
-                <h2 className="section-label">Upcoming · {upcoming.length}</h2>
-                <a className="view-all" href={href({ page: 'all' })}>
-                  View all <span aria-hidden="true">→</span>
-                </a>
-              </div>
-              <TripCard t={next} counts={counts} featured upcoming />
-              {laterTrips.length > 0 && (
-                <div className="trip-stack">
-                  {laterTrips.map((t) => (
-                    <TripCard key={t.id} t={t} counts={counts} upcoming />
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-          {planning.length > 0 && (
-            <section className="trip-section">
-              <div className="section-head">
-                <h2 className="section-label">In planning · {planning.length}</h2>
-                {upcoming.length === 0 && (
-                  <a className="view-all" href={href({ page: 'all' })}>
-                    View all <span aria-hidden="true">→</span>
-                  </a>
-                )}
-              </div>
-              <div className="trip-stack">
-                {planning.map((t) => (
-                  <TripCard key={t.id} t={t} counts={counts} />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
-      )}
-    </div>
+    </main>
   );
 }
 
 export function AllTrips() {
   const counts = useCrewCounts();
   const { data } = useVentures();
-  const { upcoming, planning } = split(data.trips);
+  const { next, rest, past } = inOrder(data.trips);
+  const rows = (trips: Trip[], heading: 'h2' | 'h3') => (
+    <div className="venture-list">{trips.map((t) => <VentureRow key={t.id} t={t} counts={counts} heading={heading} menu />)}</div>
+  );
   return (
-    <div className="page home">
+    <main className="page home">
       <div className="section-head">
-        <h1>All Ventures</h1>
-        <a className="btn btn-primary" href={href({ page: 'new' })}>
-          Make A Plan <span aria-hidden="true">→</span>
-        </a>
+        <h1>Your Ventures</h1>
+        <a className="btn btn-primary btn-small" href={href({ page: 'new' })}>Start a Venture</a>
       </div>
-      {data.trips.length === 0 ? (
-        <div className="empty">
-          <p>No Ventures yet.</p>
-        </div>
-      ) : (
-        <div className="trip-list">
-          {upcoming.map((t) => (
-            <TripCard key={t.id} t={t} counts={counts} upcoming />
-          ))}
-          {planning.map((t) => (
-            <TripCard key={t.id} t={t} counts={counts} />
-          ))}
+      {data.trips.length === 0 && (
+        <div className="empty home-empty">
+          <p>No Ventures yet. They’ll appear here as you make them.</p>
         </div>
       )}
-    </div>
+      {next && rows([next, ...rest], 'h2')}
+      {past.length > 0 && <>
+        <div className="section-head"><h2>Past</h2></div>
+        {rows(past, 'h3')}
+      </>}
+    </main>
   );
 }

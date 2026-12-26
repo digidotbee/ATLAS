@@ -1,4 +1,4 @@
-# ORIVOIR
+# ifcancan
 
 Plan a dinner, a day out or a longer trip. A Planner can build the entire itinerary, ask a question when a choice is open, and keep one list of supplies for the Venture.
 

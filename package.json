@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "ORIVOIR — collaborative Venture planner",
+  "description": "ifcancan, a collaborative Venture planner",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

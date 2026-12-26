@@ -33,9 +33,9 @@ test.beforeEach(async ({ page }) => {
 
 const ventureTabs = ['plan', 'dates', 'explore', 'itinerary', 'setup', 'budget'];
 const links: [hash: string, path: string, check: (page: import('@playwright/test').Page) => Promise<void>][] = [
-  ['#/', '/', (p) => expect(p.getByRole('heading', { name: 'Good things await.' })).toBeVisible()],
+  ['#/', '/', (p) => expect(p.getByRole('heading', { name: 'Next up: Sunday Picnic' })).toBeVisible()],
   ['#/new', '/new', (p) => expect(p.getByRole('textbox', { name: 'Destination' })).toBeVisible()],
-  ['#/all', '/ventures', (p) => expect(p.getByRole('heading', { name: 'All Ventures', exact: true })).toBeVisible()],
+  ['#/all', '/ventures', (p) => expect(p.getByRole('heading', { name: 'Your Ventures', exact: true })).toBeVisible()],
   ['#/profile', '/profile', (p) => expect(p.locator('.page')).toBeVisible()],
   ['#/settings', '/settings', (p) => expect(p.getByRole('heading', { name: 'Saving & sync' })).toBeVisible()],
   [`#/trip/${id}`, `/ventures/${id}/plan`, (p) => expect(p.getByRole('heading', { name: 'Sunday Picnic', exact: true })).toBeVisible()],
@@ -67,8 +67,8 @@ test('M1 links inside the app change the route without reloading, and Back retur
   await page.evaluate(() => ((window as unknown as { stayed: boolean }).stayed = true));
   await page.getByRole('navigation').getByRole('link', { name: 'Ventures' }).first().click();
   await expect(page).toHaveURL((url) => url.pathname === '/ventures');
-  await expect(page.getByRole('heading', { name: 'All Ventures', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your Ventures', exact: true })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Good things await.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Next up: Sunday Picnic' })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
 });

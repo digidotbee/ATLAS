@@ -1,4 +1,5 @@
 import tokens from '../../wildstrom/tokens.json';
+import { EMBLEM, NAME_PATH, NAME_WIDTH, emblem } from '../../brand/wordmark';
 import { LIT_WAVE_PATHS } from '../litWaves';
 import type { CardFields } from './fields';
 import {
@@ -12,6 +13,8 @@ const p: Record<string, string> = tokens.tokens;
 const TITLE_FACE = "'Bebas Neue', 'Arial Narrow', sans-serif";
 const MONO_FACE = "'DM Mono', Menlo, Consolas, monospace";
 /** How far the slide is turned, as if set down by hand. */
+/** The name's size beside the mark: its outline is drawn 1,000 units to the em. */
+const NAME_SCALE = 0.031;
 const TILT = -1.2;
 /** The mount's top and bottom inside the drawing, leaving room for its turn and its lower edge. */
 const MOUNT = { top: 32, bottom: 38 };
@@ -37,8 +40,8 @@ function channels(hex: string): number[] {
  * Two-ink printing: the waves are drawn in grays, a dot screen is laid over them, and the filter
  * pushes every point to one ink or the other, so light grays become big dots and dark ones small.
  */
-function printDefs(id: string): string {
-  const [dark, light] = [channels(p['--deep']), channels(p['--sky'])];
+function printDefs(id: string, lightInk = p['--sky']): string {
+  const [dark, light] = [channels(p['--deep']), channels(lightInk)];
   const each = (draw: (channel: number) => string) => ['R', 'G', 'B'].map((c, i) => `<feFunc${c} ${draw(i)}/>`).join('');
   return `<filter id="${id}-ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">` +
     `<feComponentTransfer>${each(() => 'type="linear" slope="9" intercept="-4"')}</feComponentTransfer>` +
@@ -91,8 +94,14 @@ const ALOHA = {
 /** Grays for the five waves, back to front; each catches light along its crest and falls into its own shade. */
 const WAVE_GRAYS = ['#9c9c9c', '#747474', '#525252', '#343434', '#161616'];
 
-/** The lit waves (design system §9), printed in two inks, filling the slide's window. */
-function picture(id: string, box: { x: number; y: number; width: number; height: number }): string {
+/** What `picture` paints with: the sky behind the waves and each wave's own shape. */
+function waveDefs(id: string): string {
+  return `<linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c9c9c"/><stop offset="0.45" stop-color="#ededed"/></linearGradient>` +
+    LIT_WAVE_PATHS.map((wave, i) => `<clipPath id="${id}-wave${i}"><path d="${wave.fill}"/></clipPath>`).join('');
+}
+
+/** The lit waves (design system §9), printed in two inks, filling the slide's window. `view` is the stretch of sea shown. */
+function picture(id: string, box: { x: number; y: number; width: number; height: number }, view = '150 0 1240 320'): string {
   const { x, y, width, height } = box;
   // The waves take the lower part of the window at their own proportions, front crests uncut.
   const band = Math.round(height * 0.82);
@@ -103,7 +112,7 @@ function picture(id: string, box: { x: number; y: number; width: number; height:
   return `<g clip-path="url(#${id}-window)">` +
     `<g filter="url(#${id}-ink)">` +
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${id}-sky)"/>` +
-    `<svg x="${x}" y="${y + height - band}" width="${width}" height="${band}" viewBox="150 0 1240 320" preserveAspectRatio="none">${waves}</svg>` +
+    `<svg x="${x}" y="${y + height - band}" width="${width}" height="${band}" viewBox="${view}" preserveAspectRatio="none">${waves}</svg>` +
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${id}-screen)" opacity="0.5"/>` +
     '</g></g>';
 }
@@ -120,6 +129,31 @@ function fibers(width: number, height: number): string {
     marks.push(`M${x.toFixed(0)} ${y.toFixed(0)}q${(dx / 2 + dy / 4).toFixed(1)} ${(dy / 2 - dx / 4).toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}`);
   }
   return marks.join('');
+}
+
+/** The light inks a Venture's small picture can be printed in, beside deep teal. */
+const INKS = ['--coral', '--butter', '--sky'];
+
+/**
+ * The small printed picture beside a Venture in a list, until cover photos (after R1): the same sea
+ * as its slide, a stretch and an ink of its own that never change, because they come from its ID.
+ */
+export function ventureThumbSvg(ventureId: string, id: string): string {
+  let n = 7;
+  for (const c of ventureId) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return wavesSvg(id, { width: 336, height: 234 }, p[INKS[n % INKS.length]], `${(n >>> 4) % 1400} 0 620 320`);
+}
+
+/** The printed sea along the foot of the log in screen. */
+export function seaSvg(id: string): string {
+  return wavesSvg(id, { width: 1440, height: 260 }, p['--sky'], '0 0 1440 320');
+}
+
+function wavesSvg(id: string, size: { width: number; height: number }, ink: string, view: string): string {
+  const { width, height } = size;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">` +
+    `<defs>${printDefs(id, ink)}${waveDefs(id)}<clipPath id="${id}-window"><rect width="${width}" height="${height}"/></clipPath></defs>` +
+    `${picture(id, { x: 0, y: 0, width, height }, view)}</svg>`;
 }
 
 /** Lucide's lock (design system §7), for the SVG card. */
@@ -147,8 +181,7 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${height}" width="${CARD_WIDTH}" height="${height}">`);
   out.push('<defs>', printDefs(id), stampDefs(id));
-  out.push(`<linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c9c9c"/><stop offset="0.45" stop-color="#ededed"/></linearGradient>`);
-  LIT_WAVE_PATHS.forEach((wave, i) => out.push(`<clipPath id="${id}-wave${i}"><path d="${wave.fill}"/></clipPath>`));
+  out.push(waveDefs(id));
   out.push(`<linearGradient id="${id}-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
   out.push(`<clipPath id="${id}-mount"><rect ${face}/></clipPath>`);
   out.push(`<clipPath id="${id}-window"><rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16"/></clipPath>`);
@@ -169,7 +202,14 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   out.push(`<path d="M${left + 44} ${top + 48}h28m-14 -14v28" stroke="${p['--coral']}" stroke-width="5" fill="none"/>`);
   out.push(`<text transform="translate(${left + 72} ${w.y + w.height / 2}) rotate(-90)" text-anchor="middle" font-family="${MONO_FACE}" font-size="22" letter-spacing="5" fill="${ink}" fill-opacity="0.72">35 MM / 01</text>`);
   const rowY = bottom - (use === 'chat' ? 24 : 34);
-  out.push(`<text x="${left + 36}" y="${rowY}" font-family="${TITLE_FACE}" font-size="40" letter-spacing="1.5" fill="${brick}">ORIVOIR</text>`);
+  // The app's mark and name, small, on the foot's row. A long line of dates leaves room for the mark alone.
+  const beside = use !== 'board' ? L.foot : L.deadlineLine ? { text: L.deadlineLine.toUpperCase(), size: DEADLINE_SIZE } : null;
+  const lineStart = beside ? mid - (textWidth(beside.text, beside.size, 'mono') + (use !== 'board' && f.locked ? (LOCK_EM + LOCK_GAP_EM) * beside.size : 0)) / 2 : Infinity;
+  const nameX = left + 42 + EMBLEM.width * 1.2;
+  const named = nameX + NAME_WIDTH * NAME_SCALE + 24 <= lineStart;
+  const mark = emblem({ ground: p['--butter'], sun: p['--sun'], sea: p['--deep'], crest: p['--sky'] });
+  out.push(`<g aria-hidden="true"><g transform="translate(${left + 32} ${rowY - 34}) scale(1.2)">${mark}</g>` +
+    `${named ? `<path d="${NAME_PATH}" transform="translate(${nameX} ${rowY}) scale(${NAME_SCALE})" fill="${brick}"/>` : ''}</g>`);
   out.push(`<path d="M${right - 62} ${rowY}h26l-13 -24z" fill="${ink}" fill-opacity="0.62"/>`);
 
   // The title, stamped. Bebas Neue's capitals are 0.7 em tall, centred in the line.

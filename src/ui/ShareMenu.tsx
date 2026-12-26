@@ -2,7 +2,7 @@ import { Field } from './common';
 import type { useInviteShare } from './useInviteShare';
 
 /**
- * ORIVOIR's own share menu, shown when there's no share sheet (LAUNCH-06): **Copy invite**,
+ * ifcancan's own share menu, shown when there's no share sheet (LAUNCH-06): **Copy invite**,
  * **More apps** where the computer has a share menu, and **Email**; then what happened, or the
  * text to copy by hand when the browser blocks copying.
  */

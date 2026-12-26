@@ -11,7 +11,7 @@ async function openDinner(page: Page, width: number) {
   });
   await page.evaluate(data => localStorage.setItem('atlas:data:v1', JSON.stringify(data)), { ...emptyData(), trips: [trip] });
   await page.reload();
-  await page.getByRole('link', { name: trip.name, exact: true }).click();
+  await page.getByRole('link', { name: 'Open it: ' + trip.name }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await expect(page.getByText('Plan Board', { exact: true })).toBeVisible();
   await expect(page.getByText(/Shape it|Explore|When & how long|Lodging style|Print one-sheet/)).toHaveCount(0);
@@ -91,7 +91,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole('link', { name: /Back to Plan Board/ }).click();
     await page.getByRole('link', { name: 'All Ventures', exact: true }).click();
     await expect(page).toHaveURL(/\/ventures$/);
-    await expect(page.getByRole('heading', { name: 'All Ventures', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your Ventures', exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Home', exact: true }).click();
     await page.getByRole('link', { name: 'Planner', exact: true }).click();
     await expect(dinner).toBeVisible();

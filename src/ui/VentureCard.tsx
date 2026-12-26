@@ -1,12 +1,12 @@
-import { peopleLine } from '../domain/budgetDisplay';
-import type { ReactNode } from 'react';
-import { chosenDate, nightsBetween, summarize } from '../domain/budget';
+import { useId, type ReactNode } from 'react';
+import { formatMoney, peopleLine } from '../domain/budgetDisplay';
+import { ventureThumbSvg } from '../domain/card/svg';
+import { chosenDate, summarize } from '../domain/budget';
 import { endsNextDay } from '../domain/newTrip';
 import { proposedRuns } from '../domain/proposal';
 import { plannerZoneSuffix, ventureTimeZone } from '../domain/timeZone';
 import type { Trip } from '../domain/types';
-import { BudgetMeter } from './BudgetPanel';
-import { formatDate, formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
+import { formatDate, formatLocalTime, NEXT_DAY_SUFFIX } from './common';
 
 type Status = { key: 'booked' | 'dates' | 'planning' | 'draft'; label: string };
 
@@ -22,19 +22,9 @@ export function tripStatus(t: Trip): Status {
   return { key: 'draft', label: 'Draft' };
 }
 
-function CalendarIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
-    </svg>
-  );
-}
-
 export function whenText(t: Trip, placement: 'card' | 'board' = 'card'): string {
   const d = chosenDate(t);
   if (d) {
-    const n = nightsBetween(d.start, d.end);
     const dateText =
       d.start === d.end
         ? formatDate(d.start, { month: 'short', day: 'numeric', year: 'numeric' })
@@ -49,7 +39,7 @@ export function whenText(t: Trip, placement: 'card' | 'board' = 'card'): string 
             : '';
     const zone = timeText ? plannerZoneSuffix(ventureTimeZone(t), `${d.start}T${d.startTime || d.endTime}`) : '';
     const nextDay = endsNextDay(d) ? NEXT_DAY_SUFFIX : '';
-    return `${dateText}${timeText ? ` · ${timeText}${zone}${nextDay}` : placement === 'card' && n && n > 0 ? ` · ${n} nights` : ''}`;
+    return `${dateText}${timeText ? ` · ${timeText}${zone}${nextDay}` : ''}`;
   }
   if (t.availability) {
     const optInBy = t.availability.optInBy;
@@ -67,45 +57,36 @@ export function whenText(t: Trip, placement: 'card' | 'board' = 'card'): string 
   return 'Dates not set';
 }
 
-/** Shared presentational Venture card. Parent owns navigation, storage and actions. */
-export function VentureCard({ t, featured, upcoming, link, actions, spots = null }: { t: Trip; featured?: boolean; upcoming?: boolean; link: string; actions?: ReactNode; spots?: number | null }) {
-  const who = peopleLine(t, spots);
-  const status = tripStatus(t);
-  const d = chosenDate(t);
+/** What the budget says in one line: what's left once something is priced, else the target itself. */
+export function budgetLine(t: Trip): string {
   const s = summarize(t);
+  const money = (n: number) => formatMoney(n, t.currency);
+  if (s.budget === null || s.remaining === null) return s.committed > 0 ? `${money(s.committed)} tracked` : '';
+  // The cushion isn't spending, so an untouched budget reads as itself, not as partly gone.
+  if (s.committed === 0) return `${money(s.budget)} budget`;
+  return s.remaining < 0 ? `${money(-s.remaining)} over ${money(s.budget)}` : `${money(s.remaining)} left of ${money(s.budget)}`;
+}
+
+/** Where it is, without repeating a Venture named after its place. */
+export const placeLine = (t: Trip) => [t.destination !== t.name && t.destination, t.region].filter(Boolean).join(' · ');
+
+/** The people, the money and whether it's booked: the quiet line under a Venture. */
+export const standing = (t: Trip, spots: number | null) =>
+  [tripStatus(t).key === 'booked' && 'Booked', peopleLine(t, spots), budgetLine(t)].filter(Boolean).join(' · ');
+
+/** One Venture in a list: its printed picture, name, dates, place and standing. The parent owns navigation, storage and actions. */
+export function VentureCard({ t, link, actions, spots = null, heading: Name = 'h3' }: { t: Trip; link: string; actions?: ReactNode; spots?: number | null; heading?: 'h2' | 'h3' }) {
+  const id = `thumb-${useId()}`;
+  const place = placeLine(t);
+  const quiet = standing(t, spots);
   return (
-    <article className={`trip-row${featured ? ' featured' : ''}${upcoming ? ' upcoming' : ''}`}>
-      <div className="trip-row-main">
-        {featured ? <span className="eyebrow">Next Venture</span> : t.region && <span className="trip-row-region">{t.region}</span>}
-        <h3>
-          <a className="stretched" href={link}>
-            {t.name}
-          </a>
-        </h3>
-        <p className="trip-row-when">
-          <CalendarIcon />
-          <span>{whenText(t)}</span>
-        </p>
-      </div>
-      <div className="trip-row-side">
-        <span className={`chip chip-${status.key}`}>{status.label}</span>
-        {d ? (
-          <div className="trip-row-budget">
-            <BudgetMeter summary={s} currency={t.currency} compact />
-            {s.budget === null || s.remaining === null || t.budgetTotal === null ? (
-              <span className="muted">No budget target · <Money amount={s.committed} currency={t.currency} /> tracked</span>
-            ) : (
-              <span className={s.remaining < 0 ? 'over' : s.remaining < s.budget * 0.1 ? 'low' : ''}>
-                <Money amount={s.remaining} currency={t.currency} /> left of <Money amount={s.budget} currency={t.currency} />
-              </span>
-            )}
-          </div>
-        ) : (
-          <span className="trip-row-budget muted">
-            {t.budgetTotal === null ? 'No budget target' : <Money amount={t.budgetTotal} currency={t.currency} />}
-            {who && ` · ${who}`}
-          </span>
-        )}
+    <article className="venture-row">
+      <div className="venture-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ventureThumbSvg(t.id, id) }} />
+      <div className="venture-row-main">
+        <Name><a className="stretched" href={link}>{t.name}</a></Name>
+        <p>{whenText(t)}</p>
+        {place && <p>{place}</p>}
+        {quiet && <p className="venture-row-quiet">{quiet}</p>}
       </div>
       {actions}
     </article>

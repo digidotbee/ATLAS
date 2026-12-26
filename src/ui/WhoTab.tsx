@@ -14,7 +14,7 @@ import { useCrewRoster } from './useCrewRoster';
  * **Who** (CREW-05, CREW-09): the people who opted in, each name beside their latest answer, with
  * members who logged in first and their account photo. Capacity reads **N of M spots filled**;
  * the Planner can raise **Max crew opt-ins** or **Remove from Crew**, which frees the spot and
- * revokes that member's private response access. ORIVOIR can't list people who got the link but
+ * revokes that member's private response access. ifcancan can't list people who got the link but
  * haven't answered. Whoever missed **RSVP by** is listed last as **Didn’t respond**, holds no spot,
  * and can be **Let back in** until the Venture starts (CREW-08). Whoever asked for a spot in a full
  * Venture leads the page, with **Make room** (`SpotRequests`).
@@ -91,7 +91,7 @@ export function WhoTab({ trip, update }: TabProps) {
             ))}
           </ul>
         )}
-        <p className="muted small">Only people who answered appear here. ORIVOIR never sees who you sent the link to.</p>
+        <p className="muted small">Only people who answered appear here. ifcancan never sees who you sent the link to.</p>
       </>}
     </div>
   );

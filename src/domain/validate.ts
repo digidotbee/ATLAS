@@ -52,7 +52,7 @@ export function parseAtlasData(raw: unknown, source: string): AtlasData {
   if (typeof raw !== 'object' || raw === null) fail('data is not an object.');
   const d = raw as Record<string, unknown>;
   if (d.schemaVersion !== SCHEMA_VERSION) {
-    fail(`unsupported schemaVersion ${String(d.schemaVersion)} (this version of ORIVOIR reads version ${SCHEMA_VERSION}).`);
+    fail(`unsupported schemaVersion ${String(d.schemaVersion)} (this version of ifcancan reads version ${SCHEMA_VERSION}).`);
   }
   if (typeof d.updatedAt !== 'string') fail('missing updatedAt.');
   if (typeof d.profile !== 'object' || d.profile === null) fail('missing profile.');

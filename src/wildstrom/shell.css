@@ -24,32 +24,105 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 0;
-  text-decoration: none;
+  min-height: 44px;
+  margin-right: auto;
 }
-.logo-copy {
+.wordmark {
+  display: block;
+  height: 38px;
+  width: auto;
+  fill: var(--sky);
+}
+
+/* Home's masthead (Masthead in src/ui/Masthead.tsx) and the ruled row under it, which stays put on scroll. */
+.masthead {
+  position: relative;
+  background: var(--deep);
+  font-size: clamp(34px, 4vw, 56px);
+}
+.masthead-window {
+  margin: 0 var(--cover-inset);
+  padding: 9px 0 2px;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.masthead-track {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  width: max-content;
 }
-.logo-word {
-  font: 400 30px/1 var(--wordmark);
-  letter-spacing: 0.02em;
-  color: var(--sky);
+.masthead-track svg {
+  display: block;
+  flex: none;
+  height: 1.04em;
+  width: auto;
 }
-.logo-sub {
-  font: 400 10px/1 var(--mono);
+.masthead-name { fill: var(--butter); }
+.masthead-shade-1 { fill: #f4aa71; }
+.masthead-shade-2 { fill: #db6c4f; }
+.masthead-shade-3 { fill: #ac4c47; }
+.masthead-ifnocan { fill: color-mix(in srgb, var(--coral) 65%, var(--deep)); }
+.masthead-nocan { fill: color-mix(in srgb, var(--sky) 60%, var(--deep)); }
+.masthead-toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.masthead-toggle:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .masthead-track { animation: masthead-turn 12s linear infinite; }
+  .masthead.is-paused .masthead-track { animation-play-state: paused; }
+}
+@keyframes masthead-turn {
+  to { transform: translateX(calc(-100% / 6)); }
+}
+/* Standing still, the saying shows once and whole. */
+@media (prefers-reduced-motion: reduce) {
+  .masthead { font-size: min(7.6vw, 54px); }
+  .masthead-window { mask-image: none; }
+  .masthead-track { margin: 0 auto; }
+  .masthead-track svg:not(:first-child),
+  .masthead-toggle { display: none; }
+}
+.app-header.cover-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0 12px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 var(--cover-inset);
+  border: 0;
+}
+.cover-header::before {
+  content: '';
+  position: absolute;
+  inset: 4px var(--cover-inset);
+  border-block: 1px solid var(--ink);
+  pointer-events: none;
+}
+.cover-volume {
+  font: 400 clamp(11px, 3vw, 14px) / 1 var(--mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cover-label {
+  font: 700 clamp(14px, 3.7vw, 16px) / 1.1 var(--sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--ink-muted);
 }
+.cover-header .header-actions { justify-self: end; }
+.cover-header .app-nav a { white-space: nowrap; }
+/* Tablets: the links need more than half of what the label leaves, so it centers between the two. */
+@media (min-width: 641px) and (max-width: 960px) {
+  .app-header.cover-header { grid-template-columns: auto 1fr auto; }
+  .cover-label { text-align: center; }
+}
+.cover-header .icon-btn { margin-right: -10px; }
 
-.app-header .app-nav {
-  flex: 1;
-  justify-content: flex-end;
-}
+.app-header .app-nav { flex-wrap: nowrap; }
 .app-header .header-actions {
   display: flex;
   flex: 0 0 auto;
@@ -61,10 +134,10 @@
   background: none;
 }
 .app-header .header-actions .icon-btn {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
 }
 
 /* Share, in the header on a Venture's pages once its link is set up (LAUNCH-06) */
@@ -82,7 +155,6 @@
   background: var(--surface-100);
 }
 
-
 /* Planner: save status sits under the venture title */
 .trip-header .sync-badge {
   display: inline-flex;
@@ -98,21 +170,7 @@
     height: 64px;
     min-height: 64px;
   }
-  .logo {
-    margin-right: auto;
-  }
-  .logo-word {
-    font-size: clamp(28px, 8vw, 34px);
-  }
-  .logo-sub {
-    font-size: 9px;
-    letter-spacing: 0.06em;
-  }
-  .app-header .header-actions .icon-btn {
-    flex-basis: 38px;
-    width: 38px;
-    height: 38px;
-  }
+  .wordmark { height: 34px; }
 }
 
 @media (max-width: 379px) {

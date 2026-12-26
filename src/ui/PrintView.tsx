@@ -46,7 +46,7 @@ export function PrintView({ id }: { id: string }) {
       <article className="sheet">
         <header className="sheet-head">
           <div>
-            <p className="sheet-brand">ORIVOIR · Venture itinerary</p>
+            <p className="sheet-brand">ifcancan · Venture itinerary</p>
             <h1>{trip.name}</h1>
             <p>
               {trip.destination && trip.destination !== trip.name ? trip.destination + ' · ' : ''}
