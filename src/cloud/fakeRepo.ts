@@ -21,7 +21,7 @@ export interface FakeRepo extends CloudRepo {
   /** The Planner's Crew list by Venture ID. */
   rosters: Map<string, CrewMember[]>;
   /** Who asked for a spot, by group token; `venture` is the ID the Planner's screens ask by. */
-  spots: Map<string, { venture?: string; open?: boolean; requests: (CrewSpotRequest & { account: string; emailMe?: boolean })[] }>;
+  spots: Map<string, { venture?: string; open?: boolean; late?: boolean; requests: (CrewSpotRequest & { account: string; emailMe?: boolean; raised?: boolean })[] }>;
   /** What the signed-in account sees in the app. */
   notices: Notices;
   /** A project with no email key yet, so nobody is notified. */
@@ -272,7 +272,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     },
     async crewSpotRequests(ventureId) {
       const spot = [...repo.spots.values()].find((s) => s.venture === ventureId);
-      return { open: spot?.open ?? true, requests: (spot?.requests ?? []).map(({ id, name, made, emailed, back }) => ({ id, name, made, emailed, back })) };
+      return { open: spot?.open ?? true, late: spot?.late, requests: (spot?.requests ?? []).map(({ id, name, made, emailed, back }) => ({ id, name, made, emailed, back })) };
     },
     async makeRoom(requestId) {
       repo.calls.push(`makeRoom ${requestId}`);
@@ -288,7 +288,9 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
           return { outcome: 'made', limit: row.max_opt_ins ?? 0, emailed: !!asked.emailMe };
         }
         if (spot.open === false) return { outcome: 'closed' };
-        if (!asked.made) { row.max_opt_ins = (row.max_opt_ins ?? 0) + 1; row.revision = crypto.randomUUID(); }
+        // Like the database, it raises the limit only when no spot is free.
+        const taken = (repo.rosters.get(spot.venture ?? '') ?? []).filter((m) => !m.lapsed).length + spot.requests.filter((r) => r.made).length;
+        if (!asked.made && taken >= (row.max_opt_ins ?? 0)) { row.max_opt_ins = (row.max_opt_ins ?? 0) + 1; row.revision = crypto.randomUUID(); asked.raised = true; }
         asked.made = true;
         asked.emailed = !!asked.emailMe;
         return { outcome: 'made', limit: row.max_opt_ins ?? 0 };
@@ -302,7 +304,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
         const row = repo.rows.get(spot.venture ?? '');
         if (!asked || !row) continue;
         spot.requests = spot.requests.filter((r) => r !== asked);
-        if (asked.made) { row.max_opt_ins = (row.max_opt_ins ?? 1) - 1; row.revision = crypto.randomUUID(); }
+        if (asked.raised) { row.max_opt_ins = (row.max_opt_ins ?? 1) - 1; row.revision = crypto.randomUUID(); }
         return { limit: row.max_opt_ins ?? 0 };
       }
       throw new CloudError("Couldn't change that request: Only the Planner can answer a request");

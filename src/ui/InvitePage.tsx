@@ -70,27 +70,35 @@ function Asked({ invite, closed, showDeadline }: { invite: Invitation; closed: s
   );
 }
 
+/** Asking to come back is open on every dated Venture until it starts, so this is whether it has. */
+const started = (invite: Invitation) => !!invite.dated && !invite.canAskBack;
+
 /** The heading once joining has closed, in the question's place. */
 function departedTitle(invite: Invitation, limit: number | null, lapsed?: boolean): string {
   if (limit) return 'This Venture is full.';
-  return !lapsed && invite.state === 'closed' && invite.closedReason === 'cutoff' ? 'Nothing ventured, nothing gained…' : 'This Venture has departed.';
+  if (!lapsed && invite.state === 'closed' && invite.closedReason === 'cutoff') return 'Nothing ventured, nothing gained…';
+  // Until it starts there may still be a way in, so it hasn't departed (PRD v0.89).
+  return started(invite) ? 'This Venture has departed.' : 'Room for one more?';
 }
 
 /**
  * The reason under that heading, saying how (PRD *Date Lock-In*): a full Venture
  * (**This Venture is full.**), Opt in by passed (**Nothing ventured, nothing gained…**), **RSVP by**
- * passed without this person's answer (CREW-08), or an early lock. A full Venture that would
- * otherwise take people offers **Ask for a spot** (`children`, CREW-04).
+ * passed without this person's answer (CREW-08), or the lock. `children` is **Ask for a spot**
+ * (CREW-04), offered on a full Venture and, once the date is set, until the Venture starts.
  */
 function Departed({ invite, limit, lapsed, planner, children }:
   { invite: Invitation; limit: number | null; lapsed?: boolean; planner: string; children?: ReactNode }) {
   const reason = limit || lapsed || invite.state !== 'closed' ? null : invite.closedReason;
+  const ask = !children && !invite.ventureId && !started(invite) && ` Ask ${planner} if there’s still room.`;
   return (
     <div className="signin-form invite-departed">
       <div className="invite-departed-why" role="status">
         {lapsed ? <p>RSVPs closed before you answered.{!children && !invite.ventureId && ` Ask ${planner} to let you back in.`}</p>
-          : reason === 'lock' ? <p>{sentence(planner)} has locked the date, so joining has closed.</p>
-          : reason === 'cutoff' ? <p>The time to opt in has passed. Ask {planner} if there’s still room.</p>
+          : reason && started(invite) ? <p>Joining closed when it started.</p>
+          : reason === 'lock' ? <p>{sentence(planner)} has locked the date, so anyone new needs {planner}’s OK.</p>
+          : reason === 'cutoff' ? <p>The time to opt in has passed.{ask}</p>
+          : reason === 'rsvp' ? <p>RSVPs have closed.{ask}</p>
           : limit ? <p>{allSpotsFilled(limit)}{!children && !invite.ventureId && ` Ask ${planner} if there’s still room.`}</p>
           : <p>{invite.state === 'not_open' ? `${sentence(planner)} hasn’t opened this invitation yet.` : 'Joining has closed.'} Ask {planner} if there’s still room.</p>}
       </div>
@@ -225,13 +233,16 @@ function InvitationScreen({ token }: { token: string }) {
 
   const letBackIn = phase.kind === 'answered' && !!phase.invite.letBackIn && phase.invite.rsvpOpen;
 
+  // Let in after RSVP by: that deadline has passed, and this person can answer until the start.
+  const letInLate = phase.kind === 'ready' && spot?.status === 'ready' && !!phase.invite.dated && !phase.invite.rsvpOpen;
+
   const google = () => void signInWithGoogle(`${window.location.origin}${href({ page: 'login', next: back })}`);
   const account = cloud.mode === 'on' ? cloud.account : null;
   // An account that never finished signing up goes through the log in screen, which asks its name.
   const needsLogin = !signedIn || account === null || (!!account && !account.displayName);
   const asked = spot?.status === 'asked';
   const missedRsvp = !!closed?.lapsed;
-  const canAsk = !invite?.ventureId && (missedRsvp ? !!invite?.canAskBack : !!closed?.limit && !!invite?.canAsk);
+  const canAsk = !invite?.ventureId && (missedRsvp ? !!invite?.canAskBack : !!closed && !!invite?.canAsk);
 
   // An answer sent without a name goes back to the name field, which the message describes.
   const nameField = useRef<HTMLInputElement>(null);
@@ -269,7 +280,7 @@ function InvitationScreen({ token }: { token: string }) {
             <p className="signin-hint">Ask whoever sent it for a new link.</p>
           </div>
         )}
-        {invite && <Asked invite={invite} closed={closed ? departedTitle(invite, closed.limit, closed.lapsed) : null} showDeadline={!closed && !letBackIn} />}
+        {invite && <Asked invite={invite} closed={closed ? departedTitle(invite, closed.limit, closed.lapsed) : null} showDeadline={!closed && !letBackIn && !letInLate} />}
         {invite?.ventureId && (
           <div className="signin-box">
             <p>This is your Venture.</p>
@@ -293,7 +304,7 @@ function InvitationScreen({ token }: { token: string }) {
           <form className="signin-form invite-answer" onSubmit={sendDays}>
             <p className="invite-responding" role="status">Responding as <strong>{phase.name}</strong></p>
             {phase.invite.dated ? <>
-              {letBackIn && <p className="signin-hint">{sentence(planner)} let you back in. You can answer until it starts.</p>}
+              {letBackIn && <p className="signin-hint">{rsvp ? 'You can change your answer until it starts.' : `${sentence(planner)} let you back in. You can answer until it starts.`}</p>}
               {error && <p className="signin-error" role="alert">{error}</p>}
               <RsvpButtons value={rsvp} disabled={busy || phase.changesClosed || !phase.invite.rsvpOpen} onAnswer={(a) => void submit({ rsvp: a })} />
             </> : <>
@@ -322,7 +333,7 @@ function InvitationScreen({ token }: { token: string }) {
             {spot?.status === 'ready' && (
               <p className="invite-saved" role="status">
                 <CircleCheck size={20} aria-hidden="true" />
-                <span><strong>There’s room for you.</strong> {sentence(planner)} made a spot. Answer to take it.</span>
+                <span><strong>There’s room for you.</strong> {sentence(planner)} {letInLate ? 'let you in. You can answer until it starts.' : 'made a spot. Answer to take it.'}</span>
               </p>
             )}
             <div className="signin-field">

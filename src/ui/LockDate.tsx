@@ -82,7 +82,7 @@ export function LockDate({ trip, picked, members, onClose }: {
       <RsvpByField choice={choice} day={rsvpDay} onChange={(day) => { setDraftDay(day); setError(''); }} />
       {members && trip.availability && <p className="muted small">{answers === 0
         ? 'No one has answered yet, so people can still join from your link and RSVP to this date.'
-        : `Locking closes voting. ${answers === 1 ? 'The 1 person who answered is' : `The ${answers} people who answered are`} asked to RSVP, and no one new can join.`}</p>}
+        : `Locking closes voting. ${answers === 1 ? 'The 1 person who answered is' : `The ${answers} people who answered are`} asked to RSVP. Anyone new will need your OK to join.`}</p>}
       {error && <p role="alert">{error}</p>}
       <div className="actions">
         <button className="btn btn-primary btn-small" type="submit" disabled={saving} aria-busy={saving}>{lockLabel(next)}</button>

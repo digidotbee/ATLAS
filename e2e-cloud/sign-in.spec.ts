@@ -508,7 +508,7 @@ test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let
   await guestContext.close();
 });
 
-test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the guest RSVPs from the original link while newcomers see the departure screen', async ({ page, browser, context }) => {
+test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the guest RSVPs from the original link, and someone new asks and is let in', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const email = `planner-${Date.now()}@example.test`;
   await page.goto('./settings');
@@ -568,15 +568,34 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   const newcomerContext = await browser.newContext();
   const newcomer = await newcomerContext.newPage();
   await newcomer.goto(link);
-  await expect(newcomer.getByRole('heading', { name: 'This Venture has departed.' })).toBeVisible();
-  await expect(newcomer.getByText(/has locked the date, so joining has closed\./)).toBeVisible();
+  await expect(newcomer.getByRole('heading', { name: 'Room for one more?' })).toBeVisible();
+  await expect(newcomer.getByText(/has locked the date, so anyone new needs .+ OK\.$/)).toBeVisible();
+  // SHOT newcomer 1-locked
+  // They log in, which asks, and only the Planner's Let in opens the RSVP to them (CREW-04).
+  await newcomer.getByRole('link', { name: 'Log in or sign up with email' }).click();
+  await signIn(newcomer, `priya-${Date.now()}@example.test`, true, 'Priya');
+  await expect(newcomer.getByText('You asked for a spot.')).toBeVisible();
+  await expect(newcomer.getByRole('button', { name: 'Count me in' })).toHaveCount(0);
+  // SHOT newcomer 2-asked
+  await page.reload();
+  await expect(page.getByText('Priya asked to join.')).toBeVisible();
+  // SHOT page 3-board
+  await page.getByRole('button', { name: 'Let Priya in' }).click();
+  await expect(page.getByText(/^You let Priya in\./)).toBeVisible();
+  // SHOT page 4-let-in
+  await newcomer.reload();
+  await expect(newcomer.getByText('There’s room for you.')).toBeVisible();
+  // SHOT newcomer 5-answer
+  await newcomer.getByRole('button', { name: 'Count me in' }).click();
+  await expect(newcomer.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
   await newcomerContext.close();
 
   await page.reload();
   await page.getByRole('link', { name: /, see who$/ }).click();
   await expect(page.getByText('Shared', { exact: true })).toBeVisible();
-  await expect(page.locator('.who-row')).toContainText('Linda · Going');
-  await expect(page.getByText('1 going · 0 can’t make it')).toBeVisible();
+  await expect(page.locator('.who-row', { hasText: 'Linda' })).toContainText('Linda · Going');
+  await expect(page.locator('.who-row', { hasText: 'Priya' })).toContainText('Priya · Going');
+  await expect(page.getByText('2 going · 0 can’t make it')).toBeVisible();
   await guestContext.close();
 });
 
@@ -687,7 +706,7 @@ test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back
   passRsvpBy(link);
   // Marcus still has the page open, and taps too late.
   await guests.Marcus.getByRole('button', { name: 'Count me in' }).click();
-  await expect(guests.Marcus.getByRole('heading', { name: 'This Venture has departed.' })).toBeVisible();
+  await expect(guests.Marcus.getByRole('heading', { name: 'Room for one more?' })).toBeVisible();
   await guests.Marcus.reload();
   await expect(guests.Marcus.getByText(/^Want back in\? Log in or sign up, and we’ll ask .+ to let you back in\.$/)).toBeVisible();
 

@@ -44,7 +44,7 @@ export function useInvitationResponse(token: string) {
   const days = draftDays ?? (phase.kind === 'answered' ? phase.confirmedDays : []);
   const [rsvp, setRsvp] = useState<Rsvp | null>(null);
   const [requestKey] = useState(() => crypto.randomUUID());
-  /** This account's request for a spot in a full Venture (CREW-04). */
+  /** This account's request for a spot in a full Venture, or one whose date is set (CREW-04). */
   const [spot, setSpot] = useState<SpotRequest | null>(null);
   const [visit, setVisit] = useState(0);
   const reload = () => setVisit((n) => n + 1);
@@ -105,7 +105,7 @@ export function useInvitationResponse(token: string) {
         const lapsed = mine?.status === 'lapsed' || !!invite.lapsed;
         if (lapsed) setDeparted({ limit: null, lapsed: true });
         // Someone who missed RSVP by asks to come back the same way (CREW-08).
-        const mayAsk = signedIn && (lapsed || invite.state === 'full');
+        const mayAsk = signedIn && (lapsed || invite.state === 'full' || !!invite.canAsk);
         let asked = mayAsk ? await crew.spotRequest(token) : null;
         // They logged in from this page to ask, so ask now. A page closed meanwhile sends nothing.
         if (live && mayAsk && !asked && isAsking(token) && (lapsed ? invite.canAskBack : invite.canAsk) && !invite.ventureId) {
@@ -192,6 +192,8 @@ export function useInvitationResponse(token: string) {
       if (result.outcome === 'joined' || result.outcome === 'updated') {
         const saved = result.outcome === 'joined' ? result.token : privateToken;
         if (saved) saveResponseToken(token, saved);
+        // Let in after RSVP by, they can change this answer until the start, as someone let back in can.
+        const base = spot?.status === 'ready' && phase.invite.dated && !phase.invite.rsvpOpen ? forMember(phase.invite, { rsvpOpen: true, letBackIn: true }) : phase.invite;
         setSpot(null);
         if ('rsvp' in answer) setRsvp(answer.rsvp);
         setDraftDays(null);
@@ -200,7 +202,7 @@ export function useInvitationResponse(token: string) {
           kind: 'answered', name: person, token: saved,
           // Answering signed in saves to the account, so there's no private link to keep.
           invite: signedIn && result.outcome === 'joined'
-            ? { ...phase.invite, mine: { name: person, days: 'days' in answer ? answer.days : [], rsvp: 'rsvp' in answer ? answer.rsvp : null } } : phase.invite,
+            ? { ...base, mine: { name: person, days: 'days' in answer ? answer.days : [], rsvp: 'rsvp' in answer ? answer.rsvp : null } } : base,
           confirmedDays: 'days' in answer ? answer.days : [],
         });
         return;

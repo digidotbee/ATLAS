@@ -72,7 +72,7 @@ describe('Lock the date (DATE-03)', () => {
     const panel = await openPanel();
     expect(panel.getByText('Fri, Jan 22 – Sun, Jan 24')).toBeTruthy();
     expect(panel.getByText('2 for all 3 days · 1 for Saturday only')).toBeTruthy();
-    expect(panel.getByText('Locking closes voting. The 3 people who answered are asked to RSVP, and no one new can join.')).toBeTruthy();
+    expect(panel.getByText('Locking closes voting. The 3 people who answered are asked to RSVP. Anyone new will need your OK to join.')).toBeTruthy();
     // CREW-08: seven days from today by default, three days before the start at the latest.
     const by = panel.getByLabelText(/^RSVP by/) as HTMLInputElement;
     expect([by.value, by.max]).toEqual(['2026-12-30', '2027-01-19']);
@@ -91,7 +91,7 @@ describe('Lock the date (DATE-03)', () => {
     expect(screen.getByText('Not shared yet')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Let your Crew know' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Share the date' })).toHaveLength(1);
-    // No one new can join, so the board stops inviting.
+    // Anyone new needs the Planner's OK, so the board stops inviting.
     expect(screen.queryByRole('button', { name: 'Invite your Crew' })).toBeNull();
     expect(screen.queryByText(/can opt in\./)).toBeNull();
     // The outline sits on the locked days.

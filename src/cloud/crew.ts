@@ -35,7 +35,7 @@ export interface Invitation {
   mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean } | null;
   /** The signed-in account missed RSVP by, and the Planner hasn't let it back in (CREW-08). */
   lapsed?: boolean;
-  /** The Venture is full, but joining is otherwise open, so a visitor can ask for a spot (CREW-04). */
+  /** The Venture is full, or its date is set and it hasn't started, so a visitor can ask to join (CREW-04). */
   canAsk?: boolean;
   /** Someone who missed RSVP by can still ask to come back, until the Venture starts (CREW-08). */
   canAskBack?: boolean;
@@ -52,8 +52,11 @@ export interface SpotRequest { status: 'asked' | 'ready'; notified: boolean; ema
 /** Someone who asked for a spot, as the Planner sees them; `made` once **Make room** holds one, `emailed` if they were told, `back` for someone who missed RSVP by. */
 export interface CrewSpotRequest { id: string; name: string; made: boolean; emailed: boolean; back?: boolean }
 
-/** Who asked, first come first, and whether joining is still open, so room can be made (CREW-05). */
-export interface CrewSpotRequests { open: boolean; requests: CrewSpotRequest[] }
+/**
+ * Who asked, first come first, and whether they can still be let in (CREW-05). `late` says joining has
+ * closed (the date is locked, or RSVP by passed), so only the Planner's OK brings someone new in.
+ */
+export interface CrewSpotRequests { open: boolean; late?: boolean; requests: CrewSpotRequest[] }
 
 /**
  * Notices in the app. `asked` is one of the Planner's Ventures with requests waiting: how many, who
