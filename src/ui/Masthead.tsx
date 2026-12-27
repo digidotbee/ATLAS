@@ -23,7 +23,7 @@ export function Masthead({ paused, onToggle }: { paused: boolean; onToggle: () =
       <div className="masthead-window" role="img" aria-label="ifcancan. If can, can. If no can, no can.">
         <div className="masthead-track">
           {Array.from({ length: TURNS }, (_, i) => (
-            <svg key={i} viewBox={`0 -940 ${SAYING_WIDTH} 1040`} aria-hidden="true" focusable="false">
+            <svg key={i} viewBox={`0 -957 ${SAYING_WIDTH} 1052`} aria-hidden="true" focusable="false">
               <path className="masthead-shade-3" d={NAME_PATH} transform="translate(0 66)" />
               <path className="masthead-shade-2" d={NAME_PATH} transform="translate(0 44)" />
               <path className="masthead-shade-1" d={NAME_PATH} transform="translate(0 22)" />
