@@ -508,3 +508,36 @@
   text-align: left;
   cursor: pointer;
 }
+/* The Crew's plan (src/ui/CrewPlan.tsx): read only, on the page itself under the answer's frame, each
+   part set off by a hairline. Its title stands upright in the title face, since the headline face
+   only comes slanted (Dot, December 27, 2026). */
+.crew-plan { display: flex; flex-direction: column; gap: 14px; }
+.invite-screen .crew-plan h2 {
+  margin: 8px 0 0;
+  color: var(--butter);
+  font: 400 40px/42px var(--title);
+  text-transform: uppercase;
+}
+.crew-plan p { margin: 0; font-size: 17px; line-height: 24px; overflow-wrap: anywhere; }
+.crew-plan-notes { white-space: pre-line; }
+.crew-plan-part { padding-top: 12px; border-top: 1px solid var(--line); }
+.crew-plan-part.is-day { padding-top: 4px; }
+.crew-plan-part.is-day + .crew-plan-part { margin-top: -8px; }
+.invite-screen .crew-plan h3 {
+  margin: 0 0 6px;
+  color: var(--heading);
+  font: 400 26px/30px var(--title);
+  text-transform: uppercase;
+}
+.invite-screen .crew-plan .is-day h3 { margin: 0; }
+.crew-plan ul { margin: 0; padding: 0; list-style: none; }
+.crew-plan li { padding: 7px 0; font-size: 17px; line-height: 24px; overflow-wrap: anywhere; }
+.crew-plan .is-timed li { display: grid; grid-template-columns: 84px minmax(0, 1fr); }
+.crew-plan-time { color: var(--ink-soft); font: 400 14px/24px var(--mono); }
+.crew-plan li strong { display: block; font-weight: 600; }
+.crew-plan li a,
+.crew-plan-home { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; }
+.crew-plan li a { min-height: 44px; margin-bottom: -8px; color: var(--accent); text-decoration: none; }
+.crew-plan li a:hover { text-decoration: underline; }
+.crew-plan-home { color: var(--ink-soft); }
+.crew-plan li svg { flex: none; }

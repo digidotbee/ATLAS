@@ -100,6 +100,8 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 - The invitation uses my date format. It shows the ifcancan wordmark, then the Venture’s slide, **Can you make it?** or **Which dates work?**, one sentence with **[Planner] invited you.**, the dates and the deadline, then the name field with the RSVP actions or calendar, then **Log in or sign up** (PRD v0.71). A title too long for the slide is whole in the sentence. Answering without a name moves me to the name field, with the message tied to it. **Opt in by** is in the Venture time zone, so its day matches the chat preview, and names the zone when mine differs.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 - Once an answer or RSVP saves, I see **Saved. [Planner] can see your answer.** under the buttons, or **…can see you’re in.** or **…can see you can’t make it.** for an RSVP, scrolled into view on a phone. A failed save shows its error instead, and my next tap on the calendar clears it until that change saves.
+- Once I’ve answered, and unless I can’t make it, I see **The plan** under my answer: what’s decided for the Whole Venture and each day, what to bring and the shared note, read only (PRD v0.87). The group link alone never opens it.
+- As a guest, I can tap **Log in or sign up** to keep the plan. I come back to this invitation with my answer linked to my account, and both open on any device.
 
 <a id="crew-02"></a>
 
@@ -107,7 +109,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 
 As an Attendee, I want to return to the response I submitted so I can update it even if someone else has my name.
 
-- Reopening the group link in the same browser restores my Crew entry and shows **Responding as [name]**. My private **Manage my response** link restores access on another device. If joining has closed or the Venture is full, logging in from that page brings back an answer I gave with an account.
+- Reopening the group link in the same browser restores my Crew entry and shows **Responding as [name]**. **Copy your private link** restores access on another device. If joining has closed or the Venture is full, logging in from that page brings back an answer I gave with an account.
 - Two people with the same display name can join separately. Editing requires the matching private credential and is limited to that member’s own responses and eligible support votes.
 - An active membership has one current availability response and one current RSVP. Editing a response keeps the same spot.
 

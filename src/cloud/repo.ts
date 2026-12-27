@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
+import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewPlan, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
@@ -288,6 +288,18 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       if (error) fail("Couldn't open your answer", error);
       const row = data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[]; rsvp?: unknown; rsvp_open?: boolean; let_back_in?: boolean } | null;
       return row ? { name: row.name, status: row.status, days: row.days ?? [], rsvp: rsvpFrom(row.rsvp), rsvpOpen: row.rsvp_open, letBackIn: row.let_back_in === true } : null;
+    },
+    async crewPlan(groupToken, responseToken = null) {
+      const client = await db();
+      const { data, error } = await client.rpc('crew_plan', { group_token: groupToken, response_token: responseToken });
+      if (error) fail("Couldn't open the plan", error);
+      return data as CrewPlan | null;
+    },
+    async keepResponse(groupToken, responseToken) {
+      const client = await db();
+      const { data, error } = await client.rpc('keep_response', { group_token: groupToken, response_token: responseToken });
+      if (error) fail("Couldn't add this plan to your account", error);
+      return data as { outcome: 'kept' | 'answered' | 'gone' };
     },
     async crewRoster(ventureId) {
       const client = await db();

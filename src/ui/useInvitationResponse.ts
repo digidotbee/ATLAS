@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCloud } from '../state/store';
-import { isAsking, saveResponseToken, savedResponseToken, setAsking, type CrewApi, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
+import { isAsking, isKeeping, saveResponseToken, savedResponseToken, setAsking, setKeeping, type CrewApi, type CrewPlan, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 
 type Phase =
   | { kind: 'loading' }
@@ -63,17 +63,31 @@ export function useInvitationResponse(token: string) {
     }
     let live = true;
     (async () => {
-      // A Manage my response link carries the private token after #r=; keep it here, then drop it.
+      // A private link carries the private token after #r=; keep it here, then drop it.
       const fromLink = new URLSearchParams(window.location.hash.slice(1)).get('r');
       if (fromLink) {
         saveResponseToken(token, fromLink);
         history.replaceState(null, '', window.location.pathname);
       }
       try {
-        const invite = await crew.invitation(token);
+        let invite = await crew.invitation(token);
         if (!live) return;
         if (!invite) return setPhase({ kind: 'missing' });
         const saved = savedResponseToken(token);
+        // They logged in from this page to keep the plan, so their guest answer becomes the account's.
+        if (signedIn && isKeeping(token)) {
+          setKeeping(token, false);
+          if (saved && !invite.mine) {
+            try {
+              const { outcome } = await crew.keepResponse(token, saved);
+              if (outcome === 'kept') invite = await crew.invitation(token) ?? invite;
+            } catch (err) {
+              // The page still opens, with a button to try again.
+              if (live) setError((err as Error).message);
+            }
+            if (!live) return;
+          }
+        }
         const mine = saved ? await crew.myResponse(saved) : null;
         if (!live) return;
         setDeparted(null);
@@ -117,6 +131,24 @@ export function useInvitationResponse(token: string) {
     return () => { live = false; };
   }, [crew, token, signedIn, requestKey, visit]);
 
+  // The plan (D6), for someone who answered and isn't Can't make it. It's an extra under their answer, so
+  // if it can't load the page stays as it is; it's read again when they come back to this tab.
+  const [plan, setPlan] = useState<CrewPlan | null>(null);
+  const [looked, setLooked] = useState(0);
+  const planFor = phase.kind === 'answered' && rsvp !== 'out' ? phase.token ?? '' : null;
+  useEffect(() => {
+    if (!crew || planFor === null) return setPlan(null);
+    let live = true;
+    crew.crewPlan(token, planFor || null).then((next) => { if (live) setPlan(next); }, () => {});
+    return () => { live = false; };
+  }, [crew, token, planFor, looked]);
+  useEffect(() => {
+    if (planFor === null) return;
+    const onShow = () => { if (document.visibilityState === 'visible') setLooked((n) => n + 1); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [planFor]);
+
   const waiting = spot?.status === 'asked';
   // The Planner may make room while this page waits in another tab: look again when it comes back.
   useEffect(() => {
@@ -131,7 +163,10 @@ export function useInvitationResponse(token: string) {
   const tappedLogin = useRef(false);
   const settledOut = cloud.mode === 'on' && !cloud.checking && !cloud.user;
   useEffect(() => {
-    if (settledOut && !tappedLogin.current) setAsking(token, false);
+    if (settledOut && !tappedLogin.current) {
+      setAsking(token, false);
+      setKeeping(token, false);
+    }
   }, [settledOut, token]);
 
   useEffect(() => {
@@ -162,7 +197,10 @@ export function useInvitationResponse(token: string) {
         setDraftDays(null);
         setSaved('rsvp' in answer ? answer.rsvp : answer.days.length ? 'days' : 'none');
         setPhase({
-          kind: 'answered', invite: phase.invite, name: person, token: saved,
+          kind: 'answered', name: person, token: saved,
+          // Answering signed in saves to the account, so there's no private link to keep.
+          invite: signedIn && result.outcome === 'joined'
+            ? { ...phase.invite, mine: { name: person, days: 'days' in answer ? answer.days : [], rsvp: 'rsvp' in answer ? answer.rsvp : null } } : phase.invite,
           confirmedDays: 'days' in answer ? answer.days : [],
         });
         return;
@@ -219,8 +257,8 @@ export function useInvitationResponse(token: string) {
     }
   }
 
-  /** Runs one step about the spot, then shows where things stand: asked, room for them, or closed. */
-  async function aboutSpot(step: (api: CrewApi) => Promise<unknown>) {
+  /** Runs one step about the spot or the account, then shows where things stand. */
+  async function runStep(step: (api: CrewApi) => Promise<unknown>) {
     if (!crew || busy) return;
     setError(null);
     setBusy(true);
@@ -237,8 +275,17 @@ export function useInvitationResponse(token: string) {
     tappedLogin.current = true;
     setAsking(token, true);
   };
-  const askForSpot = () => aboutSpot((api) => api.askForSpot(token, savedResponseToken(token)));
-  const emailMe = (wanted: boolean) => aboutSpot((api) => api.emailMeAboutSpot(token, wanted));
+  const keepAfterLogin = () => {
+    tappedLogin.current = true;
+    setKeeping(token, true);
+  };
+  const keepPlan = () => runStep(async (api) => {
+    const { outcome } = await api.keepResponse(token, savedResponseToken(token) ?? '');
+    if (outcome === 'answered') throw new Error('Your account already has its own answer here.');
+    if (outcome === 'gone') throw new Error('This answer can’t be added to your account.');
+  });
+  const askForSpot = () => runStep((api) => api.askForSpot(token, savedResponseToken(token)));
+  const emailMe = (wanted: boolean) => runStep((api) => api.emailMeAboutSpot(token, wanted));
 
   const invite = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite : null;
   const planner = invite?.planner || 'the Planner';
@@ -253,7 +300,7 @@ export function useInvitationResponse(token: string) {
     setSaved(null);
   }
   return {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot,
-    changeName, setDraftDays: changeDays, submit, askForSpot, askAfterLogin, emailMe,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan,
+    changeName, setDraftDays: changeDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan,
   };
 }

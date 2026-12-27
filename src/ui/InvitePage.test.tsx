@@ -85,7 +85,7 @@ describe('The invitation page', () => {
     // Under the buttons, where a phone already is, and above the private link.
     const after = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(after(screen.getByRole('button', { name: 'None of these work' }), note)).toBe(true);
-    expect(after(note, screen.getByRole('button', { name: 'Manage my response' }))).toBe(true);
+    expect(after(note, screen.getByRole('button', { name: /opy your private link/ }))).toBe(true);
     // A new tap is a draft, so Saved goes until that change saves too.
     fireEvent.click(day(/June 10, 2027/));
     expect(screen.queryByText(/can see your answer/)).toBeNull();
@@ -136,7 +136,7 @@ describe('The invitation page', () => {
     open(repo);
     expect(await screen.findByText('Linda')).toBeTruthy();
     expect(screen.getByText('Responding as')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Manage my response' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /opy your private link/ })).toBeTruthy();
   });
 
   it('CREW-02 restores the most recent saved dates if voting closes while editing', async () => {
@@ -308,7 +308,7 @@ describe('The invitation page', () => {
     open(withInvite('full'));
     expect((await screen.findByRole('link', { name: 'Log in' })).getAttribute('href')).toContain('/login?next=%2Finvite%2Fg1');
     expect(screen.getByText('Already answered?')).toBeTruthy();
-    expect(screen.getByText('Manage my response')).toBeTruthy();
+    expect(screen.getByText(/use your private link/)).toBeTruthy();
   });
 
   it.each(['full', 'open'] as const)('CREW-04 the Planner opening their own %s link gets Open Plan Board', async (state) => {
