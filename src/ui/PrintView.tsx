@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react';
 import { candidateCost, chosenDate, summarize } from '../domain/budget';
 import { buildItinerary } from '../domain/itinerary';
 import { claimed } from '../domain/gear';
@@ -5,6 +6,7 @@ import { endsNextDay } from '../domain/newTrip';
 import { ventureTimeZone, zoneAbbreviation } from '../domain/timeZone';
 import { CATEGORIES, type Candidate } from '../domain/types';
 import { useVentures } from '../state/store';
+import { Wordmark } from './Masthead';
 import { formatDate, formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
 import { href } from './router';
 
@@ -16,7 +18,7 @@ export function PrintView({ id }: { id: string }) {
     return (
       <div className="page narrow">
         <h1>Venture not found</h1>
-        <a href={href({ page: 'trips' })}>Back to Ventures</a>
+        <a className="btn" href={href({ page: 'trips' })}>Back to Ventures</a>
       </div>
     );
   }
@@ -35,10 +37,10 @@ export function PrintView({ id }: { id: string }) {
   return (
     <div className="print-page">
       <div className="print-toolbar no-print">
-        <a className="btn btn-ghost" href={href({ page: 'trip', id: trip.id, tab: 'plan' })}>
-          ← Back to Plan Board
+        <a className="crumb" href={href({ page: 'trip', id: trip.id, tab: 'plan' })}>
+          <ChevronLeft size={16} aria-hidden />Back to Plan Board
         </a>
-        <button type="button" className="btn btn-primary" onClick={() => window.print()}>
+        <button type="button" className="btn btn-primary btn-small" onClick={() => window.print()}>
           Print / Save as PDF
         </button>
       </div>
@@ -46,7 +48,7 @@ export function PrintView({ id }: { id: string }) {
       <article className="sheet">
         <header className="sheet-head">
           <div>
-            <p className="sheet-brand">ifcancan · Venture itinerary</p>
+            <p className="sheet-brand" role="img" aria-label="ifcancan"><Wordmark className="sheet-wordmark" /></p>
             <h1>{trip.name}</h1>
             <p>
               {trip.destination && trip.destination !== trip.name ? trip.destination + ' · ' : ''}

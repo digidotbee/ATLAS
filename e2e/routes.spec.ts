@@ -37,7 +37,7 @@ const links: [hash: string, path: string, check: (page: import('@playwright/test
   ['#/new', '/new', (p) => expect(p.getByRole('textbox', { name: 'Destination, spot or vibe' })).toBeVisible()],
   ['#/all', '/ventures', (p) => expect(p.getByRole('heading', { name: 'Your Ventures', exact: true })).toBeVisible()],
   ['#/profile', '/profile', (p) => expect(p.locator('.page')).toBeVisible()],
-  ['#/settings', '/settings', (p) => expect(p.getByRole('heading', { name: 'Saving & sync' })).toBeVisible()],
+  ['#/settings', '/settings', (p) => expect(p.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible()],
   [`#/trip/${id}`, `/ventures/${id}/plan`, (p) => expect(p.getByRole('heading', { name: 'Sunday Picnic', exact: true })).toBeVisible()],
   ...ventureTabs.map((tab): [string, string, (p: import('@playwright/test').Page) => Promise<void>] => [
     `#/trip/${id}/${tab}`,

@@ -21,7 +21,7 @@ async function launchBigBear(page: Page, adults: string) {
 }
 
 async function setHeadcount(page: Page, count: string) {
-  await page.getByRole('link', { name: 'Change planning headcount' }).click();
+  await page.getByRole('link', { name: /^Change planning headcount/ }).click();
   await page.getByRole('button', { name: 'Edit planning headcount' }).click();
   await page.getByLabel('Planning headcount').fill(count);
   await page.getByRole('button', { name: 'Save changes' }).click();
@@ -59,9 +59,8 @@ test('a per-person target keeps its pill through a headcount change while the gr
   await expect(budgetPanel).toContainText('$900');
   await expect(budgetPanel).toContainText('$150 per person');
 
-  await page.getByRole('button', { name: 'Total (Everything included)' }).click();
+  await page.getByRole('button', { name: 'Total', exact: true }).click();
   await expect(page.getByLabel('Total budget')).toHaveValue('900');
-  await expect(page.getByRole('link', { name: 'Budget: $900 total' })).toBeVisible();
   await setHeadcount(page, '2');
   await expect(page.getByRole('link', { name: 'Budget: $900 total' })).toBeVisible();
 });
@@ -75,7 +74,6 @@ test('LAUNCH-04 a Venture launched without a budget offers +Set budget, a total 
   await expect(page).toHaveURL(/\/budget$/);
   await page.getByLabel('Total budget').fill('600');
   const totalPill = page.getByRole('link', { name: 'Budget: $600 total' });
-  await expect(totalPill).toHaveText('$600 total');
   await setHeadcount(page, '6');
   await expect(totalPill).toHaveText('$600 total');
 
@@ -90,7 +88,7 @@ test('LAUNCH-04 a Venture launched without a budget offers +Set budget, a total 
   const legacyPill = page.getByRole('link', { name: 'Budget: $450 total' });
   await expect(legacyPill).toHaveText('$450 total');
   await legacyPill.click();
-  await expect(page.getByRole('button', { name: 'Total (Everything included)' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Total', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Per person' }).click();
-  await expect(page.getByRole('link', { name: 'Budget: $75 per person' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Budget' })).toContainText('$75 per person');
 });

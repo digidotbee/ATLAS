@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { CalendarDays, Check, ChevronRight, MapPin, Pencil, UsersRound } from 'lucide-react';
+import { CalendarDays, Check, ChevronRight, Globe, MapPin, Pencil, UsersRound } from 'lucide-react';
 import type { CrewMember } from '../cloud/crew';
 import { chosenDate, travelerCount } from '../domain/budget';
 import { canChangeDate } from '../domain/dateChange';
@@ -65,27 +65,26 @@ function Editor({ trip, update, part, close, changeDate }: TabProps & { part: Pa
         <Field label="Place (optional)"><input placeholder="A spot or a neighborhood" value={place} onChange={e => setPlace(e.target.value)} /></Field>
         {shared && !place.trim() && name.trim() !== trip.name &&
           <label className="board-line"><input type="checkbox" checked={keepSetting} onChange={e => setKeepSetting(e.target.checked)} />Keep “{trip.destination}” as the place</label>}
-        <Details defaultOpen={!!trip.region} summary="More about the area">
+        <Details className="board-notes" defaultOpen={!!trip.region} summary="More about the area">
           <Field label="Area (optional)"><input value={region} onChange={e => setRegion(e.target.value)} /></Field>
         </Details>
       </>}
       {part === 'crew' && <>
-        <h2>How many people are you planning for?</h2>
-        <Field label="People" hint="Include yourself. This estimate helps with the budget and doesn’t change RSVPs.">
+        <Field label="How many people are you planning for?" hint="Include yourself. This estimate helps with the budget and doesn’t change RSVPs.">
           <input autoFocus type="number" aria-label="Planning headcount" inputMode="numeric" required min={1} max={2147483647}
             step={1} value={people} onChange={e => setPeople(e.target.value)} />
         </Field>
       </>}
-      {part === 'schedule' && <>
+      {part === 'schedule' && <div className="list-rows">
         {canChangeDate(trip)
-          ? <button type="button" className="board-link" onClick={changeDate}>Change the date · {whenText(trip, 'board')}</button>
+          ? <button type="button" className="list-row" onClick={changeDate} aria-label={`Change the date · ${whenText(trip, 'board')}`}><CalendarDays size={18} aria-hidden />Change the date<small>{whenText(trip, 'board')}</small><ChevronRight size={18} aria-hidden /></button>
           : dated ? <p className="small">The date can’t change once the Venture has started.</p>
-          : <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>Review dates</a>}
+          : <a className="list-row" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}><CalendarDays size={18} aria-hidden />Review dates<ChevronRight size={18} aria-hidden /></a>}
         <div>
           <Reveal open={editingZone} lazy><ZonePicker zone={zone} change={setZone} /></Reveal>
-          <Reveal open={!editingZone} lazy><button type="button" className="board-link" onClick={() => setEditingZone(true)}>Change time zone · {zone.replaceAll('_', ' ')}</button></Reveal>
+          <Reveal open={!editingZone} lazy><button type="button" className="list-row" onClick={() => setEditingZone(true)} aria-label={`Change time zone · ${zone.replaceAll('_', ' ')}`}><Globe size={18} aria-hidden />Change time zone<small>{zone.split('/').pop()!.replaceAll('_', ' ')}</small><ChevronRight size={18} aria-hidden /></button></Reveal>
         </div>
-      </>}
+      </div>}
       {error && <p role="alert">{error}</p>}
       <div className="board-actions">
         <button className="btn btn-primary" type="submit">Save changes</button>
@@ -117,9 +116,9 @@ export function VentureDetails({ trip, update, members = [] }: TabProps & { memb
     { key: 'crew', icon: UsersRound, text: 'Planning for ' + count + (count === 1 ? ' person' : ' people'), label: 'Edit planning headcount' },
   ] as const;
   return (
-    <section className="venture-details" aria-label="Venture details">
+    <section className="venture-details" aria-label="Edit Venture">
       <div className="board-meta">
-        <span className="board-label">Venture details</span>
+        <span className="board-label">Edit Venture</span>
         {!part && <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'plan' })}><Check size={17} aria-hidden />Done</a>}
       </div>
       <div className="detail-name">
@@ -133,14 +132,14 @@ export function VentureDetails({ trip, update, members = [] }: TabProps & { memb
       }} /> : part ? <Editor {...{ trip, update, part }} changeDate={() => setPart('date')} close={() => {
         setPart(null);
         requestAnimationFrame(() => trigger.current?.focus());
-      }} /> : <>
+      }} /> : <div className="list-rows">
         {details.map(({ key, icon: Icon, text, label }) => (
-          <button key={key} type="button" className="detail-row" {...open(key, label)} aria-label={label + ' · ' + text}>
-            <Icon size={18} aria-hidden /><span>{text}</span><ChevronRight size={16} aria-hidden />
+          <button key={key} type="button" className="list-row" {...open(key, label)} aria-label={label + ' · ' + text}>
+            <Icon size={18} aria-hidden /><span>{text}</span><ChevronRight size={18} aria-hidden />
           </button>
         ))}
-        <BudgetPill trip={trip} active={false} row />
-      </>}
+        <BudgetPill trip={trip} />
+      </div>}
     </section>
   );
 }

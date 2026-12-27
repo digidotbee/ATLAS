@@ -2,7 +2,7 @@ import { ChevronLeft } from 'lucide-react';
 import type { Trip } from '../domain/types';
 import { useVentures, useStoreActions } from '../state/store';
 import { BudgetPanel } from './BudgetPanel';
-import { BudgetPill, BudgetTab } from './BudgetTab';
+import { BudgetTab } from './BudgetTab';
 import { DatesTab } from './DatesTab';
 import { PlanBoard } from './PlanBoard';
 import { href, type TripTab } from './router';
@@ -22,7 +22,7 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
   if (!trip) return (
     <div className="page narrow">
       <h1>Venture not found</h1>
-      <p>It may have been deleted, or it hasn't synced to this device yet.</p>
+      <p>It may have been deleted, or it hasn’t reached this device yet.</p>
       <a className="btn" href={href({ page: 'trips' })}>Back to Ventures</a>
     </div>
   );
@@ -34,8 +34,6 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
         <a className="crumb" href={href({ page: 'trip', id, tab: 'plan' })}><ChevronLeft size={16} aria-hidden />Plan Board</a>
         <TripMenu key={tab} t={trip} workspace />
         <h1>{trip.name}</h1>
-        {/* The budget panel beside these pages says the target; the budget page's own tab marks itself. */}
-        {tab === 'budget' && <BudgetPill trip={trip} active />}
       </header>
       <div className="trip-layout">
         <main className="trip-main">

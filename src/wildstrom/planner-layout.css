@@ -159,3 +159,8 @@
   padding-left: 1.2rem;
   margin: 0;
 }
+
+/* Settings: the account in its frame, then a list of what else there is. */
+.settings-rows { border-block: 1px solid var(--line); }
+.settings-rows .banner { margin: 4px 0 12px; }
+.settings-gist { padding-bottom: var(--space-4); }

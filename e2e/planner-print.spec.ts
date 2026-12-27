@@ -25,6 +25,9 @@ test('a Planner can create a fixed-date Venture, choose a cabin, and print the s
   await page.getByRole('button', { name: 'A place to stay' }).click();
   await page.getByRole('button', { name: 'Ask Collaborators for ideas' }).click();
   const whole = page.getByRole('region', { name: 'Whole Venture' });
+  // What spans the days comes before them.
+  const names = await page.locator('.board-day').evaluateAll(days => days.map(day => day.getAttribute('aria-label')));
+  expect(names).toEqual(['Whole Venture', 'Saturday, Jun 15', 'Sunday, Jun 16']);
   await expect(whole.getByRole('heading', { name: 'Where should we stay?' })).toBeVisible();
   for (const cabin of [chosenCabin, otherCabin]) {
     await whole.getByRole('button', { name: 'Add an idea' }).click();
