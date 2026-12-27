@@ -49,15 +49,16 @@ Coral says *go here or do this*, sky says *chosen*, butter says *notice this*. D
 | Token | Font | Use |
 | --- | --- | --- |
 | `--title` | Bebas Neue 400 | Page titles (coral) and section headings (sky), always uppercase |
-| `--sans` | Barlow Semi Condensed 400, 500, 700 | Body, buttons, fields, names of Ventures and plans |
-| `--mono` | DM Mono 400 | Small uppercase labels, weekday names |
+| `--sans` | Barlow Semi Condensed 400, 500, 700 | Body, buttons, fields, names of Ventures and plans; small labels and weekday names at 500 |
 | `--headline` | Fugaz One 400 | Moments only: Home, log in, the invitation, profile initials |
 
 Dot chose Fugaz One on December 26, 2026, in place of Fraunces. Don't use it for titles, sections or text. It comes in one weight and already leans, so never set it bold or italic: a browser would fake both. Accent words change color only.
 
+DM Mono belongs to the slide alone (Dot, December 27, 2026): its dates, deadline, **FROM [NAME]** and film mark. It has no token, so screens can't pick it up; `svg.ts` names it.
+
 The fonts are files in `src/fonts/`, each with its SIL Open Font License text, declared in `src/wildstrom/fonts.css`. No page asks Google for a font. Bebas Neue, DM Mono and Fugaz One have no ʻokina, so `fonts.css` draws that one letter from Barlow Semi Condensed; `latin-ext` files, fetched only when needed, add the kahakō. The Worker draws the link preview with its own Bebas Neue and DM Mono in `src/worker/fonts/`.
 
-Sizes: page title 46 to 72, headline 36 to 88, section heading 28 (34 to 48 on Home), Venture name 22, body 16 to 17, field 16 or more (so phones don't zoom), small text 14, labels 11 to 12 with open tracking. Barlow is narrow, so its text runs a pixel larger than a wider font would. Numbers are tabular everywhere, so prices, dates and counts line up.
+Sizes: page title 46 to 72, headline 36 to 88, section heading 28 (34 to 48 on Home), Venture name 22, body 16 to 17, field 16 or more (so phones don't zoom), small text 14, labels 13 with open tracking. Barlow is narrow, so its text runs a pixel larger than a wider font would. Numbers are tabular everywhere, so prices, dates and counts line up.
 
 ## 4. Spacing and layout
 
@@ -241,6 +242,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-27 | PRD v0.88: small labels, weekday names, times and the sign-in code move from DM Mono to Barlow Semi Condensed 500, a size larger because Barlow is narrower. DM Mono stays on the slide only, and the `--mono` token is gone. The one-sheet's thin rules darken to `#8C9698` so home printers keep them. |
 | 2026-12-26 | PRD v0.85 ([LAUNCH-01](user-stories.md#launch-01)): `--headline` is Fugaz One; the Fraunces files are gone. The masthead's **nocan** is redrawn in Fugaz One, and **ifnocan** and **nocan** stand on the name's foot, smaller and dimmer than the name. `.welcome-title` is 56 to 88px. |
 | 2026-12-26 | PRD v0.84, ifcancan redesign step 5. The Plan Board’s setup rows become the shared `.list-row` in `primitives.css` (50px, a coral icon, ink text, a chevron when it opens or leads somewhere, an optional `small` for its current value), grouped in `.list-rows`, which rules between them. **Budget**, **Edit Venture** and **Settings** use them; a framed card is left for what stands apart (the account, the budget panel). `.budget-pill` and `.detail-row` are gone. `.segmented` buttons are 44px. The one-sheet’s heading is the drawn wordmark in ink, and its small text is `--ink-muted`. No new token. |
 | 2026-12-26 | PRD v0.83: one expanding motion everywhere (§10). `.reveal` moves from an 8px slide down over 280ms to a 64px rise and fade over 500ms, clips only while closed or moving, and takes no room in a stack when closed. Chevrons turn over the same 500ms. The rules move from `planning.css` to their own `reveal.css`. No token change. |

@@ -4,7 +4,6 @@
   --headline: 'Fugaz One', 'Bebas Neue', sans-serif;
   --title: 'Bebas Neue', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --sans: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --wordmark: var(--title);
   --radius-xs: 2px;
   --radius-sm: 3px;

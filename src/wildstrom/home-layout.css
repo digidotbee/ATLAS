@@ -92,12 +92,12 @@
   background: var(--deep);
   border-radius: var(--radius-sm);
 }
-.how-weeks b { font: 400 13px/20px var(--mono); color: var(--ink-soft); }
+.how-weeks b { font: 500 14px/20px var(--sans); color: var(--ink-soft); }
 .how-weeks span { display: grid; align-content: center; height: 44px; font: 500 17px/20px var(--sans); }
 .how-weeks .from, .how-weeks .to { background: var(--selected); color: var(--on-selected); font-weight: 700; }
 .how-weeks .from { border-radius: 19px 0 0 22px; }
 .how-weeks .to { border-radius: 0 22px 22px 0; }
-.how-weeks small { font: 500 12px/14px var(--mono); }
+.how-weeks small { font: 500 13px/14px var(--sans); }
 /* Fewer people, fainter; the best days take the full sky. */
 .how-weeks :is(.from, .to):not(.best) { background: color-mix(in srgb, var(--selected) 24%, var(--deep)); color: var(--ink); }
 .how-weeks p { grid-column: 1 / -1; margin: 4px 0 0; font: 600 17px/24px var(--sans); color: var(--butter); }

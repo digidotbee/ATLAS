@@ -36,7 +36,7 @@
   fill: var(--sky);
 }
 .signin-sub {
-  font: 400 11px/16px var(--mono);
+  font: 500 13px/16px var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -111,7 +111,7 @@
   border: 2px solid var(--danger);
 }
 .signin-screen .signin-field .signin-code {
-  font: 400 20px/24px var(--mono);
+  font: 500 22px/24px var(--sans);
   letter-spacing: 0.3em;
 }
 .signin-hint {
@@ -533,7 +533,7 @@
 .crew-plan ul { margin: 0; padding: 0; list-style: none; }
 .crew-plan li { padding: 7px 0; font-size: 17px; line-height: 24px; overflow-wrap: anywhere; }
 .crew-plan .is-timed li { display: grid; grid-template-columns: 84px minmax(0, 1fr); }
-.crew-plan-time { color: var(--ink-soft); font: 400 14px/24px var(--mono); }
+.crew-plan-time { color: var(--ink-soft); font: 500 16px/24px var(--sans); }
 .crew-plan li strong { display: block; font-weight: 600; }
 .crew-plan li a,
 .crew-plan-home { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; }

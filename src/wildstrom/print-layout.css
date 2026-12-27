@@ -30,7 +30,7 @@
   letter-spacing: 0.12em;
   margin: 0.9rem 0 0.35rem;
   padding-bottom: 0.2rem;
-  border-bottom: 1px solid #e6e0d2;
+  border-bottom: 1px solid #8c9698;
 }
 .sheet-head {
   display: flex;
@@ -82,7 +82,7 @@
   padding: 0.12rem 0;
 }
 .sheet-table .total td {
-  border-top: 1px solid #ccc;
+  border-top: 1px solid #8c9698;
   font-weight: 700;
   padding-top: 0.25rem;
 }
@@ -113,7 +113,7 @@
 }
 .sheet-days li {
   padding: 0.22rem 0;
-  border-bottom: 1px dotted #ddd;
+  border-bottom: 1px dotted #8c9698;
   break-inside: avoid;
 }
 .sheet-day-item {

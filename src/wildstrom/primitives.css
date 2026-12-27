@@ -37,12 +37,12 @@ body {
 a {
   color: var(--accent);
 }
-/* small label · DM Mono 12/18 · uppercase always */
+/* small label · Barlow 13/18 · uppercase always */
 .eyebrow,
 .chips-label,
 .tag,
 .badge {
-  font: 400 12px/18px var(--mono);
+  font: 500 13px/18px var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

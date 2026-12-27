@@ -60,7 +60,7 @@ for (const width of [390, 1280]) {
     await expect(page.locator('body')).toHaveCSS('color', 'rgb(245, 243, 236)');
     await expect(page.getByRole('group', { name: 'Theme' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Switch to/ })).toHaveCount(0);
-    // Fonts are the app's own files: no page asks Google for them. Home uses all three.
+    // Fonts are the app's own files: no page asks Google for them. DM Mono comes with Home's slides.
     await page.goto('./');
     await page.evaluate(() => document.fonts.ready);
     const loaded = () => page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')));
