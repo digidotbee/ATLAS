@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { travelerCount } from '../domain/budget';
 import { answerLabel, daysOfRuns } from '../domain/crewAnswer';
 import { awaitsShare, canLetBackIn, isLockedDate } from '../domain/dateChange';
+import { hasHome } from '../domain/board';
 import { proposedRuns } from '../domain/proposal';
 import { Field, NumberInput } from './common';
 import { InviteCrew } from './InviteCrew';
@@ -18,11 +19,13 @@ import { useCrewRoster } from './useCrewRoster';
  * revokes that member's private response access. ifcancan can't list people who got the link but
  * haven't answered. Whoever missed **RSVP by** is listed last as **Didn’t respond**, holds no spot,
  * and can be **Let back in** until the Venture starts (CREW-08). Whoever asked for a spot in a full
- * Venture leads the page, with **Make room** (`SpotRequests`).
+ * Venture leads the page, with **Make room** (`SpotRequests`). Once an option's place is marked
+ * **Someone’s home**, each person not out has **Can see home addresses**, off until the Planner
+ * approves them (BOARD-06).
  */
 export function WhoTab({ trip, update }: TabProps) {
   const roster = useCrewRoster(trip);
-  const { inAccount, members, lapsed, asking, error, remove, letBackIn } = roster;
+  const { inAccount, members, lapsed, asking, error, remove, letBackIn, setSeesHomes } = roster;
   const [confirming, setConfirming] = useState<string | null>(null);
   const [letting, setLetting] = useState<string | null>(null);
   const limit = trip.maxCrewOptIns;
@@ -36,6 +39,8 @@ export function WhoTab({ trip, update }: TabProps) {
   const pending = filled - going - out;
   const canLet = canLetBackIn(trip);
   const headcount = travelerCount(trip);
+  const homes = hasHome(trip);
+  const [approving, setApproving] = useState<string | null>(null);
   // A spot held by Make room counts too, so lowering the limit can't take it from that person.
   const least = Math.max(1, filled + asking.requests.filter((r) => r.made).length);
   const setLimit = (v: number | null) =>
@@ -79,6 +84,13 @@ export function WhoTab({ trip, update }: TabProps) {
                     <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirming(null)}>Keep</button>
                   </span></Reveal>
                 </>}
+                {homes && !m.lapsed && m.rsvp !== 'out' && (
+                  <label className="who-homes">
+                    <input type="checkbox" checked={!!m.seesHomes} disabled={approving !== null} aria-label={`${m.name} can see home addresses`}
+                      onChange={(e) => { setApproving(m.id); void setSeesHomes(m.id, e.target.checked).finally(() => setApproving(null)); }} />
+                    Can see home addresses
+                  </label>
+                )}
                 {m.letBackIn && !m.rsvp && <small className="who-offered who-note">Let them know: their link works again until the Venture starts.</small>}
               </li>
             ))}

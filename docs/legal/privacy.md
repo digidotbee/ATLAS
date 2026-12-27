@@ -54,9 +54,9 @@ We don't sell or rent personal information, use it for advertising, or send mark
 ## 3. Who sees what
 
 - **The Planner** sees everyone's names, answers and RSVPs, and the names of people who ask for a spot or to come back.
-- **The Crew** sees the Venture and each other's names and answers.
+- **The Crew** sees the Venture and each other's names and answers. If a place is marked as someone's home, its address shows only to the people the Planner approves.
 - **Link previews and calendar feeds** show only the Venture title, dates, deadlines, the Planner's first name and the link. Never Crew names, answers or a place. Anyone you share a feed or link with sees the same. The Planner can reset the feed link, which stops updates for everyone subscribed.
-- Anyone you forward your private response link to can answer as you. Keep it to yourself, or use **Manage my response** to move to another device.
+- Anyone you forward your private response link to can answer as you. Keep it to yourself, or use **Copy your private link** to move to another device.
 - If a Venture is cancelled, its links show only that it was cancelled, its dates and the Planner's first name.
 
 ## 4. Who else handles your information

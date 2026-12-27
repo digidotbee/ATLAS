@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
+import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewPlan, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
@@ -289,11 +289,23 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const row = data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[]; rsvp?: unknown; rsvp_open?: boolean; let_back_in?: boolean } | null;
       return row ? { name: row.name, status: row.status, days: row.days ?? [], rsvp: rsvpFrom(row.rsvp), rsvpOpen: row.rsvp_open, letBackIn: row.let_back_in === true } : null;
     },
+    async crewPlan(groupToken, responseToken = null) {
+      const client = await db();
+      const { data, error } = await client.rpc('crew_plan', { group_token: groupToken, response_token: responseToken });
+      if (error) fail("Couldn't open the plan", error);
+      return data as CrewPlan | null;
+    },
+    async keepResponse(groupToken, responseToken) {
+      const client = await db();
+      const { data, error } = await client.rpc('keep_response', { group_token: groupToken, response_token: responseToken });
+      if (error) fail("Couldn't add this plan to your account", error);
+      return data as { outcome: 'kept' | 'answered' | 'gone' };
+    },
     async crewRoster(ventureId) {
       const client = await db();
       const { data, error } = await client.rpc('crew_roster', { venture: ventureId });
       if (error) fail("Couldn't load your Crew", error);
-      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean }[]) ?? [];
+      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean }[]) ?? [];
       const paths = rows.map((r) => r.photo_path).filter((p): p is string => !!p);
       const urls = new Map<string, string>();
       if (paths.length) {
@@ -303,7 +315,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       }
       return rows.map((r) => ({
         id: r.id, name: r.name, loggedIn: r.logged_in, answered: r.answered, days: r.days ?? [], rsvp: rsvpFrom(r.rsvp),
-        lapsed: r.lapsed === true, letBackIn: r.let_back_in === true,
+        lapsed: r.lapsed === true, letBackIn: r.let_back_in === true, seesHomes: r.sees_homes === true,
         photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
       }));
     },
@@ -330,6 +342,11 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const { data, error } = await client.rpc('let_back_in', { membership: memberId });
       if (error) fail("Couldn't let them back in", error);
       return data as LetBackInResult;
+    },
+    async setSeesHomes(memberId, allowed) {
+      const client = await db();
+      const { error } = await client.rpc('set_sees_homes', { membership: memberId, allowed });
+      if (error) fail("Couldn't change who sees the address", error);
     },
     async askForSpot(groupToken, responseToken = null) {
       const client = await db();

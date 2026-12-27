@@ -100,6 +100,8 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 - The invitation uses my date format. It shows the ifcancan wordmark, then the Venture’s slide, **Can you make it?** or **Which dates work?**, one sentence with **[Planner] invited you.**, the dates and the deadline, then the name field with the RSVP actions or calendar, then **Log in or sign up** (PRD v0.71). A title too long for the slide is whole in the sentence. Answering without a name moves me to the name field, with the message tied to it. **Opt in by** is in the Venture time zone, so its day matches the chat preview, and names the zone when mine differs.
 - My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
 - Once an answer or RSVP saves, I see **Saved. [Planner] can see your answer.** under the buttons, or **…can see you’re in.** or **…can see you can’t make it.** for an RSVP, scrolled into view on a phone. A failed save shows its error instead, and my next tap on the calendar clears it until that change saves.
+- Once I’ve answered, and unless I can’t make it, I see **The plan** under my answer: what’s decided for the Whole Venture and each day, what to bring and the shared note, read only (PRD v0.87). The group link alone never opens it.
+- As a guest, I can tap **Log in or sign up** to keep the plan. I come back to this invitation with my answer linked to my account, and both open on any device.
 
 <a id="crew-02"></a>
 
@@ -107,7 +109,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 
 As an Attendee, I want to return to the response I submitted so I can update it even if someone else has my name.
 
-- Reopening the group link in the same browser restores my Crew entry and shows **Responding as [name]**. My private **Manage my response** link restores access on another device. If joining has closed or the Venture is full, logging in from that page brings back an answer I gave with an account.
+- Reopening the group link in the same browser restores my Crew entry and shows **Responding as [name]**. **Copy your private link** restores access on another device. If joining has closed or the Venture is full, logging in from that page brings back an answer I gave with an account.
 - Two people with the same display name can join separately. Editing requires the matching private credential and is limited to that member’s own responses and eligible support votes.
 - An active membership has one current availability response and one current RSVP. Editing a response keeps the same spot.
 
@@ -149,6 +151,7 @@ As a Planner, I want to see the active Crew and manage capacity so the roster an
 - **Home** shows who asked, for each of my Ventures, and the number beside **Home** in the menu counts them, until I answer (PRD v0.68).
 - After **Make room**, the screen says whether ifcancan emailed the person or I should let them know.
 - **Not now** clears a request without telling the person. **Take back the spot** releases a held spot nobody has used and lowers the limit again if **Make room** raised it. Once joining closes, requests stay on **Who** without **Make room**. Only I can see or answer requests.
+- Once an idea’s place is **Someone’s home**, each person who isn’t out has **Can see home addresses**, off until I turn it on. It covers every home in this Venture, and I can turn it off again. Someone I remove, or who can’t make it, no longer gets the address (PRD v0.86, [BOARD-06](#board-06)).
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.
 
@@ -396,6 +399,7 @@ As a Planner, I want the itinerary card to carry the details of the option I cho
 - The card shows the exact time if known, otherwise the existing window, then **Time TBD** if neither exists. I can add or edit the exact time on the card.
 - The location appears as text with **Open in Maps**. With coordinates, **Show map** opens a map with the pin. Nothing map-related loads until someone taps **Show map** or **Drop a pin**.
 - When the provider gave no coordinates, **Drop a pin** opens the map so I can place the pin or confirm where it sits. ifcancan calls a geocoder only if neither the provider nor I set a location, and the option records whether its coordinates came from the provider, my pin or the geocoder.
+- Once I fill in **Where**, I can mark it **Public place** or **Someone’s home** (PRD v0.86). My Crew sees a public place. Only people I’ve approved on **Who** see a home’s address; the rest see **At someone’s home**, with no address, area, coordinates, link or notes. A place I haven’t marked isn’t shown to anyone. The server applies this before the plan reaches their device.
 - A Viewer sees no map or coordinates for a redacted home address.
 - I can mark the option **Booked** on the card. I handle reservations and cancellations with the provider. Switching away from a booked option gives me one reminder to check that reservation. The booking status stays with its original option.
 

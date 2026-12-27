@@ -1,6 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
-import type { CrewMember, CrewSpotRequest, Invitation, Notices, Rsvp } from './crew';
+import type { CrewMember, CrewPlan, CrewSpotRequest, Invitation, Notices, Rsvp } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
@@ -17,7 +17,7 @@ export interface FakeRepo extends CloudRepo {
   /** What the next code sign-in returns, to stand in for a Google account's suggestions. */
   nextUser: Partial<CloudUser> | null;
   /** Invitations by group token, with the members who joined through them. */
-  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean }[] }>;
+  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean; account?: string }[]; plan?: CrewPlan }>;
   /** The Planner's Crew list by Venture ID. */
   rosters: Map<string, CrewMember[]>;
   /** Who asked for a spot, by group token; `venture` is the ID the Planner's screens ask by. */
@@ -202,6 +202,21 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       }
       return null;
     },
+    async crewPlan(groupToken, responseToken = null) {
+      const v = repo.crew.get(groupToken);
+      const mine = v?.members.find((m) => m.token === responseToken || (!!user && m.account === user.id));
+      const rsvp = mine ? mine.rsvp : v?.invitation.mine?.rsvp;
+      return (mine && !mine.lapsed) || v?.invitation.mine ? (rsvp === 'out' ? null : v?.plan ?? null) : null;
+    },
+    async keepResponse(groupToken, responseToken) {
+      repo.calls.push(`keepResponse ${responseToken}`);
+      const v = repo.crew.get(groupToken);
+      const m = v?.members.find((x) => x.token === responseToken);
+      if (!user || !v || !m || (m.account && m.account !== user.id)) return { outcome: 'gone' };
+      m.account = user.id;
+      v.invitation = { ...v.invitation, mine: { name: m.name, days: m.days, rsvp: m.rsvp ?? null } };
+      return { outcome: 'kept' };
+    },
     async crewRoster(ventureId) {
       repo.calls.push(`crewRoster ${ventureId}`);
       return [...(repo.rosters.get(ventureId) ?? [])];
@@ -225,6 +240,10 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
         repo.rosters.set(id, list.map((m) => (m.id === memberId ? { ...m, lapsed: false, letBackIn: true } : m)));
       }
       return { outcome: 'let_in' };
+    },
+    async setSeesHomes(memberId, allowed) {
+      repo.calls.push(`setSeesHomes ${memberId} ${allowed}`);
+      for (const [id, list] of repo.rosters) repo.rosters.set(id, list.map((m) => (m.id === memberId ? { ...m, seesHomes: allowed } : m)));
     },
     async askForSpot(groupToken, responseToken = null) {
       repo.calls.push(`askForSpot${responseToken ? ` ${responseToken}` : ''}`);

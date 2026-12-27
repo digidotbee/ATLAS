@@ -27,6 +27,12 @@ The title is editable. Opening a prompt saves nothing. **Ask Collaborators for i
 
 **Food** works on its own. **Potluck**, **Cook together**, **Order in** and **Eat out** change the prompt and keep the answer. **Add another dish** keeps the first dish in place. Use **What to bring** to divide supplies. A food choice and a claim are independent. The planned restaurant search belongs only to **Eat out**.
 
+## Places and homes
+
+Once **Where** has a place, **Edit details** asks **Public place** or **Someone’s home** (`placeKind` on the option, PRD v0.86, [BOARD-06](user-stories.md#board-06)). Changing a public place’s text clears the mark, so a new address is asked about again. A home then adds **Can see home addresses** beside each person on **Who**, off until the Planner turns it on (`memberships.sees_homes`, set by `set_sees_homes`).
+
+The database function `crew_place` decides what one member may see: a public place, a home’s address if they’re approved, a home with no address if they aren’t, and nothing for a place nobody has marked. Nothing on the board reaches the Crew today. The Crew’s read-only plan must take every place from `crew_place`, and leave out an option’s base, link and notes and the Venture’s own place, which can hold an address too. A name is always shown, so an address typed there isn’t protected.
+
 ## What to bring
 
 A potluck and a hike use the same list. Open it from any day or from **Potluck**. In **All gear**, add an item and quantity.

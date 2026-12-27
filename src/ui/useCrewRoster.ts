@@ -58,7 +58,18 @@ export function useCrewRoster(trip: Trip) {
       setError((e as Error).message);
     }
   };
-  return { inAccount, members, lapsed, asking, error, reload, remove, letBackIn };
+  /** Who sees home addresses (BOARD-06). The list changes only once the database has it. */
+  const setSeesHomes = async (id: string, allowed: boolean) => {
+    if (!crew) return;
+    try {
+      await crew.setSeesHomes(id, allowed);
+      setRoster((list) => list?.map((m) => (m.id === id ? { ...m, seesHomes: allowed } : m)) ?? null);
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return { inAccount, members, lapsed, asking, error, reload, remove, letBackIn, setSeesHomes };
 }
 
 /** Spots filled on each of the Planner's Ventures, for the Venture cards; empty when signed out. */

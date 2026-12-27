@@ -81,16 +81,15 @@ function Brief({ trip, update }: TabProps) {
       </Reveal>}
       <Reveal id={id} open={expanded} lazy><div className="stack-sm">
         <p className="muted small">These three lines are optional. {trip.briefShared
-          ? 'The Crew will see them when sharing is connected. Viewers won’t.'
-          : 'Review these notes before sharing them with the Crew. Viewers won’t see them.'}</p>
+          ? 'People who answer see them on the invitation, unless they can’t make it.'
+          : 'Only you see these until you share them.'}</p>
         <Field label="What should it feel like?"><input value={trip.answers.purpose ?? ''} onChange={e => answer('purpose', e.target.value)} /></Field>
         <Field label="Anything to avoid?"><input placeholder="For example, no seafood" value={trip.answers.avoid ?? ''} onChange={e => answer('avoid', e.target.value)} /></Field>
         <Field label="Notes for the Crew"><textarea rows={2} placeholder="What to bring, step-free access or a quiet spot" value={trip.notes} onChange={e => {
           const notes = e.target.value;
           update(t => ({ ...t, notes }));
         }} /></Field>
-        {!trip.briefShared && <button type="button" className="board-link" onClick={() => update(t => ({ ...t, briefShared: true }))}>Share with crew</button>}
-        <p className="board-local">Preview only. No messages are sent.</p>
+        <button type="button" className="board-link" onClick={() => update(t => ({ ...t, briefShared: !t.briefShared }))}>{trip.briefShared ? 'Stop sharing' : 'Share with crew'}</button>
         {earlier.length > 0 && <Details summary="Earlier planning notes · Planner only">
           {earlier.map(q => <p key={q.id}><strong>{q.question}</strong> {trip.answers[q.id]}</p>)}
         </Details>}

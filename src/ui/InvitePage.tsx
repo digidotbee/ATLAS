@@ -12,6 +12,7 @@ import { useStoreActions } from '../state/store';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { Wordmark } from './Masthead';
 import { CrewCalendar } from './CrewCalendar';
+import { CrewPlan } from './CrewPlan';
 import { runText } from './ProposedDates';
 import { href } from './router';
 
@@ -152,7 +153,7 @@ function AlreadyAnswered({ login }: { login: string | null }) {
     <div className="signin-box">
       <p>Already answered?</p>
       {login && <a href={login}>Log in</a>}
-      <p>{login ? 'Without an account, open' : 'Open'} this link on the device you answered from, or use your <strong>Manage my response</strong> link.</p>
+      <p>{login ? 'Without an account, open' : 'Open'} this link on the device you answered from, or use your private link.</p>
     </div>
   );
 }
@@ -198,7 +199,7 @@ function SavedNote({ saved, planner }: { saved: SavedAnswer; planner: string }) 
 /**
  * The page the group link opens (M2 part 4, CREW-01, CREW-02, CREW-04, CREW-06): the wordmark,
  * the Venture's slide, the question, the name and the calendar or RSVP, then **Log in or sign up**. The first
- * answer joins; the private token it returns stays in this browser, and **Manage my response**
+ * answer joins; the private token it returns stays in this browser, and the private link
  * carries it to another device in the address's fragment, which never reaches a server.
  */
 export function InvitePage({ token }: { token: string }) {
@@ -207,8 +208,8 @@ export function InvitePage({ token }: { token: string }) {
 
 function InvitationScreen({ token }: { token: string }) {
   const {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot,
-    changeName, setDraftDays, submit, askForSpot, askAfterLogin, emailMe,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan,
+    changeName, setDraftDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan,
   } = useInvitationResponse(token);
   const { signInWithGoogle } = useStoreActions();
   const [copied, setCopied] = useState(false);
@@ -302,16 +303,20 @@ function InvitationScreen({ token }: { token: string }) {
               <button type="button" className="signin-secondary" disabled={busy || phase.changesClosed} onClick={() => void submit({ days: [] })}>None of these work</button>
             </>}
             {saved && <SavedNote saved={saved} planner={invite?.planner || 'The Planner'} />}
-            {phase.token && (
+            {/* An account's own answer opens wherever they log in, so only a guest's has anything to keep. */}
+            {phase.token && !phase.invite.mine && (
               <div className="signin-box">
-                <p>Keep this private link to change your answer on another device.</p>
+                {rsvp === 'out' || cloud.mode !== 'on' ? <p>Keep this private link to change your answer on another device.</p>
+                  : signedIn ? <button type="button" className="invite-link" disabled={busy} onClick={() => void keepPlan()}>Keep this plan in my account</button>
+                  : <p><a href={href({ page: 'login', next: back })} onClick={keepAfterLogin}>Log in or sign up</a> to keep this plan.</p>}
                 <button type="button" className="invite-link" onClick={() => void copyManageLink(phase.token!)}>
-                  {copied ? 'Copied' : 'Manage my response'}
+                  {copied ? 'Copied' : rsvp === 'out' || cloud.mode !== 'on' ? 'Copy your private link' : 'Or copy your private link'}
                 </button>
               </div>
             )}
           </form>
         )}
+        {phase.kind === 'answered' && plan && <CrewPlan plan={plan} dated={phase.invite.dated} planner={planner} />}
         {phase.kind === 'ready' && !closed && (
           <form className="signin-form invite-answer" onSubmit={sendDays} noValidate>
             {spot?.status === 'ready' && (

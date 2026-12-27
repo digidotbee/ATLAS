@@ -83,6 +83,27 @@ export interface MyResponse {
   letBackIn?: boolean;
 }
 
+/** Something the Planner has decided. `day` counts from 0; null is **Whole Venture**. */
+export interface CrewPlanItem {
+  day: number | null;
+  name: string;
+  /** HH:mm in the Venture's time zone. */
+  time?: string;
+  /** Only a place the Planner said is public. */
+  place?: string;
+  /** The place is someone's home, which is all the Crew learns about it here. */
+  home?: boolean;
+}
+
+/** The plan as someone who answered sees it (D6): what's decided, what to bring and the shared note. */
+export interface CrewPlan {
+  items: CrewPlanItem[];
+  bring: { name: string; quantity: number }[];
+  feel: string;
+  avoid: string;
+  notes: string;
+}
+
 /** One member as the Planner sees them on **Who** (CREW-05, CREW-09). */
 export interface CrewMember {
   id: string;
@@ -100,6 +121,8 @@ export interface CrewMember {
   lapsed?: boolean;
   /** The Planner let them back in after RSVP by; they can RSVP until the start. */
   letBackIn?: boolean;
+  /** The Planner approved them to see home addresses in this Venture (BOARD-06). */
+  seesHomes?: boolean;
 }
 
 /** **Let back in**: done, no spot free under Max crew opt-ins, or the Venture has started. */
@@ -115,12 +138,21 @@ export interface CrewApi {
   /** A later RSVP with the private response token. */
   submitRsvp(token: string, answer: Rsvp): Promise<{ outcome: 'updated' | 'closed' | 'lapsed' | 'removed' }>;
   myResponse(token: string): Promise<MyResponse | null>;
+  /** The decided plan, for someone who answered and isn't **Can’t make it**; null for anyone else (D6). */
+  crewPlan(groupToken: string, responseToken?: string | null): Promise<CrewPlan | null>;
+  /**
+   * Links a guest's answer to the signed-in account (CREW-01): `answered` when the account already has
+   * its own answer here, `gone` when this one isn't theirs to take.
+   */
+  keepResponse(groupToken: string, responseToken: string): Promise<{ outcome: 'kept' | 'answered' | 'gone' }>;
   /** The Planner's Crew list, people who didn't respond included: members who logged in first, then by when they joined. */
   crewRoster(ventureId: string): Promise<CrewMember[]>;
   /** Frees the member's spot and revokes their private response access (CREW-05). */
   removeFromCrew(memberId: string): Promise<void>;
   /** Makes a lapsed member active again with their earlier answers and private access (CREW-08). */
   letBackIn(memberId: string): Promise<LetBackInResult>;
+  /** Approves a member to see home addresses, or takes it back (BOARD-06). */
+  setSeesHomes(memberId: string, allowed: boolean): Promise<void>;
   /**
    * **Ask for a spot** (CREW-04), or to come back after missing RSVP by (CREW-08), signed in: `open`
    * when they can answer after all. `responseToken` is the private link of a guest's earlier answer.
@@ -154,30 +186,35 @@ export const saveResponseToken = (groupToken: string, token: string): void => {
   try {
     localStorage.setItem(KEY(groupToken), token);
   } catch {
-    // Private browsing can refuse storage; the Manage my response link still works.
+    // Private browsing can refuse storage; the private link still works.
   }
 };
 
-/**
- * Set when someone taps a log in choice under **This Venture is full.**, so coming back signed in
- * asks for the spot without another tap (CREW-04). It lasts only for this tab.
- */
-const ASKING = (groupToken: string) => `atlas:asking:${groupToken}`;
-export const isAsking = (groupToken: string): boolean => {
-  try {
-    return sessionStorage.getItem(ASKING(groupToken)) !== null;
-  } catch {
-    return false;
-  }
+/** A step someone chose by tapping a log in choice, kept only for this tab, so coming back signed in finishes it. */
+const afterLogin = (step: string) => {
+  const key = (groupToken: string) => `atlas:${step}:${groupToken}`;
+  return {
+    is: (groupToken: string): boolean => {
+      try {
+        return sessionStorage.getItem(key(groupToken)) !== null;
+      } catch {
+        return false;
+      }
+    },
+    set: (groupToken: string, on: boolean): void => {
+      try {
+        if (on) sessionStorage.setItem(key(groupToken), '1');
+        else sessionStorage.removeItem(key(groupToken));
+      } catch {
+        // Without storage, they tap once more when they're back.
+      }
+    },
+  };
 };
-export const setAsking = (groupToken: string, asking: boolean): void => {
-  try {
-    if (asking) sessionStorage.setItem(ASKING(groupToken), '1');
-    else sessionStorage.removeItem(ASKING(groupToken));
-  } catch {
-    // Without storage, they tap Ask for a spot once they're back.
-  }
-};
+/** Logging in under **This Venture is full.** asks for the spot (CREW-04). */
+export const { is: isAsking, set: setAsking } = afterLogin('asking');
+/** Logging in to keep the plan links this browser's guest answer to the account (CREW-01). */
+export const { is: isKeeping, set: setKeeping } = afterLogin('keeping');
 
 export const rsvpFrom = (value: unknown): Rsvp | null => (value === 'in' || value === 'out' ? value : null);
 

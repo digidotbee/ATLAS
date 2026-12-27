@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
+import { newIdea } from '../domain/board';
 import { blankDateOption, createTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
 import { StoreProvider, useStoreActions, useVentures } from '../state/store';
@@ -78,6 +79,29 @@ describe('Who', () => {
     expect(rows[0].querySelector('img')?.getAttribute('src')).toBe('https://storage.example/c.jpg');
     expect(rows[1].textContent).toContain('Linda · Saturday works');
     expect(rows[1].querySelector('img')).toBeNull();
+  });
+
+  it('BOARD-06 offers each person’s approval only once a place is someone’s home, off until the Planner turns it on', async () => {
+    const plain = weekend();
+    open(withCrew(plain), plain);
+    await screen.findAllByRole('listitem');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    cleanup();
+
+    const trip = { ...weekend(), candidates: [{ ...newIdea('Dinner', 'food'), location: '12 Sample Street', placeKind: 'home' as const }] };
+    const repo = withCrew(trip);
+    repo.rosters.get(trip.id)!.push({ id: 'm3', name: 'Ben', loggedIn: false, photoUrl: null, answered: true, days: [], rsvp: 'out' });
+    open(repo, trip);
+    const linda = await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Linda can see home addresses' });
+    expect(linda.checked).toBe(false);
+    expect(screen.queryByRole('checkbox', { name: /^Ben/ })).toBeNull();
+    fireEvent.click(linda);
+    await waitFor(() => expect(linda.checked).toBe(true));
+    expect(repo.calls).toContain('setSeesHomes m1 true');
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Cora Bell can see home addresses' }).checked).toBe(false);
+    fireEvent.click(linda);
+    await waitFor(() => expect(linda.checked).toBe(false));
+    expect(repo.calls).toContain('setSeesHomes m1 false');
   });
 
   it('CREW-05 Remove from Crew asks first, then frees the spot', async () => {

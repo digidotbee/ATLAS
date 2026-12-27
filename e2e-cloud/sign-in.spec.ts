@@ -419,6 +419,34 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   await guest.reload();
   await expect(guest.getByRole('button', { name: 'Can’t make it', pressed: true })).toBeVisible();
 
+  // D6 / CREW-01: once in, she sees what the Planner decided; logging in to keep it carries her answer over.
+  await page.getByRole('button', { name: 'Add to the Venture', exact: true }).click();
+  await page.getByRole('button', { name: 'Other', exact: true }).click();
+  await page.getByLabel('Your answer').fill('Cookie swap');
+  await page.getByRole('button', { name: 'Lock it in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Cookie swap' })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Saving to your account…')).toHaveCount(0);
+  await expect(guest.getByRole('heading', { name: 'The plan' })).toHaveCount(0);
+  await guest.getByRole('button', { name: 'Count me in' }).click();
+  await expect(guest.getByRole('heading', { name: 'The plan' })).toBeVisible();
+  await expect(guest.getByText('Cookie swap')).toBeVisible();
+  await guest.getByRole('link', { name: 'Log in or sign up' }).click();
+  const linda = `linda-${Date.now()}@example.test`;
+  await signIn(guest, linda, true, 'Linda');
+  await expect(guest.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+  await expect(guest.getByRole('button', { name: /private link/ })).toHaveCount(0);
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto(link!);
+  await phone.getByRole('link', { name: 'Log in or sign up' }).click();
+  await phone.waitForTimeout(CODE_GAP_MS);
+  await signIn(phone, linda, false);
+  await expect(phone.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+  await expect(phone.getByText('Cookie swap')).toBeVisible();
+  await phone.context().close();
+  await guest.getByRole('button', { name: 'Can’t make it' }).click();
+  await expect(guest.getByRole('heading', { name: 'The plan' })).toHaveCount(0);
+
   // Can't make it still takes a spot; Who shows the RSVP and the attendance apart from spots.
   await page.reload();
   await page.getByRole('link', { name: /, see who$/ }).click();

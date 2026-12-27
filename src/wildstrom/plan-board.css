@@ -194,6 +194,7 @@
 .plan-board .board-tool { width: 44px; justify-content: center; vertical-align: middle; }
 .plan-board .board-card, .plan-board .board-compose { scroll-margin-block: 84px 105px; }
 .plan-board .board-option .board-booked { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.plan-board .place-kind { padding-top: 8px; }
 .plan-board .board-booked input { width: 18px; height: 18px; margin: 0; accent-color: var(--selected); }
 .plan-board .board-paging { display: flex; align-items: center; color: var(--ink-soft); font-size: 15px; }
 .plan-board .board-paging span { margin-right: auto; }
