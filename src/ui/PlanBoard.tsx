@@ -236,11 +236,12 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <p role="status">These items fall outside the new dates. Move them to a day or the whole Venture.</p>
         {overflow.map(entry => <DecisionCard key={entry.id} {...{ entry, trip, days, send }} />)}
       </section>}
+      {/* What spans the days comes before them (Dot, December 27, 2026). */}
+      {showWhole && section(null)}
       {days.map((_, i) => section(i))}
       {canAddDay && <button type="button" className="board-link" onClick={() => {
         setExtraDays(days.length + 1); reveal(days.length);
       }}><Plus size={16} aria-hidden />Add a day</button>}
-      {showWhole && section(null)}
       <div className="board-meta">
         <SyncBadge tripId={trip.id} />
         <span role="status" className="muted small">{message}</span>
