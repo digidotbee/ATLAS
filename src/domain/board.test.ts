@@ -32,6 +32,18 @@ describe('Plan Board', () => {
     }
   });
 
+  it('BOARD-06 keeps the kind of place through saving and duplicating, and refuses an unknown one', () => {
+    const action = createDecision('food', 0, '', 'Dinner', true);
+    const board = reduceBoard(venture(), action);
+    const [entry] = boardEntries(board);
+    const home = reduceBoard(board, { type: 'edit', id: entry.id, optionId: entry.options[0].id,
+      changes: { location: '12 Sample Street', placeKind: 'home' } });
+    for (const trip of [roundTrip(home), roundTrip(duplicateTrip(home))]) expect(trip.candidates[0].placeKind).toBe('home');
+    expect(roundTrip(board).candidates[0].placeKind).toBeUndefined();
+    const broken = { ...home, candidates: [{ ...home.candidates[0], placeKind: 'secret' as never }] };
+    expect(() => roundTrip(broken)).toThrow('Invalid Plan Board');
+  });
+
   it('BOARD-01 accepts a name alone and builds one day without a poll or travel requirements', () => {
     const original = venture();
     const action = createDecision('activities', 0, '', '  Sunset hike ', true);

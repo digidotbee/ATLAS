@@ -22,6 +22,7 @@ function validateBoard(trip: Trip, fail: (message: string) => never) {
     if (!c || typeof c.id !== 'string' || !c.id || ids.has(c.id) || typeof c.name !== 'string' ||
         !CATEGORIES.some(category => category.id === c.category) || !['selected', 'considering', 'rejected'].includes(c.status) ||
         (c.day != null && (!Number.isSafeInteger(c.day) || c.day < 0))) invalid();
+    if (c.placeKind !== undefined && c.placeKind !== 'public' && c.placeKind !== 'home') invalid();
     ids.add(c.id);
     if (c.decisionId === undefined) {
       if (groups.has('saved-' + c.id)) invalid();

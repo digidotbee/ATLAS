@@ -100,6 +100,8 @@ export interface CrewMember {
   lapsed?: boolean;
   /** The Planner let them back in after RSVP by; they can RSVP until the start. */
   letBackIn?: boolean;
+  /** The Planner approved them to see home addresses in this Venture (BOARD-06). */
+  seesHomes?: boolean;
 }
 
 /** **Let back in**: done, no spot free under Max crew opt-ins, or the Venture has started. */
@@ -121,6 +123,8 @@ export interface CrewApi {
   removeFromCrew(memberId: string): Promise<void>;
   /** Makes a lapsed member active again with their earlier answers and private access (CREW-08). */
   letBackIn(memberId: string): Promise<LetBackInResult>;
+  /** Approves a member to see home addresses, or takes it back (BOARD-06). */
+  setSeesHomes(memberId: string, allowed: boolean): Promise<void>;
   /**
    * **Ask for a spot** (CREW-04), or to come back after missing RSVP by (CREW-08), signed in: `open`
    * when they can answer after all. `responseToken` is the private link of a guest's earlier answer.

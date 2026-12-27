@@ -131,6 +131,24 @@ test('BOARD-04 / 05: keep multiple votes, change one lock and remind the Planner
   await expect(page.getByText('Locked in', { exact: true })).toHaveCount(1);
 });
 
+test('BOARD-06: a place can be marked as someone’s home', async ({ page }) => {
+  await openDinner(page, 390);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Something to eat').click();
+  await page.getByLabel('Your answer').fill('Taco night');
+  await button('Lock it in').click();
+  await button('Edit details').click();
+  await expect(button('Someone’s home')).toHaveCount(0);
+  await page.getByLabel('Where', { exact: true }).fill('12 Sample Street');
+  await button('Someone’s home').click();
+  await expect(page.getByText('Only people you approve on Who can see it. Keep it out of the name.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await button('Save details').click();
+  await expect(page.getByText('12 Sample Street · Someone’s home')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('12 Sample Street · Someone’s home')).toBeVisible();
+});
+
 test('D8: reopen old bookmarks and keep earlier answers and independent choices through a duplicate', async ({ page }) => {
   await page.goto('./');
   const trip = createTrip({

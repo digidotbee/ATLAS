@@ -226,6 +226,10 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       }
       return { outcome: 'let_in' };
     },
+    async setSeesHomes(memberId, allowed) {
+      repo.calls.push(`setSeesHomes ${memberId} ${allowed}`);
+      for (const [id, list] of repo.rosters) repo.rosters.set(id, list.map((m) => (m.id === memberId ? { ...m, seesHomes: allowed } : m)));
+    },
     async askForSpot(groupToken, responseToken = null) {
       repo.calls.push(`askForSpot${responseToken ? ` ${responseToken}` : ''}`);
       if (!user) throw new CloudError("Couldn't ask for a spot: Log in to ask for a spot");

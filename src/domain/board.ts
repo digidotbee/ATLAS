@@ -64,6 +64,10 @@ export function boardEntries(trip: Trip): BoardEntry[] {
   });
 }
 
+/** Whether any idea still in play is at someone's home, so **Who** offers each person's approval. */
+export const hasHome = (trip: Trip) =>
+  trip.candidates.some((c) => c.placeKind === 'home' && c.status !== 'rejected' && !!c.location.trim());
+
 export type BoardAction =
   | { type: 'create'; decision: PlanDecision; option?: Candidate }
   | { type: 'add'; id: string; option: Candidate }
@@ -72,7 +76,7 @@ export type BoardAction =
   | { type: 'rename'; id: string; title: string }
   | { type: 'vote' | 'lock' | 'restore' | 'removeIdea'; id: string; optionId: string }
   | { type: 'edit'; id: string; optionId: string; changes: Partial<Pick<Candidate,
-      'name' | 'notes' | 'location' | 'url' | 'time' | 'price' | 'basis' | 'units' | 'priceStatus' | 'booked' | 'base'>> };
+      'name' | 'notes' | 'location' | 'placeKind' | 'url' | 'time' | 'price' | 'basis' | 'units' | 'priceStatus' | 'booked' | 'base'>> };
 
 /** Allocate IDs before updating the store. React may replay the reducer. */
 export function newIdea(name: string, category: Category): Candidate {

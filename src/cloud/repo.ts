@@ -293,7 +293,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { data, error } = await client.rpc('crew_roster', { venture: ventureId });
       if (error) fail("Couldn't load your Crew", error);
-      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean }[]) ?? [];
+      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean }[]) ?? [];
       const paths = rows.map((r) => r.photo_path).filter((p): p is string => !!p);
       const urls = new Map<string, string>();
       if (paths.length) {
@@ -303,7 +303,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       }
       return rows.map((r) => ({
         id: r.id, name: r.name, loggedIn: r.logged_in, answered: r.answered, days: r.days ?? [], rsvp: rsvpFrom(r.rsvp),
-        lapsed: r.lapsed === true, letBackIn: r.let_back_in === true,
+        lapsed: r.lapsed === true, letBackIn: r.let_back_in === true, seesHomes: r.sees_homes === true,
         photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
       }));
     },
@@ -330,6 +330,11 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const { data, error } = await client.rpc('let_back_in', { membership: memberId });
       if (error) fail("Couldn't let them back in", error);
       return data as LetBackInResult;
+    },
+    async setSeesHomes(memberId, allowed) {
+      const client = await db();
+      const { error } = await client.rpc('set_sees_homes', { membership: memberId, allowed });
+      if (error) fail("Couldn't change who sees the address", error);
     },
     async askForSpot(groupToken, responseToken = null) {
       const client = await db();

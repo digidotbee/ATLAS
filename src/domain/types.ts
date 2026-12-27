@@ -44,6 +44,8 @@ export interface PlanDecision {
   foodStyle?: FoodStyle;
 }
 
+export type PlaceKind = 'public' | 'home';
+
 export interface Candidate {
   /** Absent in pre-board backups. The local Planner has one vote per option. */
   decisionId?: string;
@@ -54,6 +56,11 @@ export interface Candidate {
   category: Category;
   name: string;
   location: string;
+  /**
+   * What kind of place `location` is (BOARD-06). A home's address stays with the Planner. Absent
+   * means nobody has said, and the place stays with the Planner too: never treat it as public.
+   */
+  placeKind?: PlaceKind;
   url: string;
   notes: string;
   price: number;

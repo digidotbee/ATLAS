@@ -149,6 +149,7 @@ As a Planner, I want to see the active Crew and manage capacity so the roster an
 - **Home** shows who asked, for each of my Ventures, and the number beside **Home** in the menu counts them, until I answer (PRD v0.68).
 - After **Make room**, the screen says whether ifcancan emailed the person or I should let them know.
 - **Not now** clears a request without telling the person. **Take back the spot** releases a held spot nobody has used and lowers the limit again if **Make room** raised it. Once joining closes, requests stay on **Who** without **Make room**. Only I can see or answer requests.
+- Once an idea’s place is **Someone’s home**, each person who isn’t out has **Can see home addresses**, off until I turn it on. It covers every home in this Venture, and I can turn it off again. Someone I remove, or who can’t make it, no longer gets the address (PRD v0.86, [BOARD-06](#board-06)).
 - **Remove from Crew** revokes that member’s private response access and excludes their responses from active counts and availability overlap.
 - Raising the limit or removing a member makes room for a new opt-in while joining is open. A removed person who still has the shared link can submit a fresh opt-in during that window.
 
@@ -396,6 +397,7 @@ As a Planner, I want the itinerary card to carry the details of the option I cho
 - The card shows the exact time if known, otherwise the existing window, then **Time TBD** if neither exists. I can add or edit the exact time on the card.
 - The location appears as text with **Open in Maps**. With coordinates, **Show map** opens a map with the pin. Nothing map-related loads until someone taps **Show map** or **Drop a pin**.
 - When the provider gave no coordinates, **Drop a pin** opens the map so I can place the pin or confirm where it sits. ifcancan calls a geocoder only if neither the provider nor I set a location, and the option records whether its coordinates came from the provider, my pin or the geocoder.
+- Once I fill in **Where**, I can mark it **Public place** or **Someone’s home** (PRD v0.86). My Crew sees a public place. Only people I’ve approved on **Who** see a home’s address; the rest see **At someone’s home**, with no address, area, coordinates, link or notes. A place I haven’t marked isn’t shown to anyone. The server applies this before the plan reaches their device.
 - A Viewer sees no map or coordinates for a redacted home address.
 - I can mark the option **Booked** on the card. I handle reservations and cancellations with the provider. Switching away from a booked option gives me one reminder to check that reservation. The booking status stays with its original option.
 

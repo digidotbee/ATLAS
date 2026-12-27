@@ -56,8 +56,8 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
 
   function edit(option: Candidate) {
     // Never replay a stale status, selection or vote from the form.
-    const { name, time, notes, location, price, url, priceStatus, units, basis, booked, base } = option;
-    send({ type: 'edit', id, optionId: option.id, changes: { name, time, notes, location, price, url, priceStatus, units, basis, booked, base } });
+    const { name, time, notes, location, placeKind, price, url, priceStatus, units, basis, booked, base } = option;
+    send({ type: 'edit', id, optionId: option.id, changes: { name, time, notes, location, placeKind, price, url, priceStatus, units, basis, booked, base } });
     setEditingId(undefined);
   }
 
@@ -110,7 +110,7 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
                   <span>{shape.days === 1 && date?.startTime && date.endTime
                     ? formatLocalTime(date.startTime) + ' – ' + formatLocalTime(date.endTime) + (endsNextDay(date) ? NEXT_DAY_SUFFIX : '') : 'Time TBD'}</span>
                 )}
-                {c.location && <span>{c.location}</span>}
+                {c.location && <span>{c.location}{c.placeKind === 'home' && ' · Someone’s home'}</span>}
                 {c.booked && <strong>Booked</strong>}
                 {c.price > 0 && <span>{c.priceStatus === 'estimated' ? 'Estimate' : 'Verified'} · {candidateCost(c, shape) > 0
                   ? <Money amount={candidateCost(c, shape)} currency={trip.currency} /> : 'Check dates and units'}</span>}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PRICE_BASES, type Candidate } from '../domain/types';
 import { Banner, Field, NumberInput } from './common';
+import { Reveal } from './Reveal';
 
 export function IdeaDetails({
   candidate,
@@ -16,6 +17,10 @@ export function IdeaDetails({
   const [c, setC] = useState(candidate);
   const [error, setError] = useState('');
   const set = (p: Partial<Candidate>) => setC((x) => ({ ...x, ...p }));
+  const hasPlace = !!c.location.trim();
+  // A new address may not be public like the last one was, so it's asked again. A home stays a home.
+  const setPlace = (location: string) =>
+    setC((x) => ({ ...x, location, placeKind: location.trim() && x.placeKind === 'home' ? 'home' : undefined }));
   return (
     <form
       className="stack-sm"
@@ -36,9 +41,24 @@ export function IdeaDetails({
         </Field>
       </div>
       <div className="grid-2">
-        <Field label="Where">
-          <input value={c.location} onChange={(e) => set({ location: e.target.value })} placeholder="A meeting point or place" />
-        </Field>
+        <div>
+          <Field label="Where">
+            <input value={c.location} onChange={(e) => setPlace(e.target.value)} placeholder="A meeting point or place" />
+          </Field>
+          <Reveal open={hasPlace} lazy>
+            <div className="stack-sm place-kind">
+              <div className="chips" role="group" aria-label="Kind of place">
+                {(['public', 'home'] as const).map((kind) => (
+                  <button key={kind} type="button" className={`chip${c.placeKind === kind ? ' on' : ''}`} aria-pressed={c.placeKind === kind}
+                    onClick={() => set({ placeKind: c.placeKind === kind ? undefined : kind })}>
+                    {kind === 'home' ? 'Someone’s home' : 'Public place'}
+                  </button>
+                ))}
+              </div>
+              {c.placeKind === 'home' && <p className="field-hint">Only people you approve on Who can see it. Keep it out of the name.</p>}
+            </div>
+          </Reveal>
+        </div>
         {(c.base || c.category === 'lodging') && <Field label="Base" hint="The town where you stay">
           <input value={c.base ?? ''} onChange={(e) => set({ base: e.target.value })} placeholder="e.g. Kyoto" />
         </Field>}
