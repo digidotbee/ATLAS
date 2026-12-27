@@ -58,8 +58,8 @@
 }
 .signin-screen h1 {
   margin: 0;
-  font: 850 38px/1.04 var(--headline);
-  letter-spacing: -0.04em;
+  font: 400 38px/1.04 var(--headline);
+  letter-spacing: -0.01em;
   text-transform: none;
   color: var(--ink);
 }
@@ -247,7 +247,7 @@
   border: 1px dashed var(--control-border);
   background: var(--surface-200);
   color: var(--ink-soft);
-  font: 850 24px/1 var(--headline);
+  font: 400 24px/1 var(--headline);
 }
 .profile-avatar.has-photo {
   border-style: solid;
@@ -358,7 +358,7 @@
   border: 1px solid var(--hairline);
   background: var(--surface-200);
   color: var(--ink);
-  font: 850 44px/1 var(--headline);
+  font: 400 44px/1 var(--headline);
 }
 /* No name and no photo yet (Dot, December 14): a wave gradient in the sea's own blues (design system §9), not a letter. */
 .profile-avatar.is-blank,
@@ -441,7 +441,7 @@
 .invite-asked { display: flex; flex-direction: column; gap: 4px; }
 .invite-asked .venture-slide { margin: 0 -8px 12px; }
 .invite-screen h1 { margin: 0 0 6px; font-size: 36px; line-height: 1.05; text-wrap: balance; }
-.invite-screen h1 em { color: var(--accent); }
+.invite-screen h1 em { font-style: normal; color: var(--accent); }
 .invite-asked p { margin: 0; font-size: 18px; line-height: 25px; color: var(--ink); overflow-wrap: anywhere; }
 .invite-asked strong { font-weight: 700; }
 .invite-answer { padding: 20px; gap: 18px; }

@@ -35,12 +35,12 @@
 }
 .welcome-title {
   margin: 0;
-  font: 850 clamp(52px, 16vw, 68px) / 1.04 var(--headline);
-  letter-spacing: -0.04em;
+  font: 400 clamp(56px, 18vw, 72px) / 1.04 var(--headline);
+  letter-spacing: -0.01em;
   text-transform: none;
   color: var(--ink);
 }
-.welcome-title em { margin-left: 0.03em; letter-spacing: 0; color: var(--accent); }
+.welcome-title em { font-style: normal; color: var(--accent); }
 .welcome-copy p { margin: 0; font: 400 19px/27px var(--sans); }
 .welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 4px; }
 

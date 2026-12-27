@@ -50,18 +50,19 @@
   display: flex;
   width: max-content;
 }
+/* 36px at the phone size of 34px, where the letters' shared top and foot land on whole pixels. */
 .masthead-track svg {
   display: block;
   flex: none;
-  height: 1.04em;
+  height: calc(36em / 34);
   width: auto;
 }
 .masthead-name { fill: var(--butter); }
 .masthead-shade-1 { fill: #f4aa71; }
 .masthead-shade-2 { fill: #db6c4f; }
 .masthead-shade-3 { fill: #ac4c47; }
-.masthead-ifnocan { fill: color-mix(in srgb, var(--coral) 65%, var(--deep)); }
-.masthead-nocan { fill: color-mix(in srgb, var(--sky) 60%, var(--deep)); }
+.masthead-ifnocan { fill: color-mix(in srgb, var(--coral) 50%, var(--deep)); }
+.masthead-nocan { fill: color-mix(in srgb, var(--sky) 46%, var(--deep)); }
 .masthead-toggle {
   position: absolute;
   inset: 0;
@@ -72,7 +73,7 @@
 }
 .masthead-toggle:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: no-preference) {
-  .masthead-track { animation: masthead-turn 12s linear infinite; }
+  .masthead-track { animation: masthead-turn 12.2s linear infinite; }
   .masthead.is-paused .masthead-track { animation-play-state: paused; }
 }
 @keyframes masthead-turn {
@@ -80,7 +81,7 @@
 }
 /* Standing still, the saying shows once and whole. */
 @media (prefers-reduced-motion: reduce) {
-  .masthead { font-size: min(7.6vw, 54px); }
+  .masthead { font-size: min(7.4vw, 54px); }
   .masthead-window { mask-image: none; }
   .masthead-track { margin: 0 auto; }
   .masthead-track svg:not(:first-child),
