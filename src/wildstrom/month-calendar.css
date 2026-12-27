@@ -18,7 +18,7 @@
   padding-bottom: 6px;
   border-bottom: 1px solid var(--hairline);
   color: var(--ink-muted);
-  font: 400 11px/16px var(--mono);
+  font: 500 13px/16px var(--sans);
   letter-spacing: 0.04em;
 }
 .month-calendar .reveal + .reveal .mc-month { margin-top: 8px; }

@@ -64,7 +64,7 @@
 .plan-board .board-day.flat { border-top: 0; margin-top: 12px; }
 .plan-board > .board-local { padding-block: 4px 14px; }
 .plan-board .board-label {
-  font: 400 12px/18px var(--mono);
+  font: 500 13px/18px var(--sans);
   letter-spacing: .09em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -103,7 +103,7 @@
 .plan-board .board-toggle small {
   margin-left: auto;
   text-align: right;
-  font: 400 12px/18px var(--mono);
+  font: 500 13px/18px var(--sans);
   text-transform: none;
   color: var(--ink-soft);
 }
@@ -215,7 +215,7 @@
 .plan-board .board-tools[open], .plan-board .board-notes[open] { padding-bottom: 14px; }
 .plan-board :is(.board-tools, .board-notes) summary { box-sizing: border-box; min-height: 44px; font: 500 15px/20px var(--sans); padding: 12px 0; color: var(--ink-soft); list-style: none; }
 .plan-board :is(.board-tools, .board-notes) summary::-webkit-details-marker { display: none; }
-.plan-board :is(.board-tools, .board-notes) summary::before { content: '+' / ''; display: inline-block; width: 20px; color: var(--accent); font: 400 16px/20px var(--mono); }
+.plan-board :is(.board-tools, .board-notes) summary::before { content: '+' / ''; display: inline-block; width: 20px; color: var(--accent); font: 500 18px/20px var(--sans); }
 .plan-board :is(.board-tools, .board-notes)[open] > summary::before { content: '–' / ''; }
 .plan-board > .board-meta { border-top: 1px solid var(--line); padding-top: 14px; }
 .plan-board > .board-meta.board-heading { border-top: 0; padding-top: 0; }
