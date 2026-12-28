@@ -220,9 +220,9 @@ M3 per the plan, in three parts. Parts 1 and 2 merged (*M3 part 1, as built*; *M
 
 These happen outside the repo. Agents never ask for keys in chat: Dot enters secrets in GitHub, Supabase or Cloudflare herself.
 
-**To do for PRD v0.92's photos:** run `20261229010000_venture_photos.sql` on `orivoir-staging`, before the photo pull request merges.
-
 **To do for PRD v0.67's emails:** Dot creates a sending-only Resend key and saves it in `orivoir-staging`'s Vault as `resend_api_key`. The site works without it, but nobody is emailed.
+
+**Done:** Dot ran `20261229010000_venture_photos.sql` (PRD v0.92) on `orivoir-staging` (December 28). Any other database needs it before its client deploys: the client reads columns it adds.
 
 **Done:** Dot ran `20261228000000_m4_ask_after_lock.sql`, then `20261228220000_m4_rsvp_after_lock.sql` (PRD v0.89), on `orivoir-staging` (December 28). Any other database needs both, in that order, after `20261227040000_crew_plan.sql`, before its client deploys.
 
