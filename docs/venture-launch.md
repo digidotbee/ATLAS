@@ -28,7 +28,7 @@ The draft board accepts ideas before launch, and only the Planner sees a draft. 
 
 **What to bring** is optional after launch. The same list serves a potluck, a hike or a longer Venture. Only active Crew see the list. Viewers receive no gear or claims. Claiming supplies changes neither an RSVP nor the number of filled spots. See [BOARD-09](user-stories.md#board-09).
 
-An Attendee who logged in can tap **Send [Planner] a request to be a Collaborator?** after answering, and becomes one when the Planner taps **Approve**. A guest Attendee first links their verified account to the existing entry using the private response credential. They keep their spot, availability, RSVP, and support votes. Collaborator actions use the linked account.
+An Attendee who logged in can tap **Ask to help plan** after answering, and becomes one when the Planner taps **Approve**. A guest Attendee first links their verified account to the existing entry using the private response credential. They keep their spot, availability, RSVP, and support votes. Collaborator actions use the linked account.
 
 ## Implementation milestones
 

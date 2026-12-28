@@ -5,6 +5,7 @@ import { awaitsShare, canLetBackIn, isLockedDate } from '../domain/dateChange';
 import { hasHome } from '../domain/board';
 import { proposedRuns } from '../domain/proposal';
 import { Field, NumberInput } from './common';
+import { HelpRequests } from './HelpRequests';
 import { InviteCrew } from './InviteCrew';
 import { LetCrewKnow } from './LetCrewKnow';
 import { SpotRequests } from './SpotRequests';
@@ -21,11 +22,12 @@ import { useCrewRoster } from './useCrewRoster';
  * and can be **Let back in** until the Venture starts (CREW-08). Whoever asked for a spot in a full
  * Venture leads the page, with **Make room** (`SpotRequests`). Once an option's place is marked
  * **Someone’s home**, each person not out has **Can see home addresses**, off until the Planner
- * approves them (BOARD-06).
+ * approves them (BOARD-06). Whoever asked to help plan leads the page too (`HelpRequests`). Everyone
+ * else who logged in has **Can add ideas**, so the Planner can pick them without being asked (CREW-03).
  */
 export function WhoTab({ trip, update }: TabProps) {
   const roster = useCrewRoster(trip);
-  const { inAccount, members, lapsed, asking, error, remove, letBackIn, setSeesHomes } = roster;
+  const { inAccount, members, lapsed, asking, error, remove, letBackIn, setSeesHomes, setHelpsPlan } = roster;
   const [confirming, setConfirming] = useState<string | null>(null);
   const [letting, setLetting] = useState<string | null>(null);
   const limit = trip.maxCrewOptIns;
@@ -40,6 +42,8 @@ export function WhoTab({ trip, update }: TabProps) {
   const canLet = canLetBackIn(trip);
   const headcount = travelerCount(trip);
   const homes = hasHome(trip);
+  // Someone picked to help without asking has no way to know, because ifcancan sends nothing.
+  const [picked, setPicked] = useState<string | null>(null);
   const [approving, setApproving] = useState<string | null>(null);
   // A spot held by Make room counts too, so lowering the limit can't take it from that person.
   const least = Math.max(1, filled + asking.requests.filter((r) => r.made).length);
@@ -55,6 +59,7 @@ export function WhoTab({ trip, update }: TabProps) {
       {!inAccount && <p className="muted">Log in to see who has answered.</p>}
       {inAccount && <>
         <SpotRequests roster={roster} onWho />
+        <HelpRequests roster={roster} />
           {(going + out + lapsed.length > 0 || (locked && filled > 0)) && <p>{going} going · {out} can’t make it{locked && pending > 0 && ` · ${pending} yet to RSVP`}{lapsed.length > 0 && ` · ${lapsed.length} didn’t respond`}</p>}
         {awaitsShare(trip) && trip.unsharedChange?.kind !== 'locked' && <div className="card stack-sm"><LetCrewKnow trip={trip} update={update} /></div>}
         <InviteCrew trip={trip} update={update} onWho />
@@ -69,7 +74,7 @@ export function WhoTab({ trip, update }: TabProps) {
                   {m.photoUrl ? <img src={m.photoUrl} alt="" /> : m.name.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="who-answer">
-                  <strong>{m.name}</strong><span className="who-dot"> · </span><span className={m.lapsed ? undefined : m.rsvp === 'in' ? 'stamp stamp-in' : m.rsvp === 'out' ? 'stamp' : undefined}>{m.lapsed ? 'Didn’t respond' : m.rsvp === 'in' ? 'Going' : m.rsvp === 'out' ? 'Can’t make it'
+                  <strong>{m.name}{m.help === 'yes' && m.rsvp !== 'out' && <span className="helps"> · Helps plan</span>}</strong><span className="who-dot"> · </span><span className={m.lapsed ? undefined : m.rsvp === 'in' ? 'stamp stamp-in' : m.rsvp === 'out' ? 'stamp' : undefined}>{m.lapsed ? 'Didn’t respond' : m.rsvp === 'in' ? 'Going' : m.rsvp === 'out' ? 'Can’t make it'
                     : m.answered && !locked ? answerLabel(m.days, proposed) : 'No answer yet'}</span>
                   {locked && m.answered && <small className="who-offered">While voting: {answerLabel(m.days, proposed)}</small>}
                 </span>
@@ -84,6 +89,14 @@ export function WhoTab({ trip, update }: TabProps) {
                     <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirming(null)}>Keep</button>
                   </span></Reveal>
                 </>}
+                {m.loggedIn && m.help !== 'asked' && !m.lapsed && m.rsvp !== 'out' && (
+                  <label className="who-homes">
+                    <input type="checkbox" checked={m.help === 'yes'} disabled={approving !== null} aria-label={`${m.name} can add ideas`}
+                      onChange={(e) => { setApproving(m.id); setPicked(e.target.checked ? m.id : null); void setHelpsPlan(m.id, e.target.checked).finally(() => setApproving(null)); }} />
+                    Can add ideas
+                  </label>
+                )}
+                {picked === m.id && m.help === 'yes' && <small className="who-offered who-note" role="status">Let them know: they can add ideas from their invite link.</small>}
                 {homes && !m.lapsed && m.rsvp !== 'out' && (
                   <label className="who-homes">
                     <input type="checkbox" checked={!!m.seesHomes} disabled={approving !== null} aria-label={`${m.name} can see home addresses`}

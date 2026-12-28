@@ -541,3 +541,37 @@
 .crew-plan li a:hover { text-decoration: underline; }
 .crew-plan-home { color: var(--ink-soft); }
 .crew-plan li svg { flex: none; }
+
+/* Times within a day, and ideas (BOARD-02, BOARD-06). */
+.invite-screen .crew-plan h4 {
+  margin: 10px 0 0;
+  color: var(--butter);
+  font: 400 20px/24px var(--title);
+  text-transform: uppercase;
+}
+.crew-plan .crew-ideas li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: start; }
+.crew-ideas li > svg { margin-top: 3px; color: var(--butter); }
+.crew-ideas small { color: var(--butter); font-size: 16px; }
+.crew-plan .crew-ideas small a { display: inline; min-height: 0; margin: 0; padding-block: 13px; text-decoration: underline; }
+.invite-screen .crew-ideas .invite-link { font-weight: 500; }
+.invite-screen .crew-add { display: inline-flex; align-items: center; gap: 6px; }
+.crew-idea-form {
+  display: grid;
+  gap: 16px;
+  margin: 8px 0 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--deep);
+}
+.crew-idea-form label span { color: var(--ink-soft); font-weight: 400; }
+.crew-idea-actions { display: flex; align-items: center; gap: 20px; }
+.crew-idea-actions .signin-primary { flex: 1; }
+/* **Help plan it**: the one butter box, so an account's worth is easy to see. */
+.crew-join { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 12px; background: var(--butter); color: var(--ink-dark); }
+.invite-screen .crew-join h2 { margin: 0; color: var(--ink-dark); font: 400 34px/36px var(--title); text-transform: uppercase; }
+.crew-join p { margin: 0; font-size: 18px; line-height: 24px; }
+.crew-join ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.crew-join li { display: flex; align-items: center; gap: 10px; font: 500 18px/24px var(--sans); }
+.invite-screen .crew-join .signin-primary { background: var(--ink-dark); color: var(--butter); }
+.crew-idea-form .chips { display: grid; grid-template-columns: 1fr 1fr; }

@@ -157,22 +157,8 @@
 }
 .plan-board .board-question { justify-content: space-between; width: 100%; text-wrap: balance; }
 .plan-board .board-question svg { color: var(--accent); }
-.plan-board .board-ask { width: 100%; margin-top: 10px; }
-.plan-board .board-hint { text-align: center; font: 400 15px/20px var(--sans); margin: 9px 0; color: var(--ink-soft); }
-.plan-board .board-or {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 14px 0;
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-.plan-board .board-or::before, .plan-board .board-or::after {
-  content: "";
-  height: 1px;
-  background: var(--line);
-  flex: 1;
-}
+.plan-board .board-ask { justify-content: center; width: 100%; margin-top: 12px; }
+.plan-board .board-hint { text-align: center; font: 400 15px/20px var(--sans); margin: 0; color: var(--ink-soft); }
 .plan-board .board-local { font: 400 14px/19px var(--sans); margin: 12px 0 0; color: var(--ink-soft); }
 .plan-board .board-line { margin-top: 7px; }
 .plan-board .board-line :is(input,select) { flex: 3 1 160px; }

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PART_LABELS, partOf } from '../domain/dayParts';
 import { formatMoney } from '../domain/budgetDisplay';
 import type { PriceStatus } from '../domain/types';
 
@@ -87,6 +88,12 @@ export function formatLocalTime(time: string): string {
   if (!/^\d{2}:\d{2}$/.test(time)) return '';
   return new Date(`2000-01-01T${time}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
+
+/** A time within a day (`dayParts.ts`) in words: “Evening”, or “6:00 PM”. */
+export const formatWhen = (when: string): string => {
+  const part = partOf(when);
+  return formatLocalTime(when) || (part ? PART_LABELS[part] : '');
+};
 
 export function formatDateTimeLocal(value: string): string {
   const [date, time] = value.split('T');

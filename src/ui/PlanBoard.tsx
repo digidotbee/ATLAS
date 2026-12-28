@@ -1,12 +1,16 @@
 import { useId, useRef, useState } from 'react';
-import { CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, NotebookPen, Plus, UsersRound } from 'lucide-react';
+import { CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
+import { entryWhen, planIdea } from '../domain/board';
+import { byPart, dividesDay, PART_LABELS } from '../domain/dayParts';
 import { chosenDate, travelerCount } from '../domain/budget';
 import { peopleParts } from '../domain/budgetDisplay';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
+import type { CrewIdea } from '../cloud/crew';
+import { CrewIdeaCard } from './CrewIdeaCard';
 import { DecisionCard } from './DecisionCard';
 import { InviteCrew } from './InviteCrew';
 import { ChangeDate } from './ChangeDate';
@@ -117,7 +121,8 @@ function PeopleCount({ trip, spots }: { trip: Trip; spots: number | null }) {
 
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
   const roster = useCrewRoster(trip);
-  const { inAccount, members, reload } = roster;
+  const { inAccount, members, reload, ideas, setIdeaAside } = roster;
+  const asking = members?.filter(m => m.help === 'asked' && m.rsvp !== 'out') ?? [];
   const filled = inAccount && members ? members.length : null;
   const ids = useId();
   const [changing, setChanging] = useState(false);
@@ -129,8 +134,10 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
     : null;
   const place = [trip.destination !== trip.name && trip.destination, trip.region].filter(Boolean).join(' · ');
   const [extraDays, setExtraDays] = useState(0);
+  const ideaDays = Math.max(0, ...ideas.map(i => (i.day ?? -1) + 1));
+  const [setAside, setSetAside] = useState<CrewIdea[]>([]);
   const { itinerary, fixed, dayCount, oneDay, overflow, sections, empty, canAddDay, showWhole } =
-    boardSchedule(trip, extraDays);
+    boardSchedule(trip, Math.max(extraDays, ideaDays > 1 ? ideaDays : 0));
   const days = itinerary
     ? itinerary.days.map(d => formatDate(d.date, { weekday: 'long', month: 'short', day: 'numeric' }))
     : Array.from({ length: dayCount }, (_, i) => 'Day ' + (i + 1));
@@ -138,29 +145,52 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
   const { board, gearOpen, showGear, toggleGear, reveal, open, toggleSection, send, message } =
     useBoardControls(trip.id, days);
 
+  // A Venture of one day or evening has one list, so everything suggested is on it.
+  const on = (day: number | null) => (i: CrewIdea) => (oneDay ? 0 : i.day) === day;
+  const toAside = async (idea: CrewIdea) => {
+    if (await setIdeaAside(idea, true)) setSetAside(list => [...list, idea]);
+  };
+  const undoAside = async (idea: CrewIdea) => {
+    if (await setIdeaAside(idea, false)) setSetAside(list => list.filter(i => i.id !== idea.id));
+  };
+
   function section(day: number | null) {
     const items = sections.get(day) ?? [];
     const count = items.filter(e => !!e.chosen).length;
     const pending = items.filter(e => !e.chosen && (!e.options.length || e.options.some(c => c.status !== 'rejected'))).length;
+    const suggested = ideas.filter(on(day));
+    const waiting = pending + suggested.length;
+    const parts = byPart([...items.map(entry => ({ entry, idea: null })), ...suggested.map(idea => ({ entry: null, idea }))],
+      e => day === null ? null : e.entry ? entryWhen(e.entry) : e.idea.when);
+    const divided = dividesDay(items.map(entryWhen));
     const key = keyOf(day);
     const description = day === null ? 'Whole Venture' : days[day];
     const flat = oneDay && day === 0;
-    const expanded = flat || (open[key] ?? (day === 0 || (day === null && items.length > 0)));
+    const expanded = flat || (open[key] ?? (day === 0 || (day === null && items.length + suggested.length > 0)));
     const info = day === null ? undefined : itinerary?.days[day];
     const note = trip.dayNotes[key];
     return (
       <section className={flat ? 'board-day flat' : 'board-day'} key={key} aria-label={flat && !fixed ? 'One day or evening' : description}>
+        {flat && <h2 className="sr-only">{fixed ? description : 'One day or evening'}</h2>}
         {!flat && <h2>
           <button type="button" className="board-toggle" aria-expanded={expanded} aria-controls={`${ids}-${key}`}
             onClick={() => toggleSection(key, expanded)}>
             <span>{description}</span>
-            <small>{items.length ? pending + ' open · ' + count + ' decided'
+            <small>{items.length + suggested.length ? waiting + ' open · ' + count + ' decided'
               : day === null ? 'Across days' : itinerary && days.length > 1 ? 'Day ' + (day + 1) : ''}</small>
             <ChevronDown size={18} aria-hidden />
           </button>
         </h2>}
         <Reveal id={`${ids}-${key}`} open={expanded}><div className="board-stack">
-          {items.map(entry => <DecisionCard key={entry.id} {...{ entry, trip, days, send }} />)}
+          {parts.flatMap(({ part, items: group }) => [
+            ...(divided ? [<h3 className="board-part" key={part ?? 'any'}>{part ? PART_LABELS[part] : 'Any time'}</h3>] : []),
+            ...group.map(({ entry, idea }) => entry
+              ? <DecisionCard key={entry.id} {...{ entry, trip, days, send }} />
+              : <CrewIdeaCard key={idea.id} idea={idea} divided={divided} onAdd={() => send(planIdea(oneDay ? { ...idea, day: 0 } : idea))} onAside={() => toAside(idea)} />),
+          ])}
+          {setAside.filter(on(day)).map(idea => <p className="board-local" role="status" key={idea.id}>
+            “{idea.name}” is set aside. <button type="button" className="board-link" onClick={() => void undoAside(idea)}>Undo</button>
+          </p>)}
           <BoardComposer day={day} onGear={showGear} offerGear={day === 0 && !trip.gear?.length && !gearOpen} hasPotluck={items.some(item => item.foodStyle === 'potluck')} overnight={overnight} empty={day === 0 && empty} onSave={send} />
           {day !== null && (note || items.length > 0 || days.length > 1) && (
             <Details className="board-notes" summary={note ? 'Day notes' : 'Add a day note'}>
@@ -210,6 +240,9 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           <PeopleCount trip={trip} spots={filled} />
+          {!!asking.length && <a className="board-link board-leading" href={href({ page: 'trip', id: trip.id, tab: 'who' })}>
+            <Lightbulb size={17} aria-hidden />{asking.length === 1 ? `${asking[0].name} wants` : `${asking.length} people want`} to help plan
+          </a>}
           {leading && <a className="board-link board-leading" href={href({ page: 'trip', id: trip.id, tab: 'dates' })}>
             <CalendarCheck size={17} aria-hidden />{stretchName(leading)} {worksFor(leading, members!)}
           </a>}
@@ -236,7 +269,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         {overflow.map(entry => <DecisionCard key={entry.id} {...{ entry, trip, days, send }} />)}
       </section>}
       {/* What spans the days comes before them (Dot, December 27, 2026). */}
-      {showWhole && section(null)}
+      {(showWhole || (!oneDay && ideas.some(on(null)))) && section(null)}
       {days.map((_, i) => section(i))}
       {canAddDay && <button type="button" className="board-link" onClick={() => {
         setExtraDays(days.length + 1); reveal(days.length);

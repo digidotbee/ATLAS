@@ -36,7 +36,7 @@ export function useBoardControls(tripId: string, days: string[]) {
     if (action.type === 'create') {
       reveal(action.decision.day);
       setRevealId(action.decision.id);
-      setMessage(action.decision.mode === 'direct' ? 'Added to the itinerary.' : 'Open for ideas. Saved on your board.');
+      setMessage(action.decision.mode === 'direct' ? 'Added to the itinerary.' : 'Saved as a question. Only you see it.');
     } else if (action.type === 'move') {
       reveal(action.day);
       setRevealId(action.id);

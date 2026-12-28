@@ -23,7 +23,7 @@ test('a Planner can create a fixed-date Venture, choose a cabin, and print the s
 
   await expect(page.getByRole('region', { name: 'Sunday, Jun 16' }).getByRole('button', { name: 'Add to the Venture' })).toBeHidden();
   await page.getByRole('button', { name: 'A place to stay' }).click();
-  await page.getByRole('button', { name: 'Ask Collaborators for ideas' }).click();
+  await page.getByRole('button', { name: 'Save as a question' }).click();
   const whole = page.getByRole('region', { name: 'Whole Venture' });
   // What spans the days comes before them.
   const names = await page.locator('.board-day').evaluateAll(days => days.map(day => day.getAttribute('aria-label')));

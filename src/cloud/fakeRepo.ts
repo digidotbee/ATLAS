@@ -1,6 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
-import type { CrewMember, CrewPlan, CrewSpotRequest, Invitation, Notices, Rsvp } from './crew';
+import type { CrewIdea, CrewIdeas, CrewMember, CrewPlan, CrewSpotRequest, Invitation, Notices, Rsvp } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
@@ -18,6 +18,8 @@ export interface FakeRepo extends CloudRepo {
   nextUser: Partial<CloudUser> | null;
   /** Invitations by group token, with the members who joined through them. */
   crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean; account?: string }[]; plan?: CrewPlan }>;
+  /** Helping plan: ideas by group token, each with the account whose it is, and where accounts stand. `venture` is the ID the Planner's board asks by. */
+  helping: Map<string, { venture?: string; ideas: (CrewIdea & { account?: string; aside?: boolean })[]; help: Record<string, CrewIdeas['help']> }>;
   /** The Planner's Crew list by Venture ID. */
   rosters: Map<string, CrewMember[]>;
   /** Who asked for a spot, by group token; `venture` is the ID the Planner's screens ask by. */
@@ -50,6 +52,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     profiles: new Map(),
     nextUser: null,
     crew: new Map(),
+    helping: new Map(),
     rosters: new Map(),
     spots: new Map(),
     notices: { asked: [], letIn: [] },
@@ -233,6 +236,48 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       const mine = v?.members.find((m) => m.token === responseToken || (!!user && m.account === user.id));
       const rsvp = mine ? mine.rsvp : v?.invitation.mine?.rsvp;
       return (mine && !mine.lapsed) || v?.invitation.mine ? (rsvp === 'out' ? null : v?.plan ?? null) : null;
+    },
+    async crewIdeas(groupToken, responseToken = null) {
+      if (!(await repo.crewPlan(groupToken, responseToken))) return null;
+      const h = repo.helping.get(groupToken);
+      const own = !!user && !!repo.crew.get(groupToken)?.invitation.mine;
+      return {
+        help: own ? h?.help[user!.id] ?? 'ask' : null,
+        ideas: (h?.ideas ?? []).filter((i) => !i.aside || (!!user && i.account === user.id))
+          .map(({ account, aside: _, ...i }) => ({ ...i, ...(user && account === user.id ? { mine: true } : {}) })),
+      };
+    },
+    async askToHelp(groupToken) {
+      repo.calls.push('askToHelp');
+      if (!user) throw new CloudError("Couldn't ask to help plan: Not signed in");
+      const h = repo.helping.get(groupToken) ?? { ideas: [], help: {} };
+      repo.helping.set(groupToken, h);
+      h.help[user.id] ??= 'asked';
+    },
+    async addIdea(groupToken, idea) {
+      repo.calls.push(`addIdea ${idea.day} ${idea.when} ${idea.name} ${idea.url}`);
+      const h = repo.helping.get(groupToken);
+      if (repo.failNext || !user || h?.help[user.id] !== 'yes') {
+        repo.failNext = false;
+        throw new CloudError("Couldn't add your idea: Failed to fetch");
+      }
+      h.ideas.push({ ...idea, by: repo.crew.get(groupToken)?.invitation.mine?.name ?? '', account: user.id });
+    },
+    async removeIdea(ideaId) {
+      repo.calls.push(`removeIdea ${ideaId}`);
+      for (const h of repo.helping.values()) h.ideas = h.ideas.filter((i) => i.id !== ideaId);
+    },
+    async setHelpsPlan(memberId, allowed) {
+      repo.calls.push(`setHelpsPlan ${memberId} ${allowed}`);
+      for (const [id, list] of repo.rosters) repo.rosters.set(id, list.map((m) => (m.id === memberId ? { ...m, help: allowed ? 'yes' : 'declined' } : m)));
+    },
+    async plannerIdeas(ventureId) {
+      const h = [...repo.helping.values()].find((x) => x.venture === ventureId);
+      return (h?.ideas ?? []).filter((i) => !i.aside).map(({ account: _a, aside: _b, ...i }) => i);
+    },
+    async setIdeaAside(ideaId, aside) {
+      repo.calls.push(`setIdeaAside ${ideaId} ${aside}`);
+      for (const h of repo.helping.values()) for (const i of h.ideas) if (i.id === ideaId) i.aside = aside;
     },
     async keepResponse(groupToken, responseToken) {
       repo.calls.push(`keepResponse ${responseToken}`);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCloud } from '../state/store';
-import { isAsking, isKeeping, saveResponseToken, savedResponseToken, setAsking, setKeeping, type CrewApi, type CrewPlan, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
+import { isAsking, isKeeping, saveResponseToken, savedResponseToken, setAsking, setKeeping, type CrewApi, type CrewIdeas, type CrewPlan, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 
 type Phase =
   | { kind: 'loading' }
@@ -134,12 +134,17 @@ export function useInvitationResponse(token: string) {
   // The plan (D6), for someone who answered and isn't Can't make it. It's an extra under their answer, so
   // if it can't load the page stays as it is; it's read again when they come back to this tab.
   const [plan, setPlan] = useState<CrewPlan | null>(null);
+  const [helping, setHelping] = useState<CrewIdeas | null>(null);
   const [looked, setLooked] = useState(0);
   const planFor = phase.kind === 'answered' && rsvp !== 'out' ? phase.token ?? '' : null;
   useEffect(() => {
-    if (!crew || planFor === null) return setPlan(null);
+    if (!crew || planFor === null) {
+      setPlan(null);
+      return setHelping(null);
+    }
     let live = true;
     crew.crewPlan(token, planFor || null).then((next) => { if (live) setPlan(next); }, () => {});
+    crew.crewIdeas(token, planFor || null).then((next) => { if (live) setHelping(next); }, () => {});
     return () => { live = false; };
   }, [crew, token, planFor, looked]);
   useEffect(() => {
@@ -289,6 +294,13 @@ export function useInvitationResponse(token: string) {
   const askForSpot = () => runStep((api) => api.askForSpot(token, savedResponseToken(token)));
   const emailMe = (wanted: boolean) => runStep((api) => api.emailMeAboutSpot(token, wanted));
 
+  /** Asking to help, adding an idea or removing one (CREW-03, BOARD-02). Whoever asked shows what went wrong. */
+  async function help(step: (api: CrewApi) => Promise<void>) {
+    if (!crew) return;
+    await step(crew);
+    setHelping(await crew.crewIdeas(token, planFor || null));
+  }
+
   const invite = phase.kind === 'ready' || phase.kind === 'answered' ? phase.invite : null;
   const planner = invite?.planner || 'the Planner';
   const closed: { limit: number | null; lapsed?: boolean } | null = departed ?? (invite && phase.kind === 'ready' && invite.state !== 'open' ? { limit: invite.state === 'full' ? invite.limit : null } : null);
@@ -302,7 +314,7 @@ export function useInvitationResponse(token: string) {
     setSaved(null);
   }
   return {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan, helping, help,
     changeName, setDraftDays: changeDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan,
   };
 }

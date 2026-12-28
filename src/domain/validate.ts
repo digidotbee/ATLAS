@@ -1,5 +1,6 @@
 import { validGear } from './gear';
 import { foodStyles } from './board';
+import { validWhen } from './dayParts';
 import { migrateData } from './migrate';
 import { CATEGORIES, SCHEMA_VERSION, type AtlasData, type PlanDecision, type Trip } from './types';
 
@@ -13,6 +14,7 @@ function validateBoard(trip: Trip, fail: (message: string) => never) {
         (d.foodStyle !== undefined && (d.category !== 'food' || typeof d.foodStyle !== 'string' || !Object.hasOwn(foodStyles, d.foodStyle))) ||
         (d.boardQuestion !== undefined && (d.boardQuestion !== true || d.mode !== 'question' ||
           (d.category !== 'flights' && d.category !== 'transport'))) ||
+        (d.when !== undefined && !validWhen(d.when)) ||
         (d.mode !== 'direct' && d.mode !== 'question') ||
         (d.day !== null && (!Number.isSafeInteger(d.day) || d.day < 0))) invalid();
     groups.set(d.id, { decision: d, selected: 0, total: 0 });

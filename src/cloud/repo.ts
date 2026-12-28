@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewPlan, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
+import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewIdea, type CrewIdeas, type CrewMember, type CrewPlan, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
 import { photoApi, photoId, type PhotoApi } from './photos';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
@@ -306,6 +306,44 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       if (error) fail("Couldn't open the plan", error);
       return data as CrewPlan | null;
     },
+    async crewIdeas(groupToken, responseToken = null) {
+      const client = await db();
+      const { data, error } = await client.rpc('crew_ideas', { group_token: groupToken, response_token: responseToken });
+      if (error) fail("Couldn't open the ideas", error);
+      const found = data as { help: CrewIdeas['help']; ideas: (Omit<CrewIdea, 'day' | 'when' | 'url'> & Partial<CrewIdea>)[] } | null;
+      return found && { ...found, ideas: found.ideas.map((i) => ({ day: null, when: null, url: null, ...i })) };
+    },
+    async askToHelp(groupToken) {
+      const client = await db();
+      const { error } = await client.rpc('ask_to_help', { group_token: groupToken });
+      if (error) fail("Couldn't ask to help plan", error);
+    },
+    async addIdea(groupToken, idea) {
+      const client = await db();
+      const { error } = await client.rpc('add_idea', { group_token: groupToken, idea: idea.id, day: idea.day, at_time: idea.when, name: idea.name, url: idea.url });
+      if (error) fail("Couldn't add your idea", error);
+    },
+    async removeIdea(ideaId) {
+      const client = await db();
+      const { error } = await client.rpc('remove_idea', { idea: ideaId });
+      if (error) fail("Couldn't remove your idea", error);
+    },
+    async setHelpsPlan(memberId, allowed) {
+      const client = await db();
+      const { error } = await client.rpc('set_helps_plan', { membership: memberId, allowed });
+      if (error) fail("Couldn't change who helps plan", error);
+    },
+    async plannerIdeas(ventureId) {
+      const client = await db();
+      const { data, error } = await client.rpc('planner_ideas', { venture: ventureId });
+      if (error) fail("Couldn't load your Crew's ideas", error);
+      return (data as CrewIdea[]) ?? [];
+    },
+    async setIdeaAside(ideaId, aside) {
+      const client = await db();
+      const { error } = await client.rpc('set_idea_aside', { idea: ideaId, aside });
+      if (error) fail("Couldn't set that idea aside", error);
+    },
     async keepResponse(groupToken, responseToken) {
       const client = await db();
       const { data, error } = await client.rpc('keep_response', { group_token: groupToken, response_token: responseToken });
@@ -316,7 +354,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { data, error } = await client.rpc('crew_roster', { venture: ventureId });
       if (error) fail("Couldn't load your Crew", error);
-      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean }[]) ?? [];
+      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean; help?: CrewMember['help'] }[]) ?? [];
       const paths = rows.map((r) => r.photo_path).filter((p): p is string => !!p);
       const urls = new Map<string, string>();
       if (paths.length) {
@@ -326,7 +364,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       }
       return rows.map((r) => ({
         id: r.id, name: r.name, loggedIn: r.logged_in, answered: r.answered, days: r.days ?? [], rsvp: rsvpFrom(r.rsvp),
-        lapsed: r.lapsed === true, letBackIn: r.let_back_in === true, seesHomes: r.sees_homes === true,
+        lapsed: r.lapsed === true, letBackIn: r.let_back_in === true, seesHomes: r.sees_homes === true, help: r.help ?? null,
         photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
       }));
     },

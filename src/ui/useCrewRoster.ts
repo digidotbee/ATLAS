@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { CrewMember, CrewSpotRequests } from '../cloud/crew';
+import type { CrewIdea, CrewMember, CrewSpotRequests } from '../cloud/crew';
 import { allSpotsFilled } from '../domain/crewAnswer';
 import type { Trip } from '../domain/types';
 import { useCloud } from '../state/store';
@@ -10,6 +10,7 @@ import { useCloud } from '../state/store';
  * `members` holds the active Crew, and is null while loading or when the Venture isn't in an account.
  * People who missed RSVP by are apart in `lapsed`, so they stay out of every count (CREW-08), and
  * `asking` holds whoever asked for a spot in a full Venture, who isn't in the Crew yet (CREW-05).
+ * `ideas` holds what people who help plan suggested, leaving out what's already in the plan (BOARD-02).
  */
 export function useCrewRoster(trip: Trip) {
   const { crew } = useCloud();
@@ -18,13 +19,16 @@ export function useCrewRoster(trip: Trip) {
   const members = useMemo(() => roster?.filter((m) => !m.lapsed) ?? null, [roster]);
   const lapsed = useMemo(() => roster?.filter((m) => m.lapsed) ?? [], [roster]);
   const [asking, setAsking] = useState<CrewSpotRequests>({ open: false, requests: [] });
+  const [suggested, setSuggested] = useState<CrewIdea[]>([]);
+  const ideas = useMemo(() => suggested.filter((i) => !trip.candidates.some((c) => c.id === i.id)), [suggested, trip.candidates]);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!crew || !trip.groupToken) return;
     try {
-      const [people, spots] = await Promise.all([crew.crewRoster(trip.id), crew.crewSpotRequests(trip.id)]);
+      const [people, spots, suggestions] = await Promise.all([crew.crewRoster(trip.id), crew.crewSpotRequests(trip.id), crew.plannerIdeas(trip.id)]);
       setRoster(people);
       setAsking(spots);
+      setSuggested(suggestions);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -69,7 +73,31 @@ export function useCrewRoster(trip: Trip) {
       setError((e as Error).message);
     }
   };
-  return { inAccount, members, lapsed, asking, error, reload, remove, letBackIn, setSeesHomes };
+  /** **Approve**, **Not now**, and changing it later on their row (CREW-03). */
+  const setHelpsPlan = async (id: string, allowed: boolean) => {
+    if (!crew) return;
+    try {
+      await crew.setHelpsPlan(id, allowed);
+      setRoster((list) => list?.map((m) => (m.id === id ? { ...m, help: allowed ? 'yes' : 'declined' } : m)) ?? null);
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  /** **Set aside** (BOARD-02), or bringing it back. True once the database has it. */
+  const setIdeaAside = async (idea: CrewIdea, aside: boolean): Promise<boolean> => {
+    if (!crew) return false;
+    try {
+      await crew.setIdeaAside(idea.id, aside);
+      setSuggested((list) => (aside ? list.filter((i) => i.id !== idea.id) : [...list, idea]));
+      setError(null);
+      return true;
+    } catch (e) {
+      setError((e as Error).message);
+      return false;
+    }
+  };
+  return { inAccount, ideas, setHelpsPlan, setIdeaAside, members, lapsed, asking, error, reload, remove, letBackIn, setSeesHomes };
 }
 
 /** Spots filled on each of the Planner's Ventures, for the Venture cards; empty when signed out. */

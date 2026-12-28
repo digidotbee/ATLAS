@@ -1,4 +1,5 @@
 import { blankCandidate, newId } from './factory';
+import { isClock } from './dayParts';
 import type { Candidate, Category, FoodStyle, PlanDecision, Trip } from './types';
 
 export const prompts = {
@@ -64,6 +65,10 @@ export function boardEntries(trip: Trip): BoardEntry[] {
   });
 }
 
+/** When an entry happens on its day (BOARD-06): the chosen idea's own time, else what the entry says. */
+export const entryWhen = (entry: PlanDecision & { chosen?: Candidate }): string | null =>
+  entry.day === null ? null : entry.chosen?.time || entry.when || null;
+
 /** Whether any idea still in play is at someone's home, so **Who** offers each person's approval. */
 export const hasHome = (trip: Trip) =>
   trip.candidates.some((c) => c.placeKind === 'home' && c.status !== 'rejected' && !!c.location.trim());
@@ -71,7 +76,7 @@ export const hasHome = (trip: Trip) =>
 export type BoardAction =
   | { type: 'create'; decision: PlanDecision; option?: Candidate }
   | { type: 'add'; id: string; option: Candidate }
-  | { type: 'move'; id: string; day: number | null }
+  | { type: 'move'; id: string; day: number | null; when?: string | null }
   | { type: 'remove'; id: string }
   | { type: 'rename'; id: string; title: string }
   | { type: 'vote' | 'lock' | 'restore' | 'removeIdea'; id: string; optionId: string }
@@ -83,17 +88,32 @@ export function newIdea(name: string, category: Category): Candidate {
   return { ...blankCandidate(category), name: name.trim(), basis: 'total' };
 }
 
-export function createDecision(category: BoardKind, day: number | null, title: string, answer: string, direct: boolean, style?: FoodStyle): BoardAction {
+export function createDecision(category: BoardKind, day: number | null, title: string, answer: string, direct: boolean, style?: FoodStyle, when?: string | null): BoardAction {
   const foodStyle = category === 'food' ? style : undefined;
+  const option = answer.trim() ? newIdea(answer, category) : undefined;
+  const placed = category === 'lodging' || day === null ? null : when;
+  // An exact time for something decided is that choice's own, where Edit details changes it.
+  if (option && direct && isClock(placed)) option.time = placed;
   return {
     type: 'create',
     decision: { id: newId(), category,
       ...(!direct && (category === 'flights' || category === 'transport') ? { boardQuestion: true as const } : {}),
       ...(foodStyle ? { foodStyle } : {}),
       title: title.trim() || (foodStyle ? foodStyles[foodStyle] : prompts[category]).question,
+      ...(placed && !option?.time ? { when: placed } : {}),
       mode: direct ? 'direct' : 'question', day: category === 'lodging' ? null : day },
-    option: answer.trim() ? newIdea(answer, category) : undefined,
+    option,
   };
+}
+
+/**
+ * **Add to the plan** (BOARD-02): someone's idea becomes something decided. It keeps the idea's ID, which is
+ * how the database knows the idea was added.
+ */
+export function planIdea(idea: { id: string; day: number | null; when: string | null; name: string; url: string | null }): BoardAction {
+  const action = createDecision('other', idea.day, idea.name, idea.name, true, undefined, idea.when);
+  return action.type === 'create' && action.option
+    ? { ...action, option: { ...action.option, id: idea.id, url: idea.url ?? '' } } : action;
 }
 
 function attach(decision: PlanDecision, option: Candidate): Candidate {
@@ -122,8 +142,15 @@ export function reduceBoard(source: Trip, action: BoardAction): Trip {
       return { ...trip, candidates: [...candidates, attach(d, action.option)] };
     case 'move':
       if (action.day !== null && (!Number.isSafeInteger(action.day) || action.day < 0)) return source;
-      return { ...trip, decisions: changeDecision({ day: action.day }),
-        candidates: candidates.map(c => c.decisionId === d.id ? { ...c, day: action.day } : c) };
+      {
+        const next = action.day === null ? null : action.when;
+        // Without a new time, the entry keeps the one it has. A new one replaces the chosen idea's own.
+        return { ...trip,
+          decisions: decisions.map(({ when, ...item }) => item.id !== d.id ? { ...item, ...(when ? { when } : {}) }
+            : { ...item, day: action.day, ...((next === undefined ? when : next) ? { when: next === undefined ? when : next! } : {}) }),
+          candidates: candidates.map(c => c.decisionId !== d.id ? c
+            : { ...c, day: action.day, ...(action.when !== undefined && c.status === 'selected' ? { time: '' } : {}) }) };
+      }
     case 'rename':
       return action.title.trim() ? { ...trip, decisions: changeDecision({ title: action.title.trim() }) } : source;
     case 'remove':

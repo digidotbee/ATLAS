@@ -1,6 +1,6 @@
 import { boardSchedule } from './boardSchedule';
 import { describe, expect, it } from 'vitest';
-import { boardEntries, createDecision, migrateBoard, newIdea, reduceBoard } from './board';
+import { boardEntries, createDecision, entryWhen, migrateBoard, newIdea, planIdea, reduceBoard } from './board';
 import { summarize } from './budget';
 import { createTrip, duplicateTrip, emptyData } from './factory';
 import { buildItinerary } from './itinerary';
@@ -30,6 +30,26 @@ describe('Plan Board', () => {
         expect(reduceBoard(trip, { type: 'add', id: entry.id, option: newIdea('Test', category) })).toBe(trip);
       }
     }
+  });
+
+  it('BOARD-06 keeps when something happens: a part of the day, or an exact time that belongs to the choice', () => {
+    let trip = reduceBoard(venture(), createDecision('food', 0, '', 'Dinner', true, undefined, '18:00'));
+    trip = reduceBoard(trip, createDecision('activities', 0, '', '', false, undefined, 'morning'));
+    trip = roundTrip(trip);
+    const [dinner, open] = boardEntries(trip);
+    expect([dinner.chosen?.time, dinner.when, entryWhen(dinner), entryWhen(open)]).toEqual(['18:00', undefined, '18:00', 'morning']);
+    // Moving to another day keeps the time; choosing a part replaces an exact one; the Whole Venture has none.
+    const move = (day: number | null, when?: string | null) => entryWhen(boardEntries(trip = roundTrip(reduceBoard(trip, { type: 'move', id: dinner.id, day, when })))[0]);
+    expect([move(1), move(1, 'afternoon'), move(1), move(1, null), move(1, 'evening'), move(null), move(1)])
+      .toEqual(['18:00', 'afternoon', 'afternoon', null, 'evening', null, null]);
+    expect(() => roundTrip({ ...trip, decisions: trip.decisions!.map((d) => ({ ...d, when: 'noonish' })) })).toThrow('Invalid Plan Board');
+  });
+
+  it('BOARD-02 an idea from the Crew joins the plan under its own ID, with its day, time and link', () => {
+    const idea = { id: 'i1', day: 0, when: '09:30', name: 'Kayak', url: 'https://example.test/kayak' };
+    const trip = roundTrip(reduceBoard(venture(), planIdea(idea)));
+    expect(trip.candidates[0]).toMatchObject({ id: 'i1', name: 'Kayak', day: 0, time: '09:30', url: idea.url, status: 'selected' });
+    expect(reduceBoard(trip, planIdea(idea))).toBe(trip);
   });
 
   it('BOARD-06 keeps the kind of place through saving and duplicating, and refuses an unknown one', () => {

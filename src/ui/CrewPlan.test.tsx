@@ -95,7 +95,7 @@ describe('The Crew’s plan', () => {
     const page = open(repo, 't0');
     const link = await screen.findByRole('link', { name: 'Log in or sign up' });
     expect(link.getAttribute('href')).toContain('/login?next=%2Finvite%2Fg1');
-    expect(screen.getByRole('button', { name: 'Or copy your private link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy your private link' })).toBeTruthy();
     link.addEventListener('click', (e) => e.preventDefault());
     fireEvent.click(link);
     page.unmount();
@@ -115,5 +115,75 @@ describe('The Crew’s plan', () => {
     fireEvent.click(keep);
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Keep this plan in my account' })).toBeNull());
     expect(repo.calls).toContain('keepResponse t0');
+  });
+
+  it('BOARD-06 a day divides once the Planner puts something in a part of it, exact times first', () => {
+    const items = [{ day: 0, name: 'Anytime nap' }, { day: 0, name: 'Bonfire', part: 'evening' }, { day: 0, name: 'Tacos', time: '18:00' }, { day: 0, name: 'Surf', time: '06:30' }];
+    render(<CrewPlan plan={{ ...nothing, items }} dated={null} planner="Maya" />);
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.parentElement!.textContent)).toEqual([
+      'Morning6:30 AMSurf', 'Evening6:00 PMTacosBonfire', 'Any timeAnytime nap']);
+  });
+
+  it('BOARD-06 a day stays one list, in order, until the Planner chooses a part of it', () => {
+    const items = [{ day: 0, name: 'Tacos', time: '18:00' }, { day: 0, name: 'Setup', time: '16:00' }];
+    const ideas = [{ id: 'i1', day: 0, when: 'evening', name: 'Karaoke', url: null, by: 'Kai' }];
+    const show = (list: Plan['items']) => <CrewPlan plan={{ ...nothing, items: list }} ideas={ideas} dated={{ start: '2027-03-12', end: '2027-03-12' }} planner="Maya" />;
+    const page = render(show(items));
+    expect(screen.queryByRole('heading', { level: 4 })).toBeNull();
+    expect(screen.getAllByRole('listitem').map((i) => i.textContent)).toEqual(['4:00 PMSetup', '6:00 PMTacos', 'KaraokeEvening · Kai’s idea']);
+    page.rerender(show([...items, { day: 0, name: 'Naps', part: 'afternoon' }]));
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['Afternoon', 'Evening']);
+  });
+
+  /** Linda answered with an account, and `help` is where she stands. */
+  async function linda(help?: 'asked' | 'yes'): Promise<FakeRepo> {
+    const repo = venture();
+    await repo.verifyCode('linda@example.test', FAKE_CODE);
+    await repo.keepResponse('g1', 't0');
+    repo.helping.set('g1', { help: help ? { 'user-linda@example.test': help } : {}, ideas: [
+      { id: 'i1', day: 0, when: '09:30', name: 'Kayak', url: 'https://example.test/kayak', by: 'Kai' }] });
+    return repo;
+  }
+
+  it('CREW-03 someone in with an account asks to help plan once, and sees everyone’s ideas meanwhile', async () => {
+    const repo = await linda();
+    open(repo);
+    expect(await screen.findByText(/Kai’s idea/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Link for Kayak' }).getAttribute('href')).toBe('https://example.test/kayak');
+    expect(screen.queryByRole('button', { name: /Add an idea/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ask to help plan' }));
+    expect(await screen.findByText('You asked to help plan.')).toBeTruthy();
+    expect(repo.calls).toContain('askToHelp');
+  });
+
+  it('BOARD-02 someone who helps plan adds an idea to any day with a time and a link, and removes it', async () => {
+    const repo = await linda('yes');
+    open(repo);
+    expect(await screen.findByRole('button', { name: /Sunday, Mar 14Nothing yet/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add an idea, Friday, Mar 12' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add idea' }));
+    expect(screen.getByRole('alert').textContent).toBe('Give your idea a name.');
+    fireEvent.change(screen.getByLabelText('Your idea'), { target: { value: ' Bonfire ' } });
+    fireEvent.change(screen.getByLabelText('Link (optional)'), { target: { value: 'javascript:alert(1)' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add idea' }));
+    expect(screen.getByRole('alert').textContent).toContain('web address');
+    fireEvent.change(screen.getByLabelText('Link (optional)'), { target: { value: 'example.test/fire' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Evening' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Set a time' }));
+    expect((screen.getByLabelText('Time') as HTMLSelectElement).value).toBe('18:00');
+    repo.failNext = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Add idea' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Couldn\'t add your idea'));
+    fireEvent.click(screen.getByRole('button', { name: 'Add idea' }));
+    expect(await screen.findByText(/6:00 PM · Your idea/)).toBeTruthy();
+    expect(repo.calls).toContain('addIdea 0 18:00 Bonfire https://example.test/fire');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Bonfire' }));
+    await waitFor(() => expect(screen.queryByText('Bonfire')).toBeNull());
+  });
+
+  it('CREW-03 someone who can’t make it isn’t asked to help', async () => {
+    open(venture(), 't1');
+    expect(await screen.findByText('Keep this private link to change your answer on another device.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Help plan it' })).toBeNull();
   });
 });

@@ -32,9 +32,9 @@ for (const width of [320, 390, 1280]) {
     await button('Activity').click();
     await expect(page.getByRole('button', { name: /^Edit question · / })).toContainText('What activities should we do?');
     expect(await cover.evaluate(el => el.getBoundingClientRect().width)).toBe(initialWidth);
-    await expect(button('Ask Collaborators for ideas')).toHaveClass(/btn-primary/);
+    await expect(lock).toHaveClass(/btn-primary/);
     await expect(lock).toBeDisabled();
-    await expect(page.getByText(/No invites are sent/)).toBeVisible();
+    await expect(button('Save as a question')).toHaveAccessibleDescription('Decide later. Only you see it.');
     await expect(page.locator('article')).toHaveCount(0);
     if (width < 640) {
       await expect.poll(() => page.evaluate(() => {
@@ -48,8 +48,8 @@ for (const width of [320, 390, 1280]) {
     await page.getByLabel('Question', { exact: true }).fill('Before dinner?');
     await button('Done').click();
     await answer.fill('Walk in the park');
-    await expect(lock).toHaveClass(/btn-primary/);
-    await expect(button('Share as an idea')).toBeVisible();
+    await expect(lock).toBeEnabled();
+    await expect(button('Save as a question')).toBeVisible();
     await button('Food').click();
     await expect(answer).toHaveValue('');
     await answer.fill('Pizza on the terrace');
@@ -104,14 +104,14 @@ test('BOARD-04 / 05: keep multiple votes, change one lock and remind the Planner
   await button('Something to eat').click();
   await button('Eat out').click();
   await page.getByLabel('Your answer').fill('Pasta');
-  await button('Share as an idea').click();
+  await button('Save as a question').click();
   await expect(page.getByRole('heading', { name: 'Where should we eat?' })).toBeVisible();
   await expect(button('Vote for Pasta')).toHaveAttribute('aria-pressed', 'false');
   await button('Add an idea').click();
   await page.getByLabel('Your idea').fill('Pizza');
   await button('Add idea').click();
   for (const name of ['Pasta', 'Pizza']) await button('Vote for ' + name).click();
-  await expect(page.getByText('Open for ideas')).toBeVisible();
+  await expect(page.getByText('Open question')).toBeVisible();
   const options = page.locator('.board-option');
   await options.first().getByRole('button', { name: 'Lock this option' }).click();
   await options.first().getByRole('button', { name: 'Edit details' }).click();
@@ -241,7 +241,7 @@ test('A new travel question accepts ideas while older leg records stay private',
   await expect(page.getByRole('button', { name: /^Edit question · / })).toContainText('Which flights should we take?');
   await button('Transport').click();
   await expect(page.getByRole('button', { name: /^Edit question · / })).toContainText('How should we get around?');
-  await button('Ask Collaborators for ideas').click();
+  await button('Save as a question').click();
   await button('Add an idea').click();
   await page.getByLabel('Your idea').fill('Take the train');
   await button('Add idea').click();
