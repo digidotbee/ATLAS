@@ -9,8 +9,8 @@ export type JoinState = 'open' | 'full' | 'closed' | 'not_open';
 /** Count me in (`in`) or Can't make it (`out`), for the whole fixed or locked date (DATE-04, D6). */
 export type Rsvp = 'in' | 'out';
 
-/** Why joining closed: Opt in by passed, an early lock, or a fixed date's RSVP by (DATE-02, DATE-03). */
-export type ClosedReason = 'cutoff' | 'lock' | 'rsvp';
+/** Why joining closed: Opt in by passed with no date set yet, or a fixed or locked date's RSVP by (DATE-02, DATE-04). */
+export type ClosedReason = 'cutoff' | 'rsvp';
 
 export interface Invitation {
   title: string;
@@ -54,7 +54,7 @@ export interface CrewSpotRequest { id: string; name: string; made: boolean; emai
 
 /**
  * Who asked, first come first, and whether they can still be let in (CREW-05). `late` says joining has
- * closed (the date is locked, or RSVP by passed), so only the Planner's OK brings someone new in.
+ * closed (RSVP by passed), so only the Planner's OK brings someone new in.
  */
 export interface CrewSpotRequests { open: boolean; late?: boolean; requests: CrewSpotRequest[] }
 
@@ -232,7 +232,7 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     lengthNights: typeof raw.length_nights === 'number' ? raw.length_nights : null,
     optInBy: typeof raw.opt_in_by === 'string' ? raw.opt_in_by : null,
     state: raw.state as JoinState,
-    closedReason: raw.closed_reason === 'cutoff' || raw.closed_reason === 'lock' || raw.closed_reason === 'rsvp' ? raw.closed_reason : null,
+    closedReason: raw.closed_reason === 'cutoff' || raw.closed_reason === 'rsvp' ? raw.closed_reason : null,
     limit: typeof raw.limit === 'number' ? raw.limit : null,
     runs: (raw.runs as { start: string; end: string }[]) ?? [],
     dated: dated ? { start: dated.start, end: dated.end ?? dated.start } : null,

@@ -72,7 +72,7 @@ describe('Lock the date (DATE-03)', () => {
     const panel = await openPanel();
     expect(panel.getByText('Fri, Jan 22 – Sun, Jan 24')).toBeTruthy();
     expect(panel.getByText('2 for all 3 days · 1 for Saturday only')).toBeTruthy();
-    expect(panel.getByText('Locking closes voting. The 3 people who answered are asked to RSVP. Anyone new will need your OK to join.')).toBeTruthy();
+    expect(panel.getByText('Locking closes voting. The 3 people who answered are asked to RSVP. Anyone else with your link can RSVP too, while there are spots.')).toBeTruthy();
     // CREW-08: seven days from today by default, three days before the start at the latest.
     const by = panel.getByLabelText(/^RSVP by/) as HTMLInputElement;
     expect([by.value, by.max]).toEqual(['2026-12-30', '2027-01-19']);
@@ -279,7 +279,8 @@ describe('Share the date (DATE-03)', () => {
     const { repo } = await show(trip, 'plan');
     expect(await screen.findByText('Not shared yet')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Share the date' }));
-    expect(screen.queryByLabelText('Max crew opt-ins')).toBeNull();
+    // Anyone with the link can RSVP, so how many can join stays in reach.
+    expect(screen.getByLabelText('Max crew opt-ins')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/^RSVP by/), { target: { value: '2027-01-10' } });
     // With a deadline ahead again, the panel can share.
@@ -293,8 +294,8 @@ describe('Share the date (DATE-03)', () => {
     const rows = [...document.querySelectorAll('.who-answer')].map((r) => r.textContent);
     expect(rows[0]).toMatch(/^Ana · Going ?While voting: Jan 22–24 work$/);
     expect(rows[2]).toMatch(/^Eli · No answer yet ?While voting: Jan 23 works$/);
-    // Joining has closed, so there are no spots to raise.
-    expect(screen.queryByLabelText('Max crew opt-ins')).toBeNull();
+    // Anyone with the link can still RSVP, so the Planner can cap how many.
+    expect(screen.getByLabelText('Max crew opt-ins')).toBeTruthy();
   });
 });
 

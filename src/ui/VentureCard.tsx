@@ -51,7 +51,7 @@ export function whenText(t: Trip, placement: 'card' | 'board' = 'card'): string 
       .join(' · ');
     const prefix = t.availability.proposedRanges ? '' : 'Available ';
     return `${prefix}${runs}${
-      optInBy ? ` · Opt in by ${day(optInBy.split('T')[0])}${optInBy.includes('T') ? ` at ${formatLocalTime(optInBy.split('T')[1])}${optInZone}` : ''}` : ''
+      optInBy ? ` · Pick your dates by ${day(optInBy.split('T')[0])}${optInBy.includes('T') ? ` at ${formatLocalTime(optInBy.split('T')[1])}${optInZone}` : ''}` : ''
     }`;
   }
   return 'Dates not set';

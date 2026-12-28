@@ -23,5 +23,5 @@ export function OptInCountdown({ trip, className = 'board-optin' }: { trip: Trip
   const instant = optInBy?.includes('T') ? instantOf(optInBy, ventureTimeZone(trip)) : null;
   if (instant === null) return null;
   const left = timeRemaining(instant - now);
-  return <p className={className}>{left ? 'Remaining time to opt in: ' + left : 'Opting in has closed.'}</p>;
+  return <p className={className}>{left ? 'Time left to pick dates: ' + left : 'Picking dates has closed.'}</p>;
 }

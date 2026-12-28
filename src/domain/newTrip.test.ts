@@ -69,7 +69,7 @@ describe('new trip steps', () => {
   });
   it('LAUNCH-03 requires a proposed day and Opt in by, and checks the length', () => {
     const decision: NewTripDraft = { ...base, whenMode: 'decision' };
-    expect(stepErrors('when', decision)).toEqual(['Propose at least one day.', 'Set an Opt in by deadline.']);
+    expect(stepErrors('when', decision)).toEqual(['Propose at least one day.', 'Set a deadline for picking dates.']);
     const proposal = { ranges: [{ start: '2027-06-04', end: '2027-06-14' }], struck: ['2027-06-09'] };
     expect(stepErrors('when', { ...decision, proposal, optInBy: '2027-05-01T18:00' })).toEqual([]);
     expect(stepErrors('when', { ...decision, proposal, lengthNights: 4, optInBy: '2027-05-01T18:00' })).toEqual([]);

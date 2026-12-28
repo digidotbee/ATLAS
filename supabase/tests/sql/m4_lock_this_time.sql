@@ -114,11 +114,8 @@ begin
   perform tests.ok(card -> 'dated' ->> 'start' = (current_date + 30)::text and (card ->> 'rsvp_open')::boolean
       and (card ->> 'rsvp_by')::timestamptz = tests.day_end(current_date + 27),
     'DATE-04 the original link opens the locked date with RSVP by');
-  perform tests.ok(card ->> 'state' = 'closed' and card ->> 'closed_reason' = 'lock',
-    'DATE-03 an early lock closes joining, and the invitation says why');
-  perform tests.ok(public.join_venture(v1, 'Dee', '{}', gen_random_uuid()) ->> 'outcome' = 'closed'
-      and public.rsvp_venture(v1, 'Dee', 'in', gen_random_uuid()) ->> 'outcome' = 'closed',
-    'DATE-03 after an early lock no one new can join');
+  perform tests.ok(card ->> 'state' = 'open' and public.join_venture(v1, 'Dee', '{}', gen_random_uuid()) ->> 'outcome' = 'closed',
+    'DATE-03 an early lock closes voting, and someone new can still RSVP (PRD v0.89)');
   perform tests.ok(public.submit_availability((select value from tests.saved where name = 'ana'), '{}') ->> 'outcome' = 'closed',
     'DATE-03 an early lock closes availability at once');
   perform public.join_venture(v1, 'Ana', '{}', '81000000-0000-4000-8000-000000000001');
@@ -168,9 +165,9 @@ select tests.ok((select locked_at is null from public.ventures where id = '80000
 
 set local role anon;
 select set_config('request.jwt.claims', '', true);
-select tests.ok(public.invitation((select value from tests.saved where name = 'v2')) ->> 'closed_reason' = 'cutoff'
+select tests.ok(public.invitation((select value from tests.saved where name = 'v2')) ->> 'state' = 'open'
     and public.invitation((select value from tests.saved where name = 'v5')) ->> 'closed_reason' = 'cutoff',
-  'DATE-02 after Opt in by passes, the invitation says the cutoff closed it, locked later or not');
+  'DATE-02 after Opt in by passes, the cutoff closes it until a date is locked, which opens it to RSVPs');
 select tests.ok(public.invitation((select value from tests.saved where name = 'v3')) ->> 'state' = 'full',
   'CREW-04 a Venture that filled keeps the full message after its lock');
 

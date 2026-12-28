@@ -100,8 +100,8 @@ export function withLock(trip: Trip, next: Schedule, rsvpBy: string | undefined,
 }
 
 /**
- * A date the Planner locked after someone answered, in an account: only people who answered can
- * RSVP, so it's shared with **Share the date**, not **Invite your Crew** (DATE-03).
+ * A date the Planner locked after someone answered, in an account. The chat has the link already, so
+ * it's shared with **Share the date**, not **Invite your Crew** (DATE-03). Anyone with the link can RSVP.
  */
 export function isLockedDate(trip: Trip): boolean {
   return !!trip.groupToken && !!trip.availability && !trip.openAfterLock && chosenDate(trip) !== null;

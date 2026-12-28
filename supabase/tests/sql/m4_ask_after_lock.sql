@@ -1,4 +1,4 @@
--- Asking to join after joining has closed (CREW-04, CREW-05, DATE-03, PRD v0.89).
+-- RSVPs to a locked date from anyone with the link, and asking to join after RSVP by (CREW-04, CREW-05, DATE-03, DATE-04, PRD v0.89).
 -- Runs in one transaction and rolls back. Each check prints "ok - <name>" or stops the run.
 
 begin;
@@ -107,14 +107,38 @@ select tests.as('a');
 select tests.lock(1);
 select tests.lock(3);
 
--- Asking after the lock -----------------------------------------------------------------------------
+-- After the lock, until RSVP by ---------------------------------------------------------------------
+reset role;
+update public.ventures set opt_in_by = now() - interval '1 minute' where id = tests.id(1);
 set local role anon;
 select tests.as(null);
-select tests.ok(i ->> 'state' = 'closed' and i ->> 'closed_reason' = 'lock' and (i ->> 'can_ask')::boolean,
-  'DATE-03 a lock closes joining, and someone new can ask') from public.invitation(tests.val('v1')) i;
-select tests.ok(tests.rsvp(1, 'Quick', 'in') = 'closed', 'DATE-03 nobody joins a locked date without the Planner''s OK');
-select tests.fails($$select tests.ask(1)$$, '42501', 'CREW-04 asking still needs an account');
-select tests.fails($$select public.asking_open(null::public.ventures)$$, '42501', 'CREW-04 the helper isn''t callable');
+select tests.ok(i ->> 'state' = 'open' and (i ->> 'rsvp_open')::boolean and not (i ->> 'can_ask')::boolean,
+  'DATE-03 a locked date is open to anyone with the link, even past Opt in by') from public.invitation(tests.val('v1')) i;
+select tests.ok(tests.rsvp(1, 'Quick', 'in') = 'joined', 'DATE-04 someone new RSVPs to it without an account or the Planner''s OK');
+select tests.ok(public.join_venture(tests.val('v1'), 'Late', array[current_date + 31], gen_random_uuid()) ->> 'outcome' = 'closed',
+  'DATE-03 voting is closed: days from a page left open aren''t taken');
+select tests.ok(i ->> 'state' = 'full' and (i ->> 'can_ask')::boolean and tests.rsvp(3, 'Quick', 'in') = 'full',
+  'CREW-04 a locked date still stops at Max crew opt-ins, and says it is full') from public.invitation(tests.val('v3')) i;
+select tests.fails($$select tests.ask(3)$$, '42501', 'CREW-04 asking still needs an account');
+select tests.fails($$select public.joining_open(null::public.ventures)$$, '42501', 'CREW-04 the helper isn''t callable');
+set local role authenticated;
+select tests.as('c');
+select tests.ok(tests.ask(1) = 'open', 'CREW-04 nobody has to ask while a spot is free');
+select tests.as('d');
+select public.email_me_about_spot(tests.val('v3'), true);
+select tests.as('a');
+select tests.ok((r ->> 'open')::boolean and not (r ->> 'late')::boolean and r #>> '{requests,0,name}' = 'Dee', 'CREW-05 a request from before the lock is still there')
+  from public.crew_spot_requests(tests.id(3)) r;
+select tests.ok(public.make_room(tests.request('Dee', 3)) ->> 'outcome' = 'made' and tests.spot_limit(3) = 2, 'CREW-05 Make room raises a full limit by one');
+select tests.ok(tests.last_email() ->> 'text' like '%Log in and answer by %to take it.%', 'CREW-05 and emails Dee, with RSVP by');
+
+-- After RSVP by -------------------------------------------------------------------------------------
+reset role;
+update public.ventures set rsvp_by = now() - interval '1 minute' where id in (tests.id(1), tests.id(2), tests.id(3));
+set local role anon;
+select tests.as(null);
+select tests.ok(i ->> 'state' = 'closed' and i ->> 'closed_reason' = 'rsvp' and (i ->> 'can_ask')::boolean and tests.rsvp(1, 'Quick', 'in') = 'closed',
+  'DATE-03 after RSVP by nobody new joins without the Planner''s OK, and they can ask') from public.invitation(tests.val('v1')) i;
 set local role authenticated;
 select tests.as('c');
 select tests.ok(tests.ask(1) = 'asked' and tests.ask(1) = 'asked', 'CREW-04 with spots free, the request still goes to the Planner');
@@ -122,40 +146,28 @@ select tests.ok(tests.last_email() ->> 'text' like 'Cora asked for a spot in Ven
   'CREW-04 the email says why it needs an OK');
 select tests.ok(tests.rsvp(1, 'Cora', 'in') = 'closed' and public.spot_request(tests.val('v1')) ->> 'status' = 'asked',
   'CREW-04 asking alone lets no one in');
-select public.email_me_about_spot(tests.val('v1'), true);
-
 select tests.as('b');
 select tests.fails($$select public.make_room(tests.request('Cora', 1))$$, '42501', 'CREW-05 another account can''t let her in');
 select tests.as('a');
 select tests.ok((r ->> 'open')::boolean and (r ->> 'late')::boolean and r #>> '{requests,0,name}' = 'Cora', 'CREW-05 the Planner sees who asked, to let in')
   from public.crew_spot_requests(tests.id(1)) r;
-select tests.ok(jsonb_array_length(public.my_notices() -> 'asked') = 2, 'CREW-05 and on Home, with Dee''s request from before the lock');
+select tests.ok(jsonb_array_length(public.my_notices() -> 'asked') = 1, 'CREW-05 and on Home');
 select tests.ok(public.make_room(tests.request('Cora', 1)) ->> 'outcome' = 'made' and tests.spot_limit(1) = 5, 'CREW-05 Let in uses a free spot');
-select tests.ok(tests.last_email() #>> '{to,0}' = 'cora@example.test' and tests.last_email() ->> 'text' like '%Log in and answer by %to take it.%',
-  'CREW-05 and emails Cora, with RSVP by');
-select tests.ok(public.make_room(tests.request('Dee', 3)) ->> 'outcome' = 'made' and tests.spot_limit(3) = 2,
-  'CREW-05 a request from before the lock can be let in, raising a full limit by one');
 set local role anon;
 select tests.as(null);
-select tests.ok(tests.rsvp(1, 'Quick', 'in') = 'closed', 'CREW-05 nobody else can use it');
+select tests.ok(tests.rsvp(1, 'Late', 'in') = 'closed', 'CREW-05 nobody else can use it');
 set local role authenticated;
 select tests.as('c');
 select tests.ok(public.spot_request(tests.val('v1')) ->> 'status' = 'ready' and tests.ask(1) = 'open'
     and public.my_notices() #>> '{let_in,0,title}' = 'Venture 1', 'CREW-04 Cora sees she''s in');
 select tests.ok(tests.rsvp(1, 'Cora', 'in') = 'joined', 'DATE-04 and RSVPs');
-select tests.ok((i #>> '{mine,rsvp}') = 'in' and not (i #>> '{mine,let_back_in}')::boolean and public.my_notices() -> 'let_in' = '[]',
-  'CREW-08 before RSVP by she answers by it like everyone else') from public.invitation(tests.val('v1')) i;
+select tests.ok(public.my_notices() -> 'let_in' = '[]', 'CREW-04 and her notice goes');
 
--- Removed after the lock: they ask again, and the Planner decides.
+-- Removed after RSVP by: they ask again, and the Planner decides.
 select tests.as('a');
 select public.remove_from_crew((select id from public.memberships where display_name = 'Cora'));
 select tests.as('c');
-select tests.ok(tests.rsvp(1, 'Cora', 'in') = 'closed' and tests.ask(1) = 'asked', 'CREW-05 someone removed after the lock can only ask');
-
--- After RSVP by -------------------------------------------------------------------------------------
-reset role;
-update public.ventures set rsvp_by = now() - interval '1 minute' where id in (tests.id(1), tests.id(2), tests.id(3));
-set local role authenticated;
+select tests.ok(tests.rsvp(1, 'Cora', 'in') = 'closed' and tests.ask(1) = 'asked', 'CREW-05 someone removed after RSVP by can only ask');
 select tests.as('d');
 select tests.ok(tests.rsvp(3, 'Dee', 'in') = 'joined' and tests.rsvp(3, 'Dee', 'out') = 'updated',
   'CREW-08 someone let in answers after RSVP by, and can change it until the start');

@@ -68,7 +68,7 @@ describe('Review dates, the voting workspace (DATE-01)', () => {
     const pills = within(await screen.findByRole('list', { name: 'Answers', hidden: true })).getAllByRole('listitem', { hidden: true });
     expect(pills.map((p) => p.textContent)).toEqual(['Ana · Friday–Sunday work', 'Ben · None of these work', 'Cy · No answer yet']);
     expect(pills[2].className).toBe('pending');
-    expect(screen.getByText(/^Remaining time to opt in: /)).toBeTruthy();
+    expect(screen.getByText(/^Time left to pick dates: /)).toBeTruthy();
   });
 
   it('DATE-01 lists the best stretches of the length with the story’s summary, and chooses the best on the calendar', async () => {

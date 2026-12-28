@@ -27,7 +27,7 @@ test('LAUNCH-03 a one day or evening Venture plans on one list, with no days to 
   // PRD v0.48: the card shows the proposed dates; the cover keeps the time left to opt in (PRD v0.42).
   await expect(page.getByRole('img', { name: /^Venture card preview/ })).toHaveAccessibleName(/Tue, Jun 18 – Sat, Jun 22\. Pick your dates by/);
   const decide = page.getByRole('link', { name: 'Review dates', exact: true });
-  await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in: 3 days');
+  await expect(page.locator('.board-cover')).toContainText('Time left to pick dates: 3 days');
   await page.getByRole('button', { name: 'Something to do' }).click();
   await page.getByLabel('Your answer').fill('Carols');
   await page.getByRole('button', { name: 'Lock it in' }).click();

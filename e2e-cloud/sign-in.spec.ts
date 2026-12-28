@@ -189,7 +189,7 @@ test('LAUNCH-03 proposed dates save to the account as one window per run and reo
   await page.getByRole('button', { name: 'Launch Venture' }).click();
   await expect(page).toHaveURL(/\/ventures\/[0-9a-f-]{36}\/plan$/);
   const ventureUrl = page.url();
-  await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in');
+  await expect(page.locator('.board-cover')).toContainText('Time left to pick dates');
 
   await page.waitForTimeout(CODE_GAP_MS);
   const other = await browser.newContext();
@@ -508,7 +508,7 @@ test('DATE-03 the Planner changes a fixed date: RSVPs go back to pending and Let
   await guestContext.close();
 });
 
-test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the guest RSVPs from the original link, and someone new asks and is let in', async ({ page, browser, context }) => {
+test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the guest RSVPs from the original link, and so does someone new; after RSVP by, a latecomer asks and is let in', async ({ page, browser, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const email = `planner-${Date.now()}@example.test`;
   await page.goto('./settings');
@@ -568,24 +568,35 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   const newcomerContext = await browser.newContext();
   const newcomer = await newcomerContext.newPage();
   await newcomer.goto(link);
-  await expect(newcomer.getByRole('heading', { name: 'Room for one more?' })).toBeVisible();
-  await expect(newcomer.getByText(/has locked the date, so anyone new needs .+ OK\.$/)).toBeVisible();
+  // Someone new with the link only needs to know the date is settled: they RSVP without asking.
+  await expect(newcomer.getByRole('heading', { name: 'Can you make it?' })).toBeVisible();
+  await expect(newcomer.getByText(/The date is already locked in for/)).toBeVisible();
   // SHOT newcomer 1-locked
-  // They log in, which asks, and only the Planner's Let in opens the RSVP to them (CREW-04).
+  const quick = await (await browser.newContext()).newPage();
+  await quick.goto(link);
+  await quick.getByLabel(/^Give .* your name$/).fill('Omar');
+  await quick.getByRole('button', { name: 'Count me in' }).click();
+  await expect(quick.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
+  await quick.context().close();
+  // Once RSVP by passes they're too late: they log in, which asks, and only Let in opens it to them (CREW-04).
+  passRsvpBy(link);
+  await newcomer.reload();
+  await expect(newcomer.getByRole('heading', { name: 'You missed the RSVP.' })).toBeVisible();
+  // SHOT newcomer 2-late
   await newcomer.getByRole('link', { name: 'Log in or sign up with email' }).click();
   await signIn(newcomer, `priya-${Date.now()}@example.test`, true, 'Priya');
-  await expect(newcomer.getByText('You asked for a spot.')).toBeVisible();
+  await expect(newcomer.getByRole('heading', { name: 'You asked to join.' })).toBeVisible();
   await expect(newcomer.getByRole('button', { name: 'Count me in' })).toHaveCount(0);
-  // SHOT newcomer 2-asked
+  // SHOT newcomer 4-asked
   await page.reload();
   await expect(page.getByText('Priya asked to join.')).toBeVisible();
-  // SHOT page 3-board
+  // SHOT page 5-board
   await page.getByRole('button', { name: 'Let Priya in' }).click();
   await expect(page.getByText(/^You let Priya in\./)).toBeVisible();
   // SHOT page 4-let-in
   await newcomer.reload();
-  await expect(newcomer.getByText('There’s room for you.')).toBeVisible();
-  // SHOT newcomer 5-answer
+  await expect(newcomer.getByText(/ let you in\.$/)).toBeVisible();
+  // SHOT newcomer 6-answer
   await newcomer.getByRole('button', { name: 'Count me in' }).click();
   await expect(newcomer.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
   await newcomerContext.close();
@@ -595,7 +606,7 @@ test('DATE-03 / DATE-04 the Planner locks a stretch, shares the date, and the gu
   await expect(page.getByText('Shared', { exact: true })).toBeVisible();
   await expect(page.locator('.who-row', { hasText: 'Linda' })).toContainText('Linda · Going');
   await expect(page.locator('.who-row', { hasText: 'Priya' })).toContainText('Priya · Going');
-  await expect(page.getByText('2 going · 0 can’t make it')).toBeVisible();
+  await expect(page.getByText('3 going · 0 can’t make it')).toBeVisible();
   await guestContext.close();
 });
 
@@ -706,7 +717,7 @@ test('CREW-08 someone who misses RSVP by shows as Didn’t respond, and Let back
   passRsvpBy(link);
   // Marcus still has the page open, and taps too late.
   await guests.Marcus.getByRole('button', { name: 'Count me in' }).click();
-  await expect(guests.Marcus.getByRole('heading', { name: 'Room for one more?' })).toBeVisible();
+  await expect(guests.Marcus.getByRole('heading', { name: 'You missed the RSVP.' })).toBeVisible();
   await guests.Marcus.reload();
   await expect(guests.Marcus.getByText(/^Want back in\? Log in or sign up, and we’ll ask .+ to let you back in\.$/)).toBeVisible();
 
@@ -769,7 +780,7 @@ test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, t
   await priya.getByRole('link', { name: 'Log in or sign up with email' }).click();
   await signIn(priya, `priya-${Date.now()}@example.test`, true, 'Priya');
   // Without an email key nothing is sent, so the page doesn't say the Planner was notified.
-  await expect(priya.getByText('You asked for a spot.')).toBeVisible();
+  await expect(priya.getByRole('heading', { name: 'You asked to join.' })).toBeVisible();
   await expect(priya.getByText(/has been notified/)).toHaveCount(0);
   // With one, it does (the database tests check the email itself), and she can choose to hear back.
   execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
@@ -821,7 +832,7 @@ test('CREW-04 / CREW-05 a visitor to a full Venture logs in to ask for a spot, t
   await expect(page.getByLabel('Asking for a spot')).toHaveCount(0);
   await omar.getByRole('link', { name: 'Log in or sign up with email' }).click();
   await signIn(omar, `omar-${Date.now()}@example.test`, true, 'Omar');
-  await expect(omar.getByText('You asked for a spot.')).toBeVisible();
+  await expect(omar.getByRole('heading', { name: 'You asked to join.' })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Omar asked to join.')).toBeVisible();
   // SHOT page 7-who
@@ -833,11 +844,11 @@ test('CREW-08 / CREW-05 someone who missed RSVP by asks to come back, and both p
   await Linda.context().close();
   passRsvpBy(link);
   await Marcus.reload();
-  await expect(Marcus.getByText('RSVPs closed before you answered.')).toBeVisible();
+  await expect(Marcus.getByRole('heading', { name: 'You missed the RSVP.' })).toBeVisible();
   // SHOT Marcus 1-missed
   await Marcus.getByRole('link', { name: 'Log in or sign up with email' }).click();
   await signIn(Marcus, `marcus-${Date.now()}@example.test`, true, 'Marcus Lee');
-  await expect(Marcus.getByText('You asked to come back.')).toBeVisible();
+  await expect(Marcus.getByRole('heading', { name: 'You asked to come back.' })).toBeVisible();
   // Without an email key nothing is sent; with one, the page says so (the database tests check the email).
   await expect(Marcus.getByText(/has been notified/)).toHaveCount(0);
   execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',

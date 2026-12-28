@@ -9,7 +9,7 @@ import type { useCrewRoster } from './useCrewRoster';
  * and at the top of **Who**. **Make room** raises **Max crew opt-ins** by one and holds that spot for
  * this person, who answers from the link they already have. ifcancan emails them if they chose that;
  * otherwise the row asks the Planner to tell them. **Not now** clears the request, and the person isn't told.
- * Once joining has closed on a date that's set (`late`), the same button reads **Let in**, until the start.
+ * Once **RSVP by** has passed (`late`), the same button reads **Let in**, until the start.
  * Someone who missed **RSVP by** can ask to come back (CREW-08): **Let back in** returns their entry at once.
  * **Who** keeps a held spot listed until it's answered; the board shows it only on this visit.
  */
@@ -81,7 +81,7 @@ export function SpotRequests({ roster, onWho = false }:
       </ul>}
       {shown.some((r) => !r.made && !r.back) && (
         <p className="muted small">{open && late
-          ? 'Joining has closed, so they need your OK. Let in raises Max crew opt-ins by one if every spot is taken.'
+          ? 'RSVPs have closed, so they need your OK. Let in raises Max crew opt-ins by one if every spot is taken.'
           : open
           ? 'Make room raises Max crew opt-ins by one if every spot is taken.'
           : 'Joining has closed, so there’s no room to make.'}</p>

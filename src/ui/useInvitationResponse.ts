@@ -44,7 +44,7 @@ export function useInvitationResponse(token: string) {
   const days = draftDays ?? (phase.kind === 'answered' ? phase.confirmedDays : []);
   const [rsvp, setRsvp] = useState<Rsvp | null>(null);
   const [requestKey] = useState(() => crypto.randomUUID());
-  /** This account's request for a spot in a full Venture, or one whose date is set (CREW-04). */
+  /** This account's request for a spot in a full Venture, or one past RSVP by (CREW-04). */
   const [spot, setSpot] = useState<SpotRequest | null>(null);
   const [visit, setVisit] = useState(0);
   const reload = () => setVisit((n) => n + 1);
@@ -225,7 +225,7 @@ export function useInvitationResponse(token: string) {
       }
       if (phase.kind === 'ready' && fresh && (fresh.state !== 'open' || ('days' in answer && fresh.dated))) {
         setPhase({ kind: 'ready', invite: fresh });
-        // Nobody had answered, so the locked date still takes new people, with an RSVP.
+        // A locked date still takes new people, with an RSVP.
         if (fresh.state === 'open') setError(`${fresh.planner || 'The Planner'} locked the date, so your days weren’t saved. Can you make it?`);
         return;
       }

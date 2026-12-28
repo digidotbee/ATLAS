@@ -19,7 +19,7 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await expect(page.getByRole('button', { name: 'Tuesday, June 18, 2030, struck out' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Proposed date ranges' }).getByRole('listitem')).toHaveCount(2);
   await page.getByRole('button', { name: 'In 24 hours' }).click();
-  const cutoff = page.getByLabel(/^Opt in by/);
+  const cutoff = page.getByLabel(/^Pick your dates by/);
   await expect(cutoff).toHaveValue('2030-06-11T05:00');
   await page.getByRole('button', { name: 'In 3 days' }).click();
   await expect(cutoff).toHaveValue('2030-06-13T05:00');
@@ -30,7 +30,7 @@ test('LAUNCH-03 a Planner proposes dates with a length, sets Opt in by, and plan
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lakeside picnic' })).toBeVisible();
   // PRD v0.42: the cover counts down to Opt in by (Jun 13, 6:30 PM in Los Angeles).
-  await expect(page.locator('.board-cover')).toContainText('Remaining time to opt in: 3 days, 13 hours');
+  await expect(page.locator('.board-cover')).toContainText('Time left to pick dates: 3 days, 13 hours');
   // PRD v0.48: the card shows the dates, so the cover repeats neither them nor the length.
   await expect(page.getByRole('img', { name: /^Venture card preview/ })).toHaveAccessibleName(/Sat, Jun 15 – Mon, Jun 17, \+1 more\. Pick your dates by Thu, Jun 13/);
   await expect(page.locator('.board-cover')).not.toContainText('2 nights');
