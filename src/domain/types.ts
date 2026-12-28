@@ -36,6 +36,8 @@ export interface PlanDecision {
   id: string;
   category: Category;
   day: number | null;
+  /** When on that day: a part of it, or HH:mm (`dayParts.ts`). A chosen idea's own `time` comes first. */
+  when?: string;
   title: string;
   mode: 'direct' | 'question';
   /** Opt-in for a new travel question. Never inferred from a legacy leg. */

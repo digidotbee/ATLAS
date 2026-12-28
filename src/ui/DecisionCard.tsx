@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, MessageCircle, Pencil, Plus, ThumbsUp } from 'lucide-react';
 import { candidateCost, chosenDate, tripShape } from '../domain/budget';
-import { foodStyles, isPrivateTravel, newIdea, prompts, type BoardAction, type BoardEntry } from '../domain/board';
+import { DAY_PARTS, isClock, PART_LABELS } from '../domain/dayParts';
+import { entryWhen, foodStyles, isPrivateTravel, newIdea, prompts, type BoardAction, type BoardEntry } from '../domain/board';
 import type { Candidate, Trip } from '../domain/types';
 import { endsNextDay } from '../domain/newTrip';
-import { formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
+import { formatLocalTime, formatWhen, Money, NEXT_DAY_SUFFIX } from './common';
 import { IdeaDetails } from './IdeaDetails';
 import { Details, Reveal } from './Reveal';
 
@@ -27,6 +28,7 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
   const [reminder, setReminder] = useState('');
   const [renaming, setRenaming] = useState(false);
   const [question, setQuestion] = useState(title);
+  const when = entryWhen(entry);
   const label = entry.foodStyle ? 'Food · ' + foodStyles[entry.foodStyle].label : prompts[category].label;
   const privateLeg = isPrivateTravel(entry);
   const heading = chosen?.name || title;
@@ -67,7 +69,7 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
         <span className="board-label">{label}{privateLeg && ' · Planner only'}</span>
         <span className={'board-state' + (chosen ? ' decided' : '')}>
           {chosen ? <Check size={15} aria-hidden /> : <MessageCircle size={15} aria-hidden />}
-          {chosen ? 'Locked in' : archived ? 'Set aside' : 'Open for ideas'}
+          {chosen ? 'Locked in' : archived ? 'Set aside' : 'Open question'}
         </span>
       </div>
       {renaming ? (
@@ -85,6 +87,7 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
           }}><Pencil size={15} aria-hidden /></button>
         )}</h3>
       )}
+      {!chosen && isClock(when) && <p className="muted small">{formatLocalTime(when)}</p>}
       {chosen && mode === 'question' && title !== chosen.name && <p className="muted small">{title}</p>}
       {reminder && <p role="status" className="banner banner-warn">{reminder}</p>}
       {mode === 'question' && !privateLeg && !archived && (
@@ -107,7 +110,7 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
               {(options.length > 1 || c.name !== heading) && <strong>{c.name}{chosen === c && ' · Locked in'}</strong>}
               <div className="board-data">
                 {c.time ? <span>{formatLocalTime(c.time)}</span> : !privateLeg && category !== 'lodging' && chosen === c && (
-                  <span>{shape.days === 1 && date?.startTime && date.endTime
+                  <span>{when ? formatWhen(when) : shape.days === 1 && date?.startTime && date.endTime
                     ? formatLocalTime(date.startTime) + ' – ' + formatLocalTime(date.endTime) + (endsNextDay(date) ? NEXT_DAY_SUFFIX : '') : 'Time TBD'}</span>
                 )}
                 {c.location && <span>{c.location}{c.placeKind === 'home' && ' · Someone’s home'}</span>}
@@ -157,6 +160,11 @@ export function DecisionCard({ trip, entry, days, send }: Props) {
             {day !== null && day >= days.length && <option value={day}>Review day {day + 1}</option>}
             {days.map((value, i) => <option key={i} value={i}>{value}</option>)}
           </select>
+          {day !== null && category !== 'lodging' && <select aria-label="Time of day" value={when ?? ''} onChange={e => send({ type: 'move', id, day, when: e.target.value || null })}>
+            <option value="">Any time</option>
+            {DAY_PARTS.map(part => <option key={part} value={part}>{PART_LABELS[part]}</option>)}
+            {isClock(when) && <option value={when}>{formatLocalTime(when)}</option>}
+          </select>}
           <button type="button" className="board-link" onClick={() => {
             if (confirm('Remove “' + heading + '” and its ideas?' + (options.some(o => o.booked) ? ' Check your reservation separately.' : '')))
               send({ type: 'remove', id });

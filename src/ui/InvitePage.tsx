@@ -14,6 +14,7 @@ import { Wordmark } from './Masthead';
 import { CrewCalendar } from './CrewCalendar';
 import { CrewPlan } from './CrewPlan';
 import { runText } from './ProposedDates';
+import { HelpPlanAsk, HelpPlanGuest } from './HelpPlan';
 import { href } from './router';
 
 /** The app's own title, as in index.html, for when the invitation closes. */
@@ -227,7 +228,7 @@ export function InvitePage({ token }: { token: string }) {
 
 function InvitationScreen({ token }: { token: string }) {
   const {
-    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan,
+    cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan, helping, help,
     changeName, setDraftDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan,
   } = useInvitationResponse(token);
   const { signInWithGoogle } = useStoreActions();
@@ -331,17 +332,22 @@ function InvitationScreen({ token }: { token: string }) {
             {/* An account's own answer opens wherever they log in, so only a guest's has anything to keep. */}
             {phase.token && !phase.invite.mine && (
               <div className="signin-box">
-                {rsvp === 'out' || cloud.mode !== 'on' ? <p>Keep this private link to change your answer on another device.</p>
-                  : signedIn ? <button type="button" className="invite-link" disabled={busy} onClick={() => void keepPlan()}>Keep this plan in my account</button>
-                  : <p><a href={href({ page: 'login', next: back })} onClick={keepAfterLogin}>Log in or sign up</a> to keep this plan.</p>}
+                <p>Keep this private link to change your answer on another device.</p>
                 <button type="button" className="invite-link" onClick={() => void copyManageLink(phase.token!)}>
-                  {copied ? 'Copied' : rsvp === 'out' || cloud.mode !== 'on' ? 'Copy your private link' : 'Or copy your private link'}
+                  {copied ? 'Copied' : 'Copy your private link'}
                 </button>
               </div>
             )}
           </form>
         )}
-        {phase.kind === 'answered' && plan && <CrewPlan plan={plan} dated={phase.invite.dated} planner={planner} />}
+        {phase.kind === 'answered' && phase.token && !phase.invite.mine && rsvp !== 'out' && cloud.mode === 'on' && (
+          <HelpPlanGuest login={signedIn ? null : href({ page: 'login', next: back })} onLogin={keepAfterLogin} onKeep={() => void keepPlan()} busy={busy} />
+        )}
+        {phase.kind === 'answered' && plan && (helping?.help === 'ask' || helping?.help === 'asked') && (
+          <HelpPlanAsk asked={helping.help === 'asked'} planner={planner} onAsk={() => help((api) => api.askToHelp(token))} />
+        )}
+        {phase.kind === 'answered' && plan && <CrewPlan plan={plan} dated={phase.invite.dated} planner={planner} ideas={helping?.ideas} nights={phase.invite.lengthNights}
+          helping={helping?.help === 'yes' ? { onAdd: (idea) => help((api) => api.addIdea(token, idea)), onRemove: (id) => help((api) => api.removeIdea(id)) } : undefined} />}
         {phase.kind === 'ready' && !closed && (
           <form className="signin-form invite-answer" onSubmit={sendDays} noValidate>
             {spot?.status === 'ready' && (

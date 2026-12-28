@@ -85,7 +85,7 @@ describe('Who', () => {
     const plain = weekend();
     open(withCrew(plain), plain);
     await screen.findAllByRole('listitem');
-    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /home addresses/ })).toBeNull();
     cleanup();
 
     const trip = { ...weekend(), candidates: [{ ...newIdea('Dinner', 'food'), location: '12 Sample Street', placeKind: 'home' as const }] };
@@ -102,6 +102,39 @@ describe('Who', () => {
     fireEvent.click(linda);
     await waitFor(() => expect(linda.checked).toBe(false));
     expect(repo.calls).toContain('setSeesHomes m1 false');
+  });
+
+  it('CREW-03 the Planner approves someone who asked to help plan, and can change it on their row', async () => {
+    const trip = weekend();
+    const repo = withCrew(trip);
+    repo.rosters.set(trip.id, repo.rosters.get(trip.id)!.map((m) => ({ ...m, loggedIn: true, help: 'asked' })));
+    open(repo, trip);
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve Linda' }));
+    const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Linda can add ideas' });
+    expect(box.checked).toBe(true);
+    expect(screen.getByText('· Helps plan', { exact: false })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Not now, Cora Bell' }));
+    const later = await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Cora Bell can add ideas' });
+    expect(later.checked).toBe(false);
+    expect(screen.queryByText(/wants to help plan/)).toBeNull();
+    fireEvent.click(later);
+    await waitFor(() => expect(later.checked).toBe(true));
+    expect(repo.calls.filter((c) => c.startsWith('setHelpsPlan'))).toEqual(['setHelpsPlan m1 true', 'setHelpsPlan m2 false', 'setHelpsPlan m2 true']);
+  });
+
+  it('CREW-03 the Planner picks someone who logged in without being asked, but not a guest', async () => {
+    const trip = weekend();
+    const repo = withCrew(trip);
+    repo.rosters.set(trip.id, repo.rosters.get(trip.id)!.map((m) => ({ ...m, loggedIn: m.id === 'm1' })));
+    open(repo, trip);
+    const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Linda can add ideas' });
+    expect(box.checked).toBe(false);
+    expect(screen.queryByRole('checkbox', { name: 'Cora Bell can add ideas' })).toBeNull();
+    fireEvent.click(box);
+    expect(await screen.findByText('· Helps plan', { exact: false })).toBeTruthy();
+    expect(repo.calls).toContain('setHelpsPlan m1 true');
+    // ifcancan sends nothing, so the Planner tells them.
+    expect(screen.getByRole('status').textContent).toMatch(/Let them know/);
   });
 
   it('CREW-05 Remove from Crew asks first, then frees the spot', async () => {

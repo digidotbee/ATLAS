@@ -23,9 +23,17 @@ Both schedule modes land on the board. Its cover is the Venture card the Crew re
 | Transport | How should we get around? |
 | Other | What other adventures shall we have? |
 
-The title is editable. Opening a prompt saves nothing. **Ask Collaborators for ideas** starts an open question. A typed answer makes **Lock it in** primary and offers **Share as an idea** for a vote. A Planner can support several ideas or **Lock this option** with zero votes. Only the chosen option contributes to the itinerary and costs. See [BOARD-01](user-stories.md#board-01), [BOARD-04](user-stories.md#board-04) and [BOARD-05](user-stories.md#board-05).
+The title is editable. Opening a prompt saves nothing. **Lock it in** is the main button and needs a typed answer. **Save as a question** starts an open question that only you see for now, with a typed answer as its first option. A Planner can support several ideas or **Lock this option** with zero votes. Only the chosen option contributes to the itinerary and costs. See [BOARD-01](user-stories.md#board-01), [BOARD-04](user-stories.md#board-04) and [BOARD-05](user-stories.md#board-05).
 
 **Food** works on its own. **Potluck**, **Cook together**, **Order in** and **Eat out** change the prompt and keep the answer. **Add another dish** keeps the first dish in place. Use **What to bring** to divide supplies. A food choice and a claim are independent. The planned restaurant search belongs only to **Eat out**.
+
+## Times within a day
+
+**When? (optional)** shows as soon as you choose what to add, with **Morning**, **Afternoon**, **Evening** or **Set a time** (PRD v0.90, [BOARD-06](user-stories.md#board-06)). A day stays one list, in order, until you choose a part of the day for something. It then divides into those parts, with **Any time** last. An exact time stands in the part that holds it. Change it under **Move or remove**, or set an exact time in **Edit details**. [`dayParts.ts`](../src/domain/dayParts.ts) holds the rules.
+
+## Ideas from the Crew
+
+Someone the Planner approved on **Who** adds ideas from the plan on their invitation (PRD v0.90, [BOARD-02](user-stories.md#board-02)). Each stands in its day as **[Name]’s idea**, with **Add to the plan** and **Set aside**. The open questions on this board still don’t reach the Crew.
 
 ## Places and homes
 

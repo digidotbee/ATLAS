@@ -28,6 +28,7 @@ ORIVOIR helps people plan time together. This policy explains what ORIVOIR colle
 **If you answer a Venture**
 
 - The name you type, the days you can make, whether you're coming, and when you joined. You don't need an account.
+- If you help plan, which takes an account: that you asked, and the ideas you add, each with its day, time and link.
 - If you ask for a spot in a full Venture, or to come back after missing its RSVP deadline, which takes an account: that you asked, and whether you want an email with the answer, kept until the Venture or your account is deleted.
 
 **For everyone**
@@ -55,7 +56,7 @@ We don't sell or rent personal information, use it for advertising, or send mark
 ## 3. Who sees what
 
 - **The Planner** sees everyone's names, answers and RSVPs, and the names of people who ask for a spot or to come back.
-- **The Crew** sees the Venture and each other's names and answers. If a place is marked as someone's home, its address shows only to the people the Planner approves.
+- **The Crew** sees the Venture, each other's names and answers, and the ideas people add to the plan, with whose they are. If a place is marked as someone's home, its address shows only to the people the Planner approves.
 - **Link previews and calendar feeds** show only the Venture title, dates, deadlines, the Planner's first name, the Venture's photo if it has one, and the link. (Calendar feeds never include the photo.) Never Crew names, answers or a place. Anyone you share a feed or link with sees the same. The Planner can reset the feed link, which stops updates for everyone subscribed.
 - Anyone you forward your private response link to can answer as you. Keep it to yourself, or use **Copy your private link** to move to another device.
 - If a Venture is cancelled, its links show only that it was cancelled, its dates and the Planner's first name.

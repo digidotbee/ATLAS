@@ -1,13 +1,15 @@
 import { ChevronLeft } from 'lucide-react';
 import { candidateCost, chosenDate, summarize } from '../domain/budget';
 import { buildItinerary } from '../domain/itinerary';
+import { entryWhen } from '../domain/board';
+import { byPart } from '../domain/dayParts';
 import { claimed } from '../domain/gear';
 import { endsNextDay } from '../domain/newTrip';
 import { ventureTimeZone, zoneAbbreviation } from '../domain/timeZone';
 import { CATEGORIES, type Candidate } from '../domain/types';
 import { useVentures } from '../state/store';
 import { Wordmark } from './Masthead';
-import { formatDate, formatLocalTime, Money, NEXT_DAY_SUFFIX } from './common';
+import { formatDate, formatLocalTime, formatWhen, Money, NEXT_DAY_SUFFIX } from './common';
 import { href } from './router';
 
 /** The printable one-page itinerary. Uses print CSS to fit a single Letter/A4 sheet. */
@@ -28,6 +30,10 @@ export function PrintView({ id }: { id: string }) {
   const cur = trip.currency;
   const selected = trip.candidates.filter((c) => c.status === 'selected');
   const byCat = (cat: Candidate['category']) => selected.filter((c) => c.category === cat);
+  const whenOf = (c: Candidate) => {
+    const entry = trip.decisions?.find((e) => e.id === c.decisionId);
+    return entry ? entryWhen({ ...entry, chosen: c }) : c.time;
+  };
   const est = (c: { priceStatus: string } | { status: string }) => ('priceStatus' in c ? c.priceStatus : c.status) !== 'verified';
   const transfers = s.lines.filter(l => !l.candidateId && (l.category === 'flights' || l.key.startsWith('move-')));
   const travel = [...byCat('flights'), ...byCat('transport')];
@@ -151,9 +157,9 @@ export function PrintView({ id }: { id: string }) {
                         {l.kind === 'move' && ` · out by ${l.move.checkout}`}
                       </div>
                     ))}
-                    {day.items.filter(c => !travel.includes(c)).map((c) => (
+                    {byPart(day.items.filter(c => !travel.includes(c)), whenOf).flatMap(g => g.items).map((c) => (
                       <div key={c.id} className="sheet-day-item">
-                        {c.time && formatLocalTime(c.time) + ' · '}{c.name}{c.booked && ' · Booked'}
+                        {whenOf(c) && formatWhen(whenOf(c)!) + ' · '}{c.name}{c.booked && ' · Booked'}
                         {c.location && <span className="muted"> ({c.location})</span>}
                       </div>
                     ))}

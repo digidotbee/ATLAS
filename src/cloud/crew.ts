@@ -94,6 +94,8 @@ export interface CrewPlanItem {
   name: string;
   /** HH:mm in the Venture's time zone. */
   time?: string;
+  /** A part of the day instead of an exact time. */
+  part?: string;
   /** Only a place the Planner said is public. */
   place?: string;
   /** The place is someone's home, which is all the Crew learns about it here. */
@@ -108,6 +110,21 @@ export interface CrewPlan {
   avoid: string;
   notes: string;
 }
+
+/**
+ * Someone's idea for the plan (BOARD-02). `when` is a part of the day or HH:mm, and null with no day.
+ * `by` is a first name for the Crew, and the name on **Who** for the Planner.
+ */
+export interface CrewIdea { id: string; day: number | null; when: string | null; name: string; url: string | null; by: string; mine?: boolean }
+
+/**
+ * Helping plan (CREW-03): the ideas, and where this person stands. `help` is null without an account's own
+ * answer. After **Not now** it still reads `asked`, because the member isn't told.
+ */
+export interface CrewIdeas { help: 'ask' | 'asked' | 'yes' | null; ideas: CrewIdea[] }
+
+/** What someone types into **Add an idea**; the browser makes the ID, so a repeated send is one idea. */
+export type NewIdea = Pick<CrewIdea, 'id' | 'day' | 'when' | 'name' | 'url'>;
 
 /** One member as the Planner sees them on **Who** (CREW-05, CREW-09). */
 export interface CrewMember {
@@ -128,6 +145,8 @@ export interface CrewMember {
   letBackIn?: boolean;
   /** The Planner approved them to see home addresses in this Venture (BOARD-06). */
   seesHomes?: boolean;
+  /** They asked to help plan (`asked`), do (`yes`), or were told **Not now** (`declined`) (CREW-03). */
+  help?: 'asked' | 'yes' | 'declined' | null;
 }
 
 /** **Let back in**: done, no spot free under Max crew opt-ins, or the Venture has started. */
@@ -145,6 +164,19 @@ export interface CrewApi {
   myResponse(token: string): Promise<MyResponse | null>;
   /** The decided plan, for someone who answered and isn't **Can’t make it**; null for anyone else (D6). */
   crewPlan(groupToken: string, responseToken?: string | null): Promise<CrewPlan | null>;
+  /** The ideas and this person's place in planning, for whoever sees the plan; null for anyone else. */
+  crewIdeas(groupToken: string, responseToken?: string | null): Promise<CrewIdeas | null>;
+  /** **Ask to help plan** (CREW-03), signed in. Asking again changes nothing. */
+  askToHelp(groupToken: string): Promise<void>;
+  addIdea(groupToken: string, idea: NewIdea): Promise<void>;
+  /** Takes back this account's own idea. */
+  removeIdea(ideaId: string): Promise<void>;
+  /** Lets a member who logged in help plan, asked or not, or takes it back (CREW-03). */
+  setHelpsPlan(memberId: string, allowed: boolean): Promise<void>;
+  /** The ideas still waiting for the Planner. */
+  plannerIdeas(ventureId: string): Promise<CrewIdea[]>;
+  /** **Set aside**, or undoing it. */
+  setIdeaAside(ideaId: string, aside: boolean): Promise<void>;
   /**
    * Links a guest's answer to the signed-in account (CREW-01): `answered` when the account already has
    * its own answer here, `gone` when this one isn't theirs to take.

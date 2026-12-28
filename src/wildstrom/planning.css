@@ -90,7 +90,9 @@ ol.how > li > * + * {
   font: 400 15px/20px var(--sans);
   cursor: pointer;
 }
-.who-homes input { width: 18px; height: 18px; margin: 0; accent-color: var(--selected); }
+.who-homes input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--selected); }
+/* The browser's own empty box is a gray outside the palette. */
+.who-homes input:not(:checked) { appearance: none; border: 1px solid var(--ink-soft); border-radius: 3px; background: var(--deep); }
 .who-counts { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
 .who-counts p { margin: 0; font-weight: 700; }
 .who-list {
@@ -247,3 +249,18 @@ ol.how > li > * + * {
 .lock-date .board-local { margin: 0; color: var(--ink-soft); font: 400 14px/19px var(--sans); }
 .lock-choice .btn { width: 100%; max-width: 400px; min-height: 44px; gap: 8px; }
 .lock-choice p { margin: 0 0 8px; }
+
+/* Helping plan (CREW-03, BOARD-02): who helps, and an idea on the Planner's board. */
+.helps { color: var(--butter); font-weight: 500; }
+.plan-board .board-card.crew-suggest { padding-bottom: 20px; }
+.plan-board .crew-suggest .board-label { color: var(--butter); }
+.plan-board .crew-suggest h3 { margin: 2px 0 8px; }
+.plan-board .crew-suggest .board-data { min-height: 44px; align-items: center; }
+.plan-board .crew-suggest .board-actions { align-items: center; }
+/* Times within a day (BOARD-06): a part's name over what's in it, and choosing one. */
+.plan-board .board-part { margin: 6px 0 -4px; color: var(--butter); font: 400 24px/28px var(--title); text-transform: uppercase; }
+.when-picker { display: grid; gap: 8px; }
+.when-picker .field-label span { color: var(--ink-soft); font-weight: 400; }
+.when-picker .chip { min-height: 44px; }
+.when-picker select { width: 100%; min-height: 48px; margin-top: 4px; }
+.plan-board .when-picker { margin: 12px 0 16px; }

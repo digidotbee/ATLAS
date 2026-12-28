@@ -444,6 +444,30 @@ test('DATE-04 / CREW-04 a guest RSVPs to a fixed date from the copied invite, ch
   await expect(phone.getByRole('button', { name: 'Count me in', pressed: true })).toBeVisible();
   await expect(phone.getByText('Cookie swap')).toBeVisible();
   await phone.context().close();
+
+  // CREW-03 / BOARD-02 / BOARD-06: she asks to help plan, the Planner approves, and her idea joins the plan at its time.
+  await guest.getByRole('button', { name: 'Ask to help plan' }).click();
+  await expect(guest.getByText('You asked to help plan.')).toBeVisible();
+  await page.reload();
+  await page.getByRole('link', { name: 'Linda wants to help plan' }).click();
+  await page.getByRole('button', { name: 'Approve Linda' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Linda can add ideas' })).toBeChecked();
+  await guest.reload();
+  await guest.getByRole('button', { name: /^Add an idea/ }).first().click();
+  await guest.getByLabel('Your idea').fill('Carol singing');
+  await guest.getByRole('button', { name: 'Evening', exact: true }).click();
+  await guest.getByRole('button', { name: 'Add idea', exact: true }).click();
+  await expect(guest.getByText('Your idea', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Plan Board' }).first().click();
+  await page.getByRole('article', { name: 'Linda’s idea: Carol singing' }).getByRole('button', { name: 'Add to the plan' }).click();
+  await expect(page.getByRole('article', { name: 'Carol singing', exact: true })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Saving to your account…')).toHaveCount(0);
+  await guest.reload();
+  // The part of the day came with the idea the Planner added, so the day now shows it.
+  await expect(guest.getByRole('heading', { name: 'Evening' })).toBeVisible();
+  await expect(guest.getByText('Carol singing')).toBeVisible();
+  await expect(guest.getByText('Your idea', { exact: true })).toHaveCount(0);
   await guest.getByRole('button', { name: 'Can’t make it' }).click();
   await expect(guest.getByRole('heading', { name: 'The plan' })).toHaveCount(0);
 

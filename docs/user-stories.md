@@ -120,8 +120,8 @@ As an Attendee, I want to return to the response I submitted so I can update it 
 As an Attendee, I want to become a Collaborator so I can suggest ideas or organize a side plan and keep the responses I already gave.
 
 - I sign in or create an account with **Continue with Google** or an email one-time code, from the invitation or later. Google and the code reach the same account for the same email address. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
-- After I answer while logged in, I see **Send [Planner] a request to be a Collaborator?** One tap sends it and shows **Collaborator request sent**. I can send one request per Venture.
-- The Planner sees **[Name] wants to be a Collaborator** at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, and I see **You’re a Collaborator now.** the next time I open the Venture. **Not now** leaves the request on my row, where **Approve** stays available, and I’m not told. ifcancan sends no message either way.
+- After I answer while logged in, unless I can’t make it, I see **Help plan it** with **Ask to help plan**. One tap sends it and shows **You asked to help plan.** I can send one request per Venture (PRD v0.90).
+- The Planner sees **[Name] wants to help plan** on the Plan Board and at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, shown as **Helps plan**, and I can add ideas the next time I open the Venture. **Not now** leaves **Can add ideas** off on my row, and I’m not told. The Planner can turn **Can add ideas** on or off for anyone who logged in and isn’t **Can’t make it**, whether or not they asked. ifcancan sends no message either way.
 - I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
 
 <a id="crew-04"></a>
@@ -347,7 +347,7 @@ As a Planner, I want to plan Saturday dinner directly or ask Collaborators for o
 - An open question shows **+ Add an idea** to everyone in the Crew except Viewers. For me and signed-in Collaborators it opens the **Add Idea** form; anyone else sees the Collaborators-only screen (FLOW-03).
 - From **+ Add to the Venture**, **Activity**, **Food**, **Flights**, **Transport**, **Other** and overnight **Stay** open [editable prompts](plan-board.md#decide-what-to-add). Opening or closing a prompt adds nothing. On an empty board I see **Something to do**, **Something to eat** and, for an overnight Venture, **A place to stay**. I can also open **What to bring**.
 - **Food** takes a direct answer. **Potluck**, **Cook together**, **Order in** and **Eat out** keep my typed answer when I switch. **Add another dish** preserves the first dish.
-- **Ask Collaborators for ideas** opens a question. **Share as an idea** starts it with my answer. All active Crew can vote. An invitation is never sent by either action.
+- **Lock it in** is the main button. **Save as a question** keeps it open for later, starting with my answer if I typed one, and tells me only I see it. Once questions are shared, all active Crew can vote. An invitation is never sent by either action.
 - I can lock a must-do directly or start it as a question with no options.
 
 <a id="board-02"></a>
@@ -356,6 +356,8 @@ As a Planner, I want to plan Saturday dinner directly or ask Collaborators for o
 
 As a Collaborator, I want to suggest a place by name or with a link I already have so the crew can compare it with other ideas.
 
+- Before the Crew can open the Plan Board, someone who helps plan adds ideas from the plan on the invitation: a name, an optional time and an optional link, on a day or the **Whole Venture**, with no place (PRD v0.90). Everyone who’s in sees each idea and whose it is, and its author can **Remove** it.
+- The Planner sees **[Name]’s idea** in its day, with **Add to the plan** and **Set aside**. Nobody else can put it in the plan (PRD v0.90).
 - The Planner and signed-in Collaborators use one editable **Add Idea** form for manual entry, a provider link, or supported provider JSON. Recognized fields populate the form. An unfamiliar link can still be saved as the source.
 - Only the title is required. An option can carry a note, place, source URL, proposed time, and estimated cost with currency and basis.
 - Each option records its origin without asking anyone: `search` (added through **Found something? Add it here** after an ifcancan-built search), `pasted`, `manual` or `ai`. Origin never changes the carousel order, support counts or the locked choice.
@@ -400,6 +402,7 @@ As a Planner, I want to lock an option right where the crew discussed it so the 
 As a Planner, I want the itinerary card to carry the details of the option I chose so the crew can find it and I can track any reservation.
 
 - The card shows the exact time if known, otherwise the existing window, then **Time TBD** if neither exists. I can add or edit the exact time on the card.
+- As soon as I choose what to add, **When?** offers **Morning**, **Afternoon**, **Evening** or an exact time, and I can change it later. A day stays one list, in time order, until I choose a part of the day for something; then it divides into those parts (PRD v0.90).
 - The location appears as text with **Open in Maps**. With coordinates, **Show map** opens a map with the pin. Nothing map-related loads until someone taps **Show map** or **Drop a pin**.
 - When the provider gave no coordinates, **Drop a pin** opens the map so I can place the pin or confirm where it sits. ifcancan calls a geocoder only if neither the provider nor I set a location, and the option records whether its coordinates came from the provider, my pin or the geocoder.
 - Once I fill in **Where**, I can mark it **Public place** or **Someone’s home** (PRD v0.86). My Crew sees a public place. Only people I’ve approved on **Who** see a home’s address; the rest see **At someone’s home**, with no address, area, coordinates, link or notes. A place I haven’t marked isn’t shown to anyone. The server applies this before the plan reaches their device.
@@ -606,7 +609,7 @@ As a Crew member, I want to know what the group is deciding and when I have fini
 As a guest, I want to know before I start writing that an action needs a Collaborator, so I never lose what I entered or my place in the Venture.
 
 - Guest availability, RSVP and support work before sign-in. Confirm the saved response and offer private return access plus an optional Save to My Ventures.
-- If I'm not a Collaborator, **+ Add an idea** and **Start a side plan** open nothing to write in. A screen says **Only Collaborators can add ideas.** (or **Only Collaborators can start side plans.**) with **Log in or sign up** and **Return to the Venture as a guest**. If I'm logged in, it shows **Send [Planner] a request to be a Collaborator?** instead of log in, or **Collaborator request sent** once I've asked.
+- If I'm not a Collaborator, **+ Add an idea** and **Start a side plan** open nothing to write in. A screen says **Only Collaborators can add ideas.** (or **Only Collaborators can start side plans.**) with **Log in or sign up** and **Return to the Venture as a guest**. If I'm logged in, it shows **Ask to help plan** instead of log in, or **Collaborator request sent** once I've asked.
 - **Log in or sign up** brings me back to the same place, logged in, with my entry linked and the request ready. Nothing is sent until I tap it. Cancelling sign-in brings me back the same way. Retrying gives one account link and at most one request.
 - **Return to the Venture as a guest** leaves me where I was, with nothing changed. Once the Planner approves, the same button opens the form.
 - Saving a Venture links the same membership. Keep the original spot, answers and support. From a completed Venture, a guest can also draft a new Venture and sign in at launch.

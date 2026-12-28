@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Backpack, BedDouble, CarFront, Check, ChevronDown, LockKeyhole, MessagesSquare, Mountain, Pencil, Plane, Plus, Shapes, Utensils } from 'lucide-react';
+import { Backpack, BedDouble, CarFront, Check, ChevronDown, LockKeyhole, Mountain, Pencil, Plane, Plus, Shapes, Utensils } from 'lucide-react';
 import type { FoodStyle } from '../domain/types';
 import { Reveal, scrollWhenRevealed } from './Reveal';
+import { WhenPicker } from './WhenPicker';
 import { createDecision, foodStyles, prompts, type BoardAction, type BoardKind } from '../domain/board';
 
 const icons = { activities: Mountain, food: Utensils, lodging: BedDouble, flights: Plane, transport: CarFront, other: Shapes };
@@ -25,6 +26,7 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
   const [kind, setKind] = useState<BoardKind | null>(null);
   const [drafts, setDrafts] = useState<Partial<Record<BoardKind, Draft>>>({});
   const [editing, setEditing] = useState(false);
+  const [when, setWhen] = useState<string | null>(null);
   const [style, setStyle] = useState<FoodStyle>();
   const [foodTitles, setFoodTitles] = useState<Partial<Record<FoodStyle | 'general', string>>>({});
   const activeFood = kind === 'food' ? style : undefined;
@@ -65,7 +67,8 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
   }
   function save(direct: boolean) {
     if (!kind || !draft || (direct && !filled)) return;
-    onSave(createDecision(kind, day, draft.title, draft.answer, direct, activeFood));
+    onSave(createDecision(kind, day, draft.title, draft.answer, direct, activeFood, when));
+    setWhen(null);
     if (kind === 'food') {
       setStyle(undefined);
       setFoodTitles({});
@@ -143,20 +146,18 @@ export function BoardComposer({ day, overnight, empty, hasPotluck, offerGear, on
                 <p>Claim dishes here or plan one below.</p>
               </div>}
             </>}
-            <button type="button" className={'btn board-ask' + (filled ? '' : ' btn-primary')} onClick={() => save(false)}>
-              <MessagesSquare size={18} aria-hidden />{filled ? 'Share as an idea' : 'Ask Collaborators for ideas'}
-            </button>
-            <p className="board-hint">{filled ? 'Your idea joins the vote.' : 'The Crew votes.'} You lock it in.</p>
-            <div className="board-or">or</div>
+            {day !== null && kind !== 'lodging' && <WhenPicker value={when} onChange={setWhen} />}
             <label className="field-label" htmlFor={id + '-answer'}>Your answer</label>
             <div className="board-line">
               <input id={id + '-answer'} value={draft.answer} onChange={e => patch({ answer: e.target.value })}
                 placeholder={'e.g. ' + prompt.example} />
-              <button className={'btn' + (filled ? ' btn-primary' : '')} type="button" disabled={!filled} onClick={() => save(true)}>
+              <button className="btn btn-primary" type="button" disabled={!filled} onClick={() => save(true)}>
                 <LockKeyhole size={16} aria-hidden />Lock it in
               </button>
             </div>
-            <p className="board-local">Only you can add ideas and vote in this preview. No invites are sent.</p>
+            {/* The Crew can't see an open question yet, so nothing here says they're asked (Dot, December 28, 2026). */}
+            <button type="button" className="board-link board-ask" aria-describedby={id + '-ask'} onClick={() => save(false)}>Save as a question</button>
+            <p className="board-hint" id={id + '-ask'}>Decide later. Only you see it.</p>
           </div></Reveal>
         )}
       </Reveal>
