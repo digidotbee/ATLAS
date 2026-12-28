@@ -157,6 +157,9 @@ export function duplicateTrip(t: Trip): Trip {
     id: newId(),
     name: `${t.name} (copy)`,
     briefShared: false,
+    // The photo's file belongs to the original, and goes when it does.
+    photoPath: undefined,
+    photoPosition: undefined,
     gear: t.gear?.map(i => ({ ...i, id: newId(), revision: 0, claims: [] })),
     createdAt: ts,
     updatedAt: ts,

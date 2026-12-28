@@ -41,6 +41,8 @@ export interface Invitation {
   canAskBack?: boolean;
   /** Set only for the Planner's own account, which gets **Open Plan Board**. */
   ventureId?: string | null;
+  /** The card's photo, by its ID, which the invitation's address turns into a picture (CREW-07). */
+  photo?: string;
 }
 
 /**

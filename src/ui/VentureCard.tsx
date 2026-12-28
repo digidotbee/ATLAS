@@ -74,14 +74,16 @@ export const placeLine = (t: Trip) => [t.destination !== t.name && t.destination
 export const standing = (t: Trip, spots: number | null) =>
   [tripStatus(t).key === 'booked' && 'Booked', peopleLine(t, spots), budgetLine(t)].filter(Boolean).join(' · ');
 
-/** One Venture in a list: its printed picture, name, dates, place and standing. The parent owns navigation, storage and actions. */
-export function VentureCard({ t, link, actions, spots = null, heading: Name = 'h3' }: { t: Trip; link: string; actions?: ReactNode; spots?: number | null; heading?: 'h2' | 'h3' }) {
+/** One Venture in a list: its photo or printed picture, name, dates, place and standing. The parent owns navigation, storage and actions. */
+export function VentureCard({ t, link, actions, photo, spots = null, heading: Name = 'h3' }: { t: Trip; link: string; photo?: string; actions?: ReactNode; spots?: number | null; heading?: 'h2' | 'h3' }) {
   const id = `thumb-${useId()}`;
   const place = placeLine(t);
   const quiet = standing(t, spots);
   return (
     <article className="venture-row">
-      <div className="venture-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ventureThumbSvg(t.id, id) }} />
+      {photo === undefined
+        ? <div className="venture-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ventureThumbSvg(t.id, id) }} />
+        : <div className="venture-thumb" aria-hidden="true">{photo && <img src={photo} alt="" />}</div>}
       <div className="venture-row-main">
         <Name><a className="stretched" href={link}>{t.name}</a></Name>
         <p>{whenText(t)}</p>

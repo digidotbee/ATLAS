@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
 import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewPlan, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
+import { photoApi, photoId, type PhotoApi } from './photos';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
 export interface CloudUser {
@@ -52,7 +53,7 @@ export interface SaveVersion {
 /** `outdated`: the account holds a newer version, returned here, and nothing was saved. `gone`: it was deleted. */
 export type SaveResult = { outcome: 'saved' | 'outdated'; trip: Trip } | { outcome: 'gone' };
 
-export interface CloudRepo extends CrewApi {
+export interface CloudRepo extends CrewApi, PhotoApi {
   /** The signed-in account restored from this browser, if any. */
   currentUser(): Promise<CloudUser | null>;
   /** Calls back on sign-in and sign-out, including from another tab. Returns an unsubscribe. */
@@ -76,6 +77,7 @@ export interface CloudRepo extends CrewApi {
   launchVenture(trip: Trip): Promise<Trip>;
   /** Without a `version`, the save replaces whatever the account holds. */
   saveVenture(trip: Trip, version?: SaveVersion): Promise<SaveResult>;
+  /** Deletes the Venture, then its photo's files. */
   deleteVenture(id: string): Promise<void>;
   /**
    * Copies Ventures saved in this browser into the account, launched (D9, plan 5.5). Idempotent:
@@ -143,7 +145,9 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
     if (reply.gone) return { outcome: 'gone' };
     return { outcome: reply.outdated ? 'outdated' : 'saved', trip: rowToTrip(reply) };
   };
+  const photos = photoApi(db, fail);
   return {
+    ...photos,
     async currentUser() {
       const client = await db();
       const { data, error } = await client.auth.getSession();
@@ -245,12 +249,19 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { error } = await client.from('ventures').delete().eq('id', id);
       if (error) fail("Couldn't delete the Venture", error);
+      // The Venture is gone either way; without it no link shows the files, which stay private to the Planner.
+      void photos.clearPhotos(id, null).catch(() => undefined);
     },
     async invitation(groupToken) {
       const client = await db();
-      const { data, error } = await client.rpc('invitation', { group_token: groupToken });
+      const [{ data, error }, photo] = await Promise.all([
+        client.rpc('invitation', { group_token: groupToken }),
+        client.rpc('invitation_photo', { group_token: groupToken }),
+      ]);
       if (error) fail("Couldn't open the invitation", error);
-      return invitationFrom(data as Record<string, unknown> | null);
+      const invitation = invitationFrom(data as Record<string, unknown> | null);
+      // Without the photo the invitation still opens, with the waves on its card.
+      return invitation && typeof photo.data === 'string' ? { ...invitation, photo: photoId(photo.data) } : invitation;
     },
     async nameInUse(groupToken, name) {
       const client = await db();

@@ -31,9 +31,9 @@ You don't need an account to answer a Venture you've been sent. To plan a Ventur
 
 ## 5. Your content
 
-You keep ownership of what you add to ORIVOIR: Venture details, notes, ideas and answers. You give us permission to store it and show it to the people your Venture's settings allow, only to run ORIVOIR. That permission ends when the content is deleted, except for copies we must keep by law or that remain briefly in backups.
+You keep ownership of what you add to ORIVOIR: Venture details, photos, notes, ideas and answers. You give us permission to store it and show it to the people your Venture's settings allow, only to run ORIVOIR. That permission ends when the content is deleted, except for copies we must keep by law or that remain briefly in backups.
 
-You're responsible for what you add. Don't add anything you don't have the right to share.
+You're responsible for what you add. Don't add anything you don't have the right to share, including photos of people who haven't agreed to it. To report a photo, email privacy@orivoir.com.
 
 ## 6. What you agree not to do
 

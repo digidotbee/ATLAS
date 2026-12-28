@@ -208,6 +208,65 @@ describe('invite link previews', () => {
     expect(draw).toHaveBeenCalledTimes(1);
   });
 
+  describe('with a photo', () => {
+    const PATH = 'planner/venture/10000000-0000-4000-8000-000000000001.jpg';
+    const pictured: InvitePreview = { ...open, photo: PATH };
+    /** The database and the bucket: `current` is the Venture's photo right now. */
+    function server(preview: InvitePreview, current: string | null, file = true) {
+      const e = env(preview).env;
+      const asked = vi.fn(async (url: string, _init: RequestInit) => {
+        if (url.includes('/storage/')) return file ? new Response(new Uint8Array([255, 216, 255])) : new Response('', { status: 400 });
+        return Response.json(url.endsWith('invitation_photo') ? current : { ...preview, photo: current });
+      });
+      vi.stubGlobal('fetch', asked);
+      const kept = new Map<string, Response>();
+      const cache = { match: async (r: Request) => kept.get(r.url)?.clone(), put: async (r: Request, res: Response) => { kept.set(r.url, res); } };
+      return { e, asked, cache, files: () => asked.mock.calls.filter(([url]) => url.includes('/storage/')) };
+    }
+    const photoUrl = `https://orivoir.com/invite/${TOKEN}/photo.jpg?v=1`;
+
+    it('CREW-07 the invitation\'s photo comes from the private bucket, with the link in a header and never in an address', async () => {
+      const { e, files, cache } = server(pictured, PATH);
+      const res = await handle(new Request(photoUrl), e, null, cache);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toBe('image/jpeg');
+      expect(res.headers.get('cache-control')).toMatch(/^private/);
+      const [url, init] = files()[0];
+      expect(url).toBe(`https://example.supabase.co/storage/v1/object/authenticated/venture-photos/${PATH}`);
+      expect(init.headers).toMatchObject({ 'x-invitation-token': TOKEN });
+      // A second visitor's copy comes from the cache, after the database confirms the photo.
+      expect((await handle(new Request(photoUrl), e, null, cache)).status).toBe(200);
+      expect(files()).toHaveLength(1);
+    });
+
+    it('CREW-07 a removed photo stops showing at once, on the invitation and in the chat picture, cached or not', async () => {
+      const shown = server(pictured, PATH);
+      const draw = vi.fn(async () => new Uint8Array([1]));
+      const card = cardImageUrl('https://orivoir.com', TOKEN, previewFields(pictured));
+      expect(card).toContain('/card.jpg?v=');
+      expect((await handle(new Request(card), shown.e, draw, shown.cache)).headers.get('content-type')).toBe('image/jpeg');
+      await handle(new Request(photoUrl), shown.e, null, shown.cache);
+      const removed = server(open, null);
+      expect((await handle(new Request(photoUrl), removed.e, null, shown.cache)).status).toBe(404);
+      const res = await handle(new Request(card), removed.e, draw, shown.cache);
+      expect(res.status).toBe(302);
+      expect(res.headers.get('location')).toBe(cardImageUrl('https://orivoir.com', TOKEN, previewFields(open)));
+    });
+
+    it('CREW-07 the chat picture is drawn with the photo itself, or with the waves, uncached, when it can\'t be read', async () => {
+      const card = cardImageUrl('https://orivoir.com', TOKEN, previewFields(pictured));
+      const draw = vi.fn(async (_fields: { photo?: string }) => new Uint8Array([1]));
+      const good = server(pictured, PATH);
+      await handle(new Request(card), good.e, draw, good.cache);
+      expect(draw.mock.calls[0][0].photo).toBe('data:image/jpeg;base64,/9j/');
+      const bad = server(pictured, PATH, false);
+      const res = await handle(new Request(card), bad.e, draw, bad.cache);
+      expect(draw.mock.calls[1][0].photo).toBeUndefined();
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      expect(await bad.cache.match(new Request(card))).toBeUndefined();
+    });
+  });
+
   it('invitation pages carry the same security headers as the static files', async () => {
     const block = /^\/\*\n((?: {2}.+\n)+)/m.exec(headersFile)![1];
     const written = Object.fromEntries(block.trim().split('\n').map((l) => l.trim().split(/: (.*)/).slice(0, 2)));

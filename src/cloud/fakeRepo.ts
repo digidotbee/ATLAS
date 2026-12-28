@@ -24,6 +24,8 @@ export interface FakeRepo extends CloudRepo {
   spots: Map<string, { venture?: string; open?: boolean; late?: boolean; requests: (CrewSpotRequest & { account: string; emailMe?: boolean; raised?: boolean })[] }>;
   /** What the signed-in account sees in the app. */
   notices: Notices;
+  /** Photo files by path; whole photos sit beside them. */
+  photos: Map<string, Blob>;
   /** A project with no email key yet, so nobody is notified. */
   emailOff?: boolean;
 }
@@ -51,6 +53,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     rosters: new Map(),
     spots: new Map(),
     notices: { asked: [], letIn: [] },
+    photos: new Map(),
     async currentUser() {
       return user;
     },
@@ -136,6 +139,29 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async deleteVenture(id) {
       repo.calls.push(`deleteVenture ${id}`);
       repo.rows.delete(id);
+      await repo.clearPhotos(id, null);
+    },
+    async uploadPhoto(ventureId, { framed, whole }) {
+      repo.calls.push(`uploadPhoto ${ventureId}`);
+      if (!user) throw new CloudError("Couldn't save the photo: Not signed in");
+      const path = `${user.id}/${ventureId}/${crypto.randomUUID()}.jpg`;
+      repo.photos.set(path, framed);
+      repo.photos.set(path.replace('.jpg', '-full.jpg'), whole);
+      return path;
+    },
+    async photoUrl(path) {
+      return repo.photos.has(path) ? `https://photos.test/${path}` : null;
+    },
+    async wholePhoto(path) {
+      const whole = repo.photos.get(path.replace('.jpg', '-full.jpg'));
+      if (!whole) throw new CloudError("Couldn't open the photo: Object not found");
+      return whole;
+    },
+    async clearPhotos(ventureId, keep) {
+      repo.calls.push(`clearPhotos ${ventureId}`);
+      for (const path of repo.photos.keys()) {
+        if (path.includes(`/${ventureId}/`) && (!keep || !path.startsWith(keep.replace('.jpg', '')))) repo.photos.delete(path);
+      }
     },
     // The Crew side, enough for page tests: one Venture per group token in `crew`.
     async invitation(groupToken) {

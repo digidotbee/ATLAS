@@ -287,6 +287,10 @@ export interface Trip {
   maxCrewOptIns?: number;
   /** The group link's token, from the server once launched with an account (M2 part 4). Read only. */
   groupToken?: string;
+  /** The card's photo in the private venture-photos bucket; the browser asks for an address to show it (PRD v0.92). */
+  photoPath?: string;
+  /** How far along the photo the card's window sits, 0 to 100 (**Move**). */
+  photoPosition?: number;
   /** Which saved version of the Venture this is, from the server, so an older copy can't save over a newer one. Read only. */
   revision?: string;
   /** The date was locked before anyone answered, so new people still join, as for a fixed date. Set by the server. */

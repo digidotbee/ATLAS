@@ -2,3 +2,32 @@
    Who with Invite your Crew, and on the invitation. The link preview draws it in the Worker. */
 .venture-slide { display: block; margin: 0; max-width: 600px; }
 .venture-slide > svg { display: block; width: 100%; height: auto; }
+
+/* The photo in the card's window (PRD v0.92): its button right under the card, then its panel. */
+.card-photo { margin: -8px 0 8px; }
+.card-photo-panel { padding-bottom: 16px; }
+.card-photo-panel .list-rows { border-block: 1px solid var(--line); }
+.card-photo-window {
+  aspect-ratio: 3 / 2;
+  max-width: 420px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+/* A drag here moves the photo, so it can't also scroll the page. */
+.card-photo-window[data-movable] { cursor: grab; touch-action: none; }
+.card-photo-window[data-movable]:active { cursor: grabbing; }
+.card-photo-window > img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.card-photo-move {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  min-height: 44px;
+  font: 600 16px/20px var(--sans);
+}
+.card-photo-move input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--selected); }
+.card-photo-panel { scroll-margin-block: 84px 109px; }
+.plan-board .board-cover .card-photo-panel p { margin: 8px 0 14px; color: var(--ink-soft); }
+.card-photo-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.card-photo-error { margin: 0 0 8px; color: var(--danger); }

@@ -3,9 +3,10 @@
  * and its fonts, which only a Worker build can import. Card pictures are kept in Cloudflare's cache.
  */
 import wasm from '@resvg/resvg-wasm/index_bg.wasm';
+import jpeg from '@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm';
 import bebasNeue400 from './fonts/bebas-neue-400.ttf';
 import dmMono400 from './fonts/dm-mono-400.ttf';
-import { cardPng } from './cardImage';
+import { cardPicture } from './cardImage';
 import { handle, type Env } from './invite';
 
 // Vite's client types call a .ttf import a URL string; in the Worker it is the file's bytes.
@@ -15,6 +16,6 @@ declare const caches: { default: { match(r: Request): Promise<Response | undefin
 
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
-    return handle(request, env, (fields) => cardPng(fields, wasm, fonts), caches.default);
+    return handle(request, env, (fields) => cardPicture(fields, { renderer: wasm, jpeg }, fonts), caches.default);
   },
 };
