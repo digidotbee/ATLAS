@@ -117,6 +117,19 @@ function picture(id: string, box: { x: number; y: number; width: number; height:
     '</g></g>';
 }
 
+/** A photo takes on slide film's color: a little less saturated, blacks lifted, warm. */
+function photoDefs(id: string): string {
+  return `<filter id="${id}-film" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.82"/>` +
+    '<feComponentTransfer><feFuncR type="linear" slope="0.9" intercept="0.085"/><feFuncG type="linear" slope="0.88" intercept="0.075"/><feFuncB type="linear" slope="0.8" intercept="0.09"/></feComponentTransfer></filter>';
+}
+
+/** The Venture's photo filling the window; the ground alone until its address is known. */
+function photoPicture(id: string, box: { x: number; y: number; width: number; height: number }, href: string): string {
+  const place = `x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}"`;
+  return `<g clip-path="url(#${id}-window)"><rect ${place} fill="${p['--deep']}"/>` +
+    `${href && `<image ${place} href="${esc(href)}" preserveAspectRatio="xMidYMid slice" filter="url(#${id}-film)"/>`}</g>`;
+}
+
 /** Fibers in the card: short, faint curls, scattered the same way every time, clear of the pressed letters. */
 function fibers(width: number, height: number): string {
   let seed = 7;
@@ -135,7 +148,7 @@ function fibers(width: number, height: number): string {
 const INKS = ['--coral', '--butter', '--sky'];
 
 /**
- * The small printed picture beside a Venture in a list, until cover photos (after R1): the same sea
+ * The small printed picture beside a Venture in a list, until it has a photo: the same sea
  * as its slide, a stretch and an ink of its own that never change, because they come from its ID.
  */
 export function ventureThumbSvg(ventureId: string, id: string): string {
@@ -169,7 +182,7 @@ function fromLine(planner: string): string {
 
 /**
  * The Venture as a 35 mm slide (design system §9), as an SVG document: a paper mount with the title
- * stamped on it, the lit waves in its window, and the dates at its foot. `id` keeps gradient and
+ * stamped on it, its photo or the lit waves in its window, and the dates at its foot. `id` keeps gradient and
  * filter names unique when several slides share a page. It's clear around the mount, except in a
  * chat, where the whole slide sits on the app's own ground with room at its sides.
  */
@@ -198,8 +211,7 @@ function slideParts(f: CardFields, use: SlideUse, id: string): string {
   const bottom = height - MOUNT.bottom;
   const face = `x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="28"`;
   const out: string[] = [];
-  out.push('<defs>', printDefs(id), stampDefs(id));
-  out.push(waveDefs(id));
+  out.push('<defs>', stampDefs(id), f.photo === undefined ? printDefs(id) + waveDefs(id) : photoDefs(id));
   out.push(`<linearGradient id="${id}-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
   out.push(`<clipPath id="${id}-mount"><rect ${face}/></clipPath>`);
   out.push(`<clipPath id="${id}-window"><rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16"/></clipPath>`);
@@ -237,7 +249,7 @@ function slideParts(f: CardFields, use: SlideUse, id: string): string {
 
   // The window, in its dark frame, with light on the card's cut edge below it.
   out.push(`<rect x="${w.x - 4}" y="${w.y}" width="${w.width + 8}" height="${w.height + 8}" rx="20" fill="#fff"/>`);
-  out.push(picture(id, w));
+  out.push(f.photo === undefined ? picture(id, w) : photoPicture(id, w, f.photo));
   out.push(`<rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16" fill="none" stroke="${ink}" stroke-width="9"/>`);
 
   if (L.foot) {

@@ -143,9 +143,9 @@ describe('split store contexts (refactor audit item 2)', () => {
     expect(Object.keys(store).sort()).toEqual(
       [
         'data', 'localData', 'importable',
-        'cloud', 'crew', 'importOfferDismissed',
+        'cloud', 'crew', 'photos', 'importOfferDismissed',
         'loadError', 'saveError', 'sync', 'syncSettings', 'gistExportOnly',
-        'importLocal', 'dismissImportOffer', 'addTrip', 'launchTrip', 'saveInvitation', 'savePending', 'saveChange', 'sendCode', 'verifyCode', 'signInWithGoogle',
+        'importLocal', 'dismissImportOffer', 'addTrip', 'launchTrip', 'saveInvitation', 'savePending', 'saveChange', 'savePhoto', 'sendCode', 'verifyCode', 'signInWithGoogle',
         'signOut', 'saveAccountProfile', 'refreshCloud', 'reloadVentures', 'dismissReplaced', 'updateTrip', 'dispatchBoard', 'deleteTrip', 'updateProfile',
         'saveClimate', 'replaceAll', 'resetCorruptLocal', 'connectSync', 'disconnectSync', 'syncNow', 'resolveConflict',
       ].sort(),

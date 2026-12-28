@@ -9,6 +9,7 @@ import { useVentures, useStoreActions } from '../state/store';
 import { ImportOffer } from './ImportOffer';
 import { NoticeList } from './Notices';
 import { useCrewCounts } from './useCrewRoster';
+import { useVenturePhoto } from './useCardPhoto';
 import { usePlannerName } from './usePlannerName';
 import { placeLine, standing, VentureCard, whenText } from './VentureCard';
 import { todayISO } from './common';
@@ -88,7 +89,7 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
 }
 
 function VentureRow({ t, counts, heading, menu }: { t: Trip; counts: Record<string, number>; heading: 'h2' | 'h3'; menu?: boolean }) {
-  return <VentureCard t={t} heading={heading} spots={counts[t.id] ?? null} link={href({ page: 'trip', id: t.id, tab: 'plan' })} actions={menu && <TripMenu t={t} />} />;
+  return <VentureCard t={t} photo={useVenturePhoto(t)} heading={heading} spots={counts[t.id] ?? null} link={href({ page: 'trip', id: t.id, tab: 'plan' })} actions={menu && <TripMenu t={t} />} />;
 }
 
 /** Soonest first, then the ones still finding a date (latest edit first). A Venture that's over is never next. */
@@ -105,7 +106,7 @@ export function inOrder(trips: Trip[], today = todayISO()): { next: Trip | null;
 function NextVenture({ t, spots }: { t: Trip; spots: number | null }) {
   const id = `next-${useId()}`;
   const planner = usePlannerName();
-  const fields = cardFieldsOf(t, planner, dateOrderOf());
+  const fields = cardFieldsOf(t, planner, dateOrderOf(), useVenturePhoto(t));
   const lines = [placeLine(t), standing(t, spots)].filter(Boolean);
   const date = chosenDate(t);
   const timed = !!(date?.startTime || date?.endTime);

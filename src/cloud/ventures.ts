@@ -53,6 +53,9 @@ export interface VentureWrite {
   budget_basis: 'total' | 'per_person';
   currency: string;
   cushion_pct: number;
+  /** The card's photo (PRD v0.92): its file in the venture-photos bucket, and where the window sits on it. */
+  photo_path: string | null;
+  photo_position: number | null;
   planning_data: PlanningData;
 }
 
@@ -77,7 +80,7 @@ export interface VentureRow extends VentureWrite {
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
   'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,length_nights,' +
-  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,planning_data,group_budget,group_token,open_after_lock,revision,' +
+  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,photo_path,photo_position,planning_data,group_budget,group_token,open_after_lock,revision,' +
   'launched_at,created_at,updated_at';
 
 /** Trip fields that live in their own columns, so `planning_data` leaves them out. */
@@ -96,6 +99,8 @@ const COLUMN_FIELDS = [
   'groupToken',
   'openAfterLock',
   'revision',
+  'photoPath',
+  'photoPosition',
   'contingencyPct',
   'createdAt',
   'updatedAt',
@@ -190,6 +195,8 @@ export function tripToRow(input: Trip): VentureWrite {
     budget_basis: budgetBasisOf(trip) === 'perPerson' ? 'per_person' : 'total',
     currency: trip.currency,
     cushion_pct: Math.min(100, Math.max(0, trip.contingencyPct)),
+    photo_path: trip.photoPath ?? null,
+    photo_position: trip.photoPath ? trip.photoPosition ?? 50 : null,
     planning_data: planningData,
   };
 }
@@ -231,6 +238,7 @@ export function rowToTrip(row: VentureRow): Trip {
     ...(row.group_token ? { groupToken: row.group_token } : {}),
     ...(row.open_after_lock ? { openAfterLock: true } : {}),
     ...(row.revision ? { revision: row.revision } : {}),
+    ...(row.photo_path ? { photoPath: row.photo_path, photoPosition: row.photo_position ?? 50 } : {}),
     currency: row.currency,
     budgetTotal: numberOrNull(row.group_budget),
     budgetBasis: perPerson ? 'perPerson' : 'total',
@@ -292,7 +300,8 @@ export function briefFrom(trip: Pick<Trip, 'answers' | 'notes'>): VentureBrief {
  */
 export function importRow(input: Trip, plannerId: string, importedAt: string): VentureImport {
   const trip = dropChildDetails(migrateTrip(input));
+  // A backup can name another Venture's photo, whose file stays with that Venture.
   // The board reads planning_data. Keep its draft visibility aligned with brief_shared on import.
-  const { id: _browserId, ...row } = tripToRow({ ...trip, briefShared: false });
+  const { id: _browserId, ...row } = tripToRow({ ...trip, briefShared: false, photoPath: undefined });
   return { ...row, ...briefFrom(trip), planner_id: plannerId, legacy_local_id: input.id, launched_at: importedAt };
 }

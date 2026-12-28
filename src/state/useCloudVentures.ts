@@ -277,6 +277,19 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
     return true;
   }, [saveNow]);
 
+  /** The card's photo (CREW-07): upload, save on the Venture, then delete the files it replaced. */
+  const savePhoto = useCallback<StoreActions['savePhoto']>(async (id, photo) => {
+    if (!repo) throw new CloudError('Log in to add a photo.');
+    const session = dirtyIds.current;
+    const path = photo ? await repo.uploadPhoto(id, photo) : undefined;
+    const trip = cloudTripsRef.current.find((t) => t.id === id);
+    if (!trip || session !== dirtyIds.current) throw new CloudError('This Venture changed. Review it and try again.');
+    await saveCloudChange(trip, (t) => ({ ...t, photoPath: path, photoPosition: photo ? photo.position : undefined }));
+    // Nothing shows the old files now. If this fails, the next photo change or deleting the Venture clears them.
+    const clear = () => repo.clearPhotos(id, path ?? null);
+    void clear().catch(clear).catch(() => undefined);
+  }, [repo, saveCloudChange]);
+
   const deleteCloud = useCallback((id: string) => {
     const pending = pendingDeletes.current;
     if (pending.has(id)) return true;
@@ -312,6 +325,6 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   return {
     cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError, replaced, dismissReplaced,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
-    launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange,
+    launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, savePhoto,
   };
 }

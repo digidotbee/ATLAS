@@ -1,5 +1,6 @@
 import type { BoardAction } from '../domain/board';
 import type { AccountProfile, AccountProfileInput, CloudUser, ImportResult } from '../cloud/repo';
+import type { PhotoApi, PreparedPhoto } from '../cloud/photos';
 import type { ReplacedVenture } from './useCloudVentures';
 import type { SyncSettings } from '../storage/local';
 import type { CrewApi } from '../cloud/crew';
@@ -62,6 +63,8 @@ export interface StoreCloud {
   cloud: CloudStatus;
   /** The group link's database functions (M2 part 4), or null in browser-only builds. */
   crew: CrewApi | null;
+  /** Where a Venture's photo comes from (CREW-07), or null in browser-only builds. */
+  photos: Pick<PhotoApi, 'photoUrl' | 'wholePhoto'> | null;
   /** The signed-in Planner answered **Not now** to the import offer in this browser. */
   importOfferDismissed: boolean;
 }
@@ -102,6 +105,11 @@ export interface StoreActions {
    * is there, otherwise at once in this browser. Rejects with a CloudError the Planner can read.
    */
   saveChange(trip: Trip, fn: (t: Trip) => Trip): Promise<void>;
+  /**
+   * Puts a photo on the Venture's card, or takes it off with null (CREW-07). Resolves once the account
+   * holds the change; until then the card keeps what it had. The files it replaces are deleted.
+   */
+  savePhoto(ventureId: string, photo: (PreparedPhoto & { position: number }) | null): Promise<void>;
   /**
    * Sends waiting changes to the account now instead of after the autosave delay, for a change made
    * just before the Planner is likely to leave, such as sharing. A failure waits like any autosave.

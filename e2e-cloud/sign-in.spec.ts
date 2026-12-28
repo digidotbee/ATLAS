@@ -883,3 +883,79 @@ test('CREW-08 / CREW-05 someone who missed RSVP by asks to come back, and both p
   await expect(Marcus.getByLabel('Waiting on you')).toHaveCount(0);
   await Marcus.context().close();
 });
+
+test('CREW-07 the Planner adds a photo to the card without its location, the group link shows it, and removing it deletes the files', async ({ page, browser }) => {
+  const email = `photo-${Date.now()}@example.test`;
+  let key = '';
+  page.on('request', (r) => { key ||= r.headers().apikey ?? ''; });
+  const sql = (query: string) => execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-tA', '-c', query]).toString().trim();
+  await draftToLaunch(page);
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await signIn(page, email);
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page.getByRole('button', { name: 'Add a photo' })).toBeVisible();
+
+  // An upright photo with a made-up camera note where a phone writes its location.
+  const jpeg = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 1200;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#d8703f';
+    ctx.fillRect(0, 0, 900, 600);
+    ctx.fillStyle = '#2f6f8f';
+    ctx.fillRect(0, 600, 900, 600);
+    const blob = await new Promise<Blob>((resolve) => canvas.toBlob((b) => resolve(b!), 'image/jpeg'));
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  const note = Buffer.from('SECRET-LOCATION');
+  const photo = Buffer.concat([Buffer.from(jpeg.slice(0, 2)), Buffer.from([0xff, 0xe1, 0, note.length + 2]), note, Buffer.from(jpeg.slice(2))]);
+  await page.getByLabel('Choose a photo').setInputFiles({ name: 'crew.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await expect(page.getByText('Anyone with the link can see this photo. Please leave out children and home addresses.')).toBeVisible();
+  await page.getByRole('slider', { name: 'Move' }).fill('0');
+  await page.getByRole('button', { name: 'Save photo' }).click();
+  const image = page.locator('.board-cover .venture-slide image');
+  await expect(image).toHaveAttribute('href', /\/storage\/v1\/object\/sign\/venture-photos\//);
+  await expect(page.getByRole('button', { name: 'Photo', exact: true })).toBeFocused();
+  const signed = (await image.getAttribute('href'))!;
+  const file = Buffer.from(await (await fetch(signed)).arrayBuffer());
+  expect(file.includes('SECRET-LOCATION')).toBe(false);
+
+  // What the Worker does for the group link (src/worker/invite.ts): the link in a header opens this photo alone.
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByLabel('Max crew opt-ins').fill('4');
+  const [path] = /[^/]+\/[^/]+\/[^/?]+\.jpg/.exec(signed)!;
+  const { origin } = new URL(signed);
+  const token = sql(`select group_token from public.ventures where photo_path = '${path}'`);
+  const open = (name: string, link?: string) => fetch(`${origin}/storage/v1/object/authenticated/venture-photos/${name}`, {
+    headers: { apikey: key, ...(link ? { 'x-invitation-token': link } : {}) },
+  });
+  expect((await open(path, token)).status).toBe(200);
+  expect((await open(path)).status).toBeGreaterThanOrEqual(400);
+  expect((await open(path, 'not-the-link')).status).toBeGreaterThanOrEqual(400);
+  expect((await open(path.replace('.jpg', '-full.jpg'), token)).status).toBeGreaterThanOrEqual(400);
+
+  // A guest's invitation shows it. This test's server has no Worker, so its part is answered here.
+  const guest = await (await browser.newContext()).newPage();
+  await guest.route('**/invite/*/photo.jpg*', async (route) => {
+    const res = await open(path, token);
+    await route.fulfill({ status: res.status, contentType: 'image/jpeg', body: Buffer.from(await res.arrayBuffer()) });
+  });
+  await guest.goto(`./invite/${token}`);
+  await expect(guest.locator('.invite-asked image')).toHaveAttribute('href', /\/photo\.jpg\?v=/);
+
+  // Move opens the whole photo again.
+  await page.getByRole('button', { name: 'Photo', exact: true }).click();
+  await page.getByRole('button', { name: 'Move', exact: true }).click();
+  await expect(page.getByRole('slider', { name: 'Move' })).toHaveValue('0');
+  await page.getByRole('slider', { name: 'Move' }).fill('100');
+  await page.getByRole('button', { name: 'Save photo' }).click();
+  await expect(image).not.toHaveAttribute('href', signed);
+  await expect.poll(() => sql(`select count(*) from storage.objects where name like '${path.replace(/[^/]+$/, '')}%'`)).toBe('2');
+
+  await page.getByRole('button', { name: 'Photo', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove photo' }).click();
+  await page.getByRole('button', { name: 'Remove photo' }).click();
+  await expect(page.getByRole('button', { name: 'Add a photo' })).toBeVisible();
+  await expect.poll(() => sql(`select count(*) from storage.objects where name like '${path.replace(/[^/]+$/, '')}%'`)).toBe('0');
+});

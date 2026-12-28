@@ -1,9 +1,10 @@
 /**
- * M3 part 3 (CREW-07): the link-preview picture as a PNG, drawn from `ventureSlideSvg` (the slide
+ * M3 part 3 (CREW-07): the link-preview picture, a PNG, or a JPEG when it has a photo, drawn from `ventureSlideSvg` (the slide
  * with its title and dates, PRD v0.73) by resvg, a Rust SVG renderer compiled to WebAssembly. Bebas Neue
  * and DM Mono travel with the Worker (SIL Open Font License, `fonts/`), so every chat sees the same
  * picture; no system fonts are used.
  */
+import encodeJpeg, { init as initJpeg } from '@jsquash/jpeg/encode';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import { CARD_WIDTH, ventureSlideSvg, type CardFields } from '../domain/ventureCard';
 
@@ -20,8 +21,17 @@ function drawable(title: string): string {
   return title.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f\u20e3]/gu, '').replace(/\s+/g, ' ').trim();
 }
 
-export async function cardPng(fields: CardFields, wasm: WebAssembly.Module | BufferSource, fonts: Uint8Array[]): Promise<Uint8Array> {
-  await initRenderer(wasm);
+let jpegReady: Promise<void> | null = null;
+
+/** Quality 85 keeps the slide's small letters clean at about a quarter of WhatsApp's 600 KB. */
+const JPEG_QUALITY = 85;
+
+/**
+ * The picture: a PNG, or, with a photo, a JPEG by MozJPEG (`@jsquash/jpeg`, Apache-2.0), because the
+ * renderer only writes PNGs and a photo's would be too large for a chat.
+ */
+export async function cardPicture(fields: CardFields, wasm: { renderer: WebAssembly.Module | BufferSource; jpeg: WebAssembly.Module }, fonts: Uint8Array[]): Promise<Uint8Array> {
+  await initRenderer(wasm.renderer);
   const svg = ventureSlideSvg({ ...fields, title: drawable(fields.title), planner: drawable(fields.planner) }, 'chat', 'p');
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: CARD_WIDTH },
@@ -30,7 +40,12 @@ export async function cardPng(fields: CardFields, wasm: WebAssembly.Module | Buf
   try {
     const image = resvg.render();
     try {
-      return image.asPng();
+      if (!fields.photo) return image.asPng();
+      jpegReady ??= initJpeg(wasm.jpeg);
+      await jpegReady;
+      const { width, height } = image;
+      const data = new Uint8ClampedArray(image.pixels);
+      return new Uint8Array(await encodeJpeg({ data, width, height, colorSpace: 'srgb' }, { quality: JPEG_QUALITY }));
     } finally {
       image.free();
     }

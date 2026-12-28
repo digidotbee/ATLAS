@@ -23,6 +23,7 @@ ORIVOIR helps people plan time together. This policy explains what ORIVOIR colle
 **If you plan a Venture**
 
 - The details you enter: its name, place or vibe, broad area, time zone, dates and times, deadlines, budget, expected headcount and spot limit, and your planning notes.
+- A photo for the Venture's card, if you add one. Your browser removes its location and camera details before it's uploaded. We also keep the uncropped photo so you can move it later; no one you share the Venture with can open that one. Please leave out children and home addresses.
 
 **If you answer a Venture**
 
@@ -39,7 +40,7 @@ ORIVOIR helps people plan time together. This policy explains what ORIVOIR colle
 **What we don't collect**
 
 - Your contacts or phone number. Planners invite people by sharing a link from their own phone.
-- Children's details, such as ages. If you're a parent and want anything about your child removed, email privacy@orivoir.com and we'll delete it.
+- Children's details, such as ages. If you're a parent and want anything about your child removed, including a photo, email privacy@orivoir.com and we'll delete it.
 - Payment information or your device's location.
 
 ## 2. How we use it
@@ -55,7 +56,7 @@ We don't sell or rent personal information, use it for advertising, or send mark
 
 - **The Planner** sees everyone's names, answers and RSVPs, and the names of people who ask for a spot or to come back.
 - **The Crew** sees the Venture and each other's names and answers. If a place is marked as someone's home, its address shows only to the people the Planner approves.
-- **Link previews and calendar feeds** show only the Venture title, dates, deadlines, the Planner's first name and the link. Never Crew names, answers or a place. Anyone you share a feed or link with sees the same. The Planner can reset the feed link, which stops updates for everyone subscribed.
+- **Link previews and calendar feeds** show only the Venture title, dates, deadlines, the Planner's first name, the Venture's photo if it has one, and the link. (Calendar feeds never include the photo.) Never Crew names, answers or a place. Anyone you share a feed or link with sees the same. The Planner can reset the feed link, which stops updates for everyone subscribed.
 - Anyone you forward your private response link to can answer as you. Keep it to yourself, or use **Copy your private link** to move to another device.
 - If a Venture is cancelled, its links show only that it was cancelled, its dates and the Planner's first name.
 

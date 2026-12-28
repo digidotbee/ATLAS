@@ -12,7 +12,9 @@ import { Reveal } from './Reveal';
 import { RsvpByField } from './RsvpByField';
 import { ShareMenu } from './ShareMenu';
 import { useInviteShare } from './useInviteShare';
+import { useVenturePhoto } from './useCardPhoto';
 import { usePlannerName } from './usePlannerName';
+import { VenturePhoto } from './VenturePhoto';
 
 /**
  * **Invite your Crew** (LAUNCH-04, LAUNCH-06, PRD *Crew opt-in and sharing*), at the top of the
@@ -119,6 +121,8 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
       </div></Reveal>
       {/* The card follows what the panel asks, so tapping the button always shows the next step in place. */}
       {!onWho && <VentureCardPreview trip={shared} planner={planner} />}
+      {/* A photo needs somewhere to live: the account the Venture is saved in. */}
+      {!onWho && trip.groupToken && <VenturePhoto key={trip.id} trip={trip} />}
       {afterCard && <div className="board-setup board-setup-invite">{afterCard}</div>}
       {children && <div className="board-setup">{children}</div>}
     </div>
@@ -130,7 +134,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
  * will save, from preview-safe fields only. The invitation and the link preview draw the same slide.
  */
 function VentureCardPreview({ trip, planner }: { trip: Trip; planner: string }) {
-  const fields = cardFieldsOf(trip, planner, dateOrderOf());
+  const fields = cardFieldsOf(trip, planner, dateOrderOf(), useVenturePhoto(trip));
   return (
     <figure
       className="venture-slide"

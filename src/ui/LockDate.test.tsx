@@ -326,6 +326,7 @@ describe('Change the date after a lock (D7)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save new date' }));
     expect(await screen.findByRole('img', { name: /Thu, Jan 28 – Fri, Jan 29\. The dates are set\. RSVP by / })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Let your Crew know' })).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Share the date' }));
+    // Focus moves in an effect after the card is drawn, which a busy machine can run a moment later.
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Share the date' })));
   });
 });

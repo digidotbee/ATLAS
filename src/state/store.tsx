@@ -75,7 +75,7 @@ export function StoreProvider({
     updateProfile, saveClimate, replaceAll, resetCorruptLocal,
   } = useLocalData();
   const {
-    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, flushCloud,
+    cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, savePhoto, flushCloud,
     sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud, dismissReplaced,
   } = useAccount(repo, invalidConfig, googleProp);
   const { merged, importable, importOfferDismissed, importLocal, dismissImportOffer } =
@@ -111,7 +111,7 @@ export function StoreProvider({
   }, [mutate, deleteCloud]);
 
   const ventures = useMemo<StoreVentures>(() => ({ data: merged, localData: data, importable }), [merged, data, importable]);
-  const cloudPart = useMemo<StoreCloud>(() => ({ cloud, crew: repo, importOfferDismissed }), [cloud, repo, importOfferDismissed]);
+  const cloudPart = useMemo<StoreCloud>(() => ({ cloud, crew: repo, photos: repo, importOfferDismissed }), [cloud, repo, importOfferDismissed]);
   const syncPart = useMemo<StoreSync>(
     () => ({ loadError, saveError, sync, syncSettings, gistExportOnly }),
     [loadError, saveError, sync, syncSettings, gistExportOnly],
@@ -123,6 +123,7 @@ export function StoreProvider({
     launchTrip,
     saveInvitation,
     saveChange,
+    savePhoto,
     savePending: flushCloud,
     sendCode,
     verifyCode,
@@ -150,6 +151,7 @@ export function StoreProvider({
     launchTrip,
     saveInvitation,
     saveChange,
+    savePhoto,
     flushCloud,
     sendCode,
     verifyCode,

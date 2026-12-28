@@ -12,6 +12,7 @@
 import { CARD_HEIGHT, CARD_WIDTH, cardDescription, previewBarColor, previewDates, previewLine, runsInPlannerOrder, type CardFields } from '../domain/ventureCard';
 import { cardVersion } from './cardImage';
 import { secured } from './headers';
+import { photoId } from '../cloud/photos';
 import type { Availability, DateRange } from '../domain/types';
 
 export interface Env {
@@ -30,13 +31,16 @@ export interface InvitePreview {
   runs: DateRange[];
   deadline: string | null;
   date_order: 'month_first' | 'day_first';
+  /** The card's photo in the private venture-photos bucket (PRD v0.92). */
+  photo?: string | null;
 }
 
 /** How long a page or picture waits for the database before going on without the preview. */
 const PREVIEW_TIMEOUT_MS = 3000;
 
 const INVITE_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/?$/;
-const CARD_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/card\.png$/;
+const CARD_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/card\.(?:png|jpg)$/;
+const PHOTO_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/photo\.jpg$/;
 
 export function inviteToken(pathname: string): string | null {
   return INVITE_PATH.exec(pathname)?.[1] ?? null;
@@ -46,12 +50,15 @@ export function cardToken(pathname: string): string | null {
   return CARD_PATH.exec(pathname)?.[1] ?? null;
 }
 
-/** The card picture's address: its version changes whenever the card does, so it can be cached for good. */
+/**
+ * The card picture's address: its version changes whenever the card does, so it can be cached for good.
+ * With a photo it's a JPEG: as a PNG it would pass WhatsApp's 600 KB.
+ */
 export function cardImageUrl(origin: string, token: string, fields: CardFields): string {
-  return `${origin}/invite/${token}/card.png?v=${cardVersion(fields)}`;
+  return `${origin}/invite/${token}/card.${fields.photo ? 'jpg' : 'png'}?v=${cardVersion(fields)}`;
 }
 
-/** Draws the card picture; the Worker's entry supplies it, with the renderer and fonts. */
+/** Draws the card picture, as a JPEG when it has a photo; the Worker's entry supplies it, with the renderer and fonts. */
 export type DrawCard = (fields: CardFields) => Promise<Uint8Array>;
 export interface ImageCache {
   match(request: Request): Promise<Response | undefined>;
@@ -70,6 +77,8 @@ export function previewFields(p: InvitePreview): CardFields {
     dated: p.dated,
     deadline: p.deadline,
     dateOrder: p.date_order,
+    // The photo's ID here; `cardImage` swaps in the picture itself just before drawing.
+    ...(p.photo ? { photo: photoId(p.photo) } : {}),
   };
 }
 
@@ -128,9 +137,10 @@ export function withPreview(html: string, fields: CardFields, pageUrl: string, i
     .replace('</head>', () => `    ${themeColor}\n    ${previewTags(fields, pageUrl, imageUrl)}\n  </head>`);
 }
 
-export async function readPreview(env: Env, token: string, fetcher: typeof fetch = fetch): Promise<InvitePreview | null> {
+/** Asks a database function about a group link, as anyone with the link could. */
+async function ask(env: Env, name: string, token: string, fetcher: typeof fetch = fetch): Promise<unknown> {
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return null;
-  const response = await fetcher(`${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/invite_preview`, {
+  const response = await fetcher(`${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: {
       apikey: env.SUPABASE_PUBLISHABLE_KEY,
@@ -141,9 +151,24 @@ export async function readPreview(env: Env, token: string, fetcher: typeof fetch
     // A slow database can't hold up the invitation page: it opens without the preview's tags.
     signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
   });
-  if (!response.ok) return null;
-  const preview = (await response.json()) as InvitePreview | null;
+  return response.ok ? response.json() : null;
+}
+
+export async function readPreview(env: Env, token: string, fetcher: typeof fetch = fetch): Promise<InvitePreview | null> {
+  const preview = (await ask(env, 'invite_preview', token, fetcher)) as InvitePreview | null;
   return preview && typeof preview.title === 'string' ? preview : null;
+}
+
+/**
+ * The photo's file from the private bucket. The group link goes in a header, where the bucket's policy
+ * checks it against the Venture's current photo, so nothing else in the bucket can be read this way.
+ */
+async function readPhoto(env: Env, token: string, path: string): Promise<ArrayBuffer | null> {
+  const response = await fetch(`${env.SUPABASE_URL!.replace(/\/$/, '')}/storage/v1/object/authenticated/venture-photos/${path}`, {
+    headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY!, 'x-invitation-token': token },
+    signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
+  });
+  return response.ok ? response.arrayBuffer() : null;
 }
 
 export async function handle(request: Request, env: Env, draw: DrawCard | null, cache: ImageCache | null = null): Promise<Response> {
@@ -151,6 +176,8 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
   if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request);
   const imageToken = cardToken(url.pathname);
   if (imageToken && draw) return cardImage(request, env, imageToken, draw, cache);
+  const pictured = PHOTO_PATH.exec(url.pathname)?.[1];
+  if (pictured) return photo(request, env, pictured, cache);
   const token = inviteToken(url.pathname);
   if (!token) return secured(await env.ASSETS.fetch(request));
   // The app's shell: index.html, as the single-page app setting serves it for every route.
@@ -168,30 +195,65 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
   return secured(new Response(request.method === 'HEAD' ? null : html, { status: 200, headers }));
 }
 
+const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'public, max-age=60' } });
+
+/** A picture in Cloudflare's cache, by its address and version only, so nothing else added to an address makes the Worker work again. */
+function cacheKey(url: URL, version: string): Request {
+  return new Request(`${url.origin}${url.pathname}?v=${encodeURIComponent(version)}`, { method: 'GET' });
+}
+
+const headOf = (request: Request, response: Response) =>
+  request.method === 'HEAD' ? new Response(null, { status: response.status, headers: response.headers }) : response;
+
+/**
+ * The Venture's photo for the invitation page (CREW-07). The database is asked every time, so a photo
+ * that was changed or removed stops showing at once; only its file comes from the cache.
+ */
+async function photo(request: Request, env: Env, token: string, cache: ImageCache | null): Promise<Response> {
+  const path = await ask(env, 'invitation_photo', token).catch(() => null);
+  if (typeof path !== 'string') return secured(notFound());
+  const key = cacheKey(new URL(request.url), photoId(path));
+  const cached = await cache?.match(key).catch(() => undefined);
+  const file = cached ? await cached.arrayBuffer() : await readPhoto(env, token, path).catch(() => null);
+  if (!file) return secured(notFound());
+  const picture = (cacheControl: string) => new Response(file, { headers: { 'content-type': 'image/jpeg', 'cache-control': cacheControl } });
+  if (!cached) await cache?.put(key, picture('public, max-age=31536000')).catch(() => undefined);
+  // Only this visitor's browser keeps it, for a day.
+  return secured(headOf(request, picture('private, max-age=86400')));
+}
+
+/** A photo as the address inside the card's drawing. */
+function dataUri(jpeg: ArrayBuffer): string {
+  const bytes = new Uint8Array(jpeg);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:image/jpeg;base64,${btoa(text)}`;
+}
+
 /**
  * The card picture. Its address carries the card's version, so a cached picture is served as is;
  * a request for an outdated version is sent to the current one, and a link that no longer
- * previews answers 404.
+ * previews answers 404. A picture with a photo is checked first, so a removed photo isn't served.
  */
 async function cardImage(request: Request, env: Env, token: string, draw: DrawCard, cache: ImageCache | null): Promise<Response> {
   const url = new URL(request.url);
-  // Only the version names a picture, so nothing else added to the address makes the Worker draw again.
   const version = url.searchParams.get('v') ?? '';
-  const key = new Request(`${url.origin}${url.pathname}?v=${encodeURIComponent(version)}`, { method: 'GET' });
+  const key = cacheKey(url, version);
   const cached = await cache?.match(key).catch(() => undefined);
-  if (cached) return cached;
+  if (cached && url.pathname.endsWith('.png')) return cached;
   const preview = await readPreview(env, token).catch(() => null);
-  if (!preview) return new Response('Not found', { status: 404, headers: { 'cache-control': 'public, max-age=60' } });
+  if (!preview) return notFound();
   const fields = previewFields(preview);
   const current = cardImageUrl(url.origin, token, fields);
-  if (version !== cardVersion(fields)) {
-    return Response.redirect(current, 302);
-  }
-  const png = await draw(fields);
-  const response = new Response(png as Uint8Array<ArrayBuffer>, {
-    headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' },
+  if (`${url.pathname}?v=${version}` !== current.slice(url.origin.length)) return Response.redirect(current, 302);
+  if (cached) return cached;
+  const file = preview.photo ? await readPhoto(env, token, preview.photo).catch(() => null) : null;
+  const picture = await draw(preview.photo ? { ...fields, photo: file ? dataUri(file) : undefined } : fields);
+  // A photo that couldn't be read leaves the waves for now, so the next request tries again.
+  const whole = !preview.photo || !!file;
+  const response = new Response(picture as Uint8Array<ArrayBuffer>, {
+    headers: { 'content-type': file ? 'image/jpeg' : 'image/png', 'cache-control': whole ? 'public, max-age=31536000, immutable' : 'no-store' },
   });
-  await cache?.put(key, response.clone()).catch(() => undefined);
-  return request.method === 'HEAD' ? new Response(null, { headers: response.headers }) : response;
+  if (whole) await cache?.put(key, response.clone()).catch(() => undefined);
+  return headOf(request, response);
 }
-

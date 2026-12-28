@@ -52,6 +52,7 @@ create table storage.objects (
 
 alter table storage.objects enable row level security;
 grant select, insert, update, delete on storage.objects to authenticated;
+grant select on storage.objects to anon;
 grant select on storage.buckets to authenticated;
 
 create function storage.foldername(name text)

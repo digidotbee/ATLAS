@@ -8,6 +8,7 @@ import { ventureSlideSvg } from '../domain/card/svg';
 import { allSpotsFilled } from '../domain/crewAnswer';
 import { plannerZoneSuffix, wallTimeAt } from '../domain/timeZone';
 import { useStoreActions } from '../state/store';
+import { useCardPhoto } from './useCardPhoto';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { Wordmark } from './Masthead';
 import { CrewCalendar } from './CrewCalendar';
@@ -41,12 +42,14 @@ const visitorOrder = (): CardDateOrder => {
  * with who invited you, the dates and the deadline. Once joining has closed, the reason takes the
  * question's place (`Departed`).
  */
-function Asked({ invite, closed, showDeadline, answered }: { invite: Invitation; closed: string | null; showDeadline: boolean; answered: boolean }) {
+function Asked({ invite, token, closed, showDeadline, answered }: { invite: Invitation; token: string; closed: string | null; showDeadline: boolean; answered: boolean }) {
   // Only a Venture that asked for dates has an Opt in by, so its date was locked, not fixed (DATE-03).
   const locked = !!invite.dated && !!invite.optInBy;
+  // The Worker answers this address with the photo, for as long as the Venture has it (src/worker/invite.ts).
+  const photo = useCardPhoto(invite.photo, async (id) => `${href({ page: 'invite', token })}/photo.jpg?v=${id}`);
   const slide = useId().replace(/[^a-zA-Z0-9]/g, '');
   const fields: CardFields = {
-    title: invite.title, planner: invite.planner, runs: invite.dated ? [] : invite.runs, dated: invite.dated ?? null, locked, deadline: null, dateOrder: visitorOrder(),
+    title: invite.title, planner: invite.planner, runs: invite.dated ? [] : invite.runs, dated: invite.dated ?? null, locked, deadline: null, dateOrder: visitorOrder(), photo,
   };
   const cut = cardLayout(fields, 'invite').title !== invite.title.trim();
   const to = cut ? ` to ${invite.title}` : '';
@@ -289,7 +292,7 @@ function InvitationScreen({ token }: { token: string }) {
             <p className="signin-hint">Ask whoever sent it for a new link.</p>
           </div>
         )}
-        {invite && <Asked invite={invite} closed={closed ? departedTitle(invite, closed.limit, !!closed.lapsed, asked) : null} answered={phase.kind === 'answered'} showDeadline={!closed && !letBackIn && !letInLate} />}
+        {invite && <Asked invite={invite} token={token} closed={closed ? departedTitle(invite, closed.limit, !!closed.lapsed, asked) : null} answered={phase.kind === 'answered'} showDeadline={!closed && !letBackIn && !letInLate} />}
         {invite?.ventureId && (
           <div className="signin-box">
             <p>This is your Venture.</p>

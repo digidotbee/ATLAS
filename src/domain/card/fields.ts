@@ -16,6 +16,8 @@ export interface CardFields {
   /** The wall date of **Opt in by** (open dates) or **RSVP by** (fixed or locked), YYYY-MM-DD. */
   deadline: string | null;
   dateOrder: CardDateOrder;
+  /** The Venture's photo for the window, as an address; empty while it loads. Without one, the window shows the waves. */
+  photo?: string;
 }
 
 // ---- The proposed runs, in the Planner's order -------------------------------------------
@@ -55,7 +57,7 @@ export function runsInPlannerOrder(availability: Availability | undefined): Date
 }
 
 /** The card's fields for a Venture, as the Planner will share it (CREW-07). */
-export function cardFieldsOf(trip: Trip, planner: string, dateOrder: CardDateOrder): CardFields {
+export function cardFieldsOf(trip: Trip, planner: string, dateOrder: CardDateOrder, photo?: string): CardFields {
   const chosen = chosenDate(trip);
   const dated = chosen ? { start: chosen.start, end: chosen.end || chosen.start } : null;
   const deadline = dated ? trip.rsvpBy : trip.availability?.optInBy;
@@ -67,5 +69,6 @@ export function cardFieldsOf(trip: Trip, planner: string, dateOrder: CardDateOrd
     ...(dated && trip.availability ? { locked: true } : {}),
     deadline: deadline && /^\d{4}-\d{2}-\d{2}/.test(deadline) ? deadline.slice(0, 10) : null,
     dateOrder,
+    ...(photo === undefined ? {} : { photo }),
   };
 }
