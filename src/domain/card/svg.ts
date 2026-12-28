@@ -3,7 +3,7 @@ import { EMBLEM, NAME_PATH, NAME_WIDTH, emblem } from '../../brand/wordmark';
 import { LIT_WAVE_PATHS } from '../litWaves';
 import type { CardFields } from './fields';
 import {
-  CARD_WIDTH, DEADLINE_SIZE, LOCK_EM, LOCK_GAP_EM, TITLE_TRACKING, cardLayout, type SlideUse,
+  CARD_HEIGHT, CARD_WIDTH, CHAT_SLIDE_WIDTH, DEADLINE_SIZE, LOCK_EM, LOCK_GAP_EM, TITLE_TRACKING, cardLayout, type SlideUse,
 } from './layout';
 import { ellipsize, textWidth } from './typography';
 
@@ -12,9 +12,9 @@ const p: Record<string, string> = tokens.tokens;
 
 const TITLE_FACE = "'Bebas Neue', 'Arial Narrow', sans-serif";
 const MONO_FACE = "'DM Mono', Menlo, Consolas, monospace";
-/** How far the slide is turned, as if set down by hand. */
 /** The name's size beside the mark: its outline is drawn 1,000 units to the em. */
 const NAME_SCALE = 0.031;
+/** How far the slide is turned, as if set down by hand. */
 const TILT = -1.2;
 /** The mount's top and bottom inside the drawing, leaving room for its turn and its lower edge. */
 const MOUNT = { top: 32, bottom: 38 };
@@ -170,10 +170,21 @@ function fromLine(planner: string): string {
 /**
  * The Venture as a 35 mm slide (design system §9), as an SVG document: a paper mount with the title
  * stamped on it, the lit waves in its window, and the dates at its foot. `id` keeps gradient and
- * filter names unique when several slides share a page. The chat's picture sits on the app's own
- * ground; the others are clear around the mount.
+ * filter names unique when several slides share a page. It's clear around the mount, except in a
+ * chat, where the whole slide sits on the app's own ground with room at its sides.
  */
 export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs'): string {
+  const { height } = cardLayout(f, use);
+  const open = (h: number) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${h}" width="${CARD_WIDTH}" height="${h}">`;
+  if (use !== 'chat') return `${open(height)}${slideParts(f, use, id)}</svg>`;
+  const scale = CHAT_SLIDE_WIDTH / CARD_WIDTH;
+  const x = (CARD_WIDTH - CHAT_SLIDE_WIDTH) / 2;
+  const y = (CARD_HEIGHT - height * scale) / 2;
+  return `${open(CARD_HEIGHT)}<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${p['--deep']}"/>` +
+    `<g transform="translate(${x} ${y.toFixed(1)}) scale(${scale})">${slideParts(f, use, id)}</g></svg>`;
+}
+
+function slideParts(f: CardFields, use: SlideUse, id: string): string {
   const L = cardLayout(f, use);
   const { height } = L;
   const mid = CARD_WIDTH / 2;
@@ -187,14 +198,12 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   const bottom = height - MOUNT.bottom;
   const face = `x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="28"`;
   const out: string[] = [];
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD_WIDTH} ${height}" width="${CARD_WIDTH}" height="${height}">`);
   out.push('<defs>', printDefs(id), stampDefs(id));
   out.push(waveDefs(id));
   out.push(`<linearGradient id="${id}-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
   out.push(`<clipPath id="${id}-mount"><rect ${face}/></clipPath>`);
   out.push(`<clipPath id="${id}-window"><rect x="${w.x}" y="${w.y}" width="${w.width}" height="${w.height}" rx="16"/></clipPath>`);
   out.push('</defs>');
-  if (use === 'chat') out.push(`<rect width="${CARD_WIDTH}" height="${height}" fill="${p['--deep']}"/>`);
   out.push(`<g transform="rotate(${TILT} ${mid} ${height / 2})">`);
   // The mount: its shadow, the layers of card along its lower edge, then its face and fibers.
   out.push(`<rect ${face} transform="translate(3 17)" fill="#000" fill-opacity="0.42"/>`);
@@ -208,11 +217,11 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   // The die was set down by hand: a little left of center, tipped against the mount's edge.
   out.push(`<path aria-hidden="true" d="${ALOHA.path}" transform="translate(${mid - 18} ${top + 31}) rotate(-2.2) translate(${-ALOHA.width / 2} 11)" fill="${ink}" filter="url(#${id}-press)"/>`);
   out.push(`<path d="M${left + 44} ${top + 48}h28m-14 -14v28" stroke="${p['--coral']}" stroke-width="5" fill="none"/>`);
-  out.push(`<text transform="translate(${left + 72} ${w.y + w.height / 2}) rotate(-90)" text-anchor="middle" font-family="${MONO_FACE}" font-size="22" letter-spacing="5" fill="${ink}" fill-opacity="0.72">35 MM / 01</text>`);
+  out.push(`<text transform="translate(${(left + w.x) / 2 + 6} ${w.y + w.height / 2}) rotate(-90)" text-anchor="middle" font-family="${MONO_FACE}" font-size="24" letter-spacing="5" fill="${ink}" fill-opacity="0.72">35 MM / 01</text>`);
   // Who's asking, in the corner across from the cross (Dot, PRD v0.80).
   const from = fromLine(f.planner);
   if (from) out.push(`<text x="${right - 44}" y="${top + 54}" text-anchor="end" font-family="${MONO_FACE}" font-size="${FROM_SIZE}" fill="${ink}">${esc(from)}</text>`);
-  const rowY = bottom - (use === 'chat' ? 24 : 34);
+  const rowY = bottom - 34;
   // The app's mark and name, small, on the foot's row. A long line of dates leaves room for the mark alone.
   const beside = use !== 'board' ? L.foot : L.deadlineLine ? { text: L.deadlineLine.toUpperCase(), size: DEADLINE_SIZE } : null;
   const lineStart = beside ? mid - (textWidth(beside.text, beside.size, 'mono') + (use !== 'board' && f.locked ? (LOCK_EM + LOCK_GAP_EM) * beside.size : 0)) / 2 : Infinity;
@@ -246,7 +255,7 @@ export function ventureSlideSvg(f: CardFields, use: SlideUse = 'board', id = 'vs
   if (use === 'board' && L.deadlineLine) {
     out.push(`<text x="${mid}" y="${rowY}" text-anchor="middle" font-family="${MONO_FACE}" font-size="${DEADLINE_SIZE}" fill="${ink}">${esc(L.deadlineLine.toUpperCase())}</text>`);
   }
-  out.push('</g></svg>');
+  out.push('</g>');
   return out.join('');
 }
 

@@ -439,7 +439,7 @@
 .invite-screen { padding-bottom: 48px; }
 .invite-main { display: flex; flex-direction: column; gap: 24px; max-width: 500px; margin-top: 20px; }
 .invite-asked { display: flex; flex-direction: column; gap: 4px; }
-.invite-asked .venture-slide { margin: 0 -8px 12px; }
+.invite-asked .venture-slide { margin: 0 -4px 12px; }
 .invite-screen h1 { margin: 0 0 6px; font-size: 36px; line-height: 1.05; text-wrap: balance; }
 .invite-screen h1 em { font-style: normal; color: var(--accent); }
 .invite-asked p { margin: 0; font-size: 18px; line-height: 25px; color: var(--ink); overflow-wrap: anywhere; }
