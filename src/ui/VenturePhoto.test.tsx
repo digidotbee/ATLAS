@@ -16,7 +16,11 @@ class LoadedImage {
   set src(url: string) { queueMicrotask(() => (url.includes('gone') ? this.onerror : this.onload)?.()); }
 }
 
+// jsdom has no scrolling.
+const scrolled = vi.fn();
+
 beforeEach(() => {
+  Element.prototype.scrollIntoView = scrolled;
   vi.stubGlobal('Image', LoadedImage);
   URL.createObjectURL = vi.fn(() => 'blob:draft');
   URL.revokeObjectURL = vi.fn();
@@ -57,6 +61,7 @@ describe('The Venture photo', () => {
     pick();
     expect(screen.getByText(NOTICE)).toBeTruthy();
     expect(repo.photos.size).toBe(0);
+    await waitFor(() => expect(scrolled).toHaveBeenCalled());
     fireEvent.change(screen.getByRole('slider', { name: 'Move' }), { target: { value: '20' } });
     await save();
     expect(framePhoto).toHaveBeenCalledWith(expect.any(File), 20);
