@@ -79,7 +79,7 @@ export function WhoTab({ trip, update }: TabProps) {
                 ) : <>
                   {confirming !== m.id && <button type="button" className="btn btn-small btn-ghost who-remove" onClick={() => setConfirming(m.id)}>Remove from Crew</button>}
                   <Reveal open={confirming === m.id} lazy><span className="who-confirm" role="group" aria-label={`Remove ${m.name}?`}>
-                    <span className="small">Remove {m.name} from the Crew? {locked ? 'Their RSVP stops counting, and they can’t rejoin now that the date is locked.' : 'Their answer stops counting and their spot opens up.'}</span>
+                    <span className="small">Remove {m.name} from the Crew? Their answer stops counting and their spot opens up.</span>
                     <button type="button" className="btn btn-small danger" onClick={() => { setConfirming(null); void remove(m.id); }}>Remove</button>
                     <button type="button" className="btn btn-small btn-ghost" onClick={() => setConfirming(null)}>Keep</button>
                   </span></Reveal>
@@ -98,10 +98,10 @@ export function WhoTab({ trip, update }: TabProps) {
         )}
         {/* The people come first; how many can join, and the planning headcount, are settings under them. */}
         <div className="card stack-sm">
-          {/* A lock closes joining, so more spots would change nothing. */}
-          {!locked && <Field label="Max crew opt-ins" hint="Raise it to make room for more people.">
+          {/* It stays after a lock, because anyone with the link can RSVP until RSVP by (PRD v0.89). */}
+          <Field label="Max crew opt-ins" hint="Raise it to make room for more people.">
             <NumberInput value={limit ?? null} min={least} onChange={setLimit} aria-label="Max crew opt-ins" />
-          </Field>}
+          </Field>
           <p className="muted small">Your planning headcount is {headcount}.</p>
         </div>
       </>}

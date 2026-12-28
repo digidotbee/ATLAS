@@ -83,7 +83,7 @@ export function stepErrors(step: NewTripStep, d: NewTripDraft): string[] {
       }
     } else {
       e.push(...proposalErrors(d.proposal, d.lengthNights));
-      if (!d.optInBy) e.push('Set an Opt in by deadline.');
+      if (!d.optInBy) e.push('Set a deadline for picking dates.');
     }
   }
   return e;

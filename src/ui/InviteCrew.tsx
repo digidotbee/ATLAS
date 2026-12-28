@@ -50,11 +50,11 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
   const url = trip.groupToken ? `${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}` : '';
   // Chats get only the link, so they show just the preview (PRD v0.54); email keeps the details.
   const mailMessage = inviteMessage(shared);
-  // After **Lock this date** no one new can join, so the panel shares the date instead of inviting
-  // (DATE-03): no spots to set, only RSVP by. Until it's shared, **Share the date** shares in one tap.
+  // After **Lock this date** the Crew has the link already, so the button shares the date instead of inviting
+  // (DATE-03). Anyone with the link can RSVP, so the panel keeps the spots and RSVP by. Until it's shared, **Share the date** shares in one tap.
   const locked = isLockedDate(trip);
   const leads = !expanded && trip.unsharedChange?.kind === 'locked' && awaitsShare(trip);
-  const ready = (locked || !!limit) && rsvpReady && !!url;
+  const ready = !!limit && rsvpReady && !!url;
 
   const sharer = useInviteShare({
     title: trip.name, url, text: '', mailText: mailMessage, resetKey: trip.id,
@@ -103,7 +103,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
       {/* Right under its button, never below the card, where it opened out of sight (Dot, December 26, 2026). */}
       <Reveal id={id} open={expanded} lazy className="invite-reveal"><div className="stack-sm invite-panel">
         {/* On **Who** the limit has its own field above, once it's set. */}
-        {!(onWho && limit) && !locked && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
+        {!(onWho && limit) && <Field label="Max crew opt-ins" hint="How many people can join through your group link. Sharing it uses no spots.">
           <NumberInput value={limit ?? null} min={1} onChange={setLimit} aria-label="Max crew opt-ins" />
         </Field>}
         {closed && <p className="board-local" role="status">{closed}</p>}

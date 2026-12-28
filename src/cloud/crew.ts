@@ -9,8 +9,8 @@ export type JoinState = 'open' | 'full' | 'closed' | 'not_open';
 /** Count me in (`in`) or Can't make it (`out`), for the whole fixed or locked date (DATE-04, D6). */
 export type Rsvp = 'in' | 'out';
 
-/** Why joining closed: Opt in by passed, an early lock, or a fixed date's RSVP by (DATE-02, DATE-03). */
-export type ClosedReason = 'cutoff' | 'lock' | 'rsvp';
+/** Why joining closed: Opt in by passed with no date set yet, or a fixed or locked date's RSVP by (DATE-02, DATE-04). */
+export type ClosedReason = 'cutoff' | 'rsvp';
 
 export interface Invitation {
   title: string;
@@ -35,7 +35,7 @@ export interface Invitation {
   mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean } | null;
   /** The signed-in account missed RSVP by, and the Planner hasn't let it back in (CREW-08). */
   lapsed?: boolean;
-  /** The Venture is full, but joining is otherwise open, so a visitor can ask for a spot (CREW-04). */
+  /** The Venture is full, or its date is set and it hasn't started, so a visitor can ask to join (CREW-04). */
   canAsk?: boolean;
   /** Someone who missed RSVP by can still ask to come back, until the Venture starts (CREW-08). */
   canAskBack?: boolean;
@@ -52,8 +52,11 @@ export interface SpotRequest { status: 'asked' | 'ready'; notified: boolean; ema
 /** Someone who asked for a spot, as the Planner sees them; `made` once **Make room** holds one, `emailed` if they were told, `back` for someone who missed RSVP by. */
 export interface CrewSpotRequest { id: string; name: string; made: boolean; emailed: boolean; back?: boolean }
 
-/** Who asked, first come first, and whether joining is still open, so room can be made (CREW-05). */
-export interface CrewSpotRequests { open: boolean; requests: CrewSpotRequest[] }
+/**
+ * Who asked, first come first, and whether they can still be let in (CREW-05). `late` says joining has
+ * closed (RSVP by passed), so only the Planner's OK brings someone new in.
+ */
+export interface CrewSpotRequests { open: boolean; late?: boolean; requests: CrewSpotRequest[] }
 
 /**
  * Notices in the app. `asked` is one of the Planner's Ventures with requests waiting: how many, who
@@ -229,7 +232,7 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     lengthNights: typeof raw.length_nights === 'number' ? raw.length_nights : null,
     optInBy: typeof raw.opt_in_by === 'string' ? raw.opt_in_by : null,
     state: raw.state as JoinState,
-    closedReason: raw.closed_reason === 'cutoff' || raw.closed_reason === 'lock' || raw.closed_reason === 'rsvp' ? raw.closed_reason : null,
+    closedReason: raw.closed_reason === 'cutoff' || raw.closed_reason === 'rsvp' ? raw.closed_reason : null,
     limit: typeof raw.limit === 'number' ? raw.limit : null,
     runs: (raw.runs as { start: string; end: string }[]) ?? [],
     dated: dated ? { start: dated.start, end: dated.end ?? dated.start } : null,

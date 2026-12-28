@@ -223,7 +223,8 @@ describe('The invitation page', () => {
     cleanup();
     await signIn(repo);
     open(repo);
-    expect((await screen.findByText('Maya has been notified.')).closest('p')!.textContent).toBe('Maya has been notified. You asked for a spot.');
+    expect((await screen.findByText('Maya has been notified.')).closest('p')!.textContent).toBe('Maya has been notified. Check back here or on your ifcancan home page for the answer.');
+    expect(screen.getByRole('heading', { name: 'You asked to join.' })).toBeTruthy();
     expect(repo.spots.get('g1')!.requests.map((r) => r.name)).toEqual(['Ben']);
     // Coming back before the Planner answers says the same thing and sends nothing more.
     cleanup();
@@ -269,8 +270,8 @@ describe('The invitation page', () => {
     await signIn(repo);
     open(repo);
     fireEvent.click(await screen.findByRole('button', { name: 'Ask for a spot' }));
-    expect((await screen.findByText('You asked for a spot.')).closest('p')!.textContent)
-      .toBe('You asked for a spot. Maya can see your request. Open this link again to find out if there’s room.');
+    expect((await screen.findByText('Maya can see your request.')).closest('p')!.textContent)
+      .toBe('Maya can see your request. Check back here or on your ifcancan home page for the answer.');
     expect(screen.queryByText(/has been notified/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Email me if there’s room' })).toBeNull();
   });
@@ -390,17 +391,19 @@ describe('The invitation page', () => {
     Object.assign(repo.crew.get('g1')!.members[0], { rsvp: null, lapsed: true });
     localStorage.setItem('atlas:response:g1', 't0');
     open(repo);
+    // Once it has started, there is no way back in.
     expect(await screen.findByRole('heading', { name: 'This Venture has departed.' })).toBeTruthy();
-    expect(screen.getByText('RSVPs closed before you answered. Ask Dot to let you back in.')).toBeTruthy();
+    expect(screen.getByText('RSVPs closed before you answered.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Count me in' })).toBeNull();
     expect(screen.queryByText(/Count you in|Already answered/)).toBeNull();
   });
 
   it('CREW-08 a signed-in member who missed RSVP by sees the same screen from the group link', async () => {
     const repo = withDinner('open');
-    repo.crew.get('g1')!.invitation.lapsed = true;
+    Object.assign(repo.crew.get('g1')!.invitation, { lapsed: true, canAskBack: true });
     open(repo);
-    expect(await screen.findByText('RSVPs closed before you answered. Ask Dot to let you back in.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'You missed the RSVP.' })).toBeTruthy();
+    expect(screen.getByText(/^RSVPs closed Sat, Dec 19\.$/)).toBeTruthy();
   });
 
   it('CREW-08 answering from a page left open past RSVP by shows the departure screen', async () => {
@@ -423,7 +426,8 @@ describe('The invitation page', () => {
     localStorage.setItem('atlas:response:g1', 't0');
     open(repo);
     expect(await screen.findByText('Want back in? Log in or sign up, and we’ll ask Dot to let you back in.')).toBeTruthy();
-    expect(screen.getByText('RSVPs closed before you answered.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'You missed the RSVP.' })).toBeTruthy();
+    expect(screen.getByText(/^RSVPs closed Sat, Dec 19\.$/)).toBeTruthy();
     const login = screen.getByRole('link', { name: 'Log in or sign up with email' });
     login.addEventListener('click', (e) => e.preventDefault());
     fireEvent.click(login);
@@ -432,7 +436,8 @@ describe('The invitation page', () => {
     repo.profiles.set('u1', { displayName: 'Linda', photoUrl: null });
     await repo.verifyCode('linda@example.test', '123456');
     open(repo);
-    expect((await screen.findByText('Dot has been notified.')).closest('p')!.textContent).toBe('Dot has been notified. You asked to come back.');
+    expect((await screen.findByText('Dot has been notified.')).closest('p')!.textContent).toBe('Dot has been notified. Check back here or on your ifcancan home page for the answer.');
+    expect(screen.getByRole('heading', { name: 'You asked to come back.' })).toBeTruthy();
     // Their earlier entry goes with the request.
     expect(repo.calls.filter((c) => c.startsWith('askForSpot'))).toEqual(['askForSpot t0']);
     fireEvent.click(screen.getByRole('button', { name: 'Email me if I’m back in' }));
@@ -488,36 +493,73 @@ describe('The invitation page', () => {
     expect(linda.rsvp).toBe('in');
   });
 
+  const lockedJune = { runs: [], dated: { start: '2027-06-11', end: '2027-06-13' }, rsvpBy: '2027-05-28T06:59:00Z' };
+
+  it('DATE-03 / DATE-04 someone new opens a locked date: it says the dates are locked in, and they RSVP without asking', async () => {
+    const repo = withInvite();
+    Object.assign(repo.crew.get('g1')!.invitation, { ...lockedJune, rsvpOpen: true, canAskBack: true });
+    open(repo);
+    expect(await screen.findByRole('heading', { name: 'Can you make it?' })).toBeTruthy();
+    expect(screen.getByLabelText('Invitation').querySelector('p')!.textContent!.replace(/\u00a0/g, ' '))
+      .toBe('Maya invited you. The dates are already locked in for Fri, Jun 11 – Sun, Jun 13. RSVP by Thu, May 27.');
+    fireEvent.change(screen.getByLabelText('Give Maya your name'), { target: { value: 'Ben' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Count me in' }));
+    expect(await screen.findByText('Responding as')).toBeTruthy();
+    expect(repo.calls).toContain('rsvpVenture Ben in');
+  });
+
   it.each([
-    ['lock', 'This Venture has departed.', /^Maya has locked the date, so joining has closed\.$/],
-    ['cutoff', 'Nothing ventured, nothing gained…', /^The time to opt in has passed\. Ask Maya if there’s still room\.$/],
-  ] as const)('DATE-03 the departure screen says how joining closed: %s', async (closedReason, heading, line) => {
+    ['too late for the RSVP', { ...lockedJune, closedReason: 'rsvp', canAsk: true, canAskBack: true }, 'You missed the RSVP.', /^RSVPs closed Thu, May 27\.$/, 'to let you in'],
+    ['no spots left', { ...lockedJune, state: 'full', rsvpOpen: true, limit: 4, canAsk: true, canAskBack: true }, 'This Venture is full.', /^All 4 spots are filled\.$/, 'for a spot'],
+    ['voting over with no date yet', { closedReason: 'cutoff' }, 'The date isn’t set yet.', /^The time to pick dates has passed\. Once Maya sets the date, you can RSVP from this link\.$/, null],
+    ['already started', { ...lockedJune, closedReason: 'rsvp' }, 'This Venture has departed.', /^Joining closed when it started\.$/, null],
+  ] as const)('DATE-03 / CREW-04 closed because of %s: says so, and offers to ask only while someone could be let in', async (_, patch, heading, line, ask) => {
     const repo = withInvite('closed');
-    Object.assign(repo.crew.get('g1')!.invitation, { closedReason, dated: { start: '2027-06-11', end: '2027-06-13' }, rsvpBy: '2027-05-28T06:59:00Z', rsvpOpen: true });
+    Object.assign(repo.crew.get('g1')!.invitation, patch);
     open(repo);
     expect(await screen.findByRole('heading', { name: heading })).toBeTruthy();
     expect(screen.getByText(line)).toBeTruthy();
     expect(screen.getByText(/^Already answered\?/)).toBeTruthy();
+    expect(screen.queryByText(/^Want in\?/)?.textContent ?? null).toBe(ask && `Want in? Log in or sign up, and we’ll ask Maya ${ask}.`);
     expect(screen.queryByLabelText('Give Maya your name')).toBeNull();
-    // The card says the dates are set, without asking someone who can't join to RSVP.
-    expect(screen.getByText('The dates are set.')).toBeTruthy();
-    expect(screen.queryByText(/Count you in|Respond by|RSVP by/)).toBeNull();
+    // Nobody who can't answer is told to RSVP by a date.
+    expect(screen.queryByText(/^RSVP by/)).toBeNull();
+  });
+
+  it('CREW-04 / DATE-04 someone new asks after RSVP by, and once let in can answer until it starts', async () => {
+    const repo = signedInRepo(withInvite('closed'));
+    Object.assign(repo.crew.get('g1')!.invitation, { ...lockedJune, closedReason: 'rsvp', canAsk: true, canAskBack: true, rsvpOpen: false });
+    await signIn(repo);
+    open(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask to join' }));
+    expect(await screen.findByRole('heading', { name: 'You asked to join.' })).toBeTruthy();
+    expect(screen.queryByText(/RSVPs closed/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Count me in' })).toBeNull();
+    repo.spots.get('g1')!.requests[0].made = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect((await screen.findByText('Maya let you in.')).closest('p')!.textContent).toBe('Maya let you in. You can answer until it starts.');
+    // That deadline has passed for everyone else, so it isn't shown to them.
+    expect(screen.queryByText(/RSVP by/)).toBeNull();
+    repo.rsvpVenture = async () => ({ outcome: 'joined', membershipId: 'm9', token: 't9' });
+    fireEvent.click(screen.getByRole('button', { name: 'Count me in' }));
+    expect(await screen.findByRole('button', { name: 'Count me in', pressed: true })).toBeTruthy();
+    // They can change it straight away, though RSVP by has passed.
+    expect((screen.getByRole('button', { name: 'Can’t make it' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   /** The Planner locks June 11–13 while a page is open. */
   function lockWhileOpen(repo: FakeRepo) {
     const v = repo.crew.get('g1')!;
-    v.invitation = { ...v.invitation, state: 'closed', closedReason: 'lock', runs: [], dated: { start: '2027-06-11', end: '2027-06-13' }, rsvpBy: '2027-05-28T06:59:00Z', rsvpOpen: true };
+    v.invitation = { ...v.invitation, state: 'open', closedReason: null, canAskBack: true, ...lockedJune, rsvpOpen: true };
     repo.submitAvailability = async () => ({ outcome: 'closed' });
     repo.joinVenture = async () => ({ outcome: 'closed' });
   }
 
-  it('CREW-04 a first answer from a page left open meets a date locked before anyone answered, and can RSVP to it', async () => {
+  it('CREW-04 a first answer from a page left open meets a date locked meanwhile, and can RSVP to it', async () => {
     const repo = withInvite();
     open(repo);
     fireEvent.change(await screen.findByLabelText('Give Maya your name'), { target: { value: 'Noor' } });
     lockWhileOpen(repo);
-    Object.assign(repo.crew.get('g1')!.invitation, { state: 'open', closedReason: null });
     fireEvent.click(day(/^None of these work$/));
     expect((await screen.findByRole('alert')).textContent).toBe('Maya locked the date, so your days weren’t saved. Can you make it?');
     expect(screen.queryByText('This Venture has departed.')).toBeNull();
@@ -535,21 +577,11 @@ describe('The invitation page', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Maya locked the date, so your new days weren’t saved. Can you make it?');
     expect(screen.getByText('Fri, Jun 11 – Sun, Jun 13')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Cabin weekend' }).innerHTML).toContain('M7 11V7a5 5 0 0 1 10 0v4'); // the lock
-    expect(screen.getByText('The dates are set.')).toBeTruthy();
+    expect(screen.getByText(/The dates are locked in for/)).toBeTruthy();
     expect(screen.getByText('RSVP by Thu, May 27.')).toBeTruthy();
     fireEvent.click(day(/^Count me in$/));
     await screen.findByRole('button', { name: 'Count me in', pressed: true });
     expect(repo.crew.get('g1')!.members).toHaveLength(1);
     expect(repo.crew.get('g1')!.members[0].rsvp).toBe('in');
-  });
-
-  it('DATE-03 a first answer from a page left open after an early lock shows the departure screen', async () => {
-    const repo = withInvite();
-    open(repo);
-    fireEvent.change(await screen.findByLabelText('Give Maya your name'), { target: { value: 'Ben' } });
-    lockWhileOpen(repo);
-    fireEvent.click(day(/^None of these work$/));
-    expect(await screen.findByText('This Venture has departed.')).toBeTruthy();
-    expect(screen.getByText(/Maya has locked the date/)).toBeTruthy();
   });
 });

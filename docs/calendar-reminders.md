@@ -14,7 +14,7 @@ A calendar invitation from Google or Outlook arrives by email to an address the 
 | --- | --- | --- |
 | What it is | A one-time .ics file for this Venture | A calendar URL the person’s calendar app checks for changes |
 | After a change, such as the lock or a changed date (D7) | Doesn’t update on its own. Whether a re-downloaded file replaces the old entry is **unconfirmed** and varies by app | Updates by itself the next time the calendar app checks. Apps check on their own schedule, from minutes to many hours (**unconfirmed** until tested) |
-| Before the lock | Can only hold the **Opt in by** deadline | Shows the deadline, then the locked date when it’s set |
+| Before the lock | Can only hold the **Pick your dates by** deadline | Shows the deadline, then the locked date when it’s set |
 | Alarms | Usually kept (**unconfirmed** per app) | Some apps drop or turn off alarms from subscribed calendars (**unconfirmed** per app) |
 | Guests without an account | Works | Works: the feed belongs to the Venture, not to an account |
 
@@ -22,7 +22,7 @@ A calendar invitation from Google or Outlook arrives by email to an address the 
 
 ## What goes in the calendar
 
-- **Opt in by:** an event at the deadline, with an alarm one day before (“Pick your dates for Cabin weekend by tomorrow”).
+- **Pick your dates by:** an event at the deadline, with an alarm one day before (“Pick your dates for Cabin weekend by tomorrow”).
 - **The locked or fixed date:** an all-day event across the dates, or a timed event when times are set, with alarms one day and two hours before (two hours only for timed events).
 - **RSVP by:** an event at the deadline, with an alarm one day before.
 - The feed is the same for everyone with the link and holds nothing about any one person.
@@ -40,7 +40,7 @@ Keep the [Venture supply list](user-stories.md#board-09), claims and packed chec
 
 ## Where the buttons appear
 
-- On the invitation, as soon as it opens and before anyone answers: **Get a reminder before [Opt in by]**, offering **Subscribe** and **Add to calendar** (Dot, December 10). The people who most need the deadline alarm are the ones who haven't answered yet. Tapping it creates no entry, takes no spot and records nothing about the person.
+- On the invitation, as soon as it opens and before anyone answers: **Get a reminder before [the deadline]**, offering **Subscribe** and **Add to calendar** (Dot, December 10). The people who most need the deadline alarm are the ones who haven't answered yet. Tapping it creates no entry, takes no spot and records nothing about the person.
 - On the locked card’s page and the Plan Board after the lock: the same, for the dates and **RSVP by**.
 - It sits below the main action, so answering stays the first thing a guest does.
 - If its choices open in place, they use the one expanding motion in [design system §10](design-system.md#10-motion).
@@ -51,8 +51,8 @@ The button wording is Claude’s and Dot may revise it.
 
 ifcancan still sends nothing. It reminds the Planner, and the Planner sends the follow-up from their own phone.
 
-- **The Planner’s own calendar.** The Planner’s feed is separate from the Crew’s, with its own token, and adds Planner-only events: **Check in with your Crew** two days before **Opt in by** and two days before **RSVP by**, each opening the Venture. The Crew’s feed never holds them.
-- **A nudge card on the Venture.** In the two days before **Opt in by** or **RSVP by**, the Planner sees a card such as “5 have answered. Opt in by is Friday.” with **Send a reminder**.
+- **The Planner’s own calendar.** The Planner’s feed is separate from the Crew’s, with its own token, and adds Planner-only events: **Check in with your Crew** two days before **Pick your dates by** and two days before **RSVP by**, each opening the Venture. The Crew’s feed never holds them.
+- **A nudge card on the Venture.** In the two days before **Pick your dates by** or **RSVP by**, the Planner sees a card such as “5 have answered. The last day to pick dates is Friday.” with **Send a reminder**.
 - **Fixed messages.** **Send a reminder** offers two or three short messages, such as a friendly heads-up and a last call, each with the deadline and the group link. Claude drafts them and Dot approves them; no AI writes or picks them. The Planner can edit the text in their messaging app before sending.
 - **Same share menu.** It opens the share menu **Invite your Crew** uses. A web page can fill in the text but not the recipients, and ifcancan never learns who got the first message, so the Planner picks the group chat again. On most phones it appears among the first suggestions; that is **unconfirmed** until real-device tests.
 - **One group reminder before the lock** (Dot, December 10). ifcancan can’t tell who never opened the link, so the reminder goes to the whole group. It never asks for or keeps phone numbers to target people.
@@ -64,7 +64,7 @@ ifcancan still sends nothing. It reminds the Planner, and the Planner sends the 
 
 Decided December 11, 2026 (D22, PRD [Cancelling a Venture](prd.md#cancelling-a-venture)).
 
-- **The feed keeps the events** until the Venture’s original end date (or **Opt in by**, before a lock), with the same UID, a higher SEQUENCE, `STATUS:CANCELLED`, the title “Cancelled: [Title]” and no alarms. The prefix is there because some apps may ignore the status and show the event as normal (**unconfirmed** until real-device tests).
+- **The feed keeps the events** until the Venture’s original end date (or **Pick your dates by**, before a lock), with the same UID, a higher SEQUENCE, `STATUS:CANCELLED`, the title “Cancelled: [Title]” and no alarms. The prefix is there because some apps may ignore the status and show the event as normal (**unconfirmed** until real-device tests).
 - **After that date** the feed returns an empty calendar, so the events disappear on the next refresh.
 - **The Planner’s feed** drops **Check in with your Crew**.
 - **A downloaded file can’t change.** Someone who used **Add to calendar** keeps the old event until they delete it, which is why **Let your Crew know** opens right after a cancel.
@@ -85,7 +85,7 @@ Google Calendar (web and Android), Apple Calendar (iPhone and Mac) and Outlook: 
 
 ## What to measure
 
-First-party events with IDs and timestamps only (D15): taps on **Subscribe**, **Add to calendar** and **Send a reminder** per Venture, and the share of those Ventures whose members answer before **Opt in by** and RSVP before **RSVP by**.
+First-party events with IDs and timestamps only (D15): taps on **Subscribe**, **Add to calendar** and **Send a reminder** per Venture, and the share of those Ventures whose members answer before **Pick your dates by** and RSVP before **RSVP by**.
 
 ## Not part of this
 

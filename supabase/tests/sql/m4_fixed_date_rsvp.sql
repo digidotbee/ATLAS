@@ -193,8 +193,7 @@ update public.ventures set status = 'planning', schedule_start_date = current_da
 set local role anon;
 select tests.ok(public.submit_rsvp((select value from tests.saved where name = 'ivy'), 'in') ->> 'outcome' = 'updated',
   'DATE-04 after a lock, someone who answered while voting can RSVP');
-select tests.ok(public.rsvp_venture((select value from tests.saved where name = 'june'), 'Jo', 'in', gen_random_uuid()) ->> 'outcome' = 'closed'
-    and public.invitation((select value from tests.saved where name = 'june')) ->> 'state' = 'closed',
-  'DATE-04 after a lock, a newcomer can''t join');
+select tests.ok(public.rsvp_venture((select value from tests.saved where name = 'june'), 'Jo', 'in', gen_random_uuid()) ->> 'outcome' = 'joined',
+  'DATE-04 after a lock, a newcomer can RSVP too (PRD v0.89)');
 
 rollback;

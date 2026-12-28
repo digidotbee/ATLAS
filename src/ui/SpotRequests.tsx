@@ -9,6 +9,7 @@ import type { useCrewRoster } from './useCrewRoster';
  * and at the top of **Who**. **Make room** raises **Max crew opt-ins** by one and holds that spot for
  * this person, who answers from the link they already have. ifcancan emails them if they chose that;
  * otherwise the row asks the Planner to tell them. **Not now** clears the request, and the person isn't told.
+ * Once **RSVP by** has passed (`late`), the same button reads **Let in**, until the start.
  * Someone who missed **RSVP by** can ask to come back (CREW-08): **Let back in** returns their entry at once.
  * **Who** keeps a held spot listed until it's answered; the board shows it only on this visit.
  */
@@ -21,7 +22,7 @@ export function SpotRequests({ roster, onWho = false }:
   const [error, setError] = useState<string | null>(null);
   const [justMade, setJustMade] = useState<string[]>([]);
   const [justBack, setJustBack] = useState<CrewSpotRequest[]>([]);
-  const { open, requests } = roster.asking;
+  const { open, late, requests } = roster.asking;
   const shown = onWho ? requests : requests.filter((r) => (r.made ? justMade.includes(r.id) : open || r.back));
   if (!crew || (!shown.length && !justBack.length && !error)) return null;
 
@@ -64,12 +65,12 @@ export function SpotRequests({ roster, onWho = false }:
         {shown.map((r) => (
           <li key={r.id}>
             <p>{r.made
-              ? <>There’s room for <strong>{r.name}</strong> now. {r.emailed ? 'We emailed them the link.' : 'Let them know: the link they have works.'}</>
+              ? <>{late ? <>You let <strong>{r.name}</strong> in.</> : <>There’s room for <strong>{r.name}</strong> now.</>} {r.emailed ? 'We emailed them the link.' : 'Let them know: the link they have works.'}</>
               : <><strong>{r.name}</strong> {r.back ? 'missed RSVP by and asked to come back.' : 'asked to join.'}</>}</p>
             <div className="spot-actions">
               {!r.made && (open || r.back) && (
-                <button type="button" className="btn btn-primary btn-small" disabled={busy} aria-label={r.back ? `Let ${r.name} back in` : `Make room for ${r.name}`}
-                  onClick={() => void makeRoom(r)}>{r.back ? 'Let back in' : 'Make room'}</button>
+                <button type="button" className="btn btn-primary btn-small" disabled={busy} aria-label={r.back ? `Let ${r.name} back in` : late ? `Let ${r.name} in` : `Make room for ${r.name}`}
+                  onClick={() => void makeRoom(r)}>{r.back ? 'Let back in' : late ? 'Let in' : 'Make room'}</button>
               )}
               <button type="button" className="btn btn-ghost btn-small" disabled={busy}
                 aria-label={r.made ? `Take back ${r.name}’s spot` : `Not now, ${r.name}`}
@@ -79,7 +80,9 @@ export function SpotRequests({ roster, onWho = false }:
         ))}
       </ul>}
       {shown.some((r) => !r.made && !r.back) && (
-        <p className="muted small">{open
+        <p className="muted small">{open && late
+          ? 'RSVPs have closed, so they need your OK. Let in raises Max crew opt-ins by one if every spot is taken.'
+          : open
           ? 'Make room raises Max crew opt-ins by one if every spot is taken.'
           : 'Joining has closed, so there’s no room to make.'}</p>
       )}

@@ -225,6 +225,18 @@ describe('Who', () => {
     expect(screen.queryByRole('button', { name: 'Make room for Priya' })).toBeNull();
   });
 
+  it('CREW-05 after RSVP by, Let in brings someone new in, raising the limit only when no spot is free', async () => {
+    const { repo, trip } = await askedToJoin();
+    Object.assign(repo.spots.get('g1')!, { late: true });
+    openAccount(repo, trip);
+    expect(await screen.findByText('RSVPs have closed, so they need your OK. Let in raises Max crew opt-ins by one if every spot is taken.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Make room for Priya' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Let Priya in' }));
+    expect((await screen.findByText(/^You let/)).textContent).toBe('You let Priya in. Let them know: the link they have works.');
+    expect(saved?.maxCrewOptIns).toBe(3);
+    expect(screen.getByRole('button', { name: 'Take back Priya’s spot' })).toBeTruthy();
+  });
+
   it('CREW-05 the Planner can raise the limit, but not below the spots filled', async () => {
     const trip = weekend();
     open(withCrew(trip), trip);

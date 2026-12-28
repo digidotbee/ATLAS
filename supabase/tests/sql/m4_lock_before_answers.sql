@@ -94,8 +94,8 @@ begin
   perform tests.ok(public.rsvp_venture(v1, 'Fay', 'in', gen_random_uuid()) ->> 'outcome' = 'full'
       and public.invitation(v1) ->> 'state' = 'full',
     'CREW-04 Max crew opt-ins still holds');
-  perform tests.ok(public.rsvp_venture((select value from tests.saved where name = 'v2'), 'Gus', 'in', gen_random_uuid()) ->> 'outcome' = 'closed',
-    'DATE-03 a lock after someone answered still closes joining');
+  perform tests.ok(public.rsvp_venture((select value from tests.saved where name = 'v2'), 'Gus', 'in', gen_random_uuid()) ->> 'outcome' = 'joined',
+    'DATE-03 a lock after someone answered takes new people too (PRD v0.89)');
 end;
 $$;
 

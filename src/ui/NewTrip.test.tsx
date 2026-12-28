@@ -123,7 +123,7 @@ describe('Venture creation wizard', () => {
     expect(screen.getByRole('group', { name: 'Length (optional)' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Which dates could work?' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Proposed dates' })).toBeTruthy();
-    expect(screen.getByLabelText(/Opt in by/)).toBeTruthy();
+    expect(screen.getByLabelText(/Pick your dates by/)).toBeTruthy();
     expect(screen.queryByLabelText(/Ideal length/)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'SET A DATE' }));
@@ -193,7 +193,7 @@ describe('Venture creation wizard', () => {
     tapProposal(d13);
     const runs = screen.getByRole('list', { name: 'Proposed date ranges' });
     expect(runs.querySelectorAll('li')).toHaveLength(3);
-    fireEvent.change(screen.getByLabelText(/^Opt in by/), { target: { value: `${calendarDate(2).iso}T18:00` } });
+    fireEvent.change(screen.getByLabelText(/^Pick your dates by/), { target: { value: `${calendarDate(2).iso}T18:00` } });
     launch();
 
     const [trip] = savedTrips();
@@ -216,7 +216,7 @@ describe('Venture creation wizard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'SET FOR DATE DECISION' }));
     launch();
     expect(screen.getByText('Propose at least one day.')).toBeTruthy();
-    expect(screen.getByText('Set an Opt in by deadline.')).toBeTruthy();
+    expect(screen.getByText('Set a deadline for picking dates.')).toBeTruthy();
     expect(savedTrips()).toEqual([]);
   });
 
@@ -273,7 +273,7 @@ describe('Venture creation wizard', () => {
     tapProposal(calendarDate(6));
     fireEvent.click(screen.getByRole('button', { name: 'In 24 hours' }));
     const cutoff = other === 'Asia/Tokyo' ? '2026-11-23T21:00' : '2026-11-23T04:00';
-    expect((screen.getByLabelText(/^Opt in by/) as HTMLInputElement).value).toBe(cutoff);
+    expect((screen.getByLabelText(/^Pick your dates by/) as HTMLInputElement).value).toBe(cutoff);
     launch();
     const [trip] = savedTrips();
     expect(trip.timeZone).toBe(other);

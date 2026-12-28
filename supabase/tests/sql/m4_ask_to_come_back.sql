@@ -103,9 +103,14 @@ select tests.fails($$select public.ask_for_spot(tests.val('v1'), tests.val('Lind
 select tests.fails($$select public.my_notices()$$, '42501', 'CREW-05 notices need an account');
 set local role authenticated;
 select tests.as('e');
-select tests.ok(public.ask_for_spot(tests.val('v1')) ->> 'outcome' = 'closed' and public.ask_for_spot(tests.val('v1'), 'nope') ->> 'outcome' = 'closed'
-    and public.ask_for_spot(tests.val('v1'), tests.val('Ben')) ->> 'outcome' = 'closed',
-  'CREW-08 someone who never missed RSVP by here can''t ask to come back');
+-- Someone new asks to join instead (m4_ask_after_lock.sql), whatever private link they hold.
+select public.ask_for_spot(tests.val('v1')), public.ask_for_spot(tests.val('v1'), 'nope'), public.ask_for_spot(tests.val('v1'), tests.val('Ben'));
+reset role;
+select tests.ok((select count(*) = 1 and bool_and(membership_id is null) from public.spot_requests where account_id = '00000000-0000-4000-8000-00000000000e'),
+  'CREW-08 someone who never missed RSVP by here asks to join, not to come back');
+delete from public.spot_requests where account_id = '00000000-0000-4000-8000-00000000000e';
+delete from net.http_request_queue where convert_from(body, 'UTF8') like '%asked for a spot%';
+set local role authenticated;
 select tests.as('d');
 select tests.ok(public.ask_for_spot(tests.val('v1'), tests.val('Linda')) ->> 'outcome' = 'asked', 'CREW-08 a guest asks with the private link they hold');
 select tests.ok(public.ask_for_spot(tests.val('v1'), tests.val('Linda')) ->> 'outcome' = 'asked', 'CREW-08 asking twice is fine');
@@ -114,7 +119,13 @@ select tests.ok(tests.email_count() = 1 and (select e #>> '{to,0}' = 'a@example.
 select tests.ok(tests.member('Linda') ->> 'account_id' = '00000000-0000-4000-8000-00000000000d' and tests.member('Linda') ->> 'status' = 'lapsed',
   'CREW-08 the guest''s entry is linked to their account, and still out of the Crew');
 select tests.as('e');
-select tests.ok(public.ask_for_spot(tests.val('v1'), tests.val('Linda')) ->> 'outcome' = 'closed', 'CREW-08 an entry linked to one account can''t be claimed by another');
+select public.ask_for_spot(tests.val('v1'), tests.val('Linda'));
+reset role;
+select tests.ok((select count(*) = 1 and bool_and(membership_id is null) from public.spot_requests where account_id = '00000000-0000-4000-8000-00000000000e'),
+  'CREW-08 an entry linked to one account can''t be claimed by another');
+delete from public.spot_requests where account_id = '00000000-0000-4000-8000-00000000000e';
+delete from net.http_request_queue where convert_from(body, 'UTF8') like '%asked for a spot%';
+set local role authenticated;
 select tests.as('d');
 select tests.ok((public.invitation(tests.val('v1')) ->> 'lapsed')::boolean and public.spot_request(tests.val('v1')) ->> 'status' = 'asked',
   'CREW-08 they see that they asked from any device');
@@ -127,7 +138,7 @@ select tests.ok(public.my_notices() = '{"asked": [], "let_in": []}', 'CREW-08 so
 select tests.as('a');
 select tests.ok(n #>> '{asked,0,count}' = '2' and n #>> '{asked,0,title}' = 'Cabin weekend' and (n #>> '{asked,0,back}')::boolean
     and jsonb_array_length(n -> 'asked') = 1, 'CREW-05 the Planner''s notices count who asked') from public.my_notices() n;
-select tests.ok(jsonb_array_length(r -> 'requests') = 2 and not (r ->> 'open')::boolean
+select tests.ok(jsonb_array_length(r -> 'requests') = 2 and (r ->> 'late')::boolean
     and (select bool_and((q ->> 'back')::boolean) from jsonb_array_elements(r -> 'requests') q),
   'CREW-08 the Planner sees who asked to come back, though joining has closed') from tests.requests(1) r;
 select tests.as('b');

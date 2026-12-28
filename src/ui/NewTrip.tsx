@@ -253,7 +253,7 @@ export function NewTrip() {
                   <h2>Which dates could work?</h2>
                   <ProposedDates proposal={d.proposal} onChange={(proposal) => set({ proposal })} />
                 </div>
-                <Field label="Opt in by" hint="Your Crew answers by this time.">
+                <Field label="Pick your dates by" hint="Your Crew answers by this time.">
                   <input type="datetime-local" value={d.optInBy} onChange={(e) => set({ optInBy: e.target.value })} />
                 </Field>
                 <div className="chips" role="group" aria-label="Deadline shortcuts">

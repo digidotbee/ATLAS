@@ -43,7 +43,7 @@ export function ProposalEditor({ trip, update, children, onSaved }: {
   }
 
   function save() {
-    const errs = [...proposalErrors(proposal, length), ...(optInBy ? [] : ['Set an Opt in by deadline.'])];
+    const errs = [...proposalErrors(proposal, length), ...(optInBy ? [] : ['Set a deadline for picking dates.'])];
     if (errs.length) {
       setErrors(errs);
       return;
@@ -83,7 +83,7 @@ export function ProposalEditor({ trip, update, children, onSaved }: {
           <h3>Which dates could work?</h3>
           <ProposedDates proposal={proposal} onChange={setProposal} />
         </div>
-        <Field label="Opt in by" hint="Your Crew answers by this time.">
+        <Field label="Pick your dates by" hint="Your Crew answers by this time.">
           <input type="datetime-local" value={optInBy} onChange={(e) => setOptInBy(e.target.value)} />
         </Field>
         <div className="chips" role="group" aria-label="Deadline shortcuts">
