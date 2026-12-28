@@ -18,7 +18,7 @@ const fields: CardFields = {
 };
 
 describe('Venture card picture', () => {
-  it('CREW-07 draws the card as a 1200 by 628 PNG with its fonts', async () => {
+  it('CREW-07 draws the card as a 1200 by 960 PNG with its fonts', async () => {
     const png = await cardPng(fields, wasm, fonts);
     expect([...png.slice(0, 4)]).toEqual([137, 80, 78, 71]);
     const view = new DataView(png.buffer, png.byteOffset);

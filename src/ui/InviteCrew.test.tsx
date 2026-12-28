@@ -192,7 +192,7 @@ describe('Invite your Crew', () => {
   it('CREW-07 the panel previews the Venture card as the Crew will see it', () => {
     renderPanel(launched({ maxCrewOptIns: 6 }));
     const card = screen.getByRole('img', { name: /^Venture card preview: Cabin weekend\. .*Pick your dates by / });
-    expect(card.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1200 780');
+    expect(card.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1200 1048');
     expect(card.innerHTML).not.toContain('g-token');
   });
 });

@@ -135,6 +135,7 @@ describe('invite link previews', () => {
     expect(url).toMatch(new RegExp(`^https://orivoir.com/invite/${TOKEN}/card\\.png\\?v=[0-9a-z]+$`));
     expect(html).toContain(`<meta property="og:image" content="${url}" />`);
     expect(html).toContain('<meta property="og:image:width" content="1200" />');
+    expect(html).toContain('<meta property="og:image:height" content="960" />');
     expect(html).toContain('<meta property="og:title" content="Pick your dates by\u00a0Tue,\u00a0Jun\u00a01." />');
     vi.unstubAllGlobals();
   });

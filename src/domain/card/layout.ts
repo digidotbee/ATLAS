@@ -4,8 +4,10 @@ import { ellipsize, textWidth } from './typography';
 import { setDateText } from './words';
 
 export const CARD_WIDTH = 1200;
-/** The group-chat picture's height, the shape chat apps show whole. */
-export const CARD_HEIGHT = 628;
+/** The group-chat picture's height: tall enough for the whole slide (Dot, December 28, 2026). */
+export const CARD_HEIGHT = 960;
+/** The slide's width in the group-chat picture, which leaves the app's ground showing at its sides. */
+export const CHAT_SLIDE_WIDTH = 1050;
 
 /**
  * Where the slide is used. **board**: the Plan Board's cover, with its dates and deadline.
@@ -41,13 +43,16 @@ interface Frame {
   datesMax: number;
 }
 /**
- * The picture is most of the slide (Dot's picture, December 26, 2026). It sits right under the
- * title's one line and never moves; a long title shrinks, then ends in "…" (Dot, December 26, 2026).
+ * A real 35 mm slide's proportions: a 3:2 window with wide margins for the words and marks (Dot,
+ * December 28, 2026). The window sits right under the title's one line and never moves; a long title shrinks, then ends in "…" (Dot, December 26, 2026).
  */
+const SLIDE = { mountX: 20, titleTop: 90, titleMax: 128, titleMin: 70, titleWidth: TEXT_WIDTH, windowBottom: 832, windowLeft: 150, datesMax: DATES_MAX };
+const INVITE: Frame = { ...SLIDE, height: 990, footWidth: 720 };
 const FRAMES: Record<SlideUse, Frame> = {
-  board: { height: 780, mountX: 20, titleTop: 86, titleMax: 108, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 564, windowLeft: 150, footWidth: TEXT_WIDTH, datesMax: DATES_MAX },
-  invite: { height: 700, mountX: 20, titleTop: 86, titleMax: 108, titleMin: 62, titleWidth: TEXT_WIDTH, windowBottom: 542, windowLeft: 150, footWidth: 720, datesMax: DATES_MAX },
-  chat: { height: CARD_HEIGHT, mountX: 95, titleTop: 80, titleMax: 90, titleMin: 54, titleWidth: 800, windowBottom: 508, windowLeft: 200, footWidth: 560, datesMax: 46 },
+  board: { ...SLIDE, height: 1048, footWidth: TEXT_WIDTH },
+  invite: INVITE,
+  // The chat's picture is the invitation's slide, whole, set on a ground of its own (`CHAT_SLIDE_WIDTH`).
+  chat: INVITE,
 };
 const TITLE_GAP = 14;
 

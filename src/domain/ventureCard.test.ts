@@ -153,9 +153,18 @@ describe('The link-preview picture', () => {
     expect(previewDates(base)).toBe('Wed, Jun 9 – Fri, Jun 11');
   });
 
+  it('CREW-07 is the invitation\'s slide, whole, a real slide\'s 3:2 window and all, with room on both sides', () => {
+    const slide = ventureSlideSvg(base, 'invite').replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    expect(ventureSlideSvg(base, 'chat').includes(`<g transform="translate(75 46.9) scale(0.875)">${slide}</g>`)).toBe(true);
+    for (const use of USES) {
+      const { window } = cardLayout(base, use);
+      expect(window.width / window.height).toBe(1.5);
+    }
+  });
+
   it('CREW-07 sits on the app\'s own ground, which is also the bar hint', () => {
-    expect(ventureSlideSvg(base, 'chat')).toContain(`<rect width="1200" height="628" fill="${tokens.tokens['--deep']}"/>`);
-    expect(ventureSlideSvg(base)).not.toContain('<rect width="1200" height="780"');
+    expect(ventureSlideSvg(base, 'chat')).toContain(`<rect width="1200" height="960" fill="${tokens.tokens['--deep']}"/>`);
+    for (const use of ['board', 'invite'] as const) expect(ventureSlideSvg(base, use)).not.toContain('<rect width="1200"');
     expect(previewBarColor()).toBe(tokens.tokens['--deep']);
   });
 });

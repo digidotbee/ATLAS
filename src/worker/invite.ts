@@ -9,7 +9,7 @@
  * publishable key. A preview reads nothing else and takes no spot. If the read fails, the page
  * still opens with ifcancan's own title, so a message without a card keeps a readable link.
  */
-import { cardDescription, previewBarColor, previewDates, previewLine, runsInPlannerOrder, type CardFields } from '../domain/ventureCard';
+import { CARD_HEIGHT, CARD_WIDTH, cardDescription, previewBarColor, previewDates, previewLine, runsInPlannerOrder, type CardFields } from '../domain/ventureCard';
 import { cardVersion } from './cardImage';
 import { secured } from './headers';
 import type { Availability, DateRange } from '../domain/types';
@@ -104,8 +104,8 @@ export function previewTags(fields: CardFields, pageUrl: string, imageUrl: strin
   if (imageUrl) {
     tags.push(
       ['property', 'og:image', imageUrl],
-      ['property', 'og:image:width', '1200'],
-      ['property', 'og:image:height', '628'],
+      ['property', 'og:image:width', String(CARD_WIDTH)],
+      ['property', 'og:image:height', String(CARD_HEIGHT)],
       ['property', 'og:image:alt', `Venture card: ${title}`],
       ['name', 'twitter:card', 'summary_large_image'],
       ['name', 'twitter:image', imageUrl],
