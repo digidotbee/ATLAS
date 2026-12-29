@@ -27,7 +27,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 
 ## Moving to ifcancan.app
 
-**Not yet.** Dot bought `ifcancan.app` at Cloudflare on December 25, 2026, and on December 26 agreed to move just before the R1 pilot, after the remaining screens and M4. Until then the app is called ifcancan but lives at `orivoir.com`, and its emails (sign-in codes and spot requests) still say ORIVOIR and come from `mail.orivoir.com`. The draft policy and terms keep ORIVOIR too.
+**Not yet.** Dot bought `ifcancan.app` at Cloudflare on December 25, 2026, and on December 26 agreed to move just before the R1 pilot, after the remaining screens and M4. Until then the app is called ifcancan but lives at `orivoir.com`, and its emails (sign-in codes and spot requests) still say ORIVOIR and come from `mail.orivoir.com`. The code screen names that email's subject and sender so people can find it in Junk (`src/ui/SignIn.tsx`), so its wording changes with the move too. The draft policy and terms keep ORIVOIR too.
 
 The move is its own PR: the Worker's routes, the deploy address, the emails' sender and links (one migration), the code email, and the policy and terms. It needs Dot's setup in Cloudflare, Supabase, Google and Resend first. The deploy token must include the `ifcancan.app` zone, or the deploy fails. Old invitation links need redirects from `orivoir.com` that keep the path. A new address is a new place to a browser: people log in again, and a signed-out Venture saved at `orivoir.com` doesn't move, so back up first.
 

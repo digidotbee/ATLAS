@@ -260,7 +260,10 @@ export function SignInScreen({ next }: { next: string }) {
               {busy ? 'Checking…' : 'Log in'}
             </button>
             <div className="signin-box">
-              <p>Didn’t get it? Check your spam folder.</p>
+              <p>
+                Didn’t get it? Look in your Junk or Spam folder for “Your ORIVOIR code” from
+                greetings@mail.orivoir.com.
+              </p>
               <div className="signin-box-actions">
                 <button type="button" onClick={() => void resend()} disabled={busy}>
                   Send a new code
