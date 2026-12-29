@@ -71,6 +71,51 @@ export function rankStretches(runs: Run[], lengthNights: number, members: Stretc
   return out.sort((a, b) => b.all - a.all || b.part - a.part || a.start.localeCompare(b.start));
 }
 
+type Score = Pick<Stretch, 'start' | 'end' | 'all' | 'part'>;
+const compareScores = (a: Score, b: Score) => b.all - a.all || b.part - a.part || a.start.localeCompare(b.start);
+
+/** Score nonempty stretches without making a list of names or formatting dates for each one. */
+function* stretchScores(runs: Run[], size: number, answers: Answers): Generator<Score> {
+  if (!answers.length) return;
+  for (const run of runs) {
+    const days = daysOfRuns([run]);
+    if (days.length < size) continue;
+    // One count per answer. Start fresh after a gap, then add the new day and drop the one that left.
+    const counts = answers.map(() => 0);
+    for (let end = 0; end < days.length; end++) {
+      const start = end - size + 1;
+      let all = 0;
+      let part = 0;
+      for (let i = 0; i < answers.length; i++) {
+        const answer = answers[i];
+        if (answer.set.has(days[end])) counts[i]++;
+        if (start > 0 && answer.set.has(days[start - 1])) counts[i]--;
+        if (counts[i] === size) all += partyOf(answer);
+        else if (counts[i] > 0) part += partyOf(answer);
+      }
+      if (start >= 0 && all + part > 0) yield { start: days[start], end: days[end], all, part };
+    }
+  }
+}
+
+/** Review can list past stretches. Choose the best one still to come even if it isn't listed. */
+export function reviewStretches(runs: Run[], lengthNights: number, members: StretchMember[], today: string) {
+  const answers = answersOf(members);
+  const size = stretchDays(lengthNights);
+  const top: Score[] = [];
+  let next: Score | null = null;
+  for (const score of stretchScores(runs, size, answers)) {
+    top.push(score);
+    top.sort(compareScores);
+    if (top.length > 3) top.pop();
+    if (score.start >= today && (!next || compareScores(score, next) < 0)) next = score;
+  }
+  return {
+    top: top.map((s) => countStretch(s.start, size, answers)),
+    chosen: next ? { start: next.start, end: next.end } : null,
+  };
+}
+
 /**
  * What tapping a proposed day on **Review dates** chooses to lock (DATE-03): the stretch of the
  * length starting that day, moved earlier when it would run past the end of the proposed run. Null
@@ -90,8 +135,14 @@ export function stretchAt(runs: Run[], lengthNights: number, day: string, today:
  * single days without a length. Null until someone can make all of one still to come.
  */
 export function leadingStretch(runs: Run[], lengthNights: number | null | undefined, members: StretchMember[], today: string): Stretch | null {
-  const best = rankStretches(runs, lengthNights ?? 0, members).find((s) => s.start >= today);
-  return best && best.all > 0 ? best : null;
+  const answers = answersOf(members);
+  const size = stretchDays(lengthNights ?? 0);
+  let best: Score | null = null;
+  for (const score of stretchScores(runs, size, answers)) {
+    if (score.start < today || !score.all) continue;
+    if (!best || compareScores(score, best) < 0) best = score;
+  }
+  return best ? countStretch(best.start, size, answers) : null;
 }
 
 /** Who a stretch works for, of everyone who answered: **works for all 3**, **works for 2 of 3**, or the one name. */

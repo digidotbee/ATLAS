@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeRepo, type FakeRepo } from '../cloud/fakeRepo';
 import type { CrewMember } from '../cloud/crew';
 import { createTrip } from '../domain/factory';
@@ -35,9 +35,29 @@ function withCrew(trip: Trip, members: CrewMember[]): FakeRepo {
 }
 const open = (repo: FakeRepo, trip: Trip) => render(<StoreProvider repo={repo}><Harness start={trip} /></StoreProvider>);
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('Review dates, the voting workspace (DATE-01)', () => {
+  it('DATE-01 at Venture midnight the next choice can fall outside all three displayed days', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-06-14T06:59:59Z'));
+    const trip = { ...proposal(0), timeZone: 'America/Los_Angeles' };
+    const members = [{ ...member('a', 'Ana', all), party: 3 }, member('b', 'Ben', ['2027-06-15'])];
+    open(withCrew(trip, members), trip);
+    expect(await screen.findByRole('button', { name: 'Lock Sun, Jun 13' })).toBeTruthy();
+    vi.setSystemTime(new Date('2027-06-14T07:00:00Z'));
+    fireEvent.click(screen.getByRole('button', { name: 'See who' }));
+    const rows = screen.getAllByRole('button', { name: /3 can make it$/ });
+    expect(rows.map((row) => row.querySelector('.stretch-dates')?.textContent)).toEqual(['Fri, Jun 11', 'Sat, Jun 12', 'Sun, Jun 13']);
+    fireEvent.click(rows[0]);
+    expect(screen.getByRole('button', { name: /June 15, 2027, 1 of 4 can make it, chosen/, pressed: true })).toBeTruthy();
+    const lock = screen.getByRole('button', { name: 'Lock Tue, Jun 15' });
+    expect(lock.parentElement!.textContent).toContain('1 can make it');
+  });
+
   it('DATE-01 Who can make it? starts open, heat map first, and closes; See who opens the answers', async () => {
     const trip = proposal(2);
     open(withCrew(trip, [member('a', 'Ana', all), member('e', 'Eli', ['2027-06-12'])]), trip);

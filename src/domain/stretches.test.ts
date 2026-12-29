@@ -1,8 +1,74 @@
-import { describe, expect, it } from 'vitest';
-import { rankStretches, stretchSummary } from './stretches';
+import { describe, expect, it, vi } from 'vitest';
+import { addDays } from './calendarDays';
+import * as crewAnswer from './crewAnswer';
+import { leadingStretch, rankStretches, reviewStretches, stretchSummary } from './stretches';
 
 const all = ['2027-06-11', '2027-06-12', '2027-06-13'];
 const crew = (answers: string[][]) => answers.map((days, i) => ({ id: `m${i}`, name: `Friend ${i}`, answered: true, days }));
+
+describe('Choosing stretches for the Board and Review dates', () => {
+  it('DATE-01 matches the full ranking for the audit’s 500 proposals, including single days without a length', () => {
+    let seed = 417;
+    function random(n: number) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return Math.floor(seed * n / 4294967296);
+    }
+    const day = (i: number) => addDays('2027-01-01', i);
+    for (let k = 0; k < 500; k++) {
+      const span = 1 + random(21);
+      const days = Array.from({ length: span }, (_, i) => day(i)).filter(() => random(4) !== 0);
+      const runs = crewAnswer.runsOfDays(days);
+      const members = Array.from({ length: random(11) }, (_, i) => ({
+        id: String(i), name: 'a' + i, days: days.filter(() => random(5) < 3), answered: random(4) > 0, party: 1 + random(20),
+      }));
+      const length = random(span + 2);
+      const today = day(random(span + 3));
+      const ranked = rankStretches(runs, length, members);
+      const nonempty = ranked.filter((s) => s.all + s.part > 0);
+      const next = nonempty.find((s) => s.start >= today);
+      const singles = rankStretches(runs, 0, members);
+      expect(leadingStretch(runs, length, members, today), `Board ${k}`).toEqual(
+        ranked.find((s) => s.start >= today && s.all > 0) ?? null);
+      expect(reviewStretches(runs, length, members, today), `Review ${k}`).toEqual({
+        top: nonempty.slice(0, 3), chosen: next ? { start: next.start, end: next.end } : null,
+      });
+      expect(leadingStretch(runs, null, members, today), `No length ${k}`).toEqual(
+        singles.find((s) => s.start >= today && s.all > 0) ?? null);
+    }
+  });
+
+  it('DATE-01 resets at gaps, breaks party ties by start and keeps a partial-only choice off the Board', () => {
+    const later = ['2027-06-15', '2027-06-16'];
+    const runs = crewAnswer.runsOfDays([...all, ...later]);
+    const members = [{ ...crew([[...all, later[0]]])[0], party: 3 }];
+    const { top, chosen } = reviewStretches(runs, 1, members, later[0]);
+    expect(top.map((s) => [s.start, s.all, s.part])).toEqual([[all[0], 3, 0], [all[1], 3, 0], [later[0], 0, 3]]);
+    expect(chosen).toEqual(runs[1]);
+    expect(leadingStretch(runs, 1, members, later[0])).toBeNull();
+    expect(leadingStretch(runs, null, members, later[0])?.all).toBe(3);
+    expect(reviewStretches(runs, 1, [], all[0])).toEqual({ top: [], chosen: null });
+    expect(reviewStretches(runs, 3, members, all[0])).toEqual({ top: [], chosen: null });
+  });
+
+  it('DATE-01 builds attendance details only for the Board winner and the three Review rows', () => {
+    // Exactly one partial label per two-day stretch, including the default outside the top three.
+    const days = Array.from({ length: 8 }, (_, i) => addDays(all[0], i));
+    const runs = crewAnswer.runsOfDays(days);
+    const members = crew([days, days.filter((_, i) => i % 2 === 0)]);
+    const label = vi.spyOn(crewAnswer, 'answerLabel');
+    try {
+      expect(leadingStretch(runs, 1, members, days[4])?.start).toBe(days[4]);
+      expect(label).toHaveBeenCalledTimes(1);
+      label.mockClear();
+      const { top, chosen } = reviewStretches(runs, 1, members, days[4]);
+      expect(top.map((s) => s.start)).toEqual(days.slice(0, 3));
+      expect(chosen).toEqual({ start: days[4], end: days[5] });
+      expect(label).toHaveBeenCalledTimes(3);
+    } finally {
+      label.mockRestore();
+    }
+  });
+});
 
 describe('Best stretches (DATE-01, D5)', () => {
   it('DATE-01 four for all three days and one for Saturday only, as the story reads', () => {
