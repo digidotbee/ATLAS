@@ -17,12 +17,15 @@ for (const width of [320, 390, 1280]) {
       const box = el.getBoundingClientRect();
       return [box.width, box.height];
     });
+    // Every calendar is a sheet of paper (PRD v0.98), and its chosen days are deep teal ink.
+    await expect(month).toHaveCSS('background-color', 'rgb(244, 241, 230)');
+    await expect(month.locator('.mc-day.solid').first()).toHaveCSS('background-color', 'rgb(18, 46, 54)');
     const before = await size();
     expect(before[0]).toBe(Math.min(390, width - 32));
     await page.getByRole('button', { name: 'Add times' }).click();
     await expect(page.getByRole('combobox', { name: 'Start time', exact: true })).toBeVisible();
     expect(await size()).toEqual(before);
-    if (width === 1280) expect(before).toEqual([390, 781]);
+    if (width === 1280) expect(before).toEqual([390, 828]);
     await expect(month.locator('.mc-day.solid')).toHaveCount(2);
     await expect(month.locator('.mc-cell.band')).toHaveCount(6);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

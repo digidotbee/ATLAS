@@ -36,11 +36,11 @@ The name has one look and one size on every deep teal header (Dot, December 29, 
 | Sky | `--sky` | `#B0D4DF` | Section headings, what's chosen (`--selected`), focus rings, verified amounts |
 | Butter | `--butter` | `#FFE3A0` | The name in the masthead, estimates, notices |
 | Frame | `--frame-color` | light type at 72% | The stitched frame and the header's rule |
-| Paper, brick | `--paper`, `--brick` | see `tokens.json` | The slide (§9); calendars from step 4 |
+| Paper, brick | `--paper`, `--brick` | see `tokens.json` | The slide (§9) and every calendar |
 | Sun | `--sun` | see `tokens.json` | The sun in the mark |
 | Reef | `--reef` | see `tokens.json` | Settled state behind light text |
 
-Coral says *go here or do this*, sky says *chosen*, butter says *notice this*. Don't use one for another's job.
+Coral says *go here or do this*, sky says *chosen* (deep teal on a calendar's paper), butter says *notice this*. Don't use one for another's job.
 
 **The worn page:** two fixed layers sit behind everything on screen, `wear.svg` at 7.2% and `grain.svg` at 8.3% (`primitives.css`). They lift the page to about `#2C4249`; the header, phone bar and fields stay solid. Print has neither.
 
@@ -170,7 +170,7 @@ import { Icon } from '@/ui/Icon';
 - **One choice of two or three** (`.segmented`): a deep track, the chosen part sky.
 - **Chips:** outlined with 3px corners; chosen is sky. Status chips use the `--status-*` pairs: dates set is sky, in planning butter on slate, draft plain, booked butter.
 - **The stitched frame** (`.card`, `.empty`, the Plan Board's cards): a 2px `--frame-color` line with a 1px dashed line 5px inside it, on the bare page, with no fill. One rule in `primitives.css` draws it; a new panel joins that list. The Plan Board's cover sits between two plain rules, because the Venture card inside it has its own edge.
-- **Calendars:** chosen days are solid sky, the proposed band a sky tint, counts three steps of sky.
+- **Calendars:** a sheet of paper on every view (Dot, December 29, 2026). `.calendar-picker` lays it down (`--paper` with the faint fibers of `paper.svg`, a card edge and a soft shadow) and re-points the color tokens inside it, so what sits on it is ink on paper and links are brick. The month is Bebas Neue 30px over its weekdays. Chosen days are solid deep teal with 3px corners, because sky is too faint on paper; the days between, and proposed days, are a sky tint, outlined in reef where the Crew taps or the counts show. Counts step sky, reef, deep teal, and the Planner's pick over them is a brick ring. The front page's small calendar (`.how-weeks`) matches.
 - **Budget:** verified sky, estimated butter, cushion coral, always with their words.
 - **The one-sheet:** ink on white with brick headings, on screen and in print.
 
@@ -222,6 +222,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 | Coral on the page | 5.6 |
 | Sky, butter on the page | 6.7, 8.5 |
 | Deep teal on butter, sky, coral | 11.4, 9.1, 7.6 |
+| On a calendar's paper: brick, quiet days, reef lines | 4.9, 5.3, 5.6 |
 | Field outline on the page | 4.4 |
 
 - **Focus:** `outline: 2px solid var(--focus-ring); outline-offset: 2px` on `:focus-visible`.
@@ -242,6 +243,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-29 | PRD v0.98: every calendar is a sheet of paper, from Dot's mockup (§8). Weekdays move under each month's name. **Start date** and **End date** are two lines at 14px, up from 11px on phones. New file `paper.svg`; no new token. |
 | 2026-12-29 | The Settings gear in Home's ruled row is 16px, down from 22px, so it sits in line with **Adventure planner**, and the row is 44px tall, down from 54px, which takes about 30% off the space above and below its line (Dot). Other headers keep 22px. No token changes. |
 | 2026-12-29 | PRD v0.96, docs only: this document is the ifcancan design system. The WILDSTROM name is retired; no token, style or file name changes. |
 | 2026-12-29 | PRD v0.95: one wordmark. Every header's name takes the masthead's butter and stepped shades (`NameArt` in `Masthead.tsx`, `NAME_SHADES` in `wordmark.ts`), at exactly the masthead’s size on every screen (one shared `font-size` in `shell.css`). The slide keeps its mark and brick name, and the one-sheet takes the same pair in place of its ink name. No token changes. |

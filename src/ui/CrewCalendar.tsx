@@ -16,7 +16,7 @@ interface CalendarProps {
 /**
  * The Crew's availability calendar (CREW-06) on the shared month grid: one grid for each month with
  * proposed days, showing only the weeks that hold them. Proposed days sit on a tinted band; days
- * not proposed are quieter and can't be chosen. Chosen days are solid circles on the band.
+ * not proposed are quieter and can't be chosen. Chosen days are solid on the band.
  * Taps follow Dot's December 17 rule (`tapDay`); **Available every day** selects every proposed day.
  */
 export function CrewCalendar({ runs, selected, onChange, readOnly = false }: CalendarProps) {

@@ -171,12 +171,27 @@
 .when-mode-content .when-time-row {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* Every calendar is a sheet of paper (Dot, December 2026), like the slide's mount. The colors are
+   re-pointed here, so whatever sits on the sheet reads as ink on paper: chosen days deep teal,
+   the days between and the proposed days sky, links brick. */
 .calendar-picker {
+  --ink: var(--ink-dark);
+  --ink-soft: color-mix(in srgb, var(--ink-dark) 78%, var(--paper));
+  --ink-muted: color-mix(in srgb, var(--ink-dark) 74%, var(--paper));
+  --hairline: color-mix(in srgb, var(--ink-dark) 24%, var(--paper));
+  --surface-100: var(--paper);
+  --selected: var(--ink-dark);
+  --on-selected: var(--paper);
+  --accent: var(--brick);
+  --focus-ring: var(--reef);
+  --selection-tint: color-mix(in srgb, var(--sky) 62%, var(--paper));
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--hairline);
+  padding: 16px 14px;
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--surface-100);
+  background: var(--paper) url('./paper.svg');
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--paper) 72%, #000), 0 8px 18px rgb(6 20 25 / 40%);
+  color: var(--ink);
 }
 .calendar-picker-head {
   display: flex;
@@ -209,13 +224,15 @@
   align-items: center;
   min-height: 44px;
   padding: 4px 8px;
-  gap: 4px;
+  flex-direction: column;
+  gap: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 17px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -259,16 +276,6 @@ details.more > summary {
     flex: 1 1 45%;
   }
   .calendar-picker {
-    padding: 10px;
-  }
-  .calendar-selection-range .calendar-selection-part {
-    gap: 3px;
-    padding: 3px 4px;
-    font-size: clamp(10px, 2.7vw, 11px);
-  }
-  .when-wizard-step .calendar-selection-part {
-    flex-wrap: wrap;
-    align-content: center;
-    row-gap: 0;
+    padding: 14px 10px;
   }
 }

@@ -87,24 +87,23 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: var(--radius-xs);
 }
 .proposed-dates .crew-key.proposed {
   width: 24px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--selected) 18%, transparent);
+  background: var(--selection-tint);
 }
 .proposed-dates .crew-key.chosen,
 .proposed-dates .crew-key.heat-3 { background: var(--selected); }
-.proposed-dates .crew-key.heat-1 { background: color-mix(in srgb, var(--selected) 38%, var(--surface-100)); }
-.proposed-dates .crew-key.heat-2 { background: color-mix(in srgb, var(--selected) 82%, var(--surface-100)); }
+.proposed-dates .crew-key.heat-1 { background: var(--sky); }
+.proposed-dates .crew-key.heat-2 { background: var(--reef); }
 .proposed-dates .crew-key + .crew-key { margin-left: -3px; }
 /* The ringed stretch on Review dates (DATE-01): the grid's ring for a day whose details show below. */
-.proposed-dates .crew-key.ringed { box-shadow: inset 0 0 0 2px var(--ink); }
-/* Inside the stitched frame the counts are a plain well, and the proposed days carry an outline, so
-   a day nobody has picked yet still reads as proposed. */
-.proposed-dates.day-counts .calendar-picker { max-width: 400px; padding: 10px 6px 14px; border: 0; border-radius: var(--radius-sm); }
-.proposed-dates.day-counts .crew-legend { padding-inline: 8px; }
-.day-counts .month-calendar .mc-cell.band::before { border-block: 1px solid color-mix(in srgb, var(--selected) 60%, transparent); }
-.day-counts .month-calendar .mc-cell.band-start::before { border-left: 1px solid color-mix(in srgb, var(--selected) 60%, transparent); }
-.day-counts .month-calendar .mc-cell.band-end::before { border-right: 1px solid color-mix(in srgb, var(--selected) 60%, transparent); }
+.proposed-dates .crew-key.ringed { box-shadow: inset 0 0 0 2px var(--brick); }
+.proposed-dates.day-counts .calendar-picker { max-width: 400px; }
+.proposed-dates.day-counts .crew-legend { padding-inline: 4px; }
+/* Proposed days keep an outline, so a day nobody has picked yet still reads as one to tap. */
+.crew-calendar .month-calendar .mc-cell.band::before { border-block: 1px solid var(--reef); }
+.crew-calendar .month-calendar .mc-cell.band-start::before { border-left: 1px solid var(--reef); }
+.crew-calendar .month-calendar .mc-cell.band-end::before { border-right: 1px solid var(--reef); }
+.proposed-dates .crew-key.proposed { border: 1px solid var(--reef); }
