@@ -31,6 +31,8 @@ const rsvpDay = (iso: string, timeZone: string) =>
 /** Keeps a date, or RSVP by and its date, on one line; a range may break at its dash. */
 const whole = (text: string) => text.split(' – ').map((part) => part.replace(/ /g, '\u00a0')).join(' – ');
 
+/** "Jan 29 – Jan 31", or several with commas and "and". */
+const listed = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const sentence = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 
 /** Months before days, or after, as this visitor's own dates read (CREW-01). */
@@ -375,6 +377,9 @@ function InvitationScreen({ token }: { token: string }) {
               {error && <p className="signin-error" role="alert">{error}</p>}
               <RsvpButtons value={rsvp} disabled={busy || phase.changesClosed || !phase.invite.rsvpOpen} onAnswer={(a) => void submit({ rsvp: a })} />
             </> : <>
+              {!!phase.newRuns?.length && !phase.changesClosed && <p className="invite-new-dates">
+                <strong>{sentence(planner)} added {listed.format(phase.newRuns.map((r) => whole(runText(r))))}.</strong> Do those work for you?
+              </p>}
               <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDraftDays} readOnly={phase.changesClosed} />
               {error && <p className="signin-error" role="alert">{error}</p>}
               <button type="submit" className="signin-primary" disabled={busy || phase.changesClosed}>{busy ? 'Saving…' : 'Save my answer'}</button>

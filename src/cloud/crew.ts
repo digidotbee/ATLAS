@@ -12,6 +12,9 @@ export type Rsvp = 'in' | 'out';
 /** Why joining closed: Opt in by passed with no date set yet, or a fixed or locked date's RSVP by (DATE-02, DATE-04). */
 export type ClosedReason = 'cutoff' | 'rsvp';
 
+/** An unbroken run of days. */
+export interface DayRun { start: string; end: string }
+
 export interface Invitation {
   title: string;
   /** The Planner's first name, or empty before they've added one. */
@@ -32,7 +35,7 @@ export interface Invitation {
   /** Whether the dated Venture still takes RSVPs. */
   rsvpOpen: boolean;
   /** The signed-in account's own entry, if it has one. */
-  mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean } | null;
+  mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean; newRuns?: DayRun[] } | null;
   /** The signed-in account missed RSVP by, and the Planner hasn't let it back in (CREW-08). */
   lapsed?: boolean;
   /** The Venture is full, or its date is set and it hasn't started, so a visitor can ask to join (CREW-04). */
@@ -88,6 +91,8 @@ export interface MyResponse {
   /** Whether this person can still RSVP; someone let back in can until the start (CREW-08). */
   rsvpOpen?: boolean;
   letBackIn?: boolean;
+  /** Days proposed since this answer, while voting (DATE-02). */
+  newRuns?: DayRun[];
 }
 
 /** Something the Planner has decided. `day` counts from 0; null is **Whole Venture**. */
@@ -141,6 +146,8 @@ export interface CrewMember {
   /** False only before a first answer is saved; an answer with no days is None of these work. */
   answered: boolean;
   days: string[];
+  /** The Planner has proposed days since this answer (DATE-02). */
+  outdated?: boolean;
   /** The member's RSVP to a fixed or locked date, or null while pending. */
   rsvp: Rsvp | null;
   /** **Didn't respond**: RSVP by passed without an answer, so they hold no spot (CREW-08). */
@@ -263,7 +270,7 @@ export const rsvpFrom = (value: unknown): Rsvp | null => (value === 'in' || valu
 
 export function invitationFrom(raw: Record<string, unknown> | null): Invitation | null {
   if (!raw) return null;
-  const mine = raw.mine as { name: string; days: string[]; rsvp?: unknown; rsvp_open?: unknown; let_back_in?: unknown } | null;
+  const mine = raw.mine as { name: string; days: string[]; rsvp?: unknown; rsvp_open?: unknown; let_back_in?: unknown; new_runs?: DayRun[] } | null;
   const dated = raw.dated as { start: string; end: string } | null | undefined;
   return {
     title: String(raw.title ?? ''),
@@ -279,7 +286,7 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     rsvpBy: typeof raw.rsvp_by === 'string' ? raw.rsvp_by : null,
     rsvpOpen: raw.rsvp_open === true,
     mine: mine ? { name: mine.name, days: mine.days ?? [], rsvp: rsvpFrom(mine.rsvp),
-      ...(typeof mine.rsvp_open === 'boolean' ? { rsvpOpen: mine.rsvp_open } : {}), letBackIn: mine.let_back_in === true } : null,
+      ...(typeof mine.rsvp_open === 'boolean' ? { rsvpOpen: mine.rsvp_open } : {}), letBackIn: mine.let_back_in === true, newRuns: mine.new_runs ?? [] } : null,
     lapsed: raw.lapsed === true,
     canAsk: raw.can_ask === true,
     canAskBack: raw.can_ask_back === true,

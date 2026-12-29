@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.101. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
+**Last updated December 29, 2026,** at PRD v0.102. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
 
 ## Start here
 
@@ -28,9 +28,9 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 | The Crew's plan, helping plan, larger cards with a photo (moved into R1 by Dot) | CREW-01, CREW-03, BOARD-02, CREW-07 | Live |
 | **Cancel Venture** | CREW-13 | Live (#157) |
 | **Delete account**, and a guest's **Delete my answer** | CREW-14, CREW-15 | In progress. The server's half is built and closed to everyone; the screens are next |
-| Calendar feed and reminders | CREW-11 | Built (`feat/calendar-feed`). Its migration runs first. Then the [phone checks](#phone-checks-still-to-do) |
+| Calendar feed and reminders | CREW-11 | Built (`feat/calendar-feed`). Waits for its [phone checks](#phone-checks-still-to-do) |
 | Planner nudges | CREW-12 | Built: the card on the Plan Board (`feat/planner-nudges`) and **Check in with your Crew** (`feat/calendar-feed`) |
-| An inconclusive vote | DATE-02 | Partly built: the cutoff, moving it forward and revising the dates work. Answers already given are kept when the dates change; the story asks for fresh ones |
+| An inconclusive vote | DATE-02 | Built. A page left open since before the new days counts as having seen them once it saves |
 
 After M4, the plan's [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) lists what must be true before the first link goes outside the household.
 
@@ -140,7 +140,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 Dot runs each new migration by pasting it into `orivoir-staging`'s SQL Editor, **before** the pull request that needs it merges. Ask for it plainly, and get a yes that it ran: a merge without it breaks the live site.
 
-**The first 28 files in `supabase/migrations/`, through `20261229040000_account_deletion.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). `20261229060000_calendar_feeds.sql` must run before its pull request merges. Any other database needs them all, in file-name order, before its client deploys. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
+**The first 28 files in `supabase/migrations/`, through `20261229040000_account_deletion.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). So are `20261229060000_calendar_feeds.sql` and `20261229070000_new_dates.sql` (Dot, December 29, 2026). Any other database needs them all, in file-name order, before its client deploys. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
 
 ## Open decisions
 
@@ -232,7 +232,6 @@ TZ=America/Los_Angeles npm test && TZ=Asia/Tokyo npm test   # for anything time-
 - **Proposed dates on autosave:** since #117, `write_venture` compares the proposed runs with the database under the Venture's row lock and calls `set_proposed_dates` only when they differ, so unchanged windows keep their identity (#113's check against what the tab last saved is gone).
 - **Change the date (PRD v0.57):** if a failed save had in fact reached the database, the old date shown afterwards is sent back on the next save. **Not shared yet** clears on any successful share from this account, including **Invite your Crew**'s, and on opening **Email**, which can't tell whether the mail was sent. A Venture nobody was sent (never shared, no one joined) skips **Let your Crew know**; one shared only with **Copy invite** before M3 part 1 saved no card theme, so it counts as shared only once someone has joined.
 - **#49 trade-off:** 9 PM to 6 PM on a single evening saves as a 21-hour Venture ending the next day. The "Ends … the next day." line under the times is the only safeguard. A cutoff would need a PRD decision.
-- **Header at 320px:** with **Share** in it, the planner's header is about 7px wider than a 320px screen, so the page can scroll sideways a little. Found December 24; not fixed yet.
 - **Card picture caching:** each picture is cached per Cloudflare data center (Cache API), so a card can be drawn a few times; R2 storage would make it once worldwide if pictures pass about 60,000 a month.
 - **Fixed-date RSVPs (M4 part 1):** the group link takes **Count me in** or **Can’t make it** on a fixed date until **RSVP by**. A date with no start time takes RSVPs until the end of its first day (PRD v0.64), but **Change the date** still stops at midnight as that day begins, so a start time can't be added that day.
 - **CI still names the retired parity gate:** `deploy.yml` fetches full history for it and calls the uploaded screenshots `wildstrom-parity-screenshots`. Harmless; the Build lane owns workflows and can rename them.

@@ -39,6 +39,10 @@ describe('nudgeFor', () => {
     expect(nudge(voting(), [])!.title).toBe('No one has answered yet');
   });
 
+  it('DATE-02: an answer from before the newest dates doesn’t count yet', () => {
+    expect(nudge(voting(), [who('Sam'), { ...who('Priya'), outdated: true }])!.title).toBe('1 has answered');
+  });
+
   it('CREW-12: it shows from two days before the deadline until it passes, by the Venture’s clock', () => {
     const at = (iso: string) => nudge(voting(), [], Date.parse(iso));
     // Jan 8, 11:59 PM in Los Angeles is Jan 9, 07:59 UTC.

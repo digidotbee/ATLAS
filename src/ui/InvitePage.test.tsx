@@ -111,6 +111,23 @@ describe('The invitation page', () => {
     vi.useRealTimers();
   });
 
+  it('DATE-02 someone who answered before new days were added is asked about those, with their answer kept, until they save', async () => {
+    const repo = withInvite();
+    localStorage.setItem('atlas:response:g1', 't0');
+    Object.assign(repo.crew.get('g1')!.members[0], { days: ['2027-06-05'], newRuns: [{ start: '2027-06-10', end: '2027-06-14' }, { start: '2027-06-20', end: '2027-06-20' }] });
+    open(repo);
+    const ask = await screen.findByText(/Do those work for you\?$/);
+    expect(ask.textContent!.replace(/\s/g, ' ')).toBe('Maya added Thu, Jun 10 – Mon, Jun 14 and Sun, Jun 20. Do those work for you?');
+    expect(day(/June 5, 2027/).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(day(/June 11, 2027/));
+    expect(screen.getByText(/Do those work for you\?$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save my answer' }));
+    expect(await screen.findByText('Saved.')).toBeTruthy();
+    expect(screen.queryByText(/Do those work for you/)).toBeNull();
+    fireEvent.click(day(/June 11, 2027/));
+    expect(screen.queryByText(/Do those work for you/)).toBeNull();
+  });
+
   it('CREW-01 a saved answer shows Saved under the buttons until the next change', async () => {
     const repo = withInvite();
     open(repo);

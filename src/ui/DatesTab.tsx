@@ -169,6 +169,8 @@ function WhoCanMake({ trip, runs, members, onLock }: {
     && (length === null || daysOfRuns([tapped]).length === stretchDays(length));
   const chosen = fits ? tapped : ranked.find((s) => s.start >= today) ?? null;
 
+  /** People whose answer is from before the newest proposed days (DATE-02). */
+  const outdated = members.filter((m) => m.outdated).length;
   const choose = (run: Run) => { setTapped({ start: run.start, end: run.end }); setFrom(null); };
   const tap = (day: string) => {
     setOpenRow(null);
@@ -210,6 +212,7 @@ function WhoCanMake({ trip, runs, members, onLock }: {
           )}
           <BestStretches stretches={best} oneDay={length === 0} chosen={chosen?.start ?? null} open={openRow}
             onOpen={(s) => { setOpenRow(s?.start ?? null); if (s && s.start >= today) choose(s); }} />
+          {outdated > 0 && <p className="small">{outdated} of {members.length} {outdated === 1 ? 'hasn’t' : 'haven’t'} answered your new dates.</p>}
           <OptInCountdown trip={trip} className="small" />
           {members.length > 0 && (
             <div>

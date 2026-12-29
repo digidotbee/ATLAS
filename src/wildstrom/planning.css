@@ -272,6 +272,9 @@ ol.how > li > * + * {
 .reminders .reminders-body > .btn-ghost { flex-grow: 0; }
 .reminders .reminders-body > .btn[aria-disabled] { opacity: .5; }
 .invite-screen .reminders { border-block: 1px solid var(--line); }
+/* Days added since someone answered (DATE-02), over their calendar. */
+.invite-new-dates { margin: 0; font-size: 17px; line-height: 24px; }
 
 /* A Planner's nudge (CREW-12) sits where Let your Crew know does, with the same choices. */
+.nudge h2 { text-wrap: balance; }
 .nudge .let-crew-choices label { text-wrap: pretty; }

@@ -54,7 +54,7 @@ As a Planner with flexible dates, I want to propose dates and a deadline so I ca
 - Launch needs at least one proposed day, and the proposal spans at most 92 days. With a length set, at least one unbroken run of proposed days must hold a stretch of that length.
 - **Pick your dates by** is required. I can choose 24 hours, 3 days, or a custom deadline. The deadline appears on the invite preview.
 - Launching opens the Plan Board in **voting**, with **Review dates** available. The Venture card and the group link ask for availability by **Pick your dates by**.
-- After launch, **Change proposed dates** on **Review dates** edits the same proposal. When **Save proposed dates** changes the days, the length or **Pick your dates by**, I return to the Plan Board, where **Let your Crew know** shares the link with "[Title] has new dates to choose from. Pick the ones that work for you by [the deadline]." if my Crew may already have the link; **Not now** leaves **New dates · Not shared yet** until I share (PRD v0.57). Answers already given are kept; asking again is [DATE-02](#date-02).
+- After launch, **Change proposed dates** on **Review dates** edits the same proposal. When **Save proposed dates** changes the days, the length or **Pick your dates by**, I return to the Plan Board, where **Let your Crew know** shares the link with "[Title] has new dates to choose from. Pick the ones that work for you by [the deadline]." if my Crew may already have the link; **Not now** leaves **New dates · Not shared yet** until I share (PRD v0.57). Answers already given are kept, and added days are asked about ([DATE-02](#date-02)).
 - If I have the Venture open in two tabs or on two devices, an older one never saves over a newer version, so it can't reopen a locked date, reset RSVPs or lower **Max crew opt-ins**. It loads the newer version and tells me my last change wasn't saved (PRD v0.76).
 
 <a id="launch-04"></a>
@@ -290,7 +290,7 @@ As a Planner, I want to review the results or give the crew another chance to re
 - At cutoff, the server closes availability submissions and the workspace retains the results. A stale voting tab cannot record a late answer.
 - Someone who never responded and opens the Venture after the cutoff, before a date is locked, sees **The date isn’t set yet.** and that they can RSVP from the same link once it is (PRD v0.89), unless the Venture filled first.
 - With zero replies, partial replies, or a tie, date selection remains pending until I lock a time. Before locking, I can move the cutoff forward to reopen voting and permit new joins where capacity allows.
-- If everyone answers without a clear match, I can lock a partial match or revise the proposed dates and reopen voting. A revised proposal asks for a fresh response.
+- If everyone answers without a clear match, I can lock a partial match or revise the proposed dates and reopen voting. When I add days, everyone who already answered is asked about those and their earlier answer is kept. **Who** says who **Hasn’t answered your new dates**. Taking days away asks nobody.
 
 <a id="date-03"></a>
 

@@ -46,7 +46,7 @@ export function nudgeFor(trip: Trip, members: CrewMember[], now = Date.now(), lo
   const by = shortDate(wall, locale);
   const key = `${dated ? 'rsvp' : 'dates'}:${wall}`;
   if (!dated) {
-    const n = members.filter((m) => m.answered).length;
+    const n = members.filter((m) => m.answered && !m.outdated).length;
     return {
       key, title: n ? `${n} ${n === 1 ? 'has' : 'have'} answered` : 'No one has answered yet',
       deadline: lastDay(wall, days, 'pick dates', locale),
