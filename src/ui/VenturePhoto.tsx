@@ -28,10 +28,17 @@ export function VenturePhoto({ trip }: { trip: Trip }) {
   const [said, setSaid] = useState('');
   const picker = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
   const url = useRef('');
   const panel = useRef<HTMLDivElement>(null);
   // The card can push the photo being framed below the screen.
   useEffect(() => { if (step === 'frame') scrollWhenRevealed(panel.current); }, [step]);
+  // The button is disabled until the save is over, and a disabled button can't take focus.
+  useEffect(() => {
+    if (!refocus.current || busy || step) return;
+    refocus.current = false;
+    opener.current?.focus();
+  }, [busy, step]);
   useEffect(() => () => URL.revokeObjectURL(url.current), []);
 
   const has = !!trip.photoPath;
@@ -44,8 +51,7 @@ export function VenturePhoto({ trip }: { trip: Trip }) {
   function close(message = '') {
     setStep(null);
     setSaid(message);
-    // Once the save is over the button can take focus again.
-    requestAnimationFrame(() => opener.current?.focus());
+    refocus.current = true;
   }
   /** One thing at a time, with the panel left as it was when it fails. */
   async function run(work: () => Promise<void>, failed: string) {

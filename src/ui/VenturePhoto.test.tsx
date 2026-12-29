@@ -71,6 +71,14 @@ describe('The Venture photo', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Photo' })));
   });
 
+  it('CREW-07 focus returns to the button even when the next frame comes before the save lets go of it', async () => {
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => { frame(0); return 0; });
+    await board();
+    pick();
+    await save();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Photo' })));
+  });
+
   it('CREW-07 Cancel uploads nothing, and a photo is never required', async () => {
     const { repo, saved } = await board();
     pick();
