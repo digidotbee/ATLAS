@@ -46,9 +46,10 @@
   margin-bottom: 0.5rem;
   line-height: 0;
 }
-.sheet-wordmark {
-  height: 15pt;
-  fill: var(--ink);
+.sheet-brand svg {
+  display: inline-block;
+  height: 13pt;
+  width: auto;
 }
 .sheet-remaining {
   text-align: right;

@@ -1,10 +1,20 @@
-import { IFNOCAN_PATH, NAME_PATH, NAME_WIDTH, NOCAN_PATH, SAYING_WIDTH } from '../brand/wordmark';
+import { IFNOCAN_PATH, NAME_PATH, NAME_SHADES, NAME_WIDTH, NOCAN_PATH, SAYING_WIDTH } from '../brand/wordmark';
 
-/** The app's name, drawn: every header but Home's. The link around it carries the words. */
-export function Wordmark({ className = 'wordmark' }: { className?: string }) {
+/** The name as the masthead draws it, butter over its three stepped shades. Every header's wordmark is made of this. */
+function NameArt() {
   return (
-    <svg className={className} viewBox={`0 -900 ${NAME_WIDTH} 906`} aria-hidden="true" focusable="false">
-      <path d={NAME_PATH} />
+    <>
+      {NAME_SHADES.map(({ drop, color }) => <path key={drop} d={NAME_PATH} fill={color} transform={`translate(0 ${drop})`} />)}
+      <path className="name-face" d={NAME_PATH} />
+    </>
+  );
+}
+
+/** The app's name, drawn, for deep teal: every header but Home's. The link around it carries the words. */
+export function Wordmark() {
+  return (
+    <svg className="wordmark" viewBox={`0 -900 ${NAME_WIDTH} 972`} aria-hidden="true" focusable="false">
+      <NameArt />
     </svg>
   );
 }
@@ -24,10 +34,7 @@ export function Masthead({ paused, onToggle }: { paused: boolean; onToggle: () =
         <div className="masthead-track">
           {Array.from({ length: TURNS }, (_, i) => (
             <svg key={i} viewBox={`0 -957 ${SAYING_WIDTH} 1052`} aria-hidden="true" focusable="false">
-              <path className="masthead-shade-3" d={NAME_PATH} transform="translate(0 66)" />
-              <path className="masthead-shade-2" d={NAME_PATH} transform="translate(0 44)" />
-              <path className="masthead-shade-1" d={NAME_PATH} transform="translate(0 22)" />
-              <path className="masthead-name" d={NAME_PATH} />
+              <NameArt />
               <path className="masthead-ifnocan" d={IFNOCAN_PATH} />
               <path className="masthead-nocan" d={NOCAN_PATH} />
             </svg>

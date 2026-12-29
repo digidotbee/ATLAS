@@ -172,6 +172,22 @@ function wavesSvg(id: string, size: { width: number; height: number }, ink: stri
 /** Lucide's lock (design system §7), for the SVG card. */
 const LOCK_PATH = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
 
+/** Where the name starts, right of the mark. */
+const MARK_NAME_X = EMBLEM.width * 1.2 + 10;
+
+/** The app's small mark, sun over waves, with its name in brick beside it when there's room. For paper. */
+function slideMark(named: boolean): string {
+  const mark = emblem({ ground: p['--butter'], sun: p['--sun'], sea: p['--deep'], crest: p['--sky'] });
+  return `<g transform="scale(1.2)">${mark}</g>` +
+    `${named ? `<path d="${NAME_PATH}" transform="translate(${MARK_NAME_X} 34) scale(${NAME_SCALE})" fill="${p['--brick']}"/>` : ''}`;
+}
+
+/** The slide's mark and name on their own, for the one-sheet's header (Dot, December 29, 2026). */
+export function slideMarkSvg(): string {
+  const [width, height] = [MARK_NAME_X + NAME_WIDTH * NAME_SCALE, EMBLEM.height * 1.2];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">${slideMark(true)}</svg>`;
+}
+
 /** **FROM [NAME]**, short enough to clear **MADE WITH ALOHA**: a long name ends in "…". */
 const FROM_SIZE = 34;
 const FROM_NAME_WIDTH = 165;
@@ -237,11 +253,9 @@ function slideParts(f: CardFields, use: SlideUse, id: string): string {
   // The app's mark and name, small, on the foot's row. A long line of dates leaves room for the mark alone.
   const beside = use !== 'board' ? L.foot : L.deadlineLine ? { text: L.deadlineLine.toUpperCase(), size: DEADLINE_SIZE } : null;
   const lineStart = beside ? mid - (textWidth(beside.text, beside.size, 'mono') + (use !== 'board' && f.locked ? (LOCK_EM + LOCK_GAP_EM) * beside.size : 0)) / 2 : Infinity;
-  const nameX = left + 42 + EMBLEM.width * 1.2;
+  const nameX = left + 32 + MARK_NAME_X;
   const named = nameX + NAME_WIDTH * NAME_SCALE + 24 <= lineStart;
-  const mark = emblem({ ground: p['--butter'], sun: p['--sun'], sea: p['--deep'], crest: p['--sky'] });
-  out.push(`<g aria-hidden="true"><g transform="translate(${left + 32} ${rowY - 34}) scale(1.2)">${mark}</g>` +
-    `${named ? `<path d="${NAME_PATH}" transform="translate(${nameX} ${rowY}) scale(${NAME_SCALE})" fill="${brick}"/>` : ''}</g>`);
+  out.push(`<g aria-hidden="true" transform="translate(${left + 32} ${rowY - 34})">${slideMark(named)}</g>`);
   out.push(`<path d="M${right - 62} ${rowY}h26l-13 -24z" fill="${ink}" fill-opacity="0.62"/>`);
 
   // The title, stamped. Bebas Neue's capitals are 0.7 em tall, centred in the line.

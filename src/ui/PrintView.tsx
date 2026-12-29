@@ -8,7 +8,7 @@ import { endsNextDay } from '../domain/newTrip';
 import { ventureTimeZone, zoneAbbreviation } from '../domain/timeZone';
 import { CATEGORIES, type Candidate } from '../domain/types';
 import { useVentures } from '../state/store';
-import { Wordmark } from './Masthead';
+import { slideMarkSvg } from '../domain/card/svg';
 import { formatDate, formatLocalTime, formatWhen, Money, NEXT_DAY_SUFFIX } from './common';
 import { href } from './router';
 
@@ -54,7 +54,7 @@ export function PrintView({ id }: { id: string }) {
       <article className="sheet">
         <header className="sheet-head">
           <div>
-            <p className="sheet-brand" role="img" aria-label="ifcancan"><Wordmark className="sheet-wordmark" /></p>
+            <p className="sheet-brand" role="img" aria-label="ifcancan" dangerouslySetInnerHTML={{ __html: slideMarkSvg() }} />
             <h1>{trip.name}</h1>
             <p>
               {trip.destination && trip.destination !== trip.name ? trip.destination + ' · ' : ''}
