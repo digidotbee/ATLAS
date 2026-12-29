@@ -243,6 +243,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-29 | M4 polish: paragraphs no longer end on a one-word line (`text-wrap: pretty` on `p` in `base.css`), and the nudge card’s title breaks evenly. No token or copy changes. |
 | 2026-12-29 | PRD v0.102 ([DATE-02](user-stories.md#date-02)): the invitation’s line about added days (`.invite-new-dates` in `planning.css`) sits over the calendar at 17px. **Who** reuses its small line under an answer. No new token. |
 | 2026-12-29 | PRD v0.101 ([CREW-11](user-stories.md#crew-11)): **Get a reminder before [the deadline]** is a `.list-row` that opens with `Reveal` (`.reminders` in `planning.css`), under the answer on the invitation and last in the Plan Board’s cover. **Subscribe** is outlined and **Add to calendar** is flat; alone, the file’s button is the outlined one. No new token. |
 | 2026-12-29 | PRD v0.100 ([CREW-12](user-stories.md#crew-12)): the Planner’s nudge card reuses **Let your Crew know**’s part of the Plan Board’s cover (`.let-crew-know`, with `.nudge`) and its message choices. While it shows, **Invite your Crew** gives up the coral, so there’s one main button. No new token. |

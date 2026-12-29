@@ -276,4 +276,5 @@ ol.how > li > * + * {
 .invite-new-dates { margin: 0; font-size: 17px; line-height: 24px; }
 
 /* A Planner's nudge (CREW-12) sits where Let your Crew know does, with the same choices. */
+.nudge h2 { text-wrap: balance; }
 .nudge .let-crew-choices label { text-wrap: pretty; }
