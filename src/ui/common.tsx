@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { PART_LABELS, partOf } from '../domain/dayParts';
 import { formatMoney } from '../domain/budgetDisplay';
 import type { PriceStatus } from '../domain/types';
@@ -36,6 +36,10 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
+/**
+ * Shows exactly what is typed until the box is left, then the number the caller kept. Without that,
+ * a caller with a minimum would put its number back the moment the box is emptied to type a new one.
+ */
 export function NumberInput({
   value,
   onChange,
@@ -50,14 +54,19 @@ export function NumberInput({
   placeholder?: string;
   'aria-label'?: string;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
   return (
     <input
       type="number"
       inputMode="decimal"
       min={min}
       step={step}
-      value={value ?? ''}
-      onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
+      value={draft ?? String(value ?? '')}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        onChange(e.target.value === '' ? null : Number(e.target.value));
+      }}
+      onBlur={() => setDraft(null)}
       {...rest}
     />
   );
