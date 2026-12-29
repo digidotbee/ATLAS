@@ -121,7 +121,7 @@ function PeopleCount({ trip, spots }: { trip: Trip; spots: number | null }) {
 }
 
 export function PlanBoard({ trip, update, editing }: TabProps & { editing: boolean }) {
-  const roster = useCrewRoster(trip);
+  const roster = useCrewRoster(trip, 'plan');
   const { inAccount, members, reload, ideas, setIdeaAside } = roster;
   const asking = members?.filter(m => m.help === 'asked' && m.rsvp !== 'out') ?? [];
   const nudging = useNudge(trip, inAccount ? members : null);

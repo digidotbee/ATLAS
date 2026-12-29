@@ -344,9 +344,10 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       v.invitation = { ...v.invitation, mine: { name: m.name, days: m.days, rsvp: m.rsvp ?? null } };
       return { outcome: 'kept' };
     },
-    async crewRoster(ventureId) {
+    async crewRoster(ventureId, { photos = true } = {}) {
       repo.calls.push(`crewRoster ${ventureId}`);
-      return [...(repo.rosters.get(ventureId) ?? [])];
+      const members = repo.rosters.get(ventureId) ?? [];
+      return photos ? [...members] : members.map(m => ({ ...m, photoUrl: null }));
     },
     async myNotices() {
       return { asked: [...repo.notices.asked], letIn: [...repo.notices.letIn] };

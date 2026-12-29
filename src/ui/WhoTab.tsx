@@ -26,7 +26,7 @@ import { useCrewRoster } from './useCrewRoster';
  * else who logged in has **Can add ideas**, so the Planner can pick them without being asked (CREW-03).
  */
 export function WhoTab({ trip, update }: TabProps) {
-  const roster = useCrewRoster(trip);
+  const roster = useCrewRoster(trip, 'who');
   const { inAccount, members, lapsed, asking, error, remove, letBackIn, setSeesHomes, setHelpsPlan } = roster;
   const [confirming, setConfirming] = useState<string | null>(null);
   const [letting, setLetting] = useState<string | null>(null);

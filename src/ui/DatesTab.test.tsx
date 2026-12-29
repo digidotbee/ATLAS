@@ -29,7 +29,7 @@ const member = (id: string, name: string, days: string[], answered = true): Crew
   ({ id, name, loggedIn: false, photoUrl: null, answered, days, rsvp: null });
 
 function withCrew(trip: Trip, members: CrewMember[]): FakeRepo {
-  const repo = fakeRepo();
+  const repo = fakeRepo({ id: 'u1', email: 'planner@example.test' });
   repo.rosters.set(trip.id, members);
   return repo;
 }

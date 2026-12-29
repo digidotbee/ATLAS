@@ -207,7 +207,7 @@ export interface CrewApi {
    */
   keepResponse(groupToken: string, responseToken: string): Promise<{ outcome: 'kept' | 'answered' | 'gone' }>;
   /** The Planner's Crew list, people who didn't respond included: members who logged in first, then by when they joined. */
-  crewRoster(ventureId: string): Promise<CrewMember[]>;
+  crewRoster(ventureId: string, options?: { photos?: boolean }): Promise<CrewMember[]>;
   /** Frees the member's spot and revokes their private response access (CREW-05). */
   removeFromCrew(memberId: string): Promise<void>;
   /** A new secret address for the Planner's own calendar (CREW-12). */

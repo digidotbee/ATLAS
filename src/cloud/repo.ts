@@ -399,16 +399,17 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>, visit: () =
       if (error) fail("Couldn't add this plan to your account", error);
       return data as { outcome: 'kept' | 'answered' | 'gone' };
     },
-    async crewRoster(ventureId) {
+    async crewRoster(ventureId, { photos = true } = {}) {
       const client = await db();
       const { data, error } = await client.rpc('crew_roster', { venture: ventureId });
       if (error) fail("Couldn't load your Crew", error);
       const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean; outdated?: boolean; party?: number; help?: CrewMember['help'] }[]) ?? [];
-      const paths = rows.map((r) => r.photo_path).filter((p): p is string => !!p);
+      const paths = photos ? rows.map((r) => r.photo_path).filter((p): p is string => !!p) : [];
       const urls = new Map<string, string>();
       if (paths.length) {
-        const { data: signed } = await client.storage.from(PHOTO_BUCKET).createSignedUrls(paths, PHOTO_URL_SECONDS);
-        // A photo that can't be signed falls back to the member's initial.
+        // Photos are optional. A missing URL or a failed batch leaves the member's initial.
+        const { data: signed } = await client.storage.from(PHOTO_BUCKET).createSignedUrls(paths, PHOTO_URL_SECONDS)
+          .catch(() => ({ data: null }));
         for (const s of signed ?? []) if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl);
       }
       return rows.map((r) => ({
