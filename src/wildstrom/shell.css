@@ -94,8 +94,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 0 12px;
-  height: 54px;
-  min-height: 54px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 var(--cover-inset);
   border: 0;
 }
@@ -124,7 +124,9 @@
   .app-header.cover-header { grid-template-columns: auto 1fr auto; }
   .cover-label { text-align: center; }
 }
-.cover-header .icon-btn { margin-right: -10px; }
+/* Beside the label's capitals, so smaller than in the other headers. The margin puts its edge on the rules' end; the target stays 44px. */
+.cover-header .icon-btn { margin-right: max(-14px, calc(-1 * var(--cover-inset))); }
+.cover-header .icon-btn svg { width: 16px; height: 16px; stroke-width: 2; }
 
 .app-header .app-nav { flex-wrap: nowrap; }
 .app-header .header-actions {
