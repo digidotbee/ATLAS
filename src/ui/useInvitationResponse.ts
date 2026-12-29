@@ -179,6 +179,21 @@ export function useInvitationResponse(token: string) {
     return () => document.removeEventListener('visibilitychange', onShow);
   }, [planFor]);
 
+  // Spots may have been added while this page sat in another tab. If it can't check, the server still does.
+  const counting = room !== null;
+  const answeredWith = phase.kind === 'answered' ? phase.token : null;
+  useLayoutEffect(() => {
+    if (!crew || !counting) return;
+    let live = true;
+    const onShow = () => {
+      if (document.visibilityState !== 'visible') return;
+      (answeredWith ? crew.myResponse(answeredWith) : crew.invitation(token).then((i) => i?.mine ?? i))
+        .then((next) => { if (live && typeof next?.room === 'number') setRoom(next.room); }, () => {});
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => { live = false; document.removeEventListener('visibilitychange', onShow); };
+  }, [crew, token, counting, answeredWith]);
+
   const waiting = spot?.status === 'asked';
   // The Planner may make room while this page waits in another tab: look again when it comes back.
   // Listening starts as the page says so, so coming back right then isn't missed.

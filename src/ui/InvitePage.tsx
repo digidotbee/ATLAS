@@ -319,7 +319,7 @@ function InvitationScreen({ token }: { token: string }) {
   const [copied, setCopied] = useState(false);
   const answered = phase.kind === 'answered';
   const size = invite && room !== null && !(answered && (phase.changesClosed || (invite.dated && !invite.rsvpOpen)))
-    && <PartySize value={party} room={room} planner={sentence(planner)} dates={!invite.dated} answered={answered} unsaved={answered && party !== savedParty} disabled={busy} onChange={changeParty} />;
+    && <PartySize value={party} room={room} planner={sentence(planner)} addSpots={invite.ventureId ? href({ page: 'trip', id: invite.ventureId, tab: 'who' }) : undefined} dates={!invite.dated} answered={answered} unsaved={answered && party !== savedParty} disabled={busy} onChange={changeParty} />;
   const back = `/invite/${encodeURIComponent(token)}`;
 
   // The page's own title is the chat's line under the preview (dates and deadline, PRD v0.54);
