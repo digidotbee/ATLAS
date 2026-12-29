@@ -563,6 +563,20 @@
 .crew-join li { display: flex; align-items: center; gap: 10px; font: 500 18px/24px var(--sans); }
 .invite-screen .crew-join .signin-primary { background: var(--ink-dark); color: var(--butter); }
 .crew-idea-form .chips { display: grid; grid-template-columns: 1fr 1fr; }
+/* Delete my answer (CREW-15): a quiet link that asks once, in its place. */
+.delete-answer h2 { margin: 0; outline: none; color: var(--heading); font: 400 26px/30px var(--title); text-transform: uppercase; }
+.invite-screen .delete-answer p,
+.invite-screen .lost-link p { margin: 8px 0 0; color: var(--ink); font-size: 16px; line-height: 22px; }
+.delete-answer section { padding: 8px 0 4px; text-align: left; }
+.delete-answer-actions { display: flex; align-items: center; gap: 20px; margin-top: 14px; }
+.delete-answer-actions .signin-secondary { flex: 1; }
+.lost-link { text-align: center; }
+.lost-link a { color: var(--accent); }
+.account-deleted .signin-hint { color: var(--ink); font-size: 17px; line-height: 24px; }
+.account-deleted a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; color: var(--accent); font: 700 17px/24px var(--sans); }
+.account-deleted p,
+.delete-answer p,
+.lost-link p { text-wrap: pretty; }
 
 /* **How many of you?** on the invitation: one row, with the number between two 44px buttons. */
 .party-option { margin-block: -8px; }

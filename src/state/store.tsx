@@ -76,7 +76,7 @@ export function StoreProvider({
   } = useLocalData();
   const {
     cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, cancelVenture, savePhoto, flushCloud,
-    sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud, dismissReplaced,
+    sendCode, verifyCode, signInWithGoogle, signOut, deletionSummary, sendDeletionCode, deleteAccount, dismissDeleted, saveAccountProfile, refreshCloud, dismissReplaced,
   } = useAccount(repo, invalidConfig, googleProp);
   const { merged, importable, importOfferDismissed, importLocal, dismissImportOffer } =
     useVentureImports({ repo, cloudUser, cloudUserRef, cloudTrips, data, mutate, loadCloud });
@@ -130,6 +130,10 @@ export function StoreProvider({
     verifyCode,
     signInWithGoogle,
     signOut,
+    deletionSummary,
+    sendDeletionCode,
+    deleteAccount,
+    dismissDeleted,
     saveAccountProfile,
     refreshCloud,
     reloadVentures: loadCloud,
@@ -159,6 +163,10 @@ export function StoreProvider({
     verifyCode,
     signInWithGoogle,
     signOut,
+    deletionSummary,
+    sendDeletionCode,
+    deleteAccount,
+    dismissDeleted,
     saveAccountProfile,
     refreshCloud,
     loadCloud,

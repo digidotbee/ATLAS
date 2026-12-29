@@ -27,7 +27,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 | Fixed-date RSVPs, best stretches, **Lock this date**, **Change the date**, missed RSVPs, **Ask for a spot**, RSVPs after a lock | DATE-01, DATE-03, DATE-04, CREW-08 | Live |
 | The Crew's plan, helping plan, larger cards with a photo (moved into R1 by Dot) | CREW-01, CREW-03, BOARD-02, CREW-07 | Live |
 | **Cancel Venture** | CREW-13 | Live (#157) |
-| **Delete account**, and a guest's **Delete my answer** | CREW-14, CREW-15 | In progress. The server's half is built and closed to everyone; the screens are next |
+| **Delete account**, and a guest's **Delete my answer** | CREW-14, CREW-15 | The server's half is live (#163). The screens are built (PRD v0.99); the cleanup Worker runs and their migration is on `orivoir-staging` |
 | Calendar feed and reminders | CREW-11 | Built (`feat/calendar-feed`). Waits for its [phone checks](#phone-checks-still-to-do) |
 | Planner nudges | CREW-12 | Built: the card on the Plan Board (`feat/planner-nudges`) and **Check in with your Crew** (`feat/calendar-feed`) |
 | An inconclusive vote | DATE-02 | Built. A page left open since before the new days counts as having seen them once it saves |
@@ -38,10 +38,10 @@ After M4, the plan's [R1 gate](implementation-plan.md#m4--date-decision-and-lock
 
 Dot approved the policy, the technical design, the screens and building it in two pull requests (December 29, 2026). [Account deletion](account-deletion.md) has the rules, [how it's built](account-deletion.md#how-its-built), Dot's setup and what to do after restoring a backup. The stories are [CREW-14](user-stories.md#crew-14) and [CREW-15](user-stories.md#crew-15).
 
-1. **The server's half** (PRD v0.97, `feat/account-deletion-server`): the migration, the cleanup Worker and card pictures kept for a day. Nobody can use it: its functions are granted to no one.
-2. **The screens, next:** **Delete account** in **Settings**, **Delete my answer**, the bare cancelled page, and a migration that grants the four functions. Follow the approved screens in the project's files. **Open the plan on any device** and **Add this plan to my account** replace the "keep" wording, which changes the tests in `CrewPlan.test.tsx`; the CREW-13 test in `InvitePage.test.tsx` expects no buttons on a cancelled page.
+1. **The server's half** (PRD v0.97) merged in #163: the migration, the cleanup Worker and card pictures kept for a day.
+2. **The screens** (PRD v0.99, `feat/account-deletion-screens`): **Delete account** in **Settings**, **Delete my answer**, the bare cancelled page, and a migration that opens the server's half.
 
-**The screens don't merge until** the cleanup Worker has its key and has run ([setup](account-deletion.md#setting-up-the-cleanup-worker)). Without it, an accepted deletion would never finish.
+On `orivoir-staging`, the cleanup Worker has its key and runs every minute, and the screens' migration ran (Dot, December 29, 2026). A new environment needs the [Worker's setup](account-deletion.md#setting-up-the-cleanup-worker) first: without it, an accepted deletion would never finish.
 
 ## Phone checks still to do
 
@@ -68,7 +68,7 @@ Several agent sessions can work at once, one per lane. Each has its own branch p
 
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
-| **1 · Build** | The milestone chain, migrations, dependencies and CI | `feat/`, `fix/` | [Delete account](#next-task-delete-account): the screens, then the calendar feed and nudges | Restyling existing screens, `src/wildstrom/tokens.json`, open-decision drafts |
+| **1 · Build** | The milestone chain, migrations, dependencies and CI | `feat/`, `fix/` | [Delete account](#next-task-delete-account): merging the screens | Restyling existing screens, `src/wildstrom/tokens.json`, open-decision drafts |
 | **2 · Design and quality** | The design system, accessibility and polish that changes no behavior | `design/`, `refactor/` | Nothing open. Waiting: the [new card when the date changes](implementation-plan.md#ticket-new-card-date-change), after R1 | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Drafts of open decisions, with a recommendation for each | `docs/` | D13, publishing D14, and the open paid-link rules | All code |
 
@@ -135,7 +135,7 @@ Nothing yet limits how many Ventures or guest answers one person can create; Dot
 
 These happen outside the repo. Agents never ask for keys in chat: Dot enters secrets in GitHub, Supabase or Cloudflare directly.
 
-- **The cleanup Worker (PRD v0.97):** a separate Supabase secret key, the `ORIVOIR_CLEANUP` variable and three Cloudflare secrets, after the server's half merges ([steps](account-deletion.md#setting-up-the-cleanup-worker)).
+- **Emails about late deletions (PRD v0.97):** two Cloudflare secrets, `ALERT_FROM` and `ALERT_TO`, and a domain set up for sending ([steps](account-deletion.md#setting-up-the-cleanup-worker)). Until then a late deletion shows only in the cleanup Worker's logs.
 - **Emails about spots (PRD v0.67):** create a sending-only Resend key and save it in `orivoir-staging`'s Vault as `resend_api_key`. The site works without it, but nobody is emailed.
 - **Production, before the first real invitation (D2):** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
 - **The registered business for D14:** in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are drafted in [`legal/terms.md`](legal/terms.md). Before publishing: the Supabase production region, checking the deletion wording against what gets built, how long provider logs are kept, and whether pilot events are deleted when the pilot ends. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
@@ -144,7 +144,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 Dot runs each new migration by pasting it into `orivoir-staging`'s SQL Editor, **before** the pull request that needs it merges. Ask for it plainly, and get a yes that it ran: a merge without it breaks the live site.
 
-**The first 28 files in `supabase/migrations/`, through `20261229040000_account_deletion.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). So are `20261229060000_calendar_feeds.sql` and `20261229070000_new_dates.sql` (Dot, December 29, 2026). So is `20261229080000_party_size.sql` (Dot, December 29, 2026). Any other database needs them all, in file-name order, before its client deploys. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
+**All 32 files in `supabase/migrations/`, through `20261229080000_party_size.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). Any other database needs them all, in file-name order, before its client deploys, and `20261229050000_open_account_deletion.sql` only once its cleanup Worker has a key and has run. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
 
 ## Open decisions
 

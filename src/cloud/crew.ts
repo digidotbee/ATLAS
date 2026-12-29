@@ -184,6 +184,8 @@ export interface CrewApi {
   /** A later RSVP with the private response token. */
   submitRsvp(token: string, answer: Rsvp, party: number): Promise<{ outcome: 'updated' | 'closed' | 'lapsed' | 'removed' } | Crowded>;
   myResponse(token: string): Promise<MyResponse | null>;
+  /** **Delete my answer** (CREW-15), with the private link: `gone` when nothing is left behind it. */
+  deleteAnswer(token: string): Promise<{ outcome: 'deleted' | 'gone' }>;
   /** The decided plan, for someone who answered and isn't **Can’t make it**; null for anyone else (D6). */
   crewPlan(groupToken: string, responseToken?: string | null): Promise<CrewPlan | null>;
   /** The ideas and this person's place in planning, for whoever sees the plan; null for anyone else. */
@@ -235,7 +237,8 @@ export interface CrewApi {
 }
 
 /** The private response token for a group link, kept only in this browser (CREW-02). */
-const KEY = (groupToken: string) => `atlas:response:${groupToken}`;
+const PREFIX = 'atlas:response:';
+const KEY = (groupToken: string) => `${PREFIX}${groupToken}`;
 export const savedResponseToken = (groupToken: string): string | null => {
   try {
     return localStorage.getItem(KEY(groupToken));
@@ -250,6 +253,23 @@ export const saveResponseToken = (groupToken: string, token: string): void => {
     // Private browsing can refuse storage; the private link still works.
   }
 };
+
+export const forgetResponseToken = (groupToken: string): void => {
+  try {
+    localStorage.removeItem(KEY(groupToken));
+  } catch {
+    // Nothing was kept.
+  }
+};
+/** Every private link this browser holds. */
+export function savedResponses(): { groupToken: string; token: string }[] {
+  try {
+    return Object.keys(localStorage).filter((k) => k.startsWith(PREFIX))
+      .map((k) => ({ groupToken: k.slice(PREFIX.length), token: localStorage.getItem(k) ?? '' })).filter((r) => r.token);
+  } catch {
+    return [];
+  }
+}
 
 /** A step someone chose by tapping a log in choice, kept only for this tab, so coming back signed in finishes it. */
 const afterLogin = (step: string) => {

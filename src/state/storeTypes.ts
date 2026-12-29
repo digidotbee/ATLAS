@@ -1,7 +1,8 @@
 import type { BoardAction } from '../domain/board';
-import type { AccountProfile, AccountProfileInput, CloudUser, ImportResult } from '../cloud/repo';
+import type { AccountProfile, AccountProfileInput, CloudUser, DeletionSummary, ImportResult } from '../cloud/repo';
 import type { PhotoApi, PreparedPhoto } from '../cloud/photos';
 import type { ReplacedVenture } from './useCloudVentures';
+import type { DeletionState } from './useDeletion';
 import type { SyncSettings } from '../storage/local';
 import type { CrewApi } from '../cloud/crew';
 import type { AtlasData, ClimateMonth, FamilyProfile, Trip } from '../domain/types';
@@ -40,6 +41,8 @@ export type CloudStatus =
       error: string | null;
       /** The last change here wasn't saved, because the account held a newer version (PRD v0.76). */
       replaced: ReplacedVenture | null;
+      /** Where the account deletion this tab asked for stands (CREW-14). */
+      deleted: DeletionState | null;
     };
 
 /**
@@ -122,6 +125,14 @@ export interface StoreActions {
   /** Leaves for Google's sign-in; it returns to `redirectTo`, a full URL of this site. */
   signInWithGoogle(redirectTo: string): Promise<void>;
   signOut(): Promise<void>;
+  /** What the account holds, and this browser's answers that no account does (CREW-14). */
+  deletionSummary(): Promise<DeletionSummary>;
+  /** Emails the code that **Delete account** needs; a code from logging in doesn't count. */
+  sendDeletionCode(): Promise<void>;
+  /** Deletes the signed-in account, and the guest answers chosen by private link. It rejects when nothing was deleted. */
+  deleteAccount(code: string, answers: string[], tripIds: string[]): Promise<void>;
+  /** Leaves the page that says the account is deleted. */
+  dismissDeleted(): void;
   /** Saves the signed-in account's name and photo (the sign-up step and Your account, M2). */
   saveAccountProfile(input: AccountProfileInput): Promise<void>;
   /** Loads the account's Ventures again, and retries any save that failed. */

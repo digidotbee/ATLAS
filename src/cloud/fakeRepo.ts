@@ -1,4 +1,5 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
+import { canCancel } from '../domain/cancel';
 import { partyOf, peopleIn } from '../domain/crewAnswer';
 import type { Trip } from '../domain/types';
 import type { CrewIdea, CrewIdeas, CrewMember, CrewPlan, CrewSpotRequest, DayRun, Invitation, Notices, Rsvp } from './crew';
@@ -29,6 +30,8 @@ export interface FakeRepo extends CloudRepo {
   notices: Notices;
   /** Photo files by path; whole photos sit beside them. */
   photos: Map<string, Blob>;
+  /** The account's deletion: what the summary says, whether a code was asked for, and where it stands (CREW-14). */
+  deletion: { planned?: number; crews: number; asked: boolean; receipt?: string; status: 'working' | 'late' | 'done' | null; answers: string[] };
   /** A project with no email key yet, so nobody is notified. */
   emailOff?: boolean;
 }
@@ -63,6 +66,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     spots: new Map(),
     notices: { asked: [], letIn: [] },
     photos: new Map(),
+    deletion: { crews: 0, asked: false, status: null, answers: [] },
     async currentUser() {
       return user;
     },
@@ -88,6 +92,31 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       repo.calls.push('signOut');
       user = null;
       listeners.forEach((fn) => fn(null));
+    },
+    async deletionSummary(answers) {
+      const guests = [...repo.crew.values()].flatMap((v) => v.members.filter((m) => !m.account && answers.includes(m.token))
+        .map((m) => ({ token: m.token, name: m.name, title: v.invitation.title })));
+      return { planned: repo.deletion.planned ?? repo.rows.size, crews: repo.deletion.crews, answers: guests };
+    },
+    async startDeletion() {
+      repo.calls.push('startDeletion');
+      repo.deletion.asked = true;
+    },
+    async deleteAccount(receipt, answers) {
+      repo.calls.push('deleteAccount');
+      if (repo.failNext) {
+        repo.failNext = false;
+        throw new CloudError("Couldn't delete your account: Failed to fetch");
+      }
+      if (!repo.deletion.asked) return { outcome: 'code' };
+      const ventures = [...repo.rows.values()].map(rowToTrip).filter((t) => canCancel(t, new Date().toISOString().slice(0, 10)));
+      if (ventures.length) return { outcome: 'active', ventures: ventures.map((t) => ({ id: t.id, title: t.name })) };
+      repo.deletion = { ...repo.deletion, receipt, answers, status: 'working' };
+      repo.rows.clear();
+      return { outcome: 'accepted' };
+    },
+    async deletionStatus(receipt) {
+      return receipt === repo.deletion.receipt ? repo.deletion.status : null;
     },
     async getAccountProfile() {
       repo.calls.push('getAccountProfile');
@@ -244,6 +273,19 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
         if (m) return { name: m.name, status: m.lapsed ? 'lapsed' : 'active', days: m.days, rsvp: m.rsvp ?? null, rsvpOpen: !m.lapsed && (v.invitation.rsvpOpen || !!m.letBackIn), letBackIn: !!m.letBackIn, newRuns: m.newRuns, party: m.party, room: roomIn(v, m) };
       }
       return null;
+    },
+    async deleteAnswer(token) {
+      repo.calls.push(`deleteAnswer ${token}`);
+      if (repo.failNext) {
+        repo.failNext = false;
+        throw new CloudError("Couldn't delete your answer: Failed to fetch");
+      }
+      for (const v of repo.crew.values()) {
+        if (!v.members.some((m) => m.token === token)) continue;
+        v.members = v.members.filter((m) => m.token !== token);
+        return { outcome: 'deleted' };
+      }
+      return { outcome: 'gone' };
     },
     async crewPlan(groupToken, responseToken = null) {
       const v = repo.crew.get(groupToken);

@@ -53,6 +53,19 @@ export interface SaveVersion {
 /** `outdated`: the account holds a newer version, returned here, and nothing was saved. `gone`: it was deleted. */
 export type SaveResult = { outcome: 'saved' | 'outdated'; trip: Trip } | { outcome: 'gone' };
 
+/**
+ * What **Delete account** shows first (CREW-14). `answers` are this browser's private links to answers no
+ * account holds, which stay unless the person chooses them.
+ */
+export interface DeletionSummary {
+  planned: number;
+  crews: number;
+  answers: { token: string; name: string; title: string }[];
+}
+
+/** `code`: a new one is needed. `active`: these Ventures are cancelled first. Nothing was deleted either way. */
+export type DeletionResult = { outcome: 'accepted' | 'code' } | { outcome: 'active'; ventures: { id: string; title: string }[] };
+
 export interface CloudRepo extends CrewApi, PhotoApi {
   /** The signed-in account restored from this browser, if any. */
   currentUser(): Promise<CloudUser | null>;
@@ -64,6 +77,13 @@ export interface CloudRepo extends CrewApi, PhotoApi {
   /** Leaves for Google's sign-in, which returns to `redirectTo` signed in (PRD v0.40). */
   signInWithGoogle(redirectTo: string): Promise<void>;
   signOut(): Promise<void>;
+  deletionSummary(answers: string[]): Promise<DeletionSummary>;
+  /** Before the code is sent, so only a code asked for here proves it's them. */
+  startDeletion(): Promise<void>;
+  /** Accepts the deletion or changes nothing. The page keeps `receipt` to ask how it's going. */
+  deleteAccount(receipt: string, answers: string[]): Promise<DeletionResult>;
+  /** Asked as a visitor, because the account is refused by then. Null for a receipt the server doesn't know. */
+  deletionStatus(receipt: string): Promise<'working' | 'late' | 'done' | null>;
   /** The signed-in account's profile, or null before the sign-up step has saved one. */
   getAccountProfile(): Promise<AccountProfile | null>;
   /** Creates or changes the signed-in account's profile. A replaced photo file is removed. */
@@ -130,7 +150,7 @@ async function signedPhoto(client: SupabaseClient, path: string | null): Promise
 }
 
 /** `connect` loads supabase-js on first use, so it's a separate download that browser-only builds never fetch. */
-export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo {
+export function supabaseRepo(connect: () => Promise<SupabaseClient>, visit: () => Promise<SupabaseClient> = connect): CloudRepo {
   let pending: Promise<SupabaseClient> | null = null;
   const db = () => (pending ??= connect());
   // One RPC commits the row and its candidate windows. Never retry as separate writes.
@@ -193,6 +213,29 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) fail("Couldn't sign out", error);
+    },
+    async deletionSummary(answers) {
+      const client = await db();
+      const { data, error } = await client.rpc('deletion_summary', { answers });
+      if (error || !data) fail("Couldn't check what your account holds", error);
+      return data as DeletionSummary;
+    },
+    async startDeletion() {
+      const client = await db();
+      const { error } = await client.rpc('start_deletion');
+      if (error) fail("Couldn't send the code", error);
+    },
+    async deleteAccount(receipt, answers) {
+      const client = await db();
+      const { data, error } = await client.rpc('delete_account', { receipt, answers });
+      if (error || !data) fail("Couldn't delete your account", error);
+      return data as DeletionResult;
+    },
+    async deletionStatus(receipt) {
+      const client = await visit();
+      const { data, error } = await client.rpc('deletion_status', { receipt });
+      if (error) fail("Couldn't check on the deletion", error);
+      return data as 'working' | 'late' | 'done' | null;
     },
     async getAccountProfile() {
       const client = await db();
@@ -299,6 +342,12 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       if (error) fail("Couldn't open your answer", error);
       const row = data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[]; rsvp?: unknown; rsvp_open?: boolean; let_back_in?: boolean; new_runs?: DayRun[]; party?: number; room?: number } | null;
       return row ? { name: row.name, status: row.status, days: row.days ?? [], rsvp: rsvpFrom(row.rsvp), rsvpOpen: row.rsvp_open, letBackIn: row.let_back_in === true, newRuns: row.new_runs ?? [], party: row.party, room: row.room } : null;
+    },
+    async deleteAnswer(token) {
+      const client = await db();
+      const { data, error } = await client.rpc('delete_answer', { token });
+      if (error || !data) fail("Couldn't delete your answer", error);
+      return data as { outcome: 'deleted' | 'gone' };
     },
     async crewPlan(groupToken, responseToken = null) {
       const client = await db();
@@ -479,14 +528,30 @@ export const fetchPastClose: typeof fetch = (input, init) => {
   return fetch(input, closing ? { ...init, keepalive: true } : init);
 };
 
+/** What the database answers a login whose account was deleted, perhaps on another device (`check_request`). */
+export async function accountDeleted(response: Response): Promise<boolean> {
+  return response.status === 401 && (await response.clone().text().catch(() => '')).includes('This account was deleted');
+}
+
 export function repoFor(config: CloudConfig): CloudRepo | null {
   if (config.state !== 'on') return null;
   return supabaseRepo(async () => {
     const { createClient } = await import('@supabase/supabase-js');
-    return createClient(config.url, config.publishableKey, {
+    const client: SupabaseClient = createClient(config.url, config.publishableKey, {
       // PKCE: Google's sign-in returns with a one-time code that the client exchanges on load.
       auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' },
-      global: { fetch: fetchPastClose },
+      global: {
+        fetch: async (input, init) => {
+          const response = await fetchPastClose(input, init);
+          // This browser still holds the login of an account that's gone, so it signs out (CREW-14).
+          if (await accountDeleted(response)) void client.auth.signOut({ scope: 'local' });
+          return response;
+        },
+      },
     });
+    return client;
+  }, async () => {
+    const { createClient } = await import('@supabase/supabase-js');
+    return createClient(config.url, config.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'orivoir-visitor' } });
   });
 }

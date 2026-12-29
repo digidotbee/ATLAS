@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createTrip } from '../domain/factory';
 import { proposalAvailability } from '../domain/proposal';
 import type { Trip } from '../domain/types';
-import { CloudError, fetchPastClose, supabaseRepo, toUser } from './repo';
+import { accountDeleted, CloudError, fetchPastClose, supabaseRepo, toUser } from './repo';
 import { tripToRow, type VentureRow } from './ventures';
 
 describe('Accounts from Supabase (PRD v0.40)', () => {
@@ -121,6 +121,24 @@ describe('Requests as the page closes', () => {
     expect(await keepalive('visible', '{}')).toBe(false);
     visibility.mockRestore();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('A deleted account', () => {
+  it('CREW-14 only the refusal for a deleted account signs this browser out', async () => {
+    const said = (status: number, message: string) => accountDeleted(Response.json({ code: 'PT401', message }, { status }));
+    expect(await said(401, 'This account was deleted.')).toBe(true);
+    expect(await said(401, 'JWT expired')).toBe(false);
+    expect(await said(200, 'This account was deleted.')).toBe(false);
+  });
+
+  it('CREW-14 the status is asked as a visitor, because the login is refused by then', async () => {
+    const mine = vi.fn();
+    const visitor = vi.fn(async () => ({ data: 'done', error: null }));
+    const repo = supabaseRepo(async () => ({ rpc: mine }) as unknown as SupabaseClient, async () => ({ rpc: visitor }) as unknown as SupabaseClient);
+    expect(await repo.deletionStatus('r')).toBe('done');
+    expect(visitor).toHaveBeenCalledWith('deletion_status', { receipt: 'r' });
+    expect(mine).not.toHaveBeenCalled();
   });
 });
 

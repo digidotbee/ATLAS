@@ -1,6 +1,6 @@
 # Account deletion
 
-**Status: the policy (D14, PRD v0.96), the [design](#how-its-built) and the screens are approved by Dot, December 29, 2026.** The server's half is built (PRD v0.97) and closed to everyone; the screens come next. Stories [CREW-14](user-stories.md#crew-14) and [CREW-15](user-stories.md#crew-15). Where this guide and the [PRD](prd.md#deleting-an-account) disagree, the PRD wins.
+**Status: the policy (D14, PRD v0.96), the [design](#how-its-built) and the screens are approved by Dot, December 29, 2026.** Both halves are built: the server's (PRD v0.97) and the screens (PRD v0.99). Stories [CREW-14](user-stories.md#crew-14) and [CREW-15](user-stories.md#crew-15). Where this guide and the [PRD](prd.md#deleting-an-account) disagree, the PRD wins.
 
 **All eleven points come before the R1 pilot** (Dot, December 29, 2026), over Claude's recommendation to build the core first. The parts about usage records (D15) and shared claims and votes (M5) apply when those features are built.
 
@@ -102,17 +102,22 @@ Dot approved this and the two pull requests on December 29, 2026: the server's h
 3. **The cleanup Worker** (`src/cleanup/`, `wrangler.cleanup.jsonc`) runs every minute and has no address. It holds its own Supabase secret key, so it's kept apart from the public Worker. For each deletion it writes the restore list, deletes the files, then calls `finish_deletion`, which deletes the sign-in and its history and looks for what's left in every table that points at an account. Only when nothing is left does the page's receipt say done. A run that's cut off is picked up by the next.
 4. **Late work.** After 15 minutes the page is told it's late. After 24 hours the Worker writes to its log and emails Dot, at most once a day, with how many and how long and never who.
 
-**Different from the approved design:** the design deleted the sign-in through Supabase's admin API. It's done in the database instead, so the sign-in, its history and the last check succeed or fail together. The migration stops and changes nothing if its role may not delete from the auth tables. Whether hosted Supabase allows it is **unconfirmed** until it runs on `orivoir-staging`.
+**Different from the approved design:** the design deleted the sign-in through Supabase's admin API. It's done in the database instead, so the sign-in, its history and the last check succeed or fail together. The migration stops and changes nothing if its role may not delete from the auth tables. Hosted Supabase allows it: the migration ran on `orivoir-staging` on December 29, 2026.
 
-**Closed for now.** `start_deletion`, `delete_account`, `deletion_status` and `delete_answer` are granted to no one. The screens' migration grants them, once the cleanup Worker runs.
+**The screens** (PRD v0.99; `DeleteAccount.tsx`, `DeleteAnswer.tsx`, `AccountDeleted.tsx`, `useDeletion.ts`) came with `20261229050000_open_account_deletion.sql`, which grants `start_deletion` and `delete_account` to people who are logged in, and `deletion_status` and `delete_answer` to anyone. It adds `deletion_summary`, which counts the Ventures and Crews and says which private links in this browser belong to no account. Run it only once the cleanup Worker has its key: without it, an accepted deletion never finishes.
+
+- **The receipt** stays in the tab, so a reload still says where the deletion stands. If the answer to **Delete account** is lost, the page asks about its receipt before it says nothing was deleted. A second try uses the same receipt and doesn't need another code.
+- **This browser** drops the account's private links, the draft, the import answer, and packed checks, dismissed nudges and the Planner's calendar address for Ventures they planned. Guest answers that weren't chosen stay. Another device signs out at its next request (`accountDeleted` in `repo.ts`), but keeps its packed checks, which are IDs and counts.
 
 **Tests:** `supabase/tests/sql/account_deletion.sql` has the rules and searches every table for the ID and email. `e2e-cloud/deletion.spec.ts` runs the real Worker against real sign-ins and files. `src/cleanup/index.test.ts` covers failures. Never test a deletion on `orivoir-staging`: it runs the live site.
 
-**To take it out:** `supabase/rollback/20261229040000_account_deletion.sql` puts the database back as it was. It refuses while a deletion is unfinished. Turn the Worker off first.
+**To close it again,** run `supabase/rollback/20261229050000_open_account_deletion.sql`: nobody can start a deletion, and those already accepted still finish.
+
+**To take it out:** after that, `supabase/rollback/20261229040000_account_deletion.sql` puts the database back as it was. It refuses while a deletion is unfinished. Turn the Worker off first.
 
 ### Setting up the cleanup Worker
 
-Dot does this once, after the server's half merges and before the screens do.
+Dot does this once for each environment, before its database gets the screens' migration.
 
 1. In Supabase, create a secret key used only for this (**Settings → API Keys**).
 2. In GitHub, set the repository variable `ORIVOIR_CLEANUP` to `on`, then run the deploy again. It creates `orivoir-cleanup` and its restore list. The deploy token may need permission for Workers KV (**unconfirmed**).

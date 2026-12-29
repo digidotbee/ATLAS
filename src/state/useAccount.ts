@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CloudError, type CloudRepo, type CloudUser, type AccountProfile, type AccountProfileInput } from '../cloud/repo';
 import { cloudConfig } from '../cloud/config';
 import { errorText, useCloudVentures } from './useCloudVentures';
+import { useDeletion } from './useDeletion';
 import type { CloudStatus } from './storeTypes';
 
 export function useAccount(repo: CloudRepo | null, invalidConfig: string | null, googleProp?: boolean) {
@@ -85,6 +86,13 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
     if (owner === cloudUserRef.current) await enterSession(null);
   }, [repo, prepareSignOut, enterSession]);
 
+  // The account is refused everywhere by now, so nothing waits to save.
+  const leaveDeleted = useCallback(async () => {
+    await repo?.signOut().catch(() => undefined);
+    await enterSession(null);
+  }, [repo, enterSession]);
+  const { deleted, ...deletion } = useDeletion(repo, cloudUserRef, leaveDeleted);
+
   const saveAccountProfile = useCallback(async (input: AccountProfileInput) => {
     if (!repo || !cloudUserRef.current) throw new CloudError('Sign in to save your name and photo.');
     const owner = cloudUserRef.current;
@@ -103,11 +111,11 @@ export function useAccount(repo: CloudRepo | null, invalidConfig: string | null,
   const cloud = useMemo<CloudStatus>(() => {
     if (invalidConfig) return { mode: 'invalid', message: invalidConfig };
     if (!repo) return { mode: 'off' };
-    return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, account, accountError, loading: cloudLoading, saving: cloudSaving, error: cloudError, replaced };
-  }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, account, accountError, cloudLoading, cloudSaving, cloudError, replaced]);
+    return { mode: 'on', google: googleProp ?? (cloudConfig.state === 'on' && cloudConfig.google), checking: cloudChecking, user: cloudUser, account, accountError, loading: cloudLoading, saving: cloudSaving, error: cloudError, replaced, deleted };
+  }, [invalidConfig, repo, googleProp, cloudChecking, cloudUser, account, accountError, cloudLoading, cloudSaving, cloudError, replaced, deleted]);
 
   return {
     cloud, cloudUser, cloudUserRef, cloudTrips, loadCloud, launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, cancelVenture, savePhoto, flushCloud,
-    sendCode, verifyCode, signInWithGoogle, signOut, saveAccountProfile, refreshCloud, dismissReplaced,
+    sendCode, verifyCode, signInWithGoogle, signOut, ...deletion, saveAccountProfile, refreshCloud, dismissReplaced,
   };
 }

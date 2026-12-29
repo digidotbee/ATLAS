@@ -164,3 +164,37 @@
 .settings-rows { border-block: 1px solid var(--line); }
 .settings-rows .banner { margin: 4px 0 12px; }
 .settings-gist { padding-bottom: var(--space-4); }
+/* Delete account (CREW-14) sits apart, last on the page, and opens in its place. */
+.delete-account { margin-top: 20px; border-block: 1px solid var(--line); }
+.delete-account section { padding: 20px 0; }
+.delete-account h2 { margin: 0 0 8px; outline: none; scroll-margin-block: 84px 109px; }
+.delete-account h3 { margin: 0; font: 700 17px/22px var(--sans); }
+.delete-account :is(p, ul) { margin: 0; color: var(--ink); }
+.delete-account ul { padding-left: 20px; }
+.delete-account li + li { margin-top: 4px; }
+.delete-ventures { display: grid; margin: 0; padding: 0; border: 0; border-block: 1px solid var(--line); }
+.delete-ventures h3 { padding-top: 14px; }
+.delete-account .stack-sm { display: grid; gap: 14px; }
+.delete-account .stack-sm > * { margin-block: 0; }
+.delete-account h3 + ul { margin-top: -6px; }
+.delete-ventures label { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; cursor: pointer; }
+.delete-ventures label + label { border-top: 1px solid var(--line); }
+.delete-ventures input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--selected); }
+.delete-ventures label > span { display: grid; min-width: 0; font: 400 16px/22px var(--sans); color: var(--ink-soft); overflow-wrap: anywhere; }
+.delete-ventures strong { color: var(--ink); font-size: 17px; }
+.delete-account .delete-booked,
+.delete-account .delete-note { color: var(--butter); }
+.delete-tells { display: grid; gap: 8px; padding-bottom: 14px; }
+.delete-tells .list-rows { border-block: 1px solid var(--line); }
+.delete-tell { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.delete-tell strong { min-width: 0; overflow-wrap: anywhere; }
+.delete-tell .btn { flex: none; }
+.delete-code { display: grid; gap: 8px; }
+.delete-code label { font: 700 16px/21px var(--sans); }
+.delete-code input { width: 100%; max-width: 220px; font-size: 22px; letter-spacing: .2em; }
+.delete-code button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: 700 16px/22px var(--sans); cursor: pointer; }
+.delete-account .btn-ghost { padding-inline: 4px; }
+.delete-code button { margin-block: -11px; }
+.delete-account p,
+.delete-account li { text-wrap: pretty; }
+.delete-account p.signin-error { color: var(--danger); font-size: 16px; line-height: 22px; }
