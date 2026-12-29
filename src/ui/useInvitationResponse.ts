@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCloud } from '../state/store';
-import { isAsking, isKeeping, saveResponseToken, savedResponseToken, setAsking, setKeeping, type CrewApi, type CrewIdeas, type CrewPlan, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
+import { isAsking, isKeeping, saveResponseToken, savedResponseToken, setAsking, setKeeping, type CrewApi, type CrewIdeas, type CrewPlan, type DayRun, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 
 type Phase =
   | { kind: 'loading' }
   | { kind: 'missing' }
   | { kind: 'ready'; invite: Invitation }
-  | { kind: 'answered'; invite: Invitation & { letBackIn?: boolean }; name: string; token: string | null; confirmedDays: string[]; changesClosed?: boolean };
+  | { kind: 'answered'; invite: Invitation & { letBackIn?: boolean }; /** Days added since they answered, until they answer again (DATE-02). */ newRuns?: DayRun[]; name: string; token: string | null; confirmedDays: string[]; changesClosed?: boolean };
 
 /** An availability answer (days, or none for **None of these work**) or an RSVP to a fixed or locked date. */
 type Answer = { days: string[] } | { rsvp: Rsvp };
@@ -98,12 +98,12 @@ export function useInvitationResponse(token: string) {
         if (mine && mine.status === 'active') {
           setDraftDays(null);
           setRsvp(mine.rsvp);
-          return setPhase({ kind: 'answered', invite: forMember(invite, mine), name: mine.name, token: saved, confirmedDays: mine.days });
+          return setPhase({ kind: 'answered', invite: forMember(invite, mine), name: mine.name, token: saved, confirmedDays: mine.days, newRuns: mine.newRuns });
         }
         if (invite.mine) {
           setDraftDays(null);
           setRsvp(invite.mine.rsvp);
-          return setPhase({ kind: 'answered', invite: forMember(invite, invite.mine), name: invite.mine.name, token: null, confirmedDays: invite.mine.days });
+          return setPhase({ kind: 'answered', invite: forMember(invite, invite.mine), name: invite.mine.name, token: null, confirmedDays: invite.mine.days, newRuns: invite.mine.newRuns });
         }
         // Missed RSVP by (CREW-08): the departure screen, even while new people can still join.
         const lapsed = mine?.status === 'lapsed' || !!invite.lapsed;

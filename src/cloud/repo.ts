@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewIdea, type CrewIdeas, type CrewMember, type CrewPlan, type CrewSpotRequests, Notices, type LetBackInResult, type SpotRequest } from './crew';
+import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewIdea, type CrewIdeas, type CrewMember, type CrewPlan, type CrewSpotRequests, type DayRun, Notices, type LetBackInResult, type SpotRequest } from './crew';
 import { photoApi, photoId, type PhotoApi } from './photos';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
@@ -297,8 +297,8 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { data, error } = await client.rpc('my_response', { token });
       if (error) fail("Couldn't open your answer", error);
-      const row = data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[]; rsvp?: unknown; rsvp_open?: boolean; let_back_in?: boolean } | null;
-      return row ? { name: row.name, status: row.status, days: row.days ?? [], rsvp: rsvpFrom(row.rsvp), rsvpOpen: row.rsvp_open, letBackIn: row.let_back_in === true } : null;
+      const row = data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[]; rsvp?: unknown; rsvp_open?: boolean; let_back_in?: boolean; new_runs?: DayRun[] } | null;
+      return row ? { name: row.name, status: row.status, days: row.days ?? [], rsvp: rsvpFrom(row.rsvp), rsvpOpen: row.rsvp_open, letBackIn: row.let_back_in === true, newRuns: row.new_runs ?? [] } : null;
     },
     async crewPlan(groupToken, responseToken = null) {
       const client = await db();
@@ -354,7 +354,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const client = await db();
       const { data, error } = await client.rpc('crew_roster', { venture: ventureId });
       if (error) fail("Couldn't load your Crew", error);
-      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean; help?: CrewMember['help'] }[]) ?? [];
+      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean; outdated?: boolean; help?: CrewMember['help'] }[]) ?? [];
       const paths = rows.map((r) => r.photo_path).filter((p): p is string => !!p);
       const urls = new Map<string, string>();
       if (paths.length) {
@@ -365,6 +365,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       return rows.map((r) => ({
         id: r.id, name: r.name, loggedIn: r.logged_in, answered: r.answered, days: r.days ?? [], rsvp: rsvpFrom(r.rsvp),
         lapsed: r.lapsed === true, letBackIn: r.let_back_in === true, seesHomes: r.sees_homes === true, help: r.help ?? null,
+        outdated: r.outdated === true,
         photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
       }));
     },

@@ -76,6 +76,7 @@ export function WhoTab({ trip, update }: TabProps) {
                 <span className="who-answer">
                   <strong>{m.name}{m.help === 'yes' && m.rsvp !== 'out' && <span className="helps"> · Helps plan</span>}</strong><span className="who-dot"> · </span><span className={m.lapsed ? undefined : m.rsvp === 'in' ? 'stamp stamp-in' : m.rsvp === 'out' ? 'stamp' : undefined}>{m.lapsed ? 'Didn’t respond' : m.rsvp === 'in' ? 'Going' : m.rsvp === 'out' ? 'Can’t make it'
                     : m.answered && !locked ? answerLabel(m.days, proposed) : 'No answer yet'}</span>
+                  {!locked && m.outdated && <small className="who-offered">Hasn’t answered your new dates</small>}
                   {locked && m.answered && <small className="who-offered">While voting: {answerLabel(m.days, proposed)}</small>}
                 </span>
                 {m.lapsed ? canLet && (

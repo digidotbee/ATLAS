@@ -1,6 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import type { Trip } from '../domain/types';
-import type { CrewIdea, CrewIdeas, CrewMember, CrewPlan, CrewSpotRequest, Invitation, Notices, Rsvp } from './crew';
+import type { CrewIdea, CrewIdeas, CrewMember, CrewPlan, CrewSpotRequest, DayRun, Invitation, Notices, Rsvp } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
 import { importRow, rowToTrip, tripToRow, type VentureImport, type VentureRow } from './ventures';
 
@@ -17,7 +17,7 @@ export interface FakeRepo extends CloudRepo {
   /** What the next code sign-in returns, to stand in for a Google account's suggestions. */
   nextUser: Partial<CloudUser> | null;
   /** Invitations by group token, with the members who joined through them. */
-  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean; account?: string }[]; plan?: CrewPlan }>;
+  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean; account?: string; newRuns?: DayRun[] }[]; plan?: CrewPlan }>;
   /** Helping plan: ideas by group token, each with the account whose it is, and where accounts stand. `venture` is the ID the Planner's board asks by. */
   helping: Map<string, { venture?: string; ideas: (CrewIdea & { account?: string; aside?: boolean })[]; help: Record<string, CrewIdeas['help']> }>;
   /** The Planner's Crew list by Venture ID. */
@@ -192,7 +192,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       repo.calls.push(`submitAvailability ${days.join(',')}`);
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
-        if (m) { m.days = days; return { outcome: 'updated' }; }
+        if (m) { m.days = days; m.newRuns = []; return { outcome: 'updated' }; }
       }
       throw new CloudError("Couldn't save your answer: Response link not found");
     },
@@ -227,7 +227,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async myResponse(token) {
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
-        if (m) return { name: m.name, status: m.lapsed ? 'lapsed' : 'active', days: m.days, rsvp: m.rsvp ?? null, rsvpOpen: !m.lapsed && (v.invitation.rsvpOpen || !!m.letBackIn), letBackIn: !!m.letBackIn };
+        if (m) return { name: m.name, status: m.lapsed ? 'lapsed' : 'active', days: m.days, rsvp: m.rsvp ?? null, rsvpOpen: !m.lapsed && (v.invitation.rsvpOpen || !!m.letBackIn), letBackIn: !!m.letBackIn, newRuns: m.newRuns };
       }
       return null;
     },

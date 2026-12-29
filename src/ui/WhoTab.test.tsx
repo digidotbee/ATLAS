@@ -64,6 +64,16 @@ describe('Who', () => {
     expect(screen.getByText('2 going · 1 can’t make it')).toBeTruthy();
   });
 
+  it('DATE-02 says who hasn’t answered the new dates, beside the answer they gave before', async () => {
+    const trip = weekend();
+    const repo = withCrew(trip);
+    repo.rosters.get(trip.id)![1].outdated = true;
+    open(repo, trip);
+    const rows = (await screen.findAllByRole('listitem')).map((r) => r.querySelector('.who-answer')?.textContent ?? '');
+    expect(rows[0]).not.toContain('new dates');
+    expect(rows[1]).toMatch(/^Linda · .+Hasn’t answered your new dates$/);
+  });
+
   it('CREW-05 shows spots filled against Max crew opt-ins, beside the planning headcount', async () => {
     const trip = weekend();
     open(withCrew(trip), trip);
