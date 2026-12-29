@@ -243,6 +243,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-29 | PRD v0.100 ([CREW-12](user-stories.md#crew-12)): the Planner’s nudge card reuses **Let your Crew know**’s part of the Plan Board’s cover (`.let-crew-know`, with `.nudge`) and its message choices. While it shows, **Invite your Crew** gives up the coral, so there’s one main button. No new token. |
 | 2026-12-29 | PRD v0.98: every calendar is a sheet of paper, from Dot's mockup (§8). Weekdays move under each month's name. **Start date** and **End date** are two lines at 14px, up from 11px on phones. New file `paper.svg`; no new token. |
 | 2026-12-29 | The Settings gear in Home's ruled row is 16px, down from 22px, so it sits in line with **Adventure planner**, and the row is 44px tall, down from 54px, which takes about 30% off the space above and below its line (Dot). Other headers keep 22px. No token changes. |
 | 2026-12-29 | PRD v0.96, docs only: this document is the ifcancan design system. The WILDSTROM name is retired; no token, style or file name changes. |

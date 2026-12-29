@@ -264,3 +264,6 @@ ol.how > li > * + * {
 .when-picker .chip { min-height: 44px; }
 .when-picker select { width: 100%; min-height: 48px; margin-top: 4px; }
 .plan-board .when-picker { margin: 12px 0 16px; }
+
+/* A Planner's nudge (CREW-12) sits where Let your Crew know does, with the same choices. */
+.nudge .let-crew-choices label { text-wrap: pretty; }
