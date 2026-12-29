@@ -908,18 +908,8 @@ test('CREW-08 / CREW-05 someone who missed RSVP by asks to come back, and both p
   await Marcus.context().close();
 });
 
-test('CREW-07 the Planner adds a photo to the card without its location, the group link shows it, and removing it deletes the files', async ({ page, browser }) => {
-  const email = `photo-${Date.now()}@example.test`;
-  let key = '';
-  page.on('request', (r) => { key ||= r.headers().apikey ?? ''; });
-  const sql = (query: string) => execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-tA', '-c', query]).toString().trim();
-  await draftToLaunch(page);
-  await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await signIn(page, email);
-  await page.getByRole('button', { name: 'Launch Venture' }).click();
-  await expect(page.getByRole('button', { name: 'Add a photo' })).toBeVisible();
-
-  // An upright photo with a made-up camera note where a phone writes its location.
+/** An upright photo with a made-up camera note where a phone writes its location. */
+async function phonePhoto(page: Page) {
   const jpeg = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 900;
@@ -933,11 +923,26 @@ test('CREW-07 the Planner adds a photo to the card without its location, the gro
     return Array.from(new Uint8Array(await blob.arrayBuffer()));
   });
   const note = Buffer.from('SECRET-LOCATION');
-  const photo = Buffer.concat([Buffer.from(jpeg.slice(0, 2)), Buffer.from([0xff, 0xe1, 0, note.length + 2]), note, Buffer.from(jpeg.slice(2))]);
-  await page.getByLabel('Choose a photo').setInputFiles({ name: 'crew.jpg', mimeType: 'image/jpeg', buffer: photo });
+  const buffer = Buffer.concat([Buffer.from(jpeg.slice(0, 2)), Buffer.from([0xff, 0xe1, 0, note.length + 2]), note, Buffer.from(jpeg.slice(2))]);
+  return { name: 'crew.jpg', mimeType: 'image/jpeg', buffer };
+}
+
+test('CREW-07 the Planner adds a photo to the card without its location, the group link shows it, and removing it deletes the files', async ({ page, browser }) => {
+  const email = `photo-${Date.now()}@example.test`;
+  let key = '';
+  page.on('request', (r) => { key ||= r.headers().apikey ?? ''; });
+  const sql = (query: string) => execFileSync('docker', ['exec', 'supabase_db_orivoir', 'psql', '-U', 'postgres', '-tA', '-c', query]).toString().trim();
+  await draftToLaunch(page);
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await signIn(page, email);
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page.getByRole('button', { name: 'Add a photo' })).toBeVisible();
+
+  await page.getByLabel('Choose a photo').setInputFiles(await phonePhoto(page));
   await expect(page.getByText('Anyone with the link can see this photo. Please leave out children and home addresses.')).toBeVisible();
   await page.getByRole('slider', { name: 'Move' }).fill('0');
-  await page.getByRole('button', { name: 'Save photo' }).click();
+  await page.getByRole('button', { name: 'Add photo' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   const image = page.locator('.board-cover .venture-slide image');
   await expect(image).toHaveAttribute('href', /\/storage\/v1\/object\/sign\/venture-photos\//);
   await expect(page.getByRole('button', { name: 'Photo', exact: true })).toBeFocused();
@@ -970,7 +975,6 @@ test('CREW-07 the Planner adds a photo to the card without its location, the gro
 
   // Move opens the whole photo again.
   await page.getByRole('button', { name: 'Photo', exact: true }).click();
-  await page.getByRole('button', { name: 'Move', exact: true }).click();
   await expect(page.getByRole('slider', { name: 'Move' })).toHaveValue('0');
   await page.getByRole('slider', { name: 'Move' }).fill('100');
   await page.getByRole('button', { name: 'Save photo' }).click();
@@ -982,6 +986,38 @@ test('CREW-07 the Planner adds a photo to the card without its location, the gro
   await page.getByRole('button', { name: 'Remove photo' }).click();
   await expect(page.getByRole('button', { name: 'Add a photo' })).toBeVisible();
   await expect.poll(() => sql(`select count(*) from storage.objects where name like '${path.replace(/[^/]+$/, '')}%'`)).toBe('0');
+});
+
+test('LAUNCH-01 a photo added before log in waits in the browser without its location, and is on the card after launch', async ({ page }) => {
+  await page.goto('./new');
+  await page.getByLabel('Destination, spot or vibe').fill('Moms House');
+  await page.getByLabel('Choose a photo').setInputFiles(await phonePhoto(page));
+  await page.getByRole('button', { name: 'Add photo' }).click();
+  await expect(page.getByRole('img', { name: 'Your photo on the card' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pick dates →' }).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page.getByRole('heading', { name: 'Log in or sign up' })).toBeVisible();
+  const waiting = () => page.evaluate(() => new Promise<string[]>((resolve, reject) => {
+    const opening = indexedDB.open('atlas:draft-photo', 1);
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+      const all = opening.result.transaction('photo').objectStore('photo').getAll();
+      all.onsuccess = () => {
+        opening.result.close();
+        resolve(all.result.map((row: { bytes: ArrayBuffer }) => new TextDecoder('latin1').decode(row.bytes)));
+      };
+    };
+  }));
+  const [kept] = await waiting();
+  expect(kept.length).toBeGreaterThan(1000);
+  expect(kept).not.toContain('SECRET-LOCATION');
+  // Continue with Google leaves the page, so the photo must outlive it.
+  await page.reload();
+  await signIn(page, `draft-photo-${Date.now()}@example.test`);
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await expect(page.locator('.board-cover .venture-slide image')).toHaveAttribute('href', /\/storage\/v1\/object\/sign\/venture-photos\//);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(waiting).toEqual([]);
 });
 
 test('CREW-13 the Planner cancels a Venture, and the group link says so to someone who had answered', async ({ page, browser, context }) => {
