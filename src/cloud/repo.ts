@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Trip } from '../domain/types';
 import type { CloudConfig } from './config';
-import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type CrewIdea, type CrewIdeas, type CrewMember, type CrewPlan, type CrewSpotRequests, type DayRun, Notices, type LetBackInResult, type SpotRequest } from './crew';
+import { invitationFrom, joinResultFrom, rsvpFrom, type CrewApi, type Crowded, type CrewIdea, type CrewIdeas, type CrewMember, type CrewPlan, type CrewSpotRequests, type DayRun, Notices, type LetBackInResult, type SpotRequest } from './crew';
 import { photoApi, photoId, type PhotoApi } from './photos';
 import { importRow, proposedRunsOf, rowToTrip, tripToRow, VENTURE_COLUMNS, type VentureRow } from './ventures';
 
@@ -312,36 +312,36 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>, visit: () =
       if (error) fail("Couldn't check the name", error);
       return data === true;
     },
-    async joinVenture({ groupToken, name, days, requestKey }) {
+    async joinVenture({ groupToken, name, days, requestKey, party }) {
       const client = await db();
-      const { data, error } = await client.rpc('join_venture', { group_token: groupToken, display_name: name, days, request_key: requestKey });
+      const { data, error } = await client.rpc('join_venture', { group_token: groupToken, display_name: name, days, request_key: requestKey, party_size: party });
       if (error) fail("Couldn't send your answer", error);
       return joinResultFrom(data as Record<string, unknown>);
     },
-    async submitAvailability(token, days) {
+    async submitAvailability(token, days, party) {
       const client = await db();
-      const { data, error } = await client.rpc('submit_availability', { token, days });
+      const { data, error } = await client.rpc('submit_availability', { token, days, party_size: party });
       if (error) fail("Couldn't save your answer", error);
-      return data as { outcome: 'updated' | 'closed' | 'removed' };
+      return data as { outcome: 'updated' | 'closed' | 'removed' } | Crowded;
     },
-    async rsvpVenture({ groupToken, name, answer, requestKey }) {
+    async rsvpVenture({ groupToken, name, answer, requestKey, party }) {
       const client = await db();
-      const { data, error } = await client.rpc('rsvp_venture', { group_token: groupToken, display_name: name, answer, request_key: requestKey });
+      const { data, error } = await client.rpc('rsvp_venture', { group_token: groupToken, display_name: name, answer, request_key: requestKey, party_size: party });
       if (error) fail("Couldn't send your answer", error);
       return joinResultFrom(data as Record<string, unknown>);
     },
-    async submitRsvp(token, answer) {
+    async submitRsvp(token, answer, party) {
       const client = await db();
-      const { data, error } = await client.rpc('submit_rsvp', { token, answer });
+      const { data, error } = await client.rpc('submit_rsvp', { token, answer, party_size: party });
       if (error) fail("Couldn't save your answer", error);
-      return data as { outcome: 'updated' | 'closed' | 'lapsed' | 'removed' };
+      return data as { outcome: 'updated' | 'closed' | 'lapsed' | 'removed' } | Crowded;
     },
     async myResponse(token) {
       const client = await db();
       const { data, error } = await client.rpc('my_response', { token });
       if (error) fail("Couldn't open your answer", error);
-      const row = data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[]; rsvp?: unknown; rsvp_open?: boolean; let_back_in?: boolean; new_runs?: DayRun[] } | null;
-      return row ? { name: row.name, status: row.status, days: row.days ?? [], rsvp: rsvpFrom(row.rsvp), rsvpOpen: row.rsvp_open, letBackIn: row.let_back_in === true, newRuns: row.new_runs ?? [] } : null;
+      const row = data as { name: string; status: 'active' | 'removed' | 'lapsed'; days: string[]; rsvp?: unknown; rsvp_open?: boolean; let_back_in?: boolean; new_runs?: DayRun[]; party?: number; room?: number } | null;
+      return row ? { name: row.name, status: row.status, days: row.days ?? [], rsvp: rsvpFrom(row.rsvp), rsvpOpen: row.rsvp_open, letBackIn: row.let_back_in === true, newRuns: row.new_runs ?? [], party: row.party, room: row.room } : null;
     },
     async deleteAnswer(token) {
       const client = await db();
@@ -403,7 +403,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>, visit: () =
       const client = await db();
       const { data, error } = await client.rpc('crew_roster', { venture: ventureId });
       if (error) fail("Couldn't load your Crew", error);
-      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean; outdated?: boolean; help?: CrewMember['help'] }[]) ?? [];
+      const rows = (data as { id: string; name: string; logged_in: boolean; photo_path: string | null; answered: boolean; days: string[]; rsvp?: unknown; lapsed?: boolean; let_back_in?: boolean; sees_homes?: boolean; outdated?: boolean; party?: number; help?: CrewMember['help'] }[]) ?? [];
       const paths = rows.map((r) => r.photo_path).filter((p): p is string => !!p);
       const urls = new Map<string, string>();
       if (paths.length) {
@@ -414,7 +414,7 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>, visit: () =
       return rows.map((r) => ({
         id: r.id, name: r.name, loggedIn: r.logged_in, answered: r.answered, days: r.days ?? [], rsvp: rsvpFrom(r.rsvp),
         lapsed: r.lapsed === true, letBackIn: r.let_back_in === true, seesHomes: r.sees_homes === true, help: r.help ?? null,
-        outdated: r.outdated === true,
+        outdated: r.outdated === true, party: r.party ?? 1,
         photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
       }));
     },

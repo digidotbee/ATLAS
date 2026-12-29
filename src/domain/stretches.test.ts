@@ -12,6 +12,13 @@ describe('Best stretches (DATE-01, D5)', () => {
     expect(best.who.map((w) => w.label)).toEqual(['Every day works', 'Every day works', 'Every day works', 'Every day works', 'Saturday works']);
   });
 
+  it('DATE-01 an answer for three counts three people', () => {
+    const [linda, ben] = crew([all, ['2027-06-12']]);
+    const [best] = rankStretches([{ start: '2027-06-11', end: '2027-06-13' }], 2, [{ ...linda, party: 3 }, { ...ben, party: 2 }]);
+    expect(best).toMatchObject({ all: 3, part: 2 });
+    expect(stretchSummary(best)).toBe('3 for all 3 days · 2 for Saturday only');
+  });
+
   it('DATE-01 an edit replaces the earlier answer, so adding Friday and Sunday makes it 5 for all 3 days', () => {
     const [best] = rankStretches([{ start: '2027-06-11', end: '2027-06-13' }], 2, crew([all, all, all, all, all]));
     expect(stretchSummary(best)).toBe('5 for all 3 days');

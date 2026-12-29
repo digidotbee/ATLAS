@@ -64,6 +64,20 @@ describe('Who', () => {
     expect(screen.getByText('2 going · 1 can’t make it')).toBeTruthy();
   });
 
+  it('CREW-05 someone who answered for others shows how many, and every count is of people', async () => {
+    const trip = { ...weekend(), maxCrewOptIns: 6 };
+    const repo = fakeRepo();
+    repo.rosters.set(trip.id, [
+      { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'in', party: 3 },
+      { id: 'm2', name: 'Ben', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'out', party: 1 },
+    ]);
+    open(repo, trip);
+    const rows = await screen.findAllByRole('listitem');
+    expect(rows.map((r) => r.querySelector('.who-answer')?.textContent)).toEqual(['Linda + 2 · Going', 'Ben · Can’t make it']);
+    expect(screen.getByText('4 of 6 spots filled')).toBeTruthy();
+    expect(screen.getByText('3 going · 1 can’t make it')).toBeTruthy();
+  });
+
   it('DATE-02 says who hasn’t answered the new dates, beside the answer they gave before', async () => {
     const trip = weekend();
     const repo = withCrew(trip);
@@ -204,6 +218,15 @@ describe('Who', () => {
     expect(screen.getByText('1 of 3 spots filled')).toBeTruthy();
   });
 
+  it('CREW-08 Let back in says when there’s no room for everyone the answer covered', async () => {
+    const { repo, trip } = lateCrew();
+    repo.rosters.get(trip.id)!.find((m) => m.id === 'm2')!.party = 3;
+    repo.letBackIn = async () => ({ outcome: 'full', limit: 3 });
+    open(repo, trip);
+    fireEvent.click(await screen.findByRole('button', { name: 'Let Marcus back in' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Marcus answered for 3, and there aren’t enough spots. Raise Max crew opt-ins to let Marcus back in.');
+  });
+
   /** Two people in a Venture for two, and Priya asking to join. */
   async function askedToJoin(): Promise<{ repo: FakeRepo; trip: Trip }> {
     const trip = { ...weekend(), maxCrewOptIns: 2 };
@@ -295,7 +318,7 @@ describe('Who', () => {
 describe('Review dates', () => {
   it('CREW-05 counts per day show how many active members can make each proposed day', () => {
     const runs = [{ start: '2027-06-04', end: '2027-06-06' }];
-    render(<DayCounts runs={runs} total={2} counts={countsByDay([['2027-06-05'], ['2027-06-05', '2027-06-06']], daysOfRuns(runs))} />);
+    render(<DayCounts runs={runs} total={2} counts={countsByDay([{ days: ['2027-06-05'] }, { days: ['2027-06-05', '2027-06-06'] }], daysOfRuns(runs))} />);
     expect(screen.getByRole('img', { name: /June 5, 2027, 2 of 2 can make it/ })).toBeTruthy();
     expect(screen.getByRole('img', { name: /June 4, 2027, 0 of 2 can make it/ })).toBeTruthy();
     expect(screen.getByRole('img', { name: /June 3, 2027, Not proposed/ })).toBeTruthy();

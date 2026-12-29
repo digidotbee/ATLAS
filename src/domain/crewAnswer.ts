@@ -95,10 +95,14 @@ export function daysLabel(days: string[], proposed: string[]): string {
   return runs.length > 3 ? `${runs.slice(0, 3).join(', ')} +${runs.length - 3} more` : runs.join(', ');
 }
 
-/** How many members can make each proposed day (Review dates' counts per day). */
-export function countsByDay(answers: string[][], proposed: string[]): Map<string, number> {
+/** How many people an answer covers, and how many a list of them does. */
+export const partyOf = (m: { party?: number }): number => m.party ?? 1;
+export const peopleIn = (members: { party?: number }[]): number => members.reduce((n, m) => n + partyOf(m), 0);
+
+/** How many people can make each proposed day (Review dates' counts per day). */
+export function countsByDay(answers: { days: string[]; party?: number }[], proposed: string[]): Map<string, number> {
   const counts = new Map(proposed.map((d) => [d, 0]));
-  for (const days of answers) for (const d of days) if (counts.has(d)) counts.set(d, (counts.get(d) ?? 0) + 1);
+  for (const m of answers) for (const d of m.days) if (counts.has(d)) counts.set(d, (counts.get(d) ?? 0) + partyOf(m));
   return counts;
 }
 

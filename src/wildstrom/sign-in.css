@@ -577,3 +577,25 @@
 .account-deleted p,
 .delete-answer p,
 .lost-link p { text-wrap: pretty; }
+
+/* **How many of you?** on the invitation: one row, with the number between two 44px buttons. */
+.party-option { margin-block: -8px; }
+.party { padding-block: 4px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.party-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.party-label { color: var(--ink); font: 700 15px/20px var(--sans); }
+.party-steps { display: flex; flex: none; align-items: center; }
+.party-steps output { min-width: 40px; color: var(--ink); font: 700 22px/44px var(--sans); text-align: center; }
+.invite-screen .party-steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.invite-screen .party-steps button:disabled { opacity: 0.4; cursor: not-allowed; }

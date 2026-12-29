@@ -1,5 +1,6 @@
 /** An in-memory CloudRepo for unit tests: one account's rows, as the server would keep them. */
 import { canCancel } from '../domain/cancel';
+import { partyOf, peopleIn } from '../domain/crewAnswer';
 import type { Trip } from '../domain/types';
 import type { CrewIdea, CrewIdeas, CrewMember, CrewPlan, CrewSpotRequest, DayRun, Invitation, Notices, Rsvp } from './crew';
 import { CloudError, PROFILE_NAME_MAX, type AccountProfile, type CloudRepo, type CloudUser } from './repo';
@@ -18,7 +19,7 @@ export interface FakeRepo extends CloudRepo {
   /** What the next code sign-in returns, to stand in for a Google account's suggestions. */
   nextUser: Partial<CloudUser> | null;
   /** Invitations by group token, with the members who joined through them. */
-  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean; account?: string; newRuns?: DayRun[] }[]; plan?: CrewPlan }>;
+  crew: Map<string, { invitation: Invitation; members: { id: string; token: string; name: string; days: string[]; requestKey: string; rsvp?: Rsvp | null; lapsed?: boolean; letBackIn?: boolean; account?: string; newRuns?: DayRun[]; party?: number }[]; plan?: CrewPlan }>;
   /** Helping plan: ideas by group token, each with the account whose it is, and where accounts stand. `venture` is the ID the Planner's board asks by. */
   helping: Map<string, { venture?: string; ideas: (CrewIdea & { account?: string; aside?: boolean })[]; help: Record<string, CrewIdeas['help']> }>;
   /** The Planner's Crew list by Venture ID. */
@@ -40,6 +41,11 @@ export const FAKE_CODE = '123456';
 export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
   let user = initialUser;
   const listeners = new Set<(u: CloudUser | null) => void>();
+  type FakeVenture = FakeRepo['crew'] extends Map<string, infer V> ? V : never;
+  /** Like the database's party_room: the spots left without this member's own. */
+  const roomIn = (v: FakeVenture, me?: FakeVenture['members'][number]) => Math.min(20, Math.max(1, me ? partyOf(me) : 1,
+    (v.invitation.limit ?? 20) - peopleIn(v.members.filter((m) => m !== me && !m.lapsed))));
+  const withParty = (party: number) => (party > 1 ? ` for ${party}` : '');
   const toRow = (trip: Trip, launchedAt: string | null, createdAt: string): VentureRow => {
     const row = tripToRow(trip);
     const people = row.planning_headcount;
@@ -197,14 +203,15 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     },
     // The Crew side, enough for page tests: one Venture per group token in `crew`.
     async invitation(groupToken) {
-      return repo.crew.get(groupToken)?.invitation ?? null;
+      const v = repo.crew.get(groupToken);
+      return v ? { ...v.invitation, room: v.invitation.room ?? roomIn(v) } : null;
     },
     async nameInUse(groupToken, name) {
       const v = repo.crew.get(groupToken);
       return !!v && v.members.some((m) => m.name.toLowerCase() === name.trim().toLowerCase());
     },
-    async joinVenture({ groupToken, name, days, requestKey }) {
-      repo.calls.push(`joinVenture ${name.trim()} ${days.join(',')}`);
+    async joinVenture({ groupToken, name, days, requestKey, party }) {
+      repo.calls.push(`joinVenture ${name.trim()} ${days.join(',')}${withParty(party)}`);
       const v = repo.crew.get(groupToken);
       if (!v) throw new CloudError("Couldn't send your answer: Invitation not found");
       const again = v.members.find((m) => m.requestKey === requestKey);
@@ -212,21 +219,24 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       if (v.invitation.state !== 'open') return v.invitation.state === 'full'
         ? { outcome: 'full', limit: v.invitation.limit ?? 0 } : { outcome: v.invitation.state };
       if (!name.trim()) throw new CloudError("Couldn't send your answer: A name is required");
-      const member = { id: `m${v.members.length + 1}`, token: `t${v.members.length + 1}`, name: name.trim(), days, requestKey };
+      const left = roomIn(v);
+      if (party > left) return { outcome: 'crowded', room: left };
+      const member = { id: `m${v.members.length + 1}`, token: `t${v.members.length + 1}`, name: name.trim(), days, requestKey, party };
       v.members.push(member);
-      if (v.invitation.limit !== null && v.members.length >= v.invitation.limit) v.invitation.state = 'full';
+      if (v.invitation.limit !== null && peopleIn(v.members) >= v.invitation.limit) v.invitation.state = 'full';
       return { outcome: 'joined', membershipId: member.id, token: member.token };
     },
-    async submitAvailability(token, days) {
-      repo.calls.push(`submitAvailability ${days.join(',')}`);
+    async submitAvailability(token, days, party) {
+      repo.calls.push(`submitAvailability ${days.join(',')}${withParty(party)}`);
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
-        if (m) { m.days = days; m.newRuns = []; return { outcome: 'updated' }; }
+        if (m && party > roomIn(v, m)) return { outcome: 'crowded', room: roomIn(v, m) };
+        if (m) { m.party = party; m.days = days; m.newRuns = []; return { outcome: 'updated' }; }
       }
       throw new CloudError("Couldn't save your answer: Response link not found");
     },
-    async rsvpVenture({ groupToken, name, answer, requestKey }) {
-      repo.calls.push(`rsvpVenture ${name.trim()} ${answer}`);
+    async rsvpVenture({ groupToken, name, answer, requestKey, party }) {
+      repo.calls.push(`rsvpVenture ${name.trim()} ${answer}${withParty(party)}`);
       const v = repo.crew.get(groupToken);
       if (!v) throw new CloudError("Couldn't send your answer: Invitation not found");
       const again = v.members.find((m) => m.requestKey === requestKey);
@@ -235,19 +245,23 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       if (v.invitation.state !== 'open') return v.invitation.state === 'full'
         ? { outcome: 'full', limit: v.invitation.limit ?? 0 } : { outcome: v.invitation.state };
       if (!name.trim()) throw new CloudError("Couldn't send your answer: A name is required");
-      const member = { id: `m${v.members.length + 1}`, token: `t${v.members.length + 1}`, name: name.trim(), days: [], requestKey, rsvp: answer };
+      const left = roomIn(v);
+      if (party > left) return { outcome: 'crowded', room: left };
+      const member = { id: `m${v.members.length + 1}`, token: `t${v.members.length + 1}`, name: name.trim(), days: [], requestKey, rsvp: answer, party };
       v.members.push(member);
-      if (v.invitation.limit !== null && v.members.length >= v.invitation.limit) v.invitation.state = 'full';
+      if (v.invitation.limit !== null && peopleIn(v.members) >= v.invitation.limit) v.invitation.state = 'full';
       return { outcome: 'joined', membershipId: member.id, token: member.token };
     },
-    async submitRsvp(token, answer) {
-      repo.calls.push(`submitRsvp ${answer}`);
+    async submitRsvp(token, answer, party) {
+      repo.calls.push(`submitRsvp ${answer}${withParty(party)}`);
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
         if (m) {
           if (m.lapsed) return { outcome: 'lapsed' };
           if (!v.invitation.rsvpOpen && !m.letBackIn) return { outcome: 'closed' };
+          if (party > roomIn(v, m)) return { outcome: 'crowded', room: roomIn(v, m) };
           m.rsvp = answer;
+          m.party = party;
           return { outcome: 'updated' };
         }
       }
@@ -256,7 +270,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async myResponse(token) {
       for (const v of repo.crew.values()) {
         const m = v.members.find((x) => x.token === token);
-        if (m) return { name: m.name, status: m.lapsed ? 'lapsed' : 'active', days: m.days, rsvp: m.rsvp ?? null, rsvpOpen: !m.lapsed && (v.invitation.rsvpOpen || !!m.letBackIn), letBackIn: !!m.letBackIn, newRuns: m.newRuns };
+        if (m) return { name: m.name, status: m.lapsed ? 'lapsed' : 'active', days: m.days, rsvp: m.rsvp ?? null, rsvpOpen: !m.lapsed && (v.invitation.rsvpOpen || !!m.letBackIn), letBackIn: !!m.letBackIn, newRuns: m.newRuns, party: m.party, room: roomIn(v, m) };
       }
       return null;
     },
@@ -338,7 +352,7 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       return { asked: [...repo.notices.asked], letIn: [...repo.notices.letIn] };
     },
     async crewCounts() {
-      return Object.fromEntries([...repo.rosters].map(([id, list]) => [id, list.filter((m) => !m.lapsed).length]));
+      return Object.fromEntries([...repo.rosters].map(([id, list]) => [id, peopleIn(list.filter((m) => !m.lapsed))]));
     },
     async plannerCalendar(ventureId) {
       repo.calls.push(`plannerCalendar ${ventureId}`);

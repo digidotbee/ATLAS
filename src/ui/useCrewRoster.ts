@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CrewIdea, CrewMember, CrewSpotRequests } from '../cloud/crew';
-import { allSpotsFilled } from '../domain/crewAnswer';
+import { allSpotsFilled, partyOf } from '../domain/crewAnswer';
 import type { Trip } from '../domain/types';
 import { useCloud } from '../state/store';
 
@@ -56,7 +56,7 @@ export function useCrewRoster(trip: Trip) {
     try {
       const result = await crew.letBackIn(member.id);
       await reload();
-      if (result.outcome === 'full') setError(`${allSpotsFilled(result.limit)} Raise Max crew opt-ins to let ${member.name} back in.`);
+      if (result.outcome === 'full') setError(`${partyOf(member) > 1 ? `${member.name} answered for ${partyOf(member)}, and there aren’t enough spots.` : allSpotsFilled(result.limit)} Raise Max crew opt-ins to let ${member.name} back in.`);
       if (result.outcome === 'started') setError(`The Venture has started, so ${member.name} can’t RSVP any more.`);
     } catch (e) {
       setError((e as Error).message);

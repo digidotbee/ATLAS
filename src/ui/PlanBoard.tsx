@@ -27,6 +27,7 @@ import { OptInCountdown } from './OptInCountdown';
 import { href } from './router';
 import { stretchName } from './BestStretches';
 import { proposedRuns } from '../domain/proposal';
+import { peopleIn } from '../domain/crewAnswer';
 import { leadingStretch, worksFor } from '../domain/stretches';
 import { ventureTimeZone, wallTimeAt } from '../domain/timeZone';
 import { Details, Reveal } from './Reveal';
@@ -124,7 +125,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
   const { inAccount, members, reload, ideas, setIdeaAside } = roster;
   const asking = members?.filter(m => m.help === 'asked' && m.rsvp !== 'out') ?? [];
   const nudging = useNudge(trip, inAccount ? members : null);
-  const filled = inAccount && members ? members.length : null;
+  const filled = inAccount && members ? peopleIn(members) : null;
   const ids = useId();
   const [changing, setChanging] = useState(false);
   const [dateSaved, setDateSaved] = useState(false);

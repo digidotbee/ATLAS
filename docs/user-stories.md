@@ -98,7 +98,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 - The link can be forwarded. Its landing page shows the Planner, the Venture details, and the **Pick your dates by** deadline when one applies.
 - While joining is open, I enter my name under **Give [Planner] your name** and submit availability, including **None of these work**, or an RSVP for a fixed date. Submitting without a name asks for one. If an active member already uses my name, I'm offered an initial, and I can keep the name anyway. Instead, I can tap **Log in or sign up** under the answer, which opens the log in or sign up screen with **Continue with Google** and email (PRD v0.71); signing up asks for my name and an optional photo, filled in from Google when I used it, and I can change both. Then I come straight back to this invitation with my name and photo filled in, and my response is linked to my account. An entry I already have in this Venture reopens.
 - The invitation uses my date format. It shows the ifcancan wordmark, then the Venture’s slide, **Can you make it?** or **Which dates work?**, one sentence with **[Planner] invited you.**, the dates and the deadline, then the name field with the RSVP actions or calendar, then **Log in or sign up** (PRD v0.71). A title too long for the slide is whole in the sentence. Answering without a name moves me to the name field, with the message tied to it. **Pick your dates by** is in the Venture time zone, so its day matches the chat preview, and names the zone when mine differs.
-- My first successful submission creates an active Attendee entry and takes one spot. Opening the page or triggering a message preview uses none.
+- My first successful submission creates an active Attendee entry and takes one spot for each person it covers. Opening the page or triggering a message preview uses none.
 - Once an answer or RSVP saves, I see **Saved. [Planner] can see your answer.** under the buttons, or **…can see you’re in.** or **…can see you can’t make it.** for an RSVP, scrolled into view on a phone. A failed save shows its error instead, and my next tap on the calendar clears it until that change saves.
 - Once I’ve answered, and unless I can’t make it, I see **The plan** under my answer: what’s decided for the Whole Venture and each day, what to bring and the shared note, read only (PRD v0.87). The group link alone never opens it.
 - As a guest, I can tap **Log in or sign up** to open the plan on any device. I come back to this invitation with my answer linked to my account, and both open on any device.
@@ -131,6 +131,7 @@ As an Attendee, I want to become a Collaborator so I can suggest ideas or organi
 As an invitee responding to a nearly full Venture, I want to know whether I got the last spot so I can make plans accordingly.
 
 - With five active members and six spots, two simultaneous first submissions from the group link produce exactly one new member with one response. The other submission gets the departure screen.
+- If I answer for more people than there are spots left, nothing is saved, and I’m told how many are left so I can answer for fewer (PRD v0.103).
 - A new visitor to a full Venture sees **This Venture is full.** and “All [limit] spots are filled.”, or “The only spot is filled.” when there is one.
 - While joining is otherwise open, I log in or sign up to ask for a spot, and coming back signed in sends the request. Already signed in, I tap **Ask for a spot**. The page says **[Planner] has been notified.** once ifcancan has emailed them, and shows it again when I return. Asking twice is one request and one email, takes no spot and gives no access. With a spot free, I get the invitation instead.
 - Once the Planner makes room, **Home** says **There’s room for you in [Title].** with **Answer**, until I answer (PRD v0.68).
@@ -146,7 +147,7 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 
 As a Planner, I want to see the active Crew and manage capacity so the roster and date results reflect the people taking part.
 
-- **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). On the cover, the whole count opens **Who**, the spots filled and the headcount alike (PRD v0.94). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
+- **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). On the cover, the whole count opens **Who**, the spots filled and the headcount alike (PRD v0.94). Someone who answered for others shows as **Linda + 2**, and every count is of people (PRD v0.103). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
 - The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
 - When someone asks for a spot, I get one email with a link to the Plan Board, and the Plan Board’s cover and **Who** show **[Name] asked to join.** **Make room** raises **Max crew opt-ins** by one, unless a spot is free, and holds it for that person; tapping twice raises it once. I can’t lower the limit under a held spot, and **Let back in** can’t use it.
 - **Home** shows who asked, for each of my Ventures, and the number beside **Home** in the menu counts them, until I answer (PRD v0.68).
@@ -165,7 +166,8 @@ As an invitee, I want to tell the Planner which days I can come so they can incl
 
 - The proposed dates appear as calendars, one month grid for each month with proposed days, showing only the weeks that contain them. Proposed days sit on one tinted band and the days I can make are solid on it. Days in those weeks that aren't proposed are quieter, named "Not proposed" for screen readers, and can't be selected. A legend shows **Proposed** and **You can make it** (PRD v0.53).
 - I can select a range by tapping its first and last day (a single day is two taps on it), tap a selected day to clear only that day, tap outside my selections to add more ranges or days, or tap **Available every day** and then tap the days I can't make (PRD v0.44). A day I can't make looks empty, not crossed out.
-- However I answer, it saves as the proposed days I can make, in the Venture time zone. One answer covers every proposed range, with one Crew entry and one spot. **None of these work** clears my selections.
+- However I answer, it saves as the proposed days I can make, in the Venture time zone. One answer covers every proposed range, with one Crew entry. **None of these work** clears my selections.
+- **Bringing anyone?** is a closed link. If I open it, I can say how many of us I’m answering for, up to the spots left and at most 20, without names or ages. Each of us takes a spot, and the days are ones all of us can make. Coming back, I see the number I saved and can change it by answering again. **None of these work** holds one spot (PRD v0.103).
 - While voting is open, I can use my private response access to change the days I offered. The Planner sees my latest answer.
 
 <a id="crew-07"></a>
@@ -192,9 +194,9 @@ As a Planner, I want a deadline for RSVPs so I know who's coming in time to plan
 - **Lock this date**, or the first **Invite your Crew** on a fixed-date Venture, asks me for **RSVP by**. It defaults to seven days later and can't be later than three days before the Venture starts; when the start is sooner than that allows, the deadline is the start, or the end of the first day when there's no start time (PRD v0.64). If the deadline has passed, **Invite your Crew** says why **Share** is off.
 - The locked card and the invitation show the deadline. Until it passes, members can answer or change **Count me in** or **Can’t make it**.
 - When it passes, a member who hasn't RSVPed sees **You missed the RSVP.**, or **This Venture has departed.** once it has started (PRD v0.89), with **Request to follow**, appears to me as **Didn't respond**, and their spot opens. **Let back in** restores their entry and earlier answers so they can RSVP, until the Venture starts.
-- Someone who missed it can ask to come back until the Venture starts, by logging in or signing up. They see **[Planner] has been notified.** and can choose to be emailed. I get one email, and see **[Name] missed RSVP by and asked to come back.** on the Plan Board’s cover and **Who**, with **Let back in**, which raises **Max crew opt-ins** by one if every spot is taken, and **Not now** (PRD v0.68).
+- Someone who missed it can ask to come back until the Venture starts, by logging in or signing up. They see **[Planner] has been notified.** and can choose to be emailed. I get one email, and see **[Name] missed RSVP by and asked to come back.** on the Plan Board’s cover and **Who**, with **Let back in**, which raises **Max crew opt-ins** by as many as it takes to fit everyone their answer covered, and **Not now** (PRD v0.68).
 - A guest who asks needs the private link their browser holds, and their entry is then linked to their account. Nobody else can claim it.
-- Without a request, **Let back in** is refused when **Max crew opt-ins** is full. It is always refused once the Venture has started. After **Change the date**, someone who lapsed stays lapsed until I let them back in.
+- Without a request, **Let back in** is refused when **Max crew opt-ins** has no room for everyone their answer covered. It is always refused once the Venture has started. After **Change the date**, someone who lapsed stays lapsed until I let them back in.
 
 <a id="crew-09"></a>
 
@@ -277,7 +279,7 @@ As a Planner, I want to see who responded and which days work for them so I can 
 
 - Live response pills and a countdown show who answered and how much time remains. The calendars show two layers: how many people can make each day, and, when I set a length, the best stretches highlighted. Each stretch is a row that opens, and tapping it chooses it on the calendar. The Plan Board names the leading date, such as **Tue, Dec 29 works for all 3**, and opens **Review dates** (PRD v0.63).
 - Only successful opt-ins appear on the response roster. **None of these work** counts as a submitted response with no days selected. A pending response is distinguishable from that answer.
-- A stretch of my length can start on any proposed day but never crosses a day that isn't proposed. Stretches are ranked by how many people can make every day of them, then by how many can make part, then earliest first. Each person counts once per stretch.
+- A stretch of my length can start on any proposed day but never crosses a day that isn't proposed. Stretches are ranked by how many people can make every day of them, then by how many can make part, then earliest first. Each person counts once per stretch, and an answer for three counts three.
 - With a length of 2 nights, four people who picked June 11–13 and one who picked only Saturday show **4 for all 3 days · 1 for Saturday only**. Saturday has five people available. When partial respondents picked different days, the summary reads **N for part**, and tapping the stretch shows who can make which days.
 - While voting is open, edits replace earlier answers. If the Saturday-only respondent adds Friday and Sunday, I see **5 for all 3 days**.
 
@@ -316,7 +318,7 @@ As a Planner, I want one explicit action to lock the dates so everyone can move 
 As an opted-in Attendee or Collaborator, I want to see the time the Planner chose and confirm whether I can come so the crew has an accurate attendance count.
 
 - I can open the original link or the locked card. With my private response access restored, I see the locked schedule and the usual **Count me in** or **Can’t make it** actions. My RSVP updates my existing Crew entry.
-- My RSVP covers the whole locked Venture; I can’t choose part of it (D6). The Planner still sees the days I offered while voting.
+- My RSVP covers the whole locked Venture; I can’t choose part of it (D6). It can cover several of us, as **Count us in** (PRD v0.103, [CREW-06](#crew-06)); **Can’t make it** holds one spot. The Planner still sees the days I offered while voting.
 - The Planner sees confirmed, declined, and pending attendance. My RSVP stays pending after I offer days, for all of the locked dates or part of them, until I answer for the locked date. Availability and attendance totals remain distinct.
 - I can change my answer until **RSVP by**. If it passes without an answer, I see the departure screen unless the Planner lets me back in ([CREW-08](#crew-08)).
 - Once I’m in, the same link also shows me the plan: a simple, read-only view, without the Planner’s private contact data (D6; before the R1 pilot, Dot, December 26, 2026). Suggesting and voting come with M5.

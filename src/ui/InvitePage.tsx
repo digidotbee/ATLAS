@@ -16,6 +16,7 @@ import { CrewPlan } from './CrewPlan';
 import { runText } from './ProposedDates';
 import { Reminders } from './Reminders';
 import { DeleteAnswer, LostLink } from './DeleteAnswer';
+import { PartySize } from './PartySize';
 import { HelpPlanAsk, HelpPlanGuest } from './HelpPlan';
 import { href } from './router';
 
@@ -265,7 +266,7 @@ function AlreadyAnswered({ login }: { login: string | null }) {
  * **Can’t make it**, for the whole Venture (D6). Once answered, the chosen one is sky with a
  * check and reads as pressed; tapping the other changes the answer until RSVP by.
  */
-function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabled: boolean; onAnswer: (answer: Rsvp) => void }) {
+function RsvpButtons({ value, party, disabled, onAnswer }: { party: number; value: Rsvp | null; disabled: boolean; onAnswer: (answer: Rsvp) => void }) {
   const button = (answer: Rsvp, label: string) => {
     const leads = value ? value === answer : answer === 'in';
     return (
@@ -275,7 +276,7 @@ function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabl
       </button>
     );
   };
-  return <div className="invite-rsvp">{button('in', 'Count me in')}{button('out', 'Can’t make it')}</div>;
+  return <div className="invite-rsvp">{button('in', party > 1 ? 'Count us in' : 'Count me in')}{button('out', 'Can’t make it')}</div>;
 }
 
 /**
@@ -283,13 +284,13 @@ function RsvpButtons({ value, disabled, onAnswer }: { value: Rsvp | null; disabl
  * so it says only what is true: the answer is saved where the Planner sees it (**Who**, **Review
  * dates**). It scrolls into view because on a phone the first answer redraws the form above it.
  */
-function SavedNote({ saved, planner }: { saved: SavedAnswer; planner: string }) {
+function SavedNote({ saved, party, planner }: { party: number; saved: SavedAnswer; planner: string }) {
   const note = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     note.current?.scrollIntoView?.({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   }, [saved]);
-  const what = saved === 'in' ? 'you’re in' : saved === 'out' ? 'you can’t make it' : 'your answer';
+  const what = saved === 'in' ? (party > 1 ? `all ${party} are in` : 'you’re in') : saved === 'out' ? 'you can’t make it' : 'your answer';
   return (
     <p ref={note} className="invite-saved" role="status">
       <CircleCheck size={20} aria-hidden="true" />
@@ -310,11 +311,15 @@ export function InvitePage({ token }: { token: string }) {
 
 function InvitationScreen({ token }: { token: string }) {
   const {
+    party, savedParty, room, changeParty,
     cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan, helping, help,
     changeName, setDraftDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan, held, erased, deleteAnswer, answerAgain,
   } = useInvitationResponse(token);
   const { signInWithGoogle } = useStoreActions();
   const [copied, setCopied] = useState(false);
+  const answered = phase.kind === 'answered';
+  const size = invite && room !== null && !(answered && (phase.changesClosed || (invite.dated && !invite.rsvpOpen)))
+    && <PartySize value={party} room={room} planner={sentence(planner)} dates={!invite.dated} answered={answered} unsaved={answered && party !== savedParty} disabled={busy} onChange={changeParty} />;
   const back = `/invite/${encodeURIComponent(token)}`;
 
   // The page's own title is the chat's line under the preview (dates and deadline, PRD v0.54);
@@ -405,21 +410,22 @@ function InvitationScreen({ token }: { token: string }) {
         )}
         {phase.kind === 'answered' && (
           <form className="signin-form invite-answer" onSubmit={sendDays}>
-            <p className="invite-responding" role="status">Responding as <strong>{phase.name}</strong></p>
+            <p className="invite-responding" role="status">Responding as <strong>{phase.name}{savedParty > 1 && ` + ${savedParty - 1}`}</strong></p>
             {phase.invite.dated ? <>
               {letBackIn && <p className="signin-hint">{rsvp ? 'You can change your answer until it starts.' : `${sentence(planner)} let you back in. You can answer until it starts.`}</p>}
               {error && <p className="signin-error" role="alert">{error}</p>}
-              <RsvpButtons value={rsvp} disabled={busy || phase.changesClosed || !phase.invite.rsvpOpen} onAnswer={(a) => void submit({ rsvp: a })} />
+              {size}<RsvpButtons party={party} value={party === savedParty ? rsvp : null} disabled={busy || phase.changesClosed || !phase.invite.rsvpOpen} onAnswer={(a) => void submit({ rsvp: a })} />
             </> : <>
               {!!phase.newRuns?.length && !phase.changesClosed && <p className="invite-new-dates">
                 <strong>{sentence(planner)} added {listed.format(phase.newRuns.map((r) => whole(runText(r))))}.</strong> Do those work for you?
               </p>}
+              {size}
               <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDraftDays} readOnly={phase.changesClosed} />
               {error && <p className="signin-error" role="alert">{error}</p>}
               <button type="submit" className="signin-primary" disabled={busy || phase.changesClosed}>{busy ? 'Saving…' : 'Save my answer'}</button>
               <button type="button" className="signin-secondary" disabled={busy || phase.changesClosed} onClick={() => void submit({ days: [] })}>None of these work</button>
             </>}
-            {saved && <SavedNote saved={saved} planner={invite?.planner || 'The Planner'} />}
+            {saved && <SavedNote party={party} saved={saved} planner={invite?.planner || 'The Planner'} />}
             {/* An account's own answer opens wherever they log in, so only a guest's has anything to keep. */}
             {phase.token && !phase.invite.mine && (
               <div className="signin-box">
@@ -464,8 +470,9 @@ function InvitationScreen({ token }: { token: string }) {
             </div>
             {phase.invite.dated ? <>
               {error && <p id="invite-error" className="signin-error" role="alert">{error}</p>}
-              <RsvpButtons value={null} disabled={busy} onAnswer={(a) => void submit({ rsvp: a })} />
+              {size}<RsvpButtons party={party} value={null} disabled={busy} onAnswer={(a) => void submit({ rsvp: a })} />
             </> : <>
+              {size}
               <CrewCalendar runs={phase.invite.runs} selected={days} onChange={setDraftDays} />
               {error && <p id="invite-error" className="signin-error" role="alert">{error}</p>}
               <button type="submit" className="signin-primary" disabled={busy || days.length === 0}>{busy ? 'Sending…' : 'Send my answer'}</button>
