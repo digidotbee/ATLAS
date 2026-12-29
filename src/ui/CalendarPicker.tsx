@@ -60,8 +60,9 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
       band: inRange && start !== end,
       solid: isStart || isEnd,
       was: before,
-      // A picked first or last day keeps the selection's fill; its count stays under the date.
-      ...(count === undefined ? {} : { sub: String(count), heat: isStart || isEnd ? undefined : heatOf(count, counts!.total) }),
+      // Over the counts, a picked day is ringed, as on Review dates, so it can't pass for a full one.
+      ...(counts && (isStart || isEnd) ? { solid: false, current: true, pressed: true } : {}),
+      ...(count === undefined ? {} : { sub: String(count), heat: heatOf(count, counts!.total) }),
     };
   };
 
@@ -95,7 +96,7 @@ export function CalendarPicker({ label, showLabel = true, mode, start, end = '',
         onMore={shown.onMore}
         onEarlier={shown.onEarlier}
       />
-      {counts && <p className="crew-legend"><HeatKeys /></p>}
+      {counts && <p className="crew-legend"><HeatKeys />{start && <span><span className="crew-key ringed" aria-hidden="true" />Your pick</span>}</p>}
     </div>
   );
 }

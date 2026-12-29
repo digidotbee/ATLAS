@@ -12,9 +12,9 @@ export interface DayLook {
   kind: 'pick' | 'read' | 'quiet' | 'past';
   /** Screen-reader name, read in place of the number. */
   label: string;
-  /** Part of a range: days in a row join into one band with rounded ends. */
+  /** Part of a range: days in a row join into one band with closed ends. */
   band?: boolean;
-  /** A filled circle: a range's first or last day, a chosen day, a single selection. */
+  /** Filled: a range's first or last day, a chosen day, a single selection. */
   solid?: boolean;
   /** Struck out by the Planner: the run splits here. */
   struck?: boolean;
@@ -50,7 +50,7 @@ interface Props {
 /**
  * The one month grid behind every calendar (December 2026): setting a date, proposing dates, the
  * Crew's answer and the counts per day. Months stack in the page, with no scroll box of their own, so a swipe always moves the page (Dot, December 20); a range is one
- * band with rounded ends; today carries a small dot; days that can't be chosen are simply quieter.
+ * band; today carries a small dot; days that can't be chosen are simply quieter.
  * Arrow keys move between days (one Tab stop), following the WAI-ARIA date grid pattern.
  */
 export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEarlier, onMore, className, headingLevel = 3 }: Props) {
@@ -91,6 +91,9 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
   const body = grids.map(({ month, weeks }) => (
     <Reveal key={month} open enter={added.current}><div className="mc-month" role="group" aria-label={monthTitle(month)} data-month={month}>
       <Heading className="mc-month-title">{monthTitle(month)}</Heading>
+      <div className="mc-weekdays" aria-hidden="true">
+        {weekdays.map((d, i) => <span key={`${d}-${i}`}>{d}</span>)}
+      </div>
       <div className="mc-days">
         {weeks.flat().map((day, i, cells) => {
           if (!day) return <span key={`blank-${i}`} className="mc-cell" aria-hidden="true" />;
@@ -134,9 +137,6 @@ export function MonthCalendar({ label, months, onlyWeeksWith, look, onTap, onEar
 
   return (
     <div ref={root} className={['month-calendar', className].filter(Boolean).join(' ')} role={label ? 'group' : undefined} aria-label={label} onKeyDown={onKeyDown}>
-      <div className="mc-weekdays" aria-hidden="true">
-        {weekdays.map((d, i) => <span key={`${d}-${i}`}>{d}</span>)}
-      </div>
       {onEarlier && (
         <button type="button" className="mc-more" onClick={onEarlier}>Show earlier months</button>
       )}

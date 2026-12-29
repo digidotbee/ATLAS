@@ -91,6 +91,21 @@ describe('CalendarPicker', () => {
     expect(onChange).toHaveBeenCalledWith('2027-05-27', '');
   });
 
+  it('DATE-03: over the counts, the picked day is ringed, so it differs from a day everyone can make', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 4, 10, 12));
+    render(<CalendarPicker label="New date" mode="single" start="2027-05-21" onChange={() => {}}
+      counts={{ byDay: new Map([['2027-05-20', 4], ['2027-05-21', 1]]), total: 4 }} />);
+    const everyone = screen.getByRole('button', { name: `${selectName('2027-05-20')}, 4 of 4 can make it` });
+    const picked = screen.getByRole('button', { name: `${selectName('2027-05-21')}, 1 of 4 can make it` });
+    expect(everyone.className).toContain('heat-3');
+    expect(everyone.className).not.toContain('current');
+    expect(picked.className).toContain('current');
+    expect(picked.className).not.toContain('solid');
+    expect(picked.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Your pick')).toBeTruthy();
+  });
+
   it('shows a past selection on its own month, as one band between solid ends', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2027, 4, 15, 12));
