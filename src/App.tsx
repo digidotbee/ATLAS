@@ -8,6 +8,7 @@ import { noticeCount, NoticesProvider, useNotices } from './ui/Notices';
 import { MainNav, type NavLink } from './ui/MainNav';
 import { Masthead, Wordmark } from './ui/Masthead';
 import { SettingsIcon } from './ui/headerIcons';
+import { AccountDeleted } from './ui/AccountDeleted';
 
 // Routes load on demand (refactor audit #7): the shell above is all a group link or the log in
 // screen shares with the planner, so /invite/… downloads only the invitation page's own code.
@@ -34,6 +35,10 @@ export function App() {
   const home = route.page === 'trips';
   // Stopping the masthead lasts until the page is reloaded, on every visit to Home.
   const [paused, setPaused] = useState(false);
+
+  const { cloud } = useCloud();
+  const { dismissDeleted } = useStoreActions();
+  if (cloud.mode === 'on' && cloud.deleted) return <AccountDeleted state={cloud.deleted} onHome={dismissDeleted} />;
 
   // The log in or sign up screen is a focused page of its own, without the app's header (PRD v0.40).
   if (route.page === 'login') {

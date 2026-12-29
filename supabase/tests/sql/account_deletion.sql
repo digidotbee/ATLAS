@@ -29,18 +29,17 @@ end;
 $$;
 grant usage on schema tests to anon, authenticated, service_role;
 
--- Until the screens ship nobody can use it --------------------------------------------------------------------
-select tests.ok(bool_and(not has_function_privilege(r, f, 'execute')), 'CREW-14 nobody can start a deletion until the screens ship')
-  from unnest(array['anon', 'authenticated']) r, unnest(array['public.start_deletion()', 'public.delete_account(text,text[])',
-    'public.deletion_status(text)', 'public.delete_answer(text)', 'public.finish_deletion(uuid)', 'public.deletion_jobs()', 'public.deletion_files(uuid)',
+-- Who can call what --------------------------------------------------------------------------------------------
+select tests.ok(has_function_privilege('authenticated', f, 'execute') and has_function_privilege('anon', f, 'execute') = visitor, 'CREW-14 ' || f || ' is open to the right people')
+  from (values ('public.start_deletion()', false), ('public.delete_account(text,text[])', false), ('public.deletion_summary(text[])', false),
+    ('public.deletion_status(text)', true), ('public.delete_answer(text)', true)) x(f, visitor);
+select tests.ok(bool_and(not has_function_privilege(r, f, 'execute')), 'CREW-14 nobody reaches the steps behind them')
+  from unnest(array['anon', 'authenticated']) r, unnest(array['public.finish_deletion(uuid)', 'public.deletion_jobs()', 'public.deletion_files(uuid)',
     'public.delete_again(text[])', 'public.tidy_deletions()', 'public.erase_account(uuid)', 'public.erase_answer(text)', 'public.account_files(uuid)',
     'public.has_notice(text)']) f;
 select tests.ok(not exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) r,
     unnest(array['public.deletions', 'public.deletion_starts', 'public.cancellation_notices']) t, unnest(array['select', 'insert', 'update', 'delete']) p
   where has_table_privilege(r, t, p)), 'nobody reads or writes the records directly');
--- What the screens' migration will grant.
-grant execute on function public.start_deletion(), public.delete_account(text, text[]) to authenticated;
-grant execute on function public.deletion_status(text), public.delete_answer(text) to anon, authenticated;
 
 -- Maya (a) goes. Pat (b) plans other Ventures. Kai (c) stays. -------------------------------------------------
 insert into auth.users (id, email) values
@@ -124,6 +123,15 @@ insert into storage.objects (bucket_id, name) values
   ('profile-photos', '00000000-0000-4000-8000-00000000000a/me.jpg'), ('profile-photos', '00000000-0000-4000-8000-00000000000c/me.jpg'),
   ('venture-photos', '00000000-0000-4000-8000-00000000000a/v/1.jpg'), ('venture-photos', '00000000-0000-4000-8000-00000000000a/v/1-full.jpg');
 insert into tests.saved values ('others', tests.others());
+
+-- What the page says first ------------------------------------------------------------------------------------------
+set local role authenticated;
+select tests.as('a');
+select tests.ok(x - 'answers' = '{"planned": 6, "crews": 2}' and jsonb_path_query_array(x, '$.answers[*].name') = '["Maya guest"]'
+    and x #>> '{answers,0,title}' = 'Pat cancelled' and x #>> '{answers,0,token}' = tests.val('maya guest'),
+  'CREW-14 it says how many Ventures and Crews, and names only answers here that no account holds')
+  from public.deletion_summary(array[tests.val('maya'), tests.val('maya guest'), tests.val('12'), 'nonsense', null]) x;
+reset role;
 
 -- Proving it's them ------------------------------------------------------------------------------------------------
 set local role authenticated;

@@ -654,7 +654,8 @@ describe('The invitation page', () => {
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Holiday dinner was cancelled.');
     expect(document.querySelector('.invite-asked p')!.textContent!.trim().replace(/\u00a0/g, ' ')).toBe('Dot cancelled it. It was set for Mon, Dec 21.');
     expect(screen.getByRole('img', { name: 'Holiday dinner, cancelled' }).innerHTML).toContain('>CANCELLED<');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    // All that's left is a guest's own answer to delete (CREW-15).
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Delete my answer']);
     expect(screen.queryByText(/Already answered|The plan|Responding as/)).toBeNull();
   });
 
@@ -673,5 +674,75 @@ describe('The invitation page', () => {
       expect(screen.queryByRole('alert')).toBeNull();
       cleanup();
     }
+  });
+
+  const guest = (repo: FakeRepo) => { localStorage.setItem('atlas:response:g1', 't0'); open(repo); };
+  const del = (name = 'Delete my answer') => screen.getByRole('button', { name });
+
+  it('CREW-15 a guest deletes their answer after being asked once, and can answer again as someone new', async () => {
+    const repo = withDinner();
+    guest(repo);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete my answer' }));
+    const heading = await screen.findByRole('heading', { name: 'Delete your answer?' });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    fireEvent.click(del('Keep it'));
+    expect(repo.crew.get('g1')!.members).toHaveLength(1);
+    fireEvent.click(del());
+    // A failed delete changes nothing.
+    repo.failNext = true;
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete my answer' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Your answer is still here. Check your connection and try again.');
+    expect(repo.crew.get('g1')!.members).toHaveLength(1);
+    expect(localStorage.getItem('atlas:response:g1')).toBe('t0');
+    fireEvent.click(del());
+    expect(await screen.findByRole('heading', { name: 'Your answer is deleted.' })).toBeTruthy();
+    expect(repo.crew.get('g1')!.members).toHaveLength(0);
+    expect(localStorage.getItem('atlas:response:g1')).toBeNull();
+    fireEvent.click(del('Answer again'));
+    const name = await screen.findByLabelText('Give Dot your name') as HTMLInputElement;
+    expect(name.value).toBe('');
+    fireEvent.change(name, { target: { value: 'Kai' } });
+    fireEvent.click(day(/^Count me in$/));
+    expect(await screen.findByText('Responding as')).toBeTruthy();
+    expect(repo.crew.get('g1')!.members.map((m) => m.name)).toEqual(['Kai']);
+  });
+
+  it('CREW-15 works after RSVPs close, after a cancel and for someone who missed RSVP by, with nothing to answer again', async () => {
+    for (const change of [{ state: 'closed' as const, rsvpOpen: false }, { state: 'closed' as const, cancelled: true, rsvpOpen: false }, 'lapsed' as const]) {
+      const repo = withDinner('closed', false);
+      const v = repo.crew.get('g1')!;
+      if (change === 'lapsed') v.members[0].lapsed = true;
+      else v.invitation = { ...v.invitation, ...change };
+      guest(repo);
+      fireEvent.click(await screen.findByRole('button', { name: 'Delete my answer' }));
+      await screen.findByRole('heading', { name: 'Delete your answer?' });
+      fireEvent.click(del());
+      expect(await screen.findByRole('heading', { name: 'Your answer is deleted.' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Answer again' })).toBeNull();
+      expect(v.members).toHaveLength(0);
+      cleanup();
+    }
+  });
+
+  it('CREW-15 without a private link that works, the page says who to write to and deletes nothing', async () => {
+    for (const token of [null, 'removed-by-the-planner']) {
+      const repo = withDinner();
+      if (token) localStorage.setItem('atlas:response:g1', token);
+      open(repo);
+      fireEvent.click(await screen.findByRole('button', { name: 'Delete an earlier answer' }));
+      expect(screen.getByRole('link', { name: 'privacy@orivoir.com' }).getAttribute('href')).toBe('mailto:privacy@orivoir.com');
+      expect(screen.queryByRole('button', { name: 'Delete my answer' })).toBeNull();
+      expect(repo.calls.filter((c) => c.startsWith('deleteAnswer'))).toHaveLength(0);
+      cleanup();
+    }
+  });
+
+  it('CREW-14 a link to a deleted account’s cancelled Venture says only that', async () => {
+    const repo = withDinner('closed', false);
+    repo.crew.get('g1')!.invitation = { ...repo.crew.get('g1')!.invitation, cancelled: true, title: '', planner: '', dated: null };
+    open(repo);
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('This Venture was cancelled.');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(document.body.textContent).not.toMatch(/Dot|dinner|Dec/);
   });
 });

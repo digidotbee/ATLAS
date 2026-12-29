@@ -15,6 +15,7 @@ import { CrewCalendar } from './CrewCalendar';
 import { CrewPlan } from './CrewPlan';
 import { runText } from './ProposedDates';
 import { Reminders } from './Reminders';
+import { DeleteAnswer, LostLink } from './DeleteAnswer';
 import { HelpPlanAsk, HelpPlanGuest } from './HelpPlan';
 import { href } from './router';
 
@@ -84,6 +85,30 @@ function Cancelled({ invite }: { invite: Invitation }) {
         {dates.length > 0 && <>{invite.dated ? 'It was set for ' : 'The dates to pick from were '}<strong>{dates.map((run) => whole(runText(run))).join(' · ')}</strong>.</>}
       </p>
     </section>
+  );
+}
+
+/** After the Planner deleted their account: that it was cancelled, and nothing else (CREW-14). */
+function BareNotice() {
+  const slide = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <section className="invite-asked" aria-label="Invitation">
+      <figure className="venture-slide" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ventureSlideSvg({ title: '', planner: '', runs: [], dated: null, deadline: null, dateOrder: 'month_first', cancelled: true }, 'invite', slide) }} />
+      <h1>This Venture was cancelled.</h1>
+    </section>
+  );
+}
+
+/** Once a guest's answer is gone (CREW-15). While joining is open they can answer again, as someone new. */
+function AnswerDeleted({ planner, onAgain }: { planner: string; onAgain: (() => void) | null }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  return (
+    <div className="signin-form" role="status">
+      <h1 ref={heading} tabIndex={-1}>Your answer is deleted.</h1>
+      <p className="signin-hint">{sentence(planner)} no longer sees it.{onAgain && ' Changed your mind? You can answer again.'}</p>
+      {onAgain && <button type="button" className="signin-secondary" onClick={onAgain}>Answer again</button>}
+    </div>
   );
 }
 
@@ -286,7 +311,7 @@ export function InvitePage({ token }: { token: string }) {
 function InvitationScreen({ token }: { token: string }) {
   const {
     cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan, helping, help,
-    changeName, setDraftDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan,
+    changeName, setDraftDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan, held, erased, deleteAnswer, answerAgain,
   } = useInvitationResponse(token);
   const { signInWithGoogle } = useStoreActions();
   const [copied, setCopied] = useState(false);
@@ -334,9 +359,18 @@ function InvitationScreen({ token }: { token: string }) {
     }
   }
 
+  if (erased) return <Shell><AnswerDeleted planner={planner} onAgain={erased.canAnswer ? answerAgain : null} /></Shell>;
+  if (invite?.cancelled && !invite.title) return <Shell><BareNotice /></Shell>;
+
+  // Whoever holds a guest's private link can delete that answer, whatever has happened to the Venture (CREW-15).
+  const guestToken = phase.kind === 'answered' ? (phase.invite.mine ? null : phase.token) : phase.kind === 'ready' && !invite?.mine ? held : null;
+  const deleteOwn = guestToken ? <DeleteAnswer planner={planner} onDelete={() => deleteAnswer(guestToken)} />
+    : phase.kind === 'ready' && !invite?.ventureId && !signedIn ? <LostLink /> : null;
+
   if (invite?.cancelled) return (
     <Shell>
       <Cancelled invite={invite} />
+      {deleteOwn}
       {invite.ventureId && <YourVenture id={invite.ventureId} />}
     </Shell>
   );
@@ -393,6 +427,7 @@ function InvitationScreen({ token }: { token: string }) {
                 <button type="button" className="invite-link" onClick={() => void copyManageLink(phase.token!)}>
                   {copied ? 'Copied' : 'Copy your private link'}
                 </button>
+                {deleteOwn}
               </div>
             )}
           </form>
@@ -442,6 +477,7 @@ function InvitationScreen({ token }: { token: string }) {
           <p className="invite-account"><a href={href({ page: 'login', next: back })}>Log in or sign up</a></p>
         )}
         {phase.kind === 'ready' && !closed && <InviteReminders invite={phase.invite} token={token} answered={false} />}
+        {phase.kind === 'ready' && deleteOwn}
         {error && phase.kind === 'loading' && <p className="signin-error" role="alert">{error}</p>}
     </Shell>
   );

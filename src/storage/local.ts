@@ -120,6 +120,13 @@ export function loadImportDismissals(storage: Storage = localStorage): string[] 
   }
 }
 
+/** The account was deleted, so its ID goes too (CREW-14). */
+export function forgetImportDismissal(userId: string, storage: Storage = localStorage): void {
+  const ids = loadImportDismissals(storage).filter((id) => id !== userId);
+  if (ids.length) storage.setItem(IMPORT_OFFER_KEY, JSON.stringify(ids));
+  else storage.removeItem(IMPORT_OFFER_KEY);
+}
+
 export function dismissImportOffer(userId: string, storage: Storage = localStorage): void {
   const ids = loadImportDismissals(storage);
   if (!ids.includes(userId)) storage.setItem(IMPORT_OFFER_KEY, JSON.stringify([...ids, userId]));

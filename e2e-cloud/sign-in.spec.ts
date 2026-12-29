@@ -1031,6 +1031,7 @@ test('CREW-13 the Planner cancels a Venture, and the group link says so to someo
   await expect(linda.getByRole('heading', { name: 'Dawn patrol was cancelled.' })).toBeVisible();
   await linda.reload();
   await expect(linda.getByText(/cancelled it\. It was set for/)).toBeVisible();
-  await expect(linda.getByRole('button')).toHaveCount(0);
+  // All that's left is deleting her own answer (CREW-15).
+  await expect(linda.getByRole('button')).toHaveText(['Delete my answer']);
   await linda.context().close();
 });

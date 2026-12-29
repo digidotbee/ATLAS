@@ -9,10 +9,10 @@ export function HelpPlanGuest({ login, onLogin, onKeep, busy }:
       <h2 id="help-plan-title">Help plan it</h2>
       <ul>
         <li><Lightbulb size={20} aria-hidden />Add your own ideas</li>
-        <li><Smartphone size={20} aria-hidden />Keep the plan on any device</li>
+        <li><Smartphone size={20} aria-hidden />Open the plan on any device</li>
       </ul>
       {login ? <a className="signin-primary" href={login} onClick={onLogin}>Log in or sign up</a>
-        : <button type="button" className="signin-primary" disabled={busy} onClick={onKeep}>Keep this plan in my account</button>}
+        : <button type="button" className="signin-primary" disabled={busy} onClick={onKeep}>Add this plan to my account</button>}
     </section>
   );
 }

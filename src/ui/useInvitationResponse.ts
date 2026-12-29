@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCloud } from '../state/store';
+import { deleteGuestAnswer } from '../state/useDeletion';
 import { isAsking, isKeeping, saveResponseToken, savedResponseToken, setAsking, setKeeping, type CrewApi, type CrewIdeas, type CrewPlan, type DayRun, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 
 type Phase =
@@ -46,7 +47,7 @@ export function useInvitationResponse(token: string) {
   const [draftDays, setDraftDays] = useState<string[] | null>(null);
   const days = draftDays ?? (phase.kind === 'answered' ? phase.confirmedDays : []);
   const [rsvp, setRsvp] = useState<Rsvp | null>(null);
-  const [requestKey] = useState(() => crypto.randomUUID());
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   /** This account's request for a spot in a full Venture, or one past RSVP by (CREW-04). */
   const [spot, setSpot] = useState<SpotRequest | null>(null);
   const [visit, setVisit] = useState(0);
@@ -56,6 +57,8 @@ export function useInvitationResponse(token: string) {
   const [busy, setBusy] = useState(false);
   const [departed, setDeparted] = useState<{ limit: number | null; lapsed?: boolean } | null>(null);
   const [saved, setSaved] = useState<SavedAnswer | null>(null);
+  /** This browser's private link, while it still opens an answer: one the Planner removed no longer does (CREW-15). */
+  const [held, setHeld] = useState<string | null>(null);
   const account = cloud.mode === 'on' ? cloud.account : null;
   const signedIn = cloud.mode === 'on' && cloud.user !== null;
 
@@ -76,8 +79,13 @@ export function useInvitationResponse(token: string) {
         let invite = await crew.invitation(token);
         if (!live) return;
         if (!invite) return setPhase({ kind: 'missing' });
-        if (invite.cancelled) return setPhase({ kind: 'ready', invite });
         const saved = savedResponseToken(token);
+        if (invite.cancelled) {
+          const mine = saved ? await crew.myResponse(saved).catch(() => null) : null;
+          if (!live) return;
+          setHeld(mine && saved);
+          return setPhase({ kind: 'ready', invite });
+        }
         // They logged in from this page to keep the plan, so their guest answer becomes the account's.
         if (signedIn && isKeeping(token)) {
           setKeeping(token, false);
@@ -94,6 +102,7 @@ export function useInvitationResponse(token: string) {
         }
         const mine = saved ? await crew.myResponse(saved) : null;
         if (!live) return;
+        setHeld(mine && saved);
         setDeparted(null);
         if (mine && mine.status === 'active') {
           setDraftDays(null);
@@ -304,6 +313,29 @@ export function useInvitationResponse(token: string) {
   const askForSpot = () => runStep((api) => api.askForSpot(token, savedResponseToken(token)));
   const emailMe = (wanted: boolean) => runStep((api) => api.emailMeAboutSpot(token, wanted));
 
+  /** Set once this guest's answer is deleted (CREW-15), with whether joining is still open. */
+  const [erased, setErased] = useState<{ canAnswer: boolean } | null>(null);
+  async function deleteAnswer(privateToken: string) {
+    if (!crew) return;
+    await deleteGuestAnswer(crew, token, privateToken);
+    const now = await crew.invitation(token).catch(() => null);
+    setErased({ canAnswer: !!now && !now.cancelled && now.state === 'open' });
+  }
+  /** As someone new: another name, another request and no earlier choice. */
+  function answerAgain() {
+    setName('');
+    setNameTaken(false);
+    setDraftDays(null);
+    setRsvp(null);
+    setSaved(null);
+    setDeparted(null);
+    setError(null);
+    setRequestKey(crypto.randomUUID());
+    setPhase({ kind: 'loading' });
+    setErased(null);
+    reload();
+  }
+
   /** Asking to help, adding an idea or removing one (CREW-03, BOARD-02). Whoever asked shows what went wrong. */
   async function help(step: (api: CrewApi) => Promise<void>) {
     if (!crew) return;
@@ -325,6 +357,6 @@ export function useInvitationResponse(token: string) {
   }
   return {
     cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan, helping, help,
-    changeName, setDraftDays: changeDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan,
+    changeName, setDraftDays: changeDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan, held, erased, deleteAnswer, answerAgain,
   };
 }

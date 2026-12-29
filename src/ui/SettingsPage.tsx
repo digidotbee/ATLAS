@@ -5,6 +5,7 @@ import { useVentures, useCloud, useSync, useStoreActions } from '../state/store'
 import { downloadJson } from '../storage/local';
 import { AccountProfileForm } from './AccountProfileForm';
 import { Banner, Field } from './common';
+import { DeleteAccount } from './DeleteAccount';
 import { ImportOffer } from './ImportOffer';
 import { Reveal } from './Reveal';
 import { href } from './router';
@@ -131,6 +132,8 @@ export function SettingsPage() {
           {sync.state === 'error' && <Banner tone="error">{sync.message}</Banner>}
         </div>
       </div>
+
+      <DeleteAccount />
     </div>
   );
 }

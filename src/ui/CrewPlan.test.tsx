@@ -110,10 +110,10 @@ describe('The Crew’s plan', () => {
     const repo = venture();
     await repo.verifyCode('linda@example.test', FAKE_CODE);
     open(repo, 't0');
-    const keep = await screen.findByRole('button', { name: 'Keep this plan in my account' });
+    const keep = await screen.findByRole('button', { name: 'Add this plan to my account' });
     expect(repo.calls).not.toContain('keepResponse t0');
     fireEvent.click(keep);
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Keep this plan in my account' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add this plan to my account' })).toBeNull());
     expect(repo.calls).toContain('keepResponse t0');
   });
 
