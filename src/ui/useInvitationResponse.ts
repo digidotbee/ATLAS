@@ -31,6 +31,9 @@ function sendResponse(
 }
 
 /** Someone let back in can RSVP after RSVP by, when the invitation itself no longer can (CREW-08). */
+/** What the server answers once the Venture is cancelled (20261229020000_cancel_venture.sql). */
+const CANCELLED = 'This Venture was cancelled';
+
 const forMember = (invite: Invitation, me: { rsvpOpen?: boolean; letBackIn?: boolean }): Invitation & { letBackIn?: boolean } =>
   ({ ...invite, rsvpOpen: me.rsvpOpen ?? invite.rsvpOpen, letBackIn: me.letBackIn });
 
@@ -73,6 +76,7 @@ export function useInvitationResponse(token: string) {
         let invite = await crew.invitation(token);
         if (!live) return;
         if (!invite) return setPhase({ kind: 'missing' });
+        if (invite.cancelled) return setPhase({ kind: 'ready', invite });
         const saved = savedResponseToken(token);
         // They logged in from this page to keep the plan, so their guest answer becomes the account's.
         if (signedIn && isKeeping(token)) {
@@ -221,6 +225,7 @@ export function useInvitationResponse(token: string) {
       // Submitting from a page left open shows the current phase (DATE-03): why joining closed, or
       // for someone who already answered, the date the Planner locked meanwhile.
       const fresh = result.outcome === 'removed' ? null : await crew.invitation(token).catch(() => null);
+      if (fresh?.cancelled) return setPhase({ kind: 'ready', invite: fresh });
       if (phase.kind === 'answered' && 'days' in answer && fresh?.dated && fresh.rsvpOpen) {
         setDraftDays(null);
         setRsvp(null);
@@ -251,6 +256,8 @@ export function useInvitationResponse(token: string) {
         : 'This invitation isn’t open. Your change wasn’t saved.');
     } catch (err) {
       const message = (err as Error).message;
+      // Cancelled while this page was open (CREW-13): the page says so instead of the error.
+      if (message.includes(CANCELLED)) return reload();
       if (phase.kind === 'answered' && privateToken && message.includes('Response link not found')) {
         setDraftDays(null);
         // The Planner removed this entry (CREW-05): the old answer no longer counts, so start fresh.
@@ -273,7 +280,9 @@ export function useInvitationResponse(token: string) {
       await step(crew);
       reload();
     } catch (err) {
-      setError((err as Error).message);
+      const { message } = err as Error;
+      if (message.includes(CANCELLED)) reload();
+      else setError(message);
     } finally {
       setBusy(false);
     }

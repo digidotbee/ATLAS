@@ -2,10 +2,12 @@ import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { CalendarDays, Check, ChevronRight, Globe, MapPin, Pencil, UsersRound } from 'lucide-react';
 import type { CrewMember } from '../cloud/crew';
 import { chosenDate, travelerCount } from '../domain/budget';
+import { canCancel } from '../domain/cancel';
 import { canChangeDate } from '../domain/dateChange';
 import { timeZoneOptions, ventureTimeZone } from '../domain/timeZone';
 import { BudgetPill } from './BudgetTab';
-import { Field } from './common';
+import { CancelVenture } from './CancelVenture';
+import { Field, todayISO } from './common';
 import { ChangeDate } from './ChangeDate';
 import { Details, Reveal } from './Reveal';
 import { go, href } from './router';
@@ -140,6 +142,7 @@ export function VentureDetails({ trip, update, members = [] }: TabProps & { memb
         ))}
         <BudgetPill trip={trip} />
       </div>}
+      {!part && canCancel(trip, todayISO()) && <CancelVenture trip={trip} />}
     </section>
   );
 }

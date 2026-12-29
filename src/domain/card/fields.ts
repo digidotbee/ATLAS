@@ -16,6 +16,8 @@ export interface CardFields {
   /** The wall date of **Opt in by** (open dates) or **RSVP by** (fixed or locked), YYYY-MM-DD. */
   deadline: string | null;
   dateOrder: CardDateOrder;
+  /** The Venture was cancelled: a stamp takes the place of the dates and deadline, and there's no photo (CREW-13). */
+  cancelled?: boolean;
   /** The Venture's photo for the window, as an address; empty while it loads. Without one, the window shows the waves. */
   photo?: string;
 }
@@ -58,6 +60,7 @@ export function runsInPlannerOrder(availability: Availability | undefined): Date
 
 /** The card's fields for a Venture, as the Planner will share it (CREW-07). */
 export function cardFieldsOf(trip: Trip, planner: string, dateOrder: CardDateOrder, photo?: string): CardFields {
+  if (trip.cancelledAt) return { title: trip.name, planner, runs: [], dated: null, deadline: null, dateOrder, cancelled: true };
   const chosen = chosenDate(trip);
   const dated = chosen ? { start: chosen.start, end: chosen.end || chosen.start } : null;
   const deadline = dated ? trip.rsvpBy : trip.availability?.optInBy;

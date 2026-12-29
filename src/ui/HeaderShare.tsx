@@ -17,7 +17,8 @@ import { useInviteShare } from './useInviteShare';
 export function HeaderShare({ id }: { id: string }) {
   const { data } = useVentures();
   const trip = data.trips.find((t) => t.id === id);
-  if (!trip?.groupToken || !(trip.maxCrewOptIns || isLockedDate(trip)) || (needsRsvpBy(trip) && !rsvpBySettled(trip))) return null;
+  // A cancelled Venture is shared from its board, with the message that says so (CREW-13).
+  if (!trip?.groupToken || trip.cancelledAt || !(trip.maxCrewOptIns || isLockedDate(trip)) || (needsRsvpBy(trip) && !rsvpBySettled(trip))) return null;
   return <ShareButton trip={trip} url={`${window.location.origin}${href({ page: 'invite', token: trip.groupToken })}`} />;
 }
 

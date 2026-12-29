@@ -56,6 +56,8 @@ export interface VentureWrite {
   /** The card's photo (PRD v0.92): its file in the venture-photos bucket, and where the window sits on it. */
   photo_path: string | null;
   photo_position: number | null;
+  /** When the Planner cancelled (CREW-13). The server keeps its own time, and never lets go of it. */
+  cancelled_at: string | null;
   planning_data: PlanningData;
 }
 
@@ -80,7 +82,7 @@ export interface VentureRow extends VentureWrite {
 export const VENTURE_COLUMNS =
   'id,title,destination,region,time_zone,schedule_mode,status,schedule_start_date,schedule_end_date,' +
   'schedule_start_time,schedule_end_time,opt_in_by,window_earliest,window_latest,ideal_length,length_nights,' +
-  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,photo_path,photo_position,planning_data,group_budget,group_token,open_after_lock,revision,' +
+  'planning_headcount,max_opt_ins,rsvp_by,card_theme,card_date_format,budget_amount,budget_basis,currency,cushion_pct,photo_path,photo_position,cancelled_at,planning_data,group_budget,group_token,open_after_lock,revision,' +
   'launched_at,created_at,updated_at';
 
 /** Trip fields that live in their own columns, so `planning_data` leaves them out. */
@@ -101,6 +103,7 @@ const COLUMN_FIELDS = [
   'revision',
   'photoPath',
   'photoPosition',
+  'cancelledAt',
   'contingencyPct',
   'createdAt',
   'updatedAt',
@@ -197,6 +200,7 @@ export function tripToRow(input: Trip): VentureWrite {
     cushion_pct: Math.min(100, Math.max(0, trip.contingencyPct)),
     photo_path: trip.photoPath ?? null,
     photo_position: trip.photoPath ? trip.photoPosition ?? 50 : null,
+    cancelled_at: trip.cancelledAt ?? null,
     planning_data: planningData,
   };
 }
@@ -239,6 +243,7 @@ export function rowToTrip(row: VentureRow): Trip {
     ...(row.open_after_lock ? { openAfterLock: true } : {}),
     ...(row.revision ? { revision: row.revision } : {}),
     ...(row.photo_path ? { photoPath: row.photo_path, photoPosition: row.photo_position ?? 50 } : {}),
+    ...(row.cancelled_at ? { cancelledAt: row.cancelled_at } : {}),
     currency: row.currency,
     budgetTotal: numberOrNull(row.group_budget),
     budgetBasis: perPerson ? 'perPerson' : 'total',

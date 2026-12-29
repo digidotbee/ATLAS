@@ -264,6 +264,14 @@ function slideParts(f: CardFields, use: SlideUse, id: string): string {
     }
     out.push(`<text x="${(start + lock).toFixed(1)}" y="${y}" font-family="${MONO_FACE}" font-size="${size}" fill="${ink}">${esc(text)}</text>`);
   }
+  if (f.cancelled) {
+    // Stamped by hand over the slide's foot, where its dates were (CREW-13).
+    const size = 70;
+    const width = textWidth('CANCELLED', size, 'title', 0.08) + 52;
+    out.push(`<g transform="translate(${mid} ${rowY - 16}) rotate(-2.4)" filter="url(#${id}-stamp)">` +
+      `<rect x="${(-width / 2).toFixed(1)}" y="-33" width="${width.toFixed(1)}" height="66" rx="9" fill="none" stroke="${brick}" stroke-width="6"/>` +
+      `<text x="${(size * 0.04).toFixed(1)}" y="24.5" text-anchor="middle" font-family="${TITLE_FACE}" font-size="${size}" letter-spacing="${(size * 0.08).toFixed(1)}" fill="${brick}">CANCELLED</text></g>`);
+  }
   if (use === 'board' && L.deadlineLine) {
     out.push(`<text x="${mid}" y="${rowY}" text-anchor="middle" font-family="${MONO_FACE}" font-size="${DEADLINE_SIZE}" fill="${ink}">${esc(L.deadlineLine.toUpperCase())}</text>`);
   }

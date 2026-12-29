@@ -41,6 +41,8 @@ export interface Invitation {
   canAskBack?: boolean;
   /** Set only for the Planner's own account, which gets **Open Plan Board**. */
   ventureId?: string | null;
+  /** The Planner cancelled it: no plan, no answers, only what it was (CREW-13). */
+  cancelled?: boolean;
   /** The card's photo, by its ID, which the invitation's address turns into a picture (CREW-07). */
   photo?: string;
 }
@@ -100,6 +102,8 @@ export interface CrewPlanItem {
   place?: string;
   /** The place is someone's home, which is all the Crew learns about it here. */
   home?: boolean;
+  /** Marked **Booked**, which only the Planner's own view of a cancelled Venture says. */
+  booked?: boolean;
 }
 
 /** The plan as someone who answered sees it (D6): what's decided, what to bring and the shared note. */
@@ -278,6 +282,7 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     canAsk: raw.can_ask === true,
     canAskBack: raw.can_ask_back === true,
     ventureId: typeof raw.venture_id === 'string' ? raw.venture_id : null,
+    ...(raw.cancelled === true ? { cancelled: true } : {}),
   };
 }
 

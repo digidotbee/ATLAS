@@ -117,7 +117,7 @@ export function awaitsShare(trip: Trip): boolean {
 
 /** After any share the Crew has the current dates; a locked date then reads **Shared** (DATE-03). */
 export function withShared(trip: Trip): Trip {
-  return { ...trip, unsharedChange: undefined, ...(isLockedDate(trip) ? { dateShared: true } : {}) };
+  return { ...trip, unsharedChange: undefined, ...(isLockedDate(trip) && !trip.cancelledAt ? { dateShared: true } : {}) };
 }
 
 /**

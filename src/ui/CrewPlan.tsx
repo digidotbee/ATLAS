@@ -19,7 +19,7 @@ function Items({ items }: { items: CrewPlanItem[] }) {
         <li key={i}>
           {timed && <span className="crew-plan-time">{item.time && formatLocalTime(item.time)}</span>}
           <span>
-            <strong>{item.name}</strong>
+            <strong>{item.name}</strong>{item.booked && <span className="crew-plan-booked">Booked</span>}
             {item.place && <a href={mapsLink(item.place)} target="_blank" rel="noreferrer noopener" aria-label={`${item.place}, open in Maps`}>
               <MapPin size={16} aria-hidden />{item.place}
             </a>}

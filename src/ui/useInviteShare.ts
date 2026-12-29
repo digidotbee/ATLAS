@@ -81,7 +81,7 @@ export function useInviteShare({ title, url, text, mailText, save, onShared, res
     try {
       await navigator.clipboard.writeText(message);
       setManual(null);
-      setStatus('Invite copied. Paste it into your group chat.');
+      setStatus(`${text ? 'Message' : 'Invite'} copied. Paste it into your group chat.`);
       onShared?.();
     } catch {
       setStatus(null);
