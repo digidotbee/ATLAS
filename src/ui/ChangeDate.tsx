@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, scheduleText, withSchedule, type Schedule } from '../domain/dateChange';
 import type { CrewMember } from '../cloud/crew';
-import { countsByDay, daysOfRuns } from '../domain/crewAnswer';
+import { countsByDay, daysOfRuns, peopleIn } from '../domain/crewAnswer';
 import { endsNextDay } from '../domain/newTrip';
 import { proposedRuns } from '../domain/proposal';
 import { rsvpByChoice, rsvpByFor, shortDate } from '../domain/share';
@@ -28,7 +28,7 @@ interface Props {
  * know** follows on the Plan Board.
  */
 export function ChangeDate({ trip, members, onClose }: Props) {
-  const crew = members.length;
+  const crew = peopleIn(members);
   const answered = members.filter((m) => m.rsvp !== null).length;
   const { saveChange } = useStoreActions();
   const was = scheduleOf(trip)!;
@@ -43,7 +43,7 @@ export function ChangeDate({ trip, members, onClose }: Props) {
   // A Venture that had proposed dates shows who can make each of those days; any day can be picked.
   const proposed = daysOfRuns(proposedRuns(trip.availability));
   const counts = proposed.length > 0 && members.some((m) => m.answered)
-    ? { byDay: countsByDay(members.map((m) => m.days), proposed), total: crew } : undefined;
+    ? { byDay: countsByDay(members, proposed), total: crew } : undefined;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
 

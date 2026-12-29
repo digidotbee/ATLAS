@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.102. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
+**Last updated December 29, 2026,** at PRD v0.103. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
 
 ## Start here
 
@@ -76,6 +76,10 @@ Several agent sessions can work at once, one per lane. Each has its own branch p
 
 What a later change is most likely to touch. Notes on everything else are in the [build history](archive/build-history.md), by feature: [change the date](archive/build-history.md#change-the-date-and-let-your-crew-know), [best stretches](archive/build-history.md#best-stretches-on-review-dates), [lock this time](archive/build-history.md#lock-this-time), [missed RSVPs](archive/build-history.md#missed-rsvps-and-let-back-in), [ask for a spot](archive/build-history.md#ask-for-a-spot), [RSVPs after a lock](archive/build-history.md#rsvp-after-the-date-is-set), [ask to come back and notices](archive/build-history.md#ask-to-come-back-and-notices), [link previews](archive/build-history.md#m3-part-3-as-built), [sign-in](archive/build-history.md#m1-part-2-as-built) and [hosting](archive/build-history.md#m1-part-4-as-built).
 
+### Answers for several people
+
+Dot asked for it and chose a number only, behind **Bringing anyone?** (December 29, [PRD v0.103](prd.md#revision-history), [CREW-06](user-stories.md#crew-06)). `memberships.party` is the number. Count spots with `spots_taken`, never by counting rows, and check an answer with `party_room`. In the browser, `peopleIn` counts people. An answer from a page that names no number keeps the one saved. The migration is `20261229080000_party_size.sql`, after `20261229070000_new_dates.sql`; it replaces four functions with ones that also take a number, so the live client keeps working once it runs, and the new client needs it first. A later migration that recreates `invitation`, `my_response` or `crew_roster` must start from these.
+
 ### Cancel Venture
 
 Only the Planner cancels, from the bottom of **Edit Venture**, and it's final ([PRD v0.93](prd.md#cancelling-a-venture), [CREW-13](user-stories.md#crew-13)). `cancelVenture` in `useCloudVentures.ts` saves through `write_venture` before anything changes on screen, so a failed save leaves the Venture live. `ventures.cancelled_at` keeps the server's first time. After that a trigger (`ventures_keep_cancelled`) keeps the row as it was, except having told the Crew, and `refuse_when_cancelled` refuses every write to the Crew's tables, ideas and proposed dates. A new table the Crew writes needs that trigger too. `invitation` and `invite_preview` return only the title, dates and Planner's first name, `crew_plan` and `crew_ideas` return nothing, and `invitation_photo` stops the photo everywhere. `TripView` shows `CancelledBoard` instead of every Venture page.
@@ -140,7 +144,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 Dot runs each new migration by pasting it into `orivoir-staging`'s SQL Editor, **before** the pull request that needs it merges. Ask for it plainly, and get a yes that it ran: a merge without it breaks the live site.
 
-**The first 28 files in `supabase/migrations/`, through `20261229040000_account_deletion.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). So are `20261229060000_calendar_feeds.sql` and `20261229070000_new_dates.sql` (Dot, December 29, 2026). Any other database needs them all, in file-name order, before its client deploys. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
+**The first 28 files in `supabase/migrations/`, through `20261229040000_account_deletion.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). So are `20261229060000_calendar_feeds.sql` and `20261229070000_new_dates.sql` (Dot, December 29, 2026). So is `20261229080000_party_size.sql` (Dot, December 29, 2026). Any other database needs them all, in file-name order, before its client deploys. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
 
 ## Open decisions
 

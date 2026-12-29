@@ -19,15 +19,16 @@ function sendResponse(
   identity: { groupToken: string; name: string; requestKey: string },
   privateToken: string | null,
   answer: Answer,
+  party: number,
 ) {
   if ('rsvp' in answer) {
     return privateToken
-      ? crew.submitRsvp(privateToken, answer.rsvp)
-      : crew.rsvpVenture({ ...identity, answer: answer.rsvp });
+      ? crew.submitRsvp(privateToken, answer.rsvp, party)
+      : crew.rsvpVenture({ ...identity, answer: answer.rsvp, party });
   }
   return privateToken
-    ? crew.submitAvailability(privateToken, answer.days)
-    : crew.joinVenture({ ...identity, days: answer.days });
+    ? crew.submitAvailability(privateToken, answer.days, party)
+    : crew.joinVenture({ ...identity, days: answer.days, party });
 }
 
 /** What the server answers once the Venture is cancelled (20261229020000_cancel_venture.sql). */
@@ -46,6 +47,11 @@ export function useInvitationResponse(token: string) {
   const [draftDays, setDraftDays] = useState<string[] | null>(null);
   const days = draftDays ?? (phase.kind === 'answered' ? phase.confirmedDays : []);
   const [rsvp, setRsvp] = useState<Rsvp | null>(null);
+  // How many people this answer covers (CREW-06). A new number is a draft until the answer is sent again.
+  const [draftParty, setDraftParty] = useState<number | null>(null);
+  const [savedParty, setSavedParty] = useState(1);
+  const [room, setRoom] = useState<number | null>(null);
+  const party = draftParty ?? savedParty;
   const [requestKey] = useState(() => crypto.randomUUID());
   /** This account's request for a spot in a full Venture, or one past RSVP by (CREW-04). */
   const [spot, setSpot] = useState<SpotRequest | null>(null);
@@ -95,6 +101,12 @@ export function useInvitationResponse(token: string) {
         const mine = saved ? await crew.myResponse(saved) : null;
         if (!live) return;
         setDeparted(null);
+        const answered = mine?.status === 'active' ? mine : invite.mine;
+        setRoom((answered ?? invite).room ?? null);
+        if (answered) {
+          setDraftParty(null);
+          setSavedParty(answered.party ?? 1);
+        }
         if (mine && mine.status === 'active') {
           setDraftDays(null);
           setRsvp(mine.rsvp);
@@ -191,13 +203,15 @@ export function useInvitationResponse(token: string) {
     const person = phase.kind === 'answered' ? phase.name : name.trim();
     const privateToken = phase.kind === 'answered' ? phase.token : null;
     if (!person) return setError('Add your name so the Planner knows who answered.');
+    // Can't make it and None of these work are only ever one person's: nobody is coming.
+    const covers = ('rsvp' in answer ? answer.rsvp === 'in' : answer.days.length > 0) ? party : 1;
     setBusy(true);
     try {
       if (phase.kind === 'ready' && !nameTaken && await crew.nameInUse(token, person)) {
         setNameTaken(true);
         return;
       }
-      const result = await sendResponse(crew, { groupToken: token, name: person, requestKey }, privateToken, answer);
+      const result = await sendResponse(crew, { groupToken: token, name: person, requestKey }, privateToken, answer, covers);
 
       if (result.outcome === 'joined' || result.outcome === 'updated') {
         const saved = result.outcome === 'joined' ? result.token : privateToken;
@@ -205,6 +219,8 @@ export function useInvitationResponse(token: string) {
         // Let in after RSVP by, they can change this answer until the start, as someone let back in can.
         const base = spot?.status === 'ready' && phase.invite.dated && !phase.invite.rsvpOpen ? forMember(phase.invite, { rsvpOpen: true, letBackIn: true }) : phase.invite;
         setSpot(null);
+        setDraftParty(null);
+        setSavedParty(covers);
         if ('rsvp' in answer) setRsvp(answer.rsvp);
         setDraftDays(null);
         setSaved('rsvp' in answer ? answer.rsvp : answer.days.length ? 'days' : 'none');
@@ -212,10 +228,15 @@ export function useInvitationResponse(token: string) {
           kind: 'answered', name: person, token: saved,
           // Answering signed in saves to the account, so there's no private link to keep.
           invite: signedIn && result.outcome === 'joined'
-            ? { ...base, mine: { name: person, days: 'days' in answer ? answer.days : [], rsvp: 'rsvp' in answer ? answer.rsvp : null } } : base,
+            ? { ...base, mine: { name: person, days: 'days' in answer ? answer.days : [], rsvp: 'rsvp' in answer ? answer.rsvp : null, party: covers } } : base,
           confirmedDays: 'days' in answer ? answer.days : [],
         });
         return;
+      }
+      // Others answered since this page opened, so fewer people fit now.
+      if (result.outcome === 'crowded') {
+        setRoom(result.room);
+        return setError(`Your answer wasn’t saved. There ${result.room === 1 ? 'is only 1 spot' : `are only ${result.room} spots`} for you now.`);
       }
       // This page was open when RSVP by passed without an answer.
       if (result.outcome === 'lapsed') {
@@ -264,6 +285,8 @@ export function useInvitationResponse(token: string) {
         // The Planner removed this entry (CREW-05): the old answer no longer counts, so start fresh.
         setName(phase.name);
         setRsvp(null);
+        setDraftParty(party);
+        setSavedParty(1);
         setPhase({ kind: 'ready', invite: phase.invite });
         setError(`${phase.invite.planner || 'The Planner'} removed your earlier answer. You can answer again while there’s room.`);
       } else setError(message);
@@ -323,7 +346,12 @@ export function useInvitationResponse(token: string) {
     setDraftDays(value);
     setSaved(null);
   }
+  function changeParty(value: number) {
+    setDraftParty(value === savedParty ? null : value);
+    setSaved(null);
+  }
   return {
+    party, savedParty, room, changeParty,
     cloud, signedIn, phase, name, nameTaken, days, rsvp, error, busy, invite, planner, closed, saved, spot, plan, helping, help,
     changeName, setDraftDays: changeDays, submit, askForSpot, askAfterLogin, emailMe, keepAfterLogin, keepPlan,
   };

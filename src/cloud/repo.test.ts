@@ -123,3 +123,21 @@ describe('Requests as the page closes', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('How many people an answer covers', () => {
+  it('CREW-06 every answer sends its number, and a refusal says how many would fit', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { outcome: 'crowded', room: 2 }, error: null });
+    const repo = supabaseRepo(async () => ({ rpc }) as unknown as SupabaseClient);
+    const who = { groupToken: 'g', name: 'Linda', requestKey: 'k', party: 3 };
+    expect(await repo.joinVenture({ ...who, days: ['2027-06-05'] })).toEqual({ outcome: 'crowded', room: 2 });
+    expect(await repo.rsvpVenture({ ...who, answer: 'in' })).toEqual({ outcome: 'crowded', room: 2 });
+    expect(await repo.submitAvailability('t', [], 1)).toEqual({ outcome: 'crowded', room: 2 });
+    expect(await repo.submitRsvp('t', 'in', 3)).toEqual({ outcome: 'crowded', room: 2 });
+    expect(rpc.mock.calls).toEqual([
+      ['join_venture', { group_token: 'g', display_name: 'Linda', days: ['2027-06-05'], request_key: 'k', party_size: 3 }],
+      ['rsvp_venture', { group_token: 'g', display_name: 'Linda', answer: 'in', request_key: 'k', party_size: 3 }],
+      ['submit_availability', { token: 't', days: [], party_size: 1 }],
+      ['submit_rsvp', { token: 't', answer: 'in', party_size: 3 }],
+    ]);
+  });
+});

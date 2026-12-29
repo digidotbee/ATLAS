@@ -12,7 +12,7 @@ import { LockDate, lockLabel, type Locking } from './LockDate';
 import { ManualDates } from './ManualDates';
 import { ProposalEditor } from './ProposalEditor';
 import { DayCounts } from './CrewCalendar';
-import { answerLabel, countsByDay, daysOfRuns, type Run } from '../domain/crewAnswer';
+import { answerLabel, countsByDay, daysOfRuns, partyOf, peopleIn, type Run } from '../domain/crewAnswer';
 import { proposedRuns } from '../domain/proposal';
 import { rankStretches, stretchAt, stretchDays, stretchOf, stretchSummary } from '../domain/stretches';
 import type { CrewMember } from '../cloud/crew';
@@ -193,14 +193,14 @@ function WhoCanMake({ trip, runs, members, onLock }: {
         <button type="button" className="reveal-toggle" aria-expanded={cardOpen} aria-controls="who-can-make"
           onClick={() => setCardOpen((v) => !v)}>
           <span>Who can make it?</span>
-          <small>{members.length === 0 ? 'No answers yet.' : `${members.length} ${members.length === 1 ? 'answer' : 'answers'} so far.`}</small>
+          <small>{members.length === 0 ? 'No answers yet.' : `${members.length} ${members.length === 1 ? 'answer' : 'answers'}${peopleIn(members) > members.length ? `, ${peopleIn(members)} people` : ' so far'}.`}</small>
           <ChevronDown size={18} aria-hidden />
         </button>
       </h3>
       <Reveal id="who-can-make" open={cardOpen}>
         <div className="stack-sm who-can-make-body">
           {proposed.some(canPick) && <p className="muted small">{hint}</p>}
-          <DayCounts runs={runs} total={members.length} counts={countsByDay(members.map((m) => m.days), proposed)}
+          <DayCounts runs={runs} total={peopleIn(members)} counts={countsByDay(members, proposed)}
             chosen={chosen ? daysOfRuns([chosen]) : []} canPick={canPick} onTap={tap} />
           {chosen && (
             <div className="lock-choice">
@@ -224,7 +224,7 @@ function WhoCanMake({ trip, runs, members, onLock }: {
                 <ul className="response-pills" aria-label="Answers">
                   {members.map((m) => (
                     <li key={m.id} className={m.answered ? undefined : 'pending'}>
-                      <strong>{m.name}</strong> · {m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
+                      <strong>{m.name}{partyOf(m) > 1 && ` + ${partyOf(m) - 1}`}</strong> · {m.answered ? answerLabel(m.days, proposed) : 'No answer yet'}
                     </li>
                   ))}
                 </ul>

@@ -6,10 +6,10 @@
  */
 
 import { addDays } from './calendarDays';
-import { answerLabel, daysLabel, daysOfRuns, type Run } from './crewAnswer';
+import { answerLabel, daysLabel, daysOfRuns, partyOf, peopleIn, type Run } from './crewAnswer';
 
 /** A member as Review dates reads them: an answer with no days is **None of these work**. */
-export interface StretchMember { id: string; name: string; answered: boolean; days: string[] }
+export interface StretchMember { id: string; name: string; answered: boolean; days: string[]; party?: number }
 
 export interface Stretch {
   start: string;
@@ -22,7 +22,7 @@ export interface Stretch {
   /** The one day every partial answer picked, when they all picked the same single day; otherwise null. */
   partDay: string | null;
   /** Everyone who can make at least one day of it, all of it first, with the days in a few words. */
-  who: { id: string; name: string; label: string; all: boolean }[];
+  who: { id: string; name: string; party: number; label: string; all: boolean }[];
 }
 
 /** The number of days a length covers: **One day or evening** is one day, N nights are N + 1. */
@@ -44,9 +44,9 @@ function countStretch(start: string, size: number, answers: Answers): Stretch {
     const can = days.filter((d) => m.set.has(d));
     if (can.length === 0) continue;
     const every = can.length === size;
-    if (every) all += 1;
-    else { part += 1; partSets.push(can.join(',')); }
-    who.push({ id: m.id, name: m.name, all: every, label: every ? 'Every day works' : answerLabel(can, days) });
+    if (every) all += partyOf(m);
+    else { part += partyOf(m); partSets.push(can.join(',')); }
+    who.push({ id: m.id, name: m.name, party: partyOf(m), all: every, label: every ? 'Every day works' : answerLabel(can, days) });
   }
   who.sort((a, b) => Number(b.all) - Number(a.all));
   const one = partSets.length > 0 && !partSets[0].includes(',') && partSets.every((s) => s === partSets[0]);
@@ -96,7 +96,7 @@ export function leadingStretch(runs: Run[], lengthNights: number | null | undefi
 
 /** Who a stretch works for, of everyone who answered: **works for all 3**, **works for 2 of 3**, or the one name. */
 export function worksFor(s: Stretch, members: StretchMember[]): string {
-  const answered = members.filter((m) => m.answered).length;
+  const answered = peopleIn(members.filter((m) => m.answered));
   if (answered === 1) return `works for ${s.who[0].name}`;
   return s.all < answered ? `works for ${s.all} of ${answered}` : answered === 2 ? 'works for both' : `works for all ${answered}`;
 }
