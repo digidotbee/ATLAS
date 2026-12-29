@@ -46,8 +46,10 @@ describe('Who and Review dates', () => {
   });
 
   it('CREW-05 Review dates counts each member once on every day they can make', () => {
-    const counts = countsByDay([['2027-06-05'], ['2027-06-05', '2027-06-06'], []], weekend);
+    const counts = countsByDay([{ days: ['2027-06-05'] }, { days: ['2027-06-05', '2027-06-06'] }, { days: [] }], weekend);
     expect([...counts.values()]).toEqual([0, 2, 1]);
+    const three = countsByDay([{ days: ['2027-06-05'], party: 3 }, { days: ['2027-06-05', '2027-06-06'] }], weekend);
+    expect([...three.values()]).toEqual([0, 4, 1]);
   });
 });
 

@@ -24,6 +24,8 @@ export interface Invitation {
   optInBy: string | null;
   state: JoinState;
   limit: number | null;
+  /** The most people a new answer can cover, this visitor included (CREW-06). Missing on a database from before it. */
+  room?: number;
   /** Set when `state` is closed. */
   closedReason?: ClosedReason | null;
   /** The proposed dates, one unbroken run each, in order. */
@@ -35,7 +37,7 @@ export interface Invitation {
   /** Whether the dated Venture still takes RSVPs. */
   rsvpOpen: boolean;
   /** The signed-in account's own entry, if it has one. */
-  mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean; newRuns?: DayRun[] } | null;
+  mine: { name: string; days: string[]; rsvp: Rsvp | null; rsvpOpen?: boolean; letBackIn?: boolean; newRuns?: DayRun[]; party?: number; room?: number } | null;
   /** The signed-in account missed RSVP by, and the Planner hasn't let it back in (CREW-08). */
   lapsed?: boolean;
   /** The Venture is full, or its date is set and it hasn't started, so a visitor can ask to join (CREW-04). */
@@ -75,10 +77,14 @@ export interface Notices {
   letIn: { token: string; title: string; planner: string; back: boolean }[];
 }
 
+/** More people than there are spots left, so nothing was saved; `room` is how many would fit (CREW-04). */
+export interface Crowded { outcome: 'crowded'; room: number }
+
 export type JoinResult =
   | { outcome: 'joined'; membershipId: string; token: string }
   | { outcome: 'updated'; membershipId: string }
   | { outcome: 'full'; limit: number }
+  | Crowded
   | { outcome: 'closed' }
   | { outcome: 'lapsed' }
   | { outcome: 'not_open' };
@@ -93,6 +99,9 @@ export interface MyResponse {
   letBackIn?: boolean;
   /** Days proposed since this answer, while voting (DATE-02). */
   newRuns?: DayRun[];
+  /** How many people the answer covers, and the most it could (CREW-06). */
+  party?: number;
+  room?: number;
 }
 
 /** Something the Planner has decided. `day` counts from 0; null is **Whole Venture**. */
@@ -148,6 +157,8 @@ export interface CrewMember {
   days: string[];
   /** The Planner has proposed days since this answer (DATE-02). */
   outdated?: boolean;
+  /** How many people this answer covers, this member included. */
+  party?: number;
   /** The member's RSVP to a fixed or locked date, or null while pending. */
   rsvp: Rsvp | null;
   /** **Didn't respond**: RSVP by passed without an answer, so they hold no spot (CREW-08). */
@@ -166,12 +177,12 @@ export type LetBackInResult = { outcome: 'let_in' } | { outcome: 'full'; limit: 
 export interface CrewApi {
   invitation(groupToken: string): Promise<Invitation | null>;
   nameInUse(groupToken: string, name: string): Promise<boolean>;
-  joinVenture(input: { groupToken: string; name: string; days: string[]; requestKey: string }): Promise<JoinResult>;
-  submitAvailability(token: string, days: string[]): Promise<{ outcome: 'updated' | 'closed' | 'removed' }>;
+  joinVenture(input: { groupToken: string; name: string; days: string[]; requestKey: string; party: number }): Promise<JoinResult>;
+  submitAvailability(token: string, days: string[], party: number): Promise<{ outcome: 'updated' | 'closed' | 'removed' } | Crowded>;
   /** A first RSVP from the group link joins, as a first answer does (DATE-04, CREW-04). */
-  rsvpVenture(input: { groupToken: string; name: string; answer: Rsvp; requestKey: string }): Promise<JoinResult>;
+  rsvpVenture(input: { groupToken: string; name: string; answer: Rsvp; requestKey: string; party: number }): Promise<JoinResult>;
   /** A later RSVP with the private response token. */
-  submitRsvp(token: string, answer: Rsvp): Promise<{ outcome: 'updated' | 'closed' | 'lapsed' | 'removed' }>;
+  submitRsvp(token: string, answer: Rsvp, party: number): Promise<{ outcome: 'updated' | 'closed' | 'lapsed' | 'removed' } | Crowded>;
   myResponse(token: string): Promise<MyResponse | null>;
   /** The decided plan, for someone who answered and isn't **Can’t make it**; null for anyone else (D6). */
   crewPlan(groupToken: string, responseToken?: string | null): Promise<CrewPlan | null>;
@@ -270,7 +281,7 @@ export const rsvpFrom = (value: unknown): Rsvp | null => (value === 'in' || valu
 
 export function invitationFrom(raw: Record<string, unknown> | null): Invitation | null {
   if (!raw) return null;
-  const mine = raw.mine as { name: string; days: string[]; rsvp?: unknown; rsvp_open?: unknown; let_back_in?: unknown; new_runs?: DayRun[] } | null;
+  const mine = raw.mine as { name: string; days: string[]; rsvp?: unknown; rsvp_open?: unknown; let_back_in?: unknown; new_runs?: DayRun[]; party?: number; room?: number } | null;
   const dated = raw.dated as { start: string; end: string } | null | undefined;
   return {
     title: String(raw.title ?? ''),
@@ -281,12 +292,13 @@ export function invitationFrom(raw: Record<string, unknown> | null): Invitation 
     state: raw.state as JoinState,
     closedReason: raw.closed_reason === 'cutoff' || raw.closed_reason === 'rsvp' ? raw.closed_reason : null,
     limit: typeof raw.limit === 'number' ? raw.limit : null,
+    ...(typeof raw.room === 'number' ? { room: raw.room } : {}),
     runs: (raw.runs as { start: string; end: string }[]) ?? [],
     dated: dated ? { start: dated.start, end: dated.end ?? dated.start } : null,
     rsvpBy: typeof raw.rsvp_by === 'string' ? raw.rsvp_by : null,
     rsvpOpen: raw.rsvp_open === true,
     mine: mine ? { name: mine.name, days: mine.days ?? [], rsvp: rsvpFrom(mine.rsvp),
-      ...(typeof mine.rsvp_open === 'boolean' ? { rsvpOpen: mine.rsvp_open } : {}), letBackIn: mine.let_back_in === true, newRuns: mine.new_runs ?? [] } : null,
+      ...(typeof mine.rsvp_open === 'boolean' ? { rsvpOpen: mine.rsvp_open } : {}), letBackIn: mine.let_back_in === true, newRuns: mine.new_runs ?? [], party: mine.party, room: mine.room } : null,
     lapsed: raw.lapsed === true,
     canAsk: raw.can_ask === true,
     canAskBack: raw.can_ask_back === true,
@@ -300,6 +312,7 @@ export function joinResultFrom(raw: Record<string, unknown>): JoinResult {
     case 'joined': return { outcome: 'joined', membershipId: String(raw.membership_id), token: String(raw.token) };
     case 'updated': return { outcome: 'updated', membershipId: String(raw.membership_id) };
     case 'full': return { outcome: 'full', limit: Number(raw.limit) };
+    case 'crowded': return { outcome: 'crowded', room: Number(raw.room) };
     case 'closed': return { outcome: 'closed' };
     case 'lapsed': return { outcome: 'lapsed' };
     default: return { outcome: 'not_open' };

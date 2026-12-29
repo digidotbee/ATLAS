@@ -27,7 +27,7 @@ ORIVOIR helps people plan time together. This policy explains what ORIVOIR colle
 
 **If you answer a Venture**
 
-- The name you type, the days you can make, whether you're coming, and when you joined. You don't need an account.
+- The name you type, the days you can make, whether you're coming, how many people you're answering for, and when you joined. We don't ask who they are. You don't need an account.
 - If you help plan, which takes an account: that you asked, and the ideas you add, each with its day, time and link.
 - If you ask for a spot in a full Venture, or to come back after missing its RSVP deadline, which takes an account: that you asked, and whether you want an email with the answer, kept until the Venture or your account is deleted.
 

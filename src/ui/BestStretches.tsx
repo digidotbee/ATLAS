@@ -38,7 +38,7 @@ export function BestStretches({ stretches, oneDay, chosen, open, onOpen }: {
               </button>
               <Reveal id={id} open={expanded}>
                 <ul className="stretch-who" aria-label={`Who can make ${stretchName(s)}`}>
-                  {s.who.map((w) => <li key={w.id}><strong>{w.name}</strong> · {w.label}</li>)}
+                  {s.who.map((w) => <li key={w.id}><strong>{w.name}{w.party > 1 && ` + ${w.party - 1}`}</strong> · {w.label}</li>)}
                 </ul>
               </Reveal>
             </li>
