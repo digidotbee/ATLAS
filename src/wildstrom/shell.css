@@ -94,8 +94,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 0 12px;
-  height: 54px;
-  min-height: 54px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 var(--cover-inset);
   border: 0;
 }
