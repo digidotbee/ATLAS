@@ -1,6 +1,6 @@
 # Account deletion
 
-**Status: policy approved by Dot, December 29, 2026 (D14, PRD v0.96). Nothing here is built.** Stories [CREW-14](user-stories.md#crew-14) and [CREW-15](user-stories.md#crew-15). Where this guide and the [PRD](prd.md#deleting-an-account) disagree, the PRD wins. Before any code: Dot approves a short technical design and the mockups.
+**Status: the policy (D14, PRD v0.96), the [design](#how-its-built) and the screens are approved by Dot, December 29, 2026.** The server's half is built (PRD v0.97) and closed to everyone; the screens come next. Stories [CREW-14](user-stories.md#crew-14) and [CREW-15](user-stories.md#crew-15). Where this guide and the [PRD](prd.md#deleting-an-account) disagree, the PRD wins.
 
 **All eleven points come before the R1 pilot** (Dot, December 29, 2026), over Claude's recommendation to build the core first. The parts about usage records (D15) and shared claims and votes (M5) apply when those features are built.
 
@@ -30,7 +30,7 @@ Each row is one of Dot's eleven points. A point is met when every check passes.
 
 CREW-14 used to say a failed delete changes nothing. That holds only until the server accepts the request.
 
-- **Before:** any failure changes nothing, and the person can choose **Keep it**.
+- **Before:** any failure changes nothing, and the person can choose **Keep my account**.
 - **After:** it can't be undone. The person is signed out everywhere, and the rest finishes without them. If it isn't finished in 24 hours, Dot is alerted.
 
 The screen says the request was accepted, then that the account is deleted once that's true. ifcancan sends no email about it, because the address is being erased **(Claude)**.
@@ -53,7 +53,7 @@ A guest has no account, so their private link is the only proof an answer is the
 
 - **With the link,** or in the browser that answered: **Delete my answer** removes their name, availability, RSVP and private links, and frees the spot. It works after a lock, after a cancel and after the Venture is over. It deletes only the entry that link opens, so two people named Maya never affect each other.
 - **Without the link:** they write to the privacy address with their name and the Venture. A name isn't proof, so the Planner confirms which entry is theirs before anything is deleted **(Claude)**. The answer goes out within 30 days, like other requests in the privacy policy.
-- **An answer never linked to an account** isn't found when that account is deleted. The confirmation says so.
+- **An answer never linked to an account** isn't found when that account is deleted. The confirmation says so, and offers the ones this browser holds a private link for, not ticked, to delete at the same time (Dot, December 29, 2026).
 
 **Remove from Crew** isn't deletion: it hides the entry and stops its link, but keeps the name and answers until the Venture is deleted. Account deletion and **Delete my answer** erase them.
 
@@ -71,25 +71,56 @@ Checked December 28–29, 2026, against each provider's own pages. What isn't on
 | Copies outside ifcancan | Chat messages and their previews, screenshots, printed plans, downloaded calendar files and backups, and a GitHub Gist. We can't reach these. |
 | Words other people typed | A Planner may have written someone's name or address in a title, note or plan item. Nothing marks it as theirs, so it's removed on request. |
 
-**The restore list.** A restored backup would bring back a deleted account. To delete it again, we must remember which accounts were deleted. Keep each one's scrambled account ID and the date, outside the database being backed up, only until the last backup that could hold the account has expired **(Claude)**. No email, name or Venture. This is the one exception to point 1.
+**The restore list.** A restored backup would bring back a deleted account. To delete it again, we must remember which accounts were deleted. Keep each one's scrambled ID and whether it was an account or a guest's answer, outside the database being backed up, for 8 days: Supabase Pro's 7 days of backups and one more. A longer backup setting needs a longer list (`RESTORE_LIST_SECONDS`). No email, name or Venture. This is the one exception to point 1.
 
 ## Where a person's information is today
 
-Read from the code at `93fe37b`. The technical design covers every row.
+Read from the code at `93fe37b`, before the server's half was built. **Once deleted** is what that half does, as the tests show.
 
-| Where | What | Today when the account is deleted |
+| Where | What | Once deleted |
 | --- | --- | --- |
-| Supabase Auth | Email, sign-ins, sessions | Goes, but a current access token still works |
+| Supabase Auth | Email, sign-ins, sessions | Sessions go at once, the sign-in when the files are gone. A current access token is refused by the database and by Storage |
+| `auth.audit_log_entries` | Supabase's record of sign-ins, which holds the email and ID | Goes with the sign-in. Found December 29, 2026: deleting the account alone leaves it |
 | `profiles` | Name, photo reference | Goes with the account |
 | `ventures`, `candidate_windows` | Everything they planned, and through it each Crew's entries | Goes with the account |
-| `memberships` | Name and answers in other Crews | **Stays.** Only the link to the account is cleared |
-| `private_access`, `availability`, `availability_days`, `crew_ideas` | Private links, days, ideas | **Stays** with the membership |
-| `spot_requests` | Requests to join or come back | Goes with the account |
+| `memberships` | Name and answers in other Crews | Goes, whether active, removed or lapsed |
+| `private_access`, `availability`, `availability_days`, `crew_ideas` | Private links, days, ideas | Goes with the membership |
+| `spot_requests` | Requests to join or come back | Goes. A spot held for them is given up as **Take back the spot** does |
 | `planning_data` in other Ventures | An added idea's words, under the idea's own ID | Stays, with no name on it |
-| `profile-photos`, `venture-photos` | Framed and whole photos | **Stays, and blocks the deletion:** Supabase refuses to delete an account that owns files ([docs](https://supabase.com/docs/guides/auth/managing-user-data)) |
-| Cloudflare's cache | Card pictures and photos | **A card with no photo is served from the cache for up to a year without asking the database** (`cardImage` in `src/worker/invite.ts`). One with a photo is checked first |
+| `profile-photos`, `venture-photos` | Framed and whole photos | Deleted through the Storage API before the sign-in. Supabase's page says an account that owns files can't be deleted ([docs](https://supabase.com/docs/guides/auth/managing-user-data)); on the local stack it could, and left the files behind with no owner, so the order matters either way |
+| Cloudflare's cache | Card pictures and photos | The Worker asks the database before it serves any card picture, and keeps a copy for a day instead of a year (`cardImage` in `src/worker/invite.ts`). A browser or chat app that already has a picture keeps its own |
 | This browser | Private links, drafts, packed checks, sign-in | Stays until cleared. Clear what belongs to the account; other devices clear when next opened |
 | Email queue in the database (`pg_net`) | A spot email's address and text | Cleared by the extension on its own schedule (**unconfirmed**) |
 | Usage events | Nothing yet: D15 isn't built | Design them so point 8 holds from the start |
 
-One database test has to change with the build: `supabase/tests/sql/cancel_venture.sql` expects Kai's name to remain in a cancelled Venture after Kai's account is deleted.
+## How it's built
+
+Dot approved this and the two pull requests on December 29, 2026: the server's half first, with no visible button, then the screens.
+
+1. **Accepting is one transaction** (`delete_account` in `20261229040000_account_deletion.sql`). It needs a code entered after `start_deletion`, within 10 minutes; Supabase records that in the login itself, so a code from logging in, or Google, doesn't count. It refuses while a Venture is active and names them. Then it leaves the bare notices, deletes the person's rows and ends their sessions. If any of it fails, nothing changed.
+2. **The door.** `check_request` runs before every request for data (`pgrst.db_pre_request` on the `authenticator` role) and answers 401 for an account that's being deleted or gone. Storage doesn't run it, so a restrictive policy on `storage.objects` asks the same. **A new way in that skips both, such as Realtime, must ask `account_open()` too.**
+3. **The cleanup Worker** (`src/cleanup/`, `wrangler.cleanup.jsonc`) runs every minute and has no address. It holds its own Supabase secret key, so it's kept apart from the public Worker. For each deletion it writes the restore list, deletes the files, then calls `finish_deletion`, which deletes the sign-in and its history and looks for what's left in every table that points at an account. Only when nothing is left does the page's receipt say done. A run that's cut off is picked up by the next.
+4. **Late work.** After 15 minutes the page is told it's late. After 24 hours the Worker writes to its log and emails Dot, at most once a day, with how many and how long and never who.
+
+**Different from the approved design:** the design deleted the sign-in through Supabase's admin API. It's done in the database instead, so the sign-in, its history and the last check succeed or fail together. The migration stops and changes nothing if its role may not delete from the auth tables. Whether hosted Supabase allows it is **unconfirmed** until it runs on `orivoir-staging`.
+
+**Closed for now.** `start_deletion`, `delete_account`, `deletion_status` and `delete_answer` are granted to no one. The screens' migration grants them, once the cleanup Worker runs.
+
+**Tests:** `supabase/tests/sql/account_deletion.sql` has the rules and searches every table for the ID and email. `e2e-cloud/deletion.spec.ts` runs the real Worker against real sign-ins and files. `src/cleanup/index.test.ts` covers failures. Never test a deletion on `orivoir-staging`: it runs the live site.
+
+**To take it out:** `supabase/rollback/20261229040000_account_deletion.sql` puts the database back as it was. It refuses while a deletion is unfinished. Turn the Worker off first.
+
+### Setting up the cleanup Worker
+
+Dot does this once, after the server's half merges and before the screens do.
+
+1. In Supabase, create a secret key used only for this (**Settings → API Keys**).
+2. In GitHub, set the repository variable `ORIVOIR_CLEANUP` to `on`, then run the deploy again. It creates `orivoir-cleanup` and its restore list. The deploy token may need permission for Workers KV (**unconfirmed**).
+3. In Cloudflare, add three secrets to `orivoir-cleanup`: `SUPABASE_SECRET_KEY`, `ALERT_FROM`, an address on a domain set up for sending, and `ALERT_TO`, an address Cloudflare has verified ([docs](https://developers.cloudflare.com/email-service/configuration/send-bindings/)). Until the key is there, each run does nothing.
+
+### After restoring a backup
+
+1. Keep the site closed: people must not reach the restored database yet.
+2. In Cloudflare, copy the names in the restore list (KV), leaving out `alerted`.
+3. In the restored database, run `select public.delete_again(array['…', '…']);`. It returns how many it found and deletes their rows again.
+4. Let the cleanup Worker run until `select public.deletion_jobs();` returns `[]`. Then open the site.

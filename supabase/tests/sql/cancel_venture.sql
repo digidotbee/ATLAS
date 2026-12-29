@@ -144,8 +144,10 @@ select tests.ok(public.rsvp_venture(tests.val('v3'), 'New', 'in', gen_random_uui
 
 -- Deleting accounts and Ventures still works --------------------------------------------------------------------
 reset role;
+select public.erase_account('00000000-0000-4000-8000-00000000000c');
 delete from auth.users where id = '00000000-0000-4000-8000-00000000000c';
-select tests.ok(exists (select 1 from public.memberships where display_name = 'Kai' and account_id is null), 'an account in a cancelled Venture''s Crew can be deleted');
+select tests.ok(not exists (select 1 from public.memberships where display_name = 'Kai') and (tests.row(1)).cancelled_at is not null,
+  'CREW-14 an account in a cancelled Venture''s Crew can be deleted, and its name goes with it');
 delete from auth.users where id = '00000000-0000-4000-8000-00000000000a';
 select tests.ok(not exists (select 1 from public.ventures where id::text like '90000000%'), 'and so can its Planner''s');
 

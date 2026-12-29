@@ -131,3 +131,23 @@ jobs:
             deploy
             --var SUPABASE_URL:${{ vars.ORIVOIR_SUPABASE_URL }}
             --var SUPABASE_PUBLISHABLE_KEY:${{ vars.ORIVOIR_SUPABASE_PUBLISHABLE_KEY }}
+
+  # The cleanup Worker (CREW-14, CREW-15; docs/account-deletion.md), separate from the site so neither can stop the
+  # other's deploy. Runs once Dot sets the ORIVOIR_CLEANUP repository variable to `on`; until then it shows as
+  # skipped. Its secrets are entered in Cloudflare and kept between deploys.
+  cleanup:
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != '' && vars.ORIVOIR_CLEANUP == 'on'
+    needs: [build, database, cloud]
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.1'
+          command: >-
+            deploy --config wrangler.cleanup.jsonc
+            --var SUPABASE_URL:${{ vars.ORIVOIR_SUPABASE_URL }}
