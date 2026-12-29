@@ -91,7 +91,7 @@
 /* Focus brings the name back into view under the header when it's missing. */
 .idea-name .input-lg { scroll-margin-top: 180px; }
 .idea-card { margin: 0; }
-.idea-card .venture-slide { margin: 0 -6px; }
+.idea-card > :is(.venture-slide, .card-stage) { margin: 0 -6px; }
 .idea-card figcaption { margin-top: 10px; font: 400 16px/23px var(--sans); color: var(--ink-soft); text-wrap: pretty; }
 .idea-where { display: grid; gap: 6px; }
 .idea-where .field-label span { margin-left: 4px; font-weight: 400; color: var(--ink-muted); }

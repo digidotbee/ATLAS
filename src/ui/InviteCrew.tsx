@@ -120,9 +120,10 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, quiet 
         {onWho && <VentureCardPreview trip={shared} planner={planner} />}
       </div></Reveal>
       {/* The card follows what the panel asks, so tapping the button always shows the next step in place. */}
-      {!onWho && <VentureCardPreview trip={shared} planner={planner} />}
       {/* A photo needs somewhere to live: the account the Venture is saved in. */}
-      {!onWho && trip.groupToken && <VenturePhoto key={trip.id} trip={trip} />}
+      {!onWho && (trip.groupToken
+        ? <VenturePhoto key={trip.id} trip={trip}><VentureCardPreview trip={shared} planner={planner} /></VenturePhoto>
+        : <VentureCardPreview trip={shared} planner={planner} />)}
       {afterCard && <div className="board-setup board-setup-invite">{afterCard}</div>}
       {children && <div className="board-setup">{children}</div>}
     </div>

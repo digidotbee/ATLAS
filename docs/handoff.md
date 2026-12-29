@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.103. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** The date ranking change still needs a [phone check](#phone-checks-still-to-do).
+**Last updated December 29, 2026,** at PRD v0.104. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** The date ranking change still needs a [phone check](#phone-checks-still-to-do).
 
 ## Start here
 
@@ -52,6 +52,7 @@ These close M3, and the last one CREW-11. Dot does them on real phones, each wit
 - On an iPhone, **Share the date** into a chat that already has the invitation shows a fresh preview.
 - A slow save, a failed save then a retry, and a cancelled share sheet. A slow save may open ifcancan's own menu instead of the phone's.
 - A fixed date and several proposed ranges, across two browsers.
+- A photo added on **Set the Scene** while signed out, then **Continue with Google** and **Launch Venture**: the card on the Plan Board has it (PRD v0.104).
 - Calendar reminders on an iPhone, an Android phone and a computer: the event arrives with its alarm, and a subscribed one changes after the date does. Whether each app keeps the alarms is unconfirmed.
 
 **Date ranking** ([DATE-01](user-stories.md#date-01), [DATE-03](user-stories.md#date-03)). Compare both production builds on the same phone and synthetic Venture. Record the first load separately, then time opening the Plan Board, opening Review dates and tapping a different day ten times each. Capture a performance trace and check that the highlighted dates, attendance and lock button agree.
@@ -110,7 +111,7 @@ Dot moved larger Venture cards with an uploaded photo into R1 (December 28, [PRD
 
 Merged in #153 and live (December 28).
 
-Part 2, the photo ([PRD v0.92](prd.md#crew-opt-in-and-sharing)), is merged in #154 (`feat/venture-photo`). `VenturePhoto.tsx` under the card adds, moves and removes it; `photo.ts` crops and re-saves it in the browser; `src/cloud/photos.ts` keeps two files per photo in the private `venture-photos` bucket: the framed picture, and the whole photo for **Move**, which only the Planner reads. `photo_path` and `photo_position` go through `write_venture` like any other edit; a payload without them keeps the photo, so older tabs are safe. The invitation loads `/invite/<token>/photo.jpg` from the Worker, which reads the bucket with the link in the `x-invitation-token` header; the bucket's policy checks it (`invitation_photo`). Checked against a local Supabase and the Worker's own runtime, and live by Dot (December 28): adding a photo, the whole slide in the chat's picture, and the photo on the invitation. The Worker asks the database before serving any picture with a photo, so a removed one stops at once. If deleting old files fails twice, they stay, private to the Planner, until the next photo change or the Venture is deleted. The migration is `20261229010000_venture_photos.sql`, and it must run before the client deploys, which reads the new columns.
+Part 2, the photo ([PRD v0.92](prd.md#crew-opt-in-and-sharing)), is merged in #154 (`feat/venture-photo`). `VenturePhoto.tsx` adds, moves and removes it, from the card’s own window and a modal on the Plan Board and **Set the Scene** (PRD v0.104, `feat/photo-on-card`, no migration). A photo picked before launch waits in `src/storage/draftPhoto.ts` through log in, and `NewTrip.tsx` uploads it after the launch and before the board opens; if that fails, `offerAgain` opens the board’s modal with it. `photo.ts` crops and re-saves it in the browser; `src/cloud/photos.ts` keeps two files per photo in the private `venture-photos` bucket: the framed picture, and the whole photo for **Move**, which only the Planner reads. `photo_path` and `photo_position` go through `write_venture` like any other edit; a payload without them keeps the photo, so older tabs are safe. The invitation loads `/invite/<token>/photo.jpg` from the Worker, which reads the bucket with the link in the `x-invitation-token` header; the bucket's policy checks it (`invitation_photo`). Checked against a local Supabase and the Worker's own runtime, and live by Dot (December 28): adding a photo, the whole slide in the chat's picture, and the photo on the invitation. The Worker asks the database before serving any picture with a photo, so a removed one stops at once. If deleting old files fails twice, they stay, private to the Planner, until the next photo change or the Venture is deleted. The migration is `20261229010000_venture_photos.sql`, and it must run before the client deploys, which reads the new columns.
 
 ### Older tabs can't overwrite
 

@@ -9,6 +9,9 @@ export const CARD_HEIGHT = 960;
 /** The slide's width in the group-chat picture, which leaves the app's ground showing at its sides. */
 export const CHAT_SLIDE_WIDTH = 1050;
 
+/** How far the slide is turned, in degrees, as if set down by hand. */
+export const TILT = -1.2;
+
 /**
  * Where the slide is used. **board**: the Plan Board's cover, with its dates and deadline.
  * **invite**: the invitation page, whose own words carry the deadline. **chat**: the link preview,
@@ -129,4 +132,19 @@ export function cardLayout(f: CardFields, use: SlideUse = 'board'): CardLayout {
 export function deadlineWords(f: CardFields): string[] {
   const line = cardLayout(f).deadlineLine;
   return [...(f.dated && f.locked ? [setDateText(f.dated)] : []), ...(line ? [line] : [])];
+}
+
+/** Where the window sits over a slide on a page, as CSS for something placed in it, inside its dark frame. */
+export function windowPlace(use: SlideUse) {
+  const { height, window: w } = cardLayout({ title: '', planner: '', runs: [], dated: null, deadline: null, dateOrder: 'month_first' }, use);
+  const line = 4.5;
+  const part = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
+  const [width, tall] = [w.width - line * 2, w.height - line * 2];
+  return {
+    rotate: `${TILT}deg`,
+    box: {
+      left: part(w.x + line, CARD_WIDTH), top: part(w.y + line, height), width: part(width, CARD_WIDTH), height: part(tall, height),
+      borderRadius: `${part(12, width)} / ${part(12, tall)}`,
+    },
+  };
 }

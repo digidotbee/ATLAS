@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { forgetResponseToken, savedResponses, type CrewApi } from '../cloud/crew';
 import { CloudError, type CloudRepo, type CloudUser, type DeletionSummary } from '../cloud/repo';
+import { clearDraftPhoto } from '../storage/draftPhoto';
 import { clearDraft, forgetImportDismissal } from '../storage/local';
 
 /** Where an accepted deletion stands. It says `done` only once the server has. */
@@ -42,6 +43,7 @@ function clearBrowser(owner: CloudUser, tripIds: string[], summary: DeletionSumm
   }
   try {
     clearDraft();
+    void clearDraftPhoto();
     forgetImportDismissal(owner.id);
     // By Venture: packed checks, named by a list that starts with its ID (GearList), the Planner's calendar
     // address (Reminders) and the nudge put away (NudgeCard).

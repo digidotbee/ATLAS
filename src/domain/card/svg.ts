@@ -3,7 +3,7 @@ import { EMBLEM, NAME_PATH, NAME_WIDTH, emblem } from '../../brand/wordmark';
 import { LIT_WAVE_PATHS } from '../litWaves';
 import type { CardFields } from './fields';
 import {
-  CARD_HEIGHT, CARD_WIDTH, CHAT_SLIDE_WIDTH, DEADLINE_SIZE, LOCK_EM, LOCK_GAP_EM, TITLE_TRACKING, cardLayout, type SlideUse,
+  CARD_HEIGHT, CARD_WIDTH, CHAT_SLIDE_WIDTH, DEADLINE_SIZE, LOCK_EM, LOCK_GAP_EM, TILT, TITLE_TRACKING, cardLayout, type SlideUse,
 } from './layout';
 import { ellipsize, textWidth } from './typography';
 
@@ -14,8 +14,6 @@ const TITLE_FACE = "'Bebas Neue', 'Arial Narrow', sans-serif";
 const MONO_FACE = "'DM Mono', Menlo, Consolas, monospace";
 /** The name's size beside the mark: its outline is drawn 1,000 units to the em. */
 const NAME_SCALE = 0.031;
-/** How far the slide is turned, as if set down by hand. */
-const TILT = -1.2;
 /** The mount's top and bottom inside the drawing, leaving room for its turn and its lower edge. */
 const MOUNT = { top: 32, bottom: 38 };
 

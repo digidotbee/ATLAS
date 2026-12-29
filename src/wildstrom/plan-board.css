@@ -44,7 +44,8 @@
   white-space: nowrap;
 }
 /* Invite your Crew sits right on the card. */
-.plan-board .board-cover .venture-slide { max-width: 540px; margin: 0 auto 14px; }
+.plan-board .board-cover :is(.venture-slide, .card-stage) { max-width: 540px; margin: 0 auto 14px; }
+.plan-board .board-cover .card-stage > .venture-slide { max-width: none; margin: 0; }
 .plan-board .board-cover .invite-panel { margin-bottom: 20px; }
 .plan-board .board-cover p { margin: 4px 0; color: var(--ink-soft); }
 /* PRD v0.49: inside the cover, under the card, everything that sets the Venture up. */

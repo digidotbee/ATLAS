@@ -16,11 +16,9 @@ class LoadedImage {
   set src(url: string) { queueMicrotask(() => (url.includes('gone') ? this.onerror : this.onload)?.()); }
 }
 
-// jsdom has no scrolling.
-const scrolled = vi.fn();
-
 beforeEach(() => {
-  Element.prototype.scrollIntoView = scrolled;
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   vi.stubGlobal('Image', LoadedImage);
   URL.createObjectURL = vi.fn(() => 'blob:draft');
   URL.revokeObjectURL = vi.fn();
@@ -50,18 +48,20 @@ function pick(width = 3000, height = 4000) {
 }
 const card = () => screen.getByRole('img', { name: /^Venture card preview/ }).innerHTML;
 const save = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+  fireEvent.click(screen.getByRole('button', { name: /^(Add|Save) photo$/ }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await screen.findByRole('button', { name: 'Photo' });
 };
 
 describe('The Venture photo', () => {
-  it('CREW-07 a photo is added on the Plan Board: who can see it is said before anything is uploaded, then the card shows it', async () => {
+  it('CREW-07 a photo is added from the card\'s window and confirmed in a dialog: who can see it is said before anything is uploaded, then the card shows it', async () => {
     const { repo, saved } = await board();
     expect(screen.queryByText(NOTICE)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add a photo' }).closest('.card-window')).toBeTruthy();
     pick();
     expect(screen.getByText(NOTICE)).toBeTruthy();
     expect(repo.photos.size).toBe(0);
-    await waitFor(() => expect(scrolled).toHaveBeenCalled());
+    expect(screen.getByRole('dialog', { name: 'Add a photo' })).toBeTruthy();
     fireEvent.change(screen.getByRole('slider', { name: 'Move' }), { target: { value: '20' } });
     await save();
     expect(framePhoto).toHaveBeenCalledWith(expect.any(File), 20);
@@ -71,8 +71,7 @@ describe('The Venture photo', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Photo' })));
   });
 
-  it('CREW-07 focus returns to the button even when the next frame comes before the save lets go of it', async () => {
-    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => { frame(0); return 0; });
+  it('CREW-07 focus returns to the card when the dialog closes', async () => {
     await board();
     pick();
     await save();
@@ -102,7 +101,8 @@ describe('The Venture photo', () => {
     const files = () => [...repo.photos.keys()].filter((p) => !p.endsWith('-full.jpg'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Photo' }));
-    expect(screen.getByRole('button', { name: 'Change photo' })).toBeTruthy();
+    // Nothing to save until something changes.
+    expect(screen.getByRole('button', { name: 'Save photo' })).toHaveProperty('disabled', true);
     pick();
     await save();
     const second = saved().photo_path!;
@@ -111,7 +111,6 @@ describe('The Venture photo', () => {
 
     // Move frames the whole photo again, from where the window was.
     fireEvent.click(screen.getByRole('button', { name: 'Photo' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Move' }));
     const shown = await screen.findByRole('img', { name: 'Your photo as the card will show it' });
     Object.defineProperties(shown, { naturalWidth: { value: 3000 }, naturalHeight: { value: 4000 } });
     fireEvent.load(shown);
@@ -136,6 +135,7 @@ describe('The Venture photo', () => {
     await save();
     const first = saved().photo_path;
     fireEvent.click(screen.getByRole('button', { name: 'Photo' }));
+    await screen.findByRole('img', { name: 'Your photo as the card will show it' });
     pick();
     repo.failNext = true;
     fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));

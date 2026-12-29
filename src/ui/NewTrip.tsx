@@ -6,6 +6,9 @@ import { lengthLabel, proposedDays, runsOf } from '../domain/proposal';
 import { deviceTimeZone, timeZoneOptionLabel, timeZoneOptions, zoneAbbreviation } from '../domain/timeZone';
 import { useVentures, useCloud, useStoreActions } from '../state/store';
 import { clearDraft, loadDraft, saveDraft, takeJustSignedIn } from '../storage/local';
+import { clearDraftPhoto, loadDraftPhoto, saveDraftPhoto, type DraftPhoto } from '../storage/draftPhoto';
+import { framePhoto } from './photo';
+import { offerAgain } from './VenturePhoto';
 import { Banner, Field, formatDateTimeLocal, formatLocalTime, NEXT_DAY_SUFFIX, todayISO } from './common';
 import { LengthPicker, ProposedDates, runText } from './ProposedDates';
 import { CalendarPicker } from './CalendarPicker';
@@ -22,6 +25,8 @@ interface SavedDraft {
   budgetMode?: BudgetMode;
   /** The new Venture's ID, so a retried launch returns the same Venture (LAUNCH-05). */
   launchId: string;
+  /** A photo waits beside this draft (`storage/draftPhoto.ts`). */
+  photo?: boolean;
 }
 
 const STEP_COPY: Record<NewTripStep, { title: string; hint: string }> = {
@@ -56,14 +61,35 @@ function draftDates(draft: NewTripDraft) {
 
 export function NewTrip() {
   const { data } = useVentures();
-  const { cloud } = useCloud();
-  const { addTrip, launchTrip } = useStoreActions();
+  const { cloud, photos } = useCloud();
+  const { addTrip, launchTrip, savePhoto } = useStoreActions();
   const p = data.profile;
   const defaultCurrency = CURRENCY_CODE.test(p.defaultCurrency) ? p.defaultCurrency : 'USD';
   const today = todayISO();
   const [saved] = useState(() => loadDraft<SavedDraft>());
   const [launchId] = useState(() => saved?.launchId ?? newId());
   const [launching, setLaunching] = useState(false);
+  // The card's photo: undefined while the one kept through log in is read back.
+  const [photo, setPhoto] = useState<DraftPhoto | null | undefined>(() => (saved?.photo ? undefined : null));
+  const [photoLost, setPhotoLost] = useState(false);
+  useEffect(() => {
+    if (!saved?.photo) return void clearDraftPhoto();
+    let live = true;
+    void loadDraftPhoto(launchId).then((kept) => {
+      if (!live) return;
+      setPhoto(kept);
+      setPhotoLost(!kept);
+    });
+    return () => { live = false; };
+  }, [saved, launchId]);
+  function changePhoto(next: DraftPhoto | null) {
+    setPhoto(next);
+    setPhotoLost(false);
+    if (next || !saved?.photo) return;
+    // Removed after coming back from log in, so it goes from this browser too.
+    saveDraft<SavedDraft>({ ...saved, photo: false });
+    void clearDraftPhoto();
+  }
   // Back from the log in screen: say once that they're signed in and nothing was shared.
   const [signedInNote] = useState(() => takeJustSignedIn());
   const [d, setD] = useState<NewTripDraft>(() => saved?.draft ? {
@@ -127,8 +153,17 @@ export function NewTrip() {
     if (cloud.mode === 'on' && !cloud.user) {
       // Sign in at launch. The draft is saved first, so it's waiting after sign-in (M1 part 2),
       // and the log in screen returns here (PRD v0.40).
-      saveDraft<SavedDraft>({ draft: d, step, launchId });
-      go({ page: 'login', next: '/new' });
+      const toLogin = () => {
+        saveDraft<SavedDraft>({ draft: d, step, launchId, ...(photo ? { photo: true } : {}) });
+        go({ page: 'login', next: '/new' });
+      };
+      if (!photo) return toLogin();
+      setLaunching(true);
+      // Re-saved first, so its location never waits in the browser. If it can't be kept, the wizard says so after log in.
+      void framePhoto(photo.file, photo.position)
+        .then(({ whole }) => saveDraftPhoto(launchId, { file: whole, position: photo.position }))
+        .catch(() => clearDraftPhoto())
+        .then(toLogin);
       return;
     }
     // Both schedule modes open the board after launch succeeds.
@@ -142,8 +177,17 @@ export function NewTrip() {
     }
     setLaunching(true);
     launchTrip(trip).then(
-      () => {
+      async () => {
+        // Before the board opens, so a card can't be shared without the photo it was given.
+        if (photo) {
+          try {
+            await savePhoto(trip.id, { ...await framePhoto(photo.file, photo.position), position: photo.position });
+          } catch {
+            offerAgain(trip.id, photo);
+          }
+        }
         clearDraft();
+        void clearDraftPhoto();
         open();
       },
       (e: Error) => {
@@ -210,7 +254,7 @@ export function NewTrip() {
         </h1>
         {STEP_COPY[step].hint && <p className="muted">{STEP_COPY[step].hint}</p>}
 
-        {step === 'where' && <IdeaStep draft={d} set={set} error={errors[0]} nameRef={nameRef} />}
+        {step === 'where' && <IdeaStep draft={d} set={set} error={errors[0]} nameRef={nameRef} photo={photo ?? null} onPhoto={photos ? changePhoto : undefined} />}
 
         {step === 'when' && (
           <div className="stack when-step">
@@ -293,6 +337,10 @@ export function NewTrip() {
           </Banner>
         )}
 
+        {step === 'when' && photoLost && (
+          <Banner tone="info">Your photo didn’t stay while you logged in. You can add it again on your Plan Board.</Banner>
+        )}
+
         <div className="wizard-actions">
           {stepIndex > 0 ? (
             <button
@@ -306,7 +354,7 @@ export function NewTrip() {
             <span />
           )}
           <div className="actions">
-            <button className={`btn btn-primary ${step === 'when' ? '' : 'wizard-next'}`} type="submit" disabled={launching}>
+            <button className={`btn btn-primary ${step === 'when' ? '' : 'wizard-next'}`} type="submit" disabled={launching || photo === undefined}>
               {step === 'when' ? (launching ? 'Launching…' : 'Launch Venture') : 'Pick dates →'}
             </button>
           </div>
