@@ -12,17 +12,20 @@ const PARTY_MAX = 20;
  * themselves, so it waits behind a link (Dot, December 29, 2026), which names the number once
  * there's more than one.
  */
-export function PartySize({ value, room, planner, dates, answered, unsaved, disabled, onChange }: {
-  value: number; room: number; planner: string; dates: boolean; answered?: boolean; unsaved?: boolean; disabled?: boolean; onChange: (n: number) => void;
+export function PartySize({ value, room, planner, addSpots, dates, answered, unsaved, disabled, onChange }: {
+  value: number; room: number; planner: string; /** Where the Planner raises the limit, on their own invitation. */ addSpots?: string; dates: boolean; answered?: boolean; unsaved?: boolean; disabled?: boolean; onChange: (n: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   const capped = value >= room;
   // Once they've answered, a new number waits for the button under it, like a changed calendar day.
+  const full = value > room ? `Only ${room} ${room === 1 ? 'spot is' : 'spots are'} left.`
+    : value === PARTY_MAX || !capped ? null
+    : value > 1 ? 'That’s every spot left.'
+    : answered ? 'Every spot is filled.' : 'Only one spot is left.';
   const hint = unsaved && value <= room ? 'Answer again to save it.'
-    : value > room ? `Only ${room} ${room === 1 ? 'spot is' : 'spots are'} left. ${planner} can add more.`
+    // The Planner answering their own invitation is the one who can add spots.
+    : full ? <>{full} {addSpots ? <a href={addSpots}>Add spots</a> : `${planner} can add more.`}</>
     : value === PARTY_MAX ? `One answer covers up to ${PARTY_MAX}.`
-    : capped && value > 1 ? `That’s every spot left. ${planner} can add more.`
-    : capped ? `${answered ? 'Every spot is filled' : 'Only one spot is left'}. ${planner} can add more.`
     : value > 1 && dates ? `Pick days all ${value} can make.`
     : 'Count kids too.';
   // The line above a saved answer already says "Linda + 2".

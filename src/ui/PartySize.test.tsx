@@ -138,6 +138,32 @@ describe('Bringing anyone?', () => {
     expect(await screen.findByText('Ben + 1')).toBeTruthy();
   });
 
+  it('CREW-05 on their own full invitation, the Planner gets a way to add spots, and coming back from it counts them', async () => {
+    const repo = withCrew('dinner', 1);
+    Object.assign(repo.crew.get('g1')!.invitation, { ventureId: 'v1', state: 'full' });
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    await screen.findByText('Linda');
+    tap('Bringing anyone?');
+    expect(hint()).toBe('Every spot is filled. Add spots');
+    expect(screen.getByRole('link', { name: 'Add spots' }).getAttribute('href')).toBe('/ventures/v1/who');
+    repo.crew.get('g1')!.invitation.limit = 3;
+    fireEvent(document, new Event('visibilitychange'));
+    await waitFor(() => expect(hint()).toBe('Count kids too.'));
+    tap('One more');
+    tap('Count us in');
+    expect(await screen.findByText('Linda + 1')).toBeTruthy();
+  });
+
+  it('CREW-06 anyone else on a full Venture is told who can add spots', async () => {
+    const repo = withCrew('dinner', 1);
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    await screen.findByText('Linda');
+    tap('Bringing anyone?');
+    expect(hint()).toBe('Every spot is filled. Maya can add more.');
+  });
+
   it('DATE-04 once RSVPs have closed the number shows but can’t change', async () => {
     const repo = withCrew('dinner');
     Object.assign(repo.crew.get('g1')!.invitation, { rsvpOpen: false, state: 'closed' });
