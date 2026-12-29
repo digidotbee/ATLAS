@@ -3,17 +3,23 @@ import { ventureSlideSvg } from '../domain/card/svg';
 import type { NewTripDraft } from '../domain/newTrip';
 import { dateOrderOf } from '../domain/share';
 import { Banner } from './common';
+import type { DraftPhoto } from '../storage/draftPhoto';
+import { DraftCardPhoto } from './VenturePhoto';
 import { usePlannerName } from './usePlannerName';
 
 /** The wizard's first step (LAUNCH-01): name the idea, see the card friends will get, and say where if it's known. */
-export function IdeaStep({ draft, set, error, nameRef }: {
+export function IdeaStep({ draft, set, error, nameRef, photo, onPhoto }: {
   draft: NewTripDraft;
   set: (patch: Partial<NewTripDraft>) => void;
   /** Shown at the name, which is the only thing this step needs. */
   error?: string;
   nameRef: RefObject<HTMLInputElement | null>;
+  photo: DraftPhoto | null;
+  /** Left out where there are no accounts, so nowhere to keep a photo. */
+  onPhoto?: (photo: DraftPhoto | null) => void;
 }) {
   const title = draft.name.trim();
+  const card = <Card title={title || 'Can we…?'} />;
   return (
     <div className="idea-step">
       <div className="idea-name">
@@ -30,7 +36,7 @@ export function IdeaStep({ draft, set, error, nameRef }: {
         {error && <Banner tone="error">{error}</Banner>}
       </div>
       <figure className="idea-card">
-        <Card title={title || 'Can we…?'} />
+        {onPhoto ? <DraftCardPhoto photo={photo} onChange={onPhoto}>{card}</DraftCardPhoto> : card}
         <figcaption>Your friends see this card in the group chat. Nothing goes out until you share it.</figcaption>
       </figure>
       <div className="idea-where">

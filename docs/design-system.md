@@ -243,6 +243,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-29 | PRD v0.104 ([CREW-07](user-stories.md#crew-07), [LAUNCH-01](user-stories.md#launch-01)): **Add a photo** is a `--deep` pill with coral words in the middle of the slide's window; the whole window is its button. With a photo, a smaller **Photo** pill sits in the window's lower right corner. Both are placed by `windowPlace` (`layout.ts`) and turned with the slide; they're controls over the drawing, never part of the card people get. Framing moves to the app's first modal, a native `<dialog>` (`.photo-dialog`, `venture-card.css`): `--deep`, a `--line` border, 480px at most, a 200ms fade. No new token. |
 | 2026-12-29 | M4 polish: paragraphs no longer end on a one-word line (`text-wrap: pretty` on `p` in `base.css`), and the nudge card’s title breaks evenly. No token or copy changes. |
 | 2026-12-29 | PRD v0.103 ([CREW-06](user-stories.md#crew-06)): **Bringing anyone?** on the invitation is a `.reveal-link` over a `Reveal`, holding a stepper (`PartySize.tsx`, `.party` in `sign-in.css`): two 44px outlined circles around a 22px number. No new token. |
 | 2026-12-29 | PRD v0.102 ([DATE-02](user-stories.md#date-02)): the invitation’s line about added days (`.invite-new-dates` in `planning.css`) sits over the calendar at 17px. **Who** reuses its small line under an answer. No new token. |

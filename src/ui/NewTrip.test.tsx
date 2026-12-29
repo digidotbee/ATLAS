@@ -1,12 +1,25 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { fakeRepo, FAKE_CODE, type FakeRepo } from '../cloud/fakeRepo';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deviceTimeZone, timeZoneOptionLabel } from '../domain/timeZone';
 import { StoreProvider, useStore } from '../state/store';
 import { formatLocalTime } from './common';
+import { InviteCrew } from './InviteCrew';
 import { NewTrip } from './NewTrip';
 import { useRoute } from './router';
 import { SignInScreen } from './SignIn';
+
+// jsdom has no canvas and no IndexedDB. The real store is checked in a browser.
+vi.mock('./photo', async (real) => ({ ...await real<typeof import('./photo')>(), framePhoto: vi.fn(async () => ({ framed: new Blob(['framed']), whole: new Blob(['whole']) })) }));
+const kept = vi.hoisted(() => ({ photo: null as null | { launchId: string; file: Blob; position: number }, refuses: false }));
+vi.mock('../storage/draftPhoto', () => ({
+  saveDraftPhoto: async (launchId: string, photo: { file: Blob; position: number }) => {
+    if (kept.refuses) throw new Error('no storage');
+    kept.photo = { launchId, ...photo };
+  },
+  loadDraftPhoto: async (launchId: string) => (kept.photo?.launchId === launchId ? kept.photo : null),
+  clearDraftPhoto: async () => { kept.photo = null; },
+}));
 
 function TripState() {
   const { data } = useStore();
@@ -386,5 +399,112 @@ describe('M1 sign-in at launch', () => {
     });
     expect(repo.rows.size).toBe(1);
     expect(new Set(repo.calls.filter((c) => c.startsWith('launchVenture'))).size).toBe(1);
+  });
+});
+
+describe('A photo on the card before launch', () => {
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    URL.createObjectURL = vi.fn(() => 'blob:draft');
+    URL.revokeObjectURL = vi.fn();
+    kept.photo = null;
+    kept.refuses = false;
+  });
+
+  async function withPhoto(repo: FakeRepo) {
+    window.history.replaceState(null, '', '/new');
+    render(<StoreProvider repo={repo}><Routed /></StoreProvider>);
+    await act(async () => {});
+    fireEvent.change(screen.getByLabelText('Destination, spot or vibe'), { target: { value: 'Moms House' } });
+    expect(screen.getByRole('button', { name: 'Add a photo' }).closest('.card-window')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Choose a photo'), { target: { files: [new File(['x'], 'mom.jpg', { type: 'image/jpeg' })] } });
+    expect(screen.getByRole('dialog').textContent).toContain('Anyone with the link can see this photo.');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add photo' })));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Your photo on the card' }).closest('.card-window')).toBeTruthy();
+  }
+  const press = (name: string) => act(async () => fireEvent.click(screen.getByRole('button', { name })));
+  async function signIn() {
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'dot@example.test' } });
+    await press('Email me a code');
+    fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: FAKE_CODE } });
+    await press('Log in');
+  }
+
+  it('LAUNCH-01 a photo on Set the Scene is uploaded only by Launch Venture, before the Plan Board opens', async () => {
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    await withPhoto(repo);
+    next();
+    expect(repo.photos.size).toBe(0);
+    await press('Launch Venture');
+    const [row] = [...repo.rows.values()];
+    expect(row.photo_path).toMatch(/^u1\//);
+    expect(row.photo_position).toBe(50);
+    expect(repo.photos.has(row.photo_path!)).toBe(true);
+    expect(window.location.pathname).toContain(row.id);
+  });
+
+  it('LAUNCH-01 the photo waits in this browser through log in, and is gone from it after launch', async () => {
+    const repo = fakeRepo();
+    repo.profiles.set('user-dot@example.test', { displayName: 'Dot', photoUrl: null });
+    await withPhoto(repo);
+    next();
+    await press('Launch Venture');
+    expect(kept.photo).toBeTruthy();
+    expect(repo.photos.size).toBe(0);
+    await signIn();
+    await press('Launch Venture');
+    expect([...repo.rows.values()][0].photo_path).toMatch(/\.jpg$/);
+    expect(kept.photo).toBeNull();
+  });
+
+  it('LAUNCH-01 a photo removed after log in leaves this browser too', async () => {
+    const repo = fakeRepo();
+    repo.profiles.set('user-dot@example.test', { displayName: 'Dot', photoUrl: null });
+    await withPhoto(repo);
+    next();
+    await press('Launch Venture');
+    await signIn();
+    await press('Edit Set the Scene');
+    await press('Photo');
+    await press('Remove photo');
+    await press('Remove photo');
+    expect(kept.photo).toBeNull();
+    expect(JSON.parse(localStorage.getItem('atlas:draft:v1')!).photo).toBe(false);
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeTruthy();
+  });
+
+  it('LAUNCH-01 says so when this browser couldn\'t keep the photo, and still launches', async () => {
+    kept.refuses = true;
+    const repo = fakeRepo();
+    repo.profiles.set('user-dot@example.test', { displayName: 'Dot', photoUrl: null });
+    await withPhoto(repo);
+    next();
+    await press('Launch Venture');
+    await signIn();
+    expect(screen.getByText(/^Your photo didn’t stay/)).toBeTruthy();
+    await press('Launch Venture');
+    expect([...repo.rows.values()][0].photo_path).toBeNull();
+  });
+
+  it('CREW-07 a photo that fails at launch leaves the Venture launched and is offered again on its Plan Board', async () => {
+    const repo = fakeRepo({ id: 'u1', email: 'dot@example.test' });
+    repo.uploadPhoto = async () => { throw new Error('Failed to fetch'); };
+    await withPhoto(repo);
+    next();
+    await press('Launch Venture');
+    const [row] = [...repo.rows.values()];
+    expect(row.photo_path).toBeNull();
+    expect(window.location.pathname).toContain(row.id);
+    cleanup();
+    repo.uploadPhoto = fakeRepo({ id: 'u1', email: 'dot@example.test' }).uploadPhoto;
+    row.group_token = 'g-token';
+    function Board() {
+      const trip = useStore().data.trips.find((t) => t.id === row.id);
+      return trip ? <InviteCrew trip={trip} update={() => {}} /> : null;
+    }
+    render(<StoreProvider repo={repo}><Board /></StoreProvider>);
+    expect((await screen.findByRole('alert')).textContent).toBe('The photo didn’t save. Check your connection and try again.');
+    expect(screen.getByRole('button', { name: 'Add photo' })).toHaveProperty('disabled', false);
   });
 });
