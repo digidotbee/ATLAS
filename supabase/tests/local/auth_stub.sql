@@ -5,6 +5,8 @@
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
+-- The role PostgREST signs in with, whose settings hold the check before each request.
+create role authenticator noinherit nologin;
 
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
@@ -13,6 +15,11 @@ create table auth.users (
   id uuid primary key,
   email text
 );
+
+-- The other tables that hold something about an account (20261229040000_account_deletion.sql).
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users (id) on delete cascade);
+create table auth.flow_state (id uuid primary key default gen_random_uuid(), user_id uuid);
+create table auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
 
 -- Same definition as Supabase's: the signed-in user's ID from the request's JWT claims.
 create function auth.uid()

@@ -152,7 +152,7 @@ describe('invite link previews', () => {
     vi.unstubAllGlobals();
   });
 
-  it('CREW-07 the card picture is drawn once, cached for good, and an old version moves to the current one', async () => {
+  it('CREW-07 the card picture is drawn once a day, and an old version moves to the current one', async () => {
     const { env: e } = env(open);
     const store = new Map<string, Response>();
     const cache = { match: async (r: Request) => store.get(r.url)?.clone(), put: async (r: Request, res: Response) => void store.set(r.url, res) };
@@ -162,7 +162,7 @@ describe('invite link previews', () => {
     const first = await handle(new Request(current), e, draw, cache);
     expect(first.status).toBe(200);
     expect(first.headers.get('content-type')).toBe('image/png');
-    expect(first.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+    expect(first.headers.get('cache-control')).toBe('public, max-age=86400');
     expect(new Uint8Array(await first.arrayBuffer())).toEqual(new Uint8Array([137, 80, 78, 71]));
     await handle(new Request(current), e, draw, cache);
     expect(draw).toHaveBeenCalledTimes(1);
@@ -170,6 +170,25 @@ describe('invite link previews', () => {
     const stale = await handle(new Request(`https://orivoir.com/invite/${TOKEN}/card.png?v=old`), e, draw, cache);
     expect(stale.status).toBe(302);
     expect(stale.headers.get('location')).toBe(current);
+    vi.unstubAllGlobals();
+  });
+
+  it('CREW-14 a deleted Venture\'s picture stops showing at once, cached or not, for the bare one or none', async () => {
+    const store = new Map<string, Response>();
+    const cache = { match: async (r: Request) => store.get(r.url)?.clone(), put: async (r: Request, res: Response) => void store.set(r.url, res) };
+    const draw = vi.fn(async () => new Uint8Array([1]));
+    const picture = cardImageUrl('https://orivoir.com', TOKEN, previewFields(open));
+    expect((await handle(new Request(picture), env(open).env, draw, cache)).status).toBe(200);
+    expect(store.size).toBe(1);
+    // What invite_preview() returns while the notice lasts.
+    const bare: InvitePreview = { ...open, title: '', planner: '', cancelled: true, dated: null, availability: null, runs: [], deadline: null, photo: null };
+    const moved = await handle(new Request(picture), env(bare).env, draw, cache);
+    expect(moved.status).toBe(302);
+    expect(moved.headers.get('location')).toBe(cardImageUrl('https://orivoir.com', TOKEN, previewFields(bare)));
+    expect((await handle(new Request(picture), env(null).env, draw, cache)).status).toBe(404);
+    const page = await (await handle(new Request(`https://orivoir.com/invite/${TOKEN}`), env(bare).env, draw, cache)).text();
+    expect(page).toContain('<meta property="og:title" content="This Venture was cancelled." />');
+    expect(page).not.toContain(open.title);
     vi.unstubAllGlobals();
   });
 

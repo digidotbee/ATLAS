@@ -1,0 +1,19 @@
+// The cleanup Worker (CREW-14, CREW-15): src/cleanup/index.ts, docs/account-deletion.md. A second Worker, apart
+// from the public one, because it holds a Supabase secret key. It has no address: only the timer runs it.
+// CI deploys it once the repository variable ORIVOIR_CLEANUP is `on` (.github/workflows/deploy.yml).
+//
+// Entered by hand in Cloudflare as secrets, never here: SUPABASE_SECRET_KEY, ALERT_FROM and ALERT_TO.
+// Until the key is there, each run does nothing.
+{
+  "name": "orivoir-cleanup",
+  "compatibility_date": "2026-12-12",
+  "main": "./src/cleanup/index.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  // No ID: the first deploy creates it and later ones keep it
+  // (https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/).
+  "kv_namespaces": [{ "binding": "RESTORE_LIST" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "observability": { "enabled": true }
+}

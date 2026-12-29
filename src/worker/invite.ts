@@ -37,6 +37,12 @@ export interface InvitePreview {
   cancelled?: boolean;
 }
 
+/**
+ * How long a finished picture is kept, by Cloudflare and by whoever asked for it. A day, so the copies of a
+ * deleted Venture's picture are gone the day after (CREW-14); no copy is shown without asking the database first.
+ */
+const PICTURE_SECONDS = 86400;
+
 /** How long a page or picture waits for the database before going on without the preview. */
 const PREVIEW_TIMEOUT_MS = 3000;
 
@@ -53,7 +59,7 @@ export function cardToken(pathname: string): string | null {
 }
 
 /**
- * The card picture's address: its version changes whenever the card does, so it can be cached for good.
+ * The card picture's address: its version changes whenever the card does, so a kept copy is never out of date.
  * With a photo it's a JPEG: as a PNG it would pass WhatsApp's 600 KB.
  */
 export function cardImageUrl(origin: string, token: string, fields: CardFields): string {
@@ -200,9 +206,12 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'public, max-age=60' } });
 
-/** A picture in Cloudflare's cache, by its address and version only, so nothing else added to an address makes the Worker work again. */
+/**
+ * A picture in Cloudflare's cache, by its address and version only, so nothing else added to an address makes the Worker work again.
+ * `kept` leaves behind the copies made before PRD v0.97, which said to keep them for a year.
+ */
 function cacheKey(url: URL, version: string): Request {
-  return new Request(`${url.origin}${url.pathname}?v=${encodeURIComponent(version)}`, { method: 'GET' });
+  return new Request(`${url.origin}${url.pathname}?v=${encodeURIComponent(version)}&kept=day`, { method: 'GET' });
 }
 
 const headOf = (request: Request, response: Response) =>
@@ -220,9 +229,9 @@ async function photo(request: Request, env: Env, token: string, cache: ImageCach
   const file = cached ? await cached.arrayBuffer() : await readPhoto(env, token, path).catch(() => null);
   if (!file) return secured(notFound());
   const picture = (cacheControl: string) => new Response(file, { headers: { 'content-type': 'image/jpeg', 'cache-control': cacheControl } });
-  if (!cached) await cache?.put(key, picture('public, max-age=31536000')).catch(() => undefined);
+  if (!cached) await cache?.put(key, picture(`public, max-age=${PICTURE_SECONDS}`)).catch(() => undefined);
   // Only this visitor's browser keeps it, for a day.
-  return secured(headOf(request, picture('private, max-age=86400')));
+  return secured(headOf(request, picture(`private, max-age=${PICTURE_SECONDS}`)));
 }
 
 /** A photo as the address inside the card's drawing. */
@@ -234,28 +243,27 @@ function dataUri(jpeg: ArrayBuffer): string {
 }
 
 /**
- * The card picture. Its address carries the card's version, so a cached picture is served as is;
- * a request for an outdated version is sent to the current one, and a link that no longer
- * previews answers 404. A picture with a photo is checked first, so a removed photo isn't served.
+ * The card picture. The database is asked every time, so a picture whose photo was removed, or whose Venture or
+ * account was deleted, stops showing at once; only the drawing comes from the cache. A request for an outdated
+ * version is sent to the current one, and a link that no longer previews answers 404.
  */
 async function cardImage(request: Request, env: Env, token: string, draw: DrawCard, cache: ImageCache | null): Promise<Response> {
   const url = new URL(request.url);
   const version = url.searchParams.get('v') ?? '';
   const key = cacheKey(url, version);
   const cached = await cache?.match(key).catch(() => undefined);
-  if (cached && url.pathname.endsWith('.png')) return cached;
   const preview = await readPreview(env, token).catch(() => null);
   if (!preview) return notFound();
   const fields = previewFields(preview);
   const current = cardImageUrl(url.origin, token, fields);
   if (`${url.pathname}?v=${version}` !== current.slice(url.origin.length)) return Response.redirect(current, 302);
-  if (cached) return cached;
+  if (cached) return headOf(request, cached);
   const file = preview.photo ? await readPhoto(env, token, preview.photo).catch(() => null) : null;
   const picture = await draw(preview.photo ? { ...fields, photo: file ? dataUri(file) : undefined } : fields);
   // A photo that couldn't be read leaves the waves for now, so the next request tries again.
   const whole = !preview.photo || !!file;
   const response = new Response(picture as Uint8Array<ArrayBuffer>, {
-    headers: { 'content-type': file ? 'image/jpeg' : 'image/png', 'cache-control': whole ? 'public, max-age=31536000, immutable' : 'no-store' },
+    headers: { 'content-type': file ? 'image/jpeg' : 'image/png', 'cache-control': whole ? `public, max-age=${PICTURE_SECONDS}` : 'no-store' },
   });
   if (whole) await cache?.put(key, response.clone()).catch(() => undefined);
   return headOf(request, response);

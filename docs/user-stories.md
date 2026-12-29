@@ -247,7 +247,7 @@ As anyone with an account, I want to delete it myself so ifcancan no longer hold
 
 The rules are in the [PRD](prd.md#deleting-an-account), and the checks behind each line in [Account deletion](account-deletion.md).
 
-- **Delete account** is in **Settings**. It says what goes, with how many Ventures and Crews, and that it can't be undone, with **Delete account** and **Keep it**.
+- **Delete account** is in **Settings**. It says what goes, with how many Ventures and Crews, and that it can't be undone, with **Delete account** and **Keep my account**. Answers this browser gave without logging in are listed too, not ticked, and I can choose to delete them.
 - If I plan a launched Venture that isn't over or cancelled, I see each one and can cancel them one at a time or all together ([CREW-13](#crew-13)). Everything marked **Booked** is listed first. **Let your Crew know** is offered, and I can skip it. The server refuses the deletion while one is still active.
 - I confirm with a new code sent to my email, whether I log in with email or Google. An old, wrong or used code deletes nothing.
 - Until the server accepts, any failure changes nothing. Once it accepts, every device I'm signed in on is refused at its next request. A double tap makes one request, and an interrupted cleanup finishes by itself. I'm told it's finished only when it is.
