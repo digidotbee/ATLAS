@@ -14,6 +14,7 @@ For product work, find the affected story IDs in [user stories](user-stories.md)
 | Crew, sign-in or sharing | [Crew invitations](crew-invitations.md), relevant access rules, privacy requirements and tests |
 | Board or claims | [Plan Board](plan-board.md) and linked visibility rules |
 | Workflow documentation only | Instructions, affected guides and inbound links. Check that references resolve. |
+| Any new wording Dot hasn't chosen | Add it to [wording Claude drafted](claude-drafted-copy.md). |
 | Historical behavior | Search [build history](archive/build-history.md) for the particular feature. Current requirements take precedence. |
 
 Use every applicable row. Read full logs when needed. Report concise results and failures. Never drop checks to meet a token target.
