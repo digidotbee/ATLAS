@@ -20,7 +20,15 @@
   z-index: 1;
 }
 
-/* Wordmark */
+/* Wordmark: one look in every header, the masthead's butter over three stepped shades (NameArt), only on deep teal,
+   and at the masthead's exact size on every screen (Dot, December 29, 2026). Both take their size from this one rule. */
+.masthead,
+.wordmark { font-size: clamp(34px, 4vw, 56px); }
+@media (prefers-reduced-motion: reduce) {
+  .masthead,
+  .wordmark { font-size: min(7.4vw, 54px); }
+}
+.name-face { fill: var(--butter); }
 .logo {
   display: inline-flex;
   align-items: center;
@@ -29,16 +37,16 @@
 }
 .wordmark {
   display: block;
-  height: 38px;
+  flex: none;
+  /* The masthead's drawing is 1052 units tall at 36/34 em; this one is 972. */
+  height: calc(36em / 34 * 972 / 1052);
   width: auto;
-  fill: var(--sky);
 }
 
 /* Home's masthead (Masthead in src/ui/Masthead.tsx) and the ruled row under it, which stays put on scroll. */
 .masthead {
   position: relative;
   background: var(--deep);
-  font-size: clamp(34px, 4vw, 56px);
 }
 .masthead-window {
   margin: 0 var(--cover-inset);
@@ -57,10 +65,6 @@
   height: calc(36em / 34);
   width: auto;
 }
-.masthead-name { fill: var(--butter); }
-.masthead-shade-1 { fill: #f4aa71; }
-.masthead-shade-2 { fill: #db6c4f; }
-.masthead-shade-3 { fill: #ac4c47; }
 .masthead-ifnocan { fill: color-mix(in srgb, var(--coral) 50%, var(--deep)); }
 .masthead-nocan { fill: color-mix(in srgb, var(--sky) 46%, var(--deep)); }
 .masthead-toggle {
@@ -81,7 +85,6 @@
 }
 /* Standing still, the saying shows once and whole. */
 @media (prefers-reduced-motion: reduce) {
-  .masthead { font-size: min(7.4vw, 54px); }
   .masthead-window { mask-image: none; }
   .masthead-track { margin: 0 auto; }
   .masthead-track svg:not(:first-child),
@@ -172,7 +175,6 @@
     height: 64px;
     min-height: 64px;
   }
-  .wordmark { height: 34px; }
 }
 
 @media (max-width: 379px) {

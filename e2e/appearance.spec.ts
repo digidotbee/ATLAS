@@ -95,9 +95,13 @@ for (const width of [320, 390, 1280]) {
     await expect(track).toHaveCSS('animation-play-state', 'running');
     await page.getByRole('button', { name: 'Pause the moving title' }).click();
     await expect(track).toHaveCSS('animation-play-state', 'paused');
+    // The name is the same size in the masthead and in every other header.
+    const nameWidth = () => page.locator('.name-face').first().evaluate(el => el.getBoundingClientRect().width);
+    const inMasthead = await nameWidth();
     // It stays stopped on the way to another page and back.
     await page.getByRole('link', { name: 'Ventures', exact: true }).filter({ visible: true }).click();
     await expect(page.locator('.masthead')).toHaveCount(0);
+    expect(Math.abs(await nameWidth() - inMasthead)).toBeLessThan(0.2);
     await page.getByRole('link', { name: 'ifcancan home' }).click();
     await expect(track).toHaveCSS('animation-play-state', 'paused');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

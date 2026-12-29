@@ -58,7 +58,7 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="signin-screen invite-screen">
       <header className="signin-head">
         <a className="signin-wordmark" href={href({ page: 'trips' })} aria-label="ifcancan home">
-          <Wordmark className="signin-word" />
+          <Wordmark />
           <span className="signin-sub">Adventure planner</span>
         </a>
       </header>

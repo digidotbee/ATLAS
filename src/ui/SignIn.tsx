@@ -129,7 +129,7 @@ export function SignInScreen({ next }: { next: string }) {
     <div className="signin-screen">
       <header className="signin-head">
         <span className="signin-wordmark">
-          <Wordmark className="signin-word" />
+          <Wordmark />
           <span className="signin-sub">Adventure planner</span>
         </span>
       </header>
