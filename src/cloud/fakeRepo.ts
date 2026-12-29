@@ -298,6 +298,11 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
     async crewCounts() {
       return Object.fromEntries([...repo.rosters].map(([id, list]) => [id, list.filter((m) => !m.lapsed).length]));
     },
+    async plannerCalendar(ventureId) {
+      repo.calls.push(`plannerCalendar ${ventureId}`);
+      if (repo.failNext) { repo.failNext = false; throw new CloudError("Couldn't open your calendar"); }
+      return `calendar-of-${ventureId}`;
+    },
     async removeFromCrew(memberId) {
       repo.calls.push(`removeFromCrew ${memberId}`);
       for (const [id, list] of repo.rosters) repo.rosters.set(id, list.filter((m) => m.id !== memberId));

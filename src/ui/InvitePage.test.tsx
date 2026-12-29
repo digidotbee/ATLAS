@@ -71,6 +71,46 @@ describe('The invitation page', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'June 2027' })).toBeTruthy();
   });
 
+  it('CREW-11 a reminder is offered before answering, under the main action, and tapping it records nothing', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('iPhone');
+    const repo = withInvite();
+    open(repo);
+    const row = await screen.findByRole('button', { name: /^Get a reminder before Wed,\sMay\s19$/ });
+    const answer = screen.getByRole('button', { name: 'Send my answer' });
+    expect(answer.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const before = [...repo.calls];
+    fireEvent.click(row);
+    // The same address as the group link, so it says nothing about who tapped.
+    expect(screen.getByRole('link', { name: 'Subscribe' }).getAttribute('href')).toMatch(/^webcal:.*\/invite\/g1\/calendar\.ics$/);
+    expect(screen.getByRole('link', { name: 'Add to calendar' }).getAttribute('href')).toBe('/invite/g1/calendar.ics?file');
+    expect(repo.calls).toEqual(before);
+    expect(repo.crew.get('g1')!.members).toHaveLength(1);
+  });
+
+  it('CREW-11 after picking dates, only Subscribe helps, because there’s no date yet', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('iPhone');
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(withInvite());
+    fireEvent.click(await screen.findByRole('button', { name: 'Get the date in your calendar' }));
+    expect(screen.getByRole('link', { name: 'Subscribe' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Add to calendar' })).toBeNull();
+  });
+
+  it('CREW-11 a set date can be added after an RSVP, but not by someone who can’t make it', async () => {
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    localStorage.setItem('atlas:response:g1', 't0');
+    const repo = withDinner();
+    repo.crew.get('g1')!.invitation.canAskBack = true;
+    open(repo);
+    expect(await screen.findByRole('button', { name: 'Add it to your calendar' })).toBeTruthy();
+    cleanup();
+    repo.crew.get('g1')!.members[0].rsvp = 'out';
+    open(repo);
+    expect(await screen.findByText('Responding as')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add it to your calendar' })).toBeNull();
+    vi.useRealTimers();
+  });
+
   it('CREW-01 a saved answer shows Saved under the buttons until the next change', async () => {
     const repo = withInvite();
     open(repo);

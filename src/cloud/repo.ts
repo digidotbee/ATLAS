@@ -386,6 +386,12 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>): CloudRepo 
       const { error } = await client.rpc('remove_from_crew', { membership: memberId });
       if (error) fail("Couldn't remove them from the Crew", error);
     },
+    async plannerCalendar(ventureId) {
+      const client = await db();
+      const { data, error } = await client.rpc('planner_calendar', { venture: ventureId });
+      if (error) fail("Couldn't open your calendar", error);
+      return data as string;
+    },
     async letBackIn(memberId) {
       const client = await db();
       const { data, error } = await client.rpc('let_back_in', { membership: memberId });

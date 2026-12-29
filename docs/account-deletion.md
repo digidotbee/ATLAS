@@ -43,7 +43,7 @@ The screen says the request was accepted, then that the account is deleted once 
 | Cancelled, and the Planner deletes their account | **This Venture was cancelled.** and nothing else | Until its original last day ends. With no date set, 30 days after the account deletion is accepted **(Claude)** |
 | Already over when the account is deleted | **This invitation isn’t available** | No notice, because nobody is still planning to go |
 
-Deleting the account always wins over the 90 days. A calendar feed ([CREW-11](user-stories.md#crew-11)) goes empty as soon as the deletion is accepted, because "Cancelled: [Title]" would keep the title **(Claude)**. It stays empty for as long as the notice lasts.
+Deleting the account always wins over the 90 days. A calendar feed ([CREW-11](user-stories.md#crew-11)) goes empty as soon as the deletion is accepted, because "Cancelled: [Title]" would keep the title **(Claude)**. It stays empty. The Planner’s own calendar addresses (`calendar_feeds`) are deleted with their Ventures.
 
 A side plan (M8) belongs to its own Planner. It stays, cancelled, and reads **[Side plan] was cancelled.** without the main Venture's title.
 

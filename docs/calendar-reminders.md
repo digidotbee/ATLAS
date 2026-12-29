@@ -1,6 +1,6 @@
 # Calendar reminders
 
-**Status: decided December 10, 2026 (implementation plan [D21](implementation-plan.md#decisions-made), PRD v0.33).** Dot proposed calendar reminders on December 4, walked the flow on December 10, and chose to add them with Planner nudges. Stories [CREW-11](user-stories.md#crew-11) and [CREW-12](user-stories.md#crew-12), built in M4. Where this guide and the [PRD](prd.md) disagree, the PRD wins.
+**Status: decided December 10, 2026 (implementation plan [D21](implementation-plan.md#decisions-made), PRD v0.33).** Dot proposed calendar reminders on December 4, walked the flow on December 10, and chose to add them with Planner nudges. Stories [CREW-11](user-stories.md#crew-11) and [CREW-12](user-stories.md#crew-12), built in M4 (PRD v0.101, December 29, 2026). Where this guide and the [PRD](prd.md) disagree, the PRD wins.
 
 ## Idea
 
@@ -22,9 +22,9 @@ A calendar invitation from Google or Outlook arrives by email to an address the 
 
 ## What goes in the calendar
 
-- **Pick your dates by:** an event at the deadline, with an alarm one day before (“Pick your dates for Cabin weekend by tomorrow”).
-- **The locked or fixed date:** an all-day event across the dates, or a timed event when times are set, with alarms one day and two hours before (two hours only for timed events).
-- **RSVP by:** an event at the deadline, with an alarm one day before.
+- **Pick your dates by:** an event at the deadline, with an alarm at 10 AM the day before. It’s written as the quarter hour that ends at the deadline, so 11:59 PM stays on its own day.
+- **The locked or fixed date:** an all-day event across the dates, or a timed event when times are set, with alarms one day before (at 10 AM for an all-day event) and two hours before (timed events only). Several days with a start time and no end time stay all-day.
+- **RSVP by:** the same, with an alarm at 10 AM the day before.
 - The feed is the same for everyone with the link and holds nothing about any one person.
 
 ## Rules
@@ -33,19 +33,25 @@ Keep the [Venture supply list](user-stories.md#board-09), claims and packed chec
 
 - **Only card-safe fields** (PRD *The Venture card*): the title, the dates and set times, the deadlines and the Planner’s first name, plus the Venture’s group URL in the description. Never Crew names, a private response link, the brief, an address, a map or a paid link. No organizer or attendee email addresses: files are published, not sent as invitations (`METHOD:PUBLISH`).
 - **No location in this draft.** The event links to the Venture, where members see the place. Calendars sync to shared and work accounts, and leaving location out keeps home addresses and their coordinates out of them.
-- **Time zone:** the Venture time zone (D10), written into each event.
+- **Time zone:** each time is worked out in the Venture time zone (D10) and written as an exact moment in UTC, so every calendar app places it alike. An app shows it in the reader’s own time zone.
 - **Stable identity:** one UID per Venture and event type, with a higher SEQUENCE on each change.
-- **The feed URL:** its own random token per Venture, stored as a digest (plan section 7), separate from the group link’s token. It reveals only what the card already shows. The Planner can reset it, which stops updates for everyone subscribed.
+- **The feed URL:** the Crew’s is the group link followed by `/calendar.ics` (Dot, December 29, 2026). It reveals only what the link already shows, and it can’t be reset apart from the link. The Planner’s has its own random token, stored as a digest: each browser asks for one once and remembers it, and a Venture keeps the newest 20.
+- **Nothing behind the address:** a deleted Venture’s feed is an empty calendar, so its events go. If the database can’t answer, the Worker says to try later (503) and calendars keep what they have.
 - **Served by** the Cloudflare Worker (D1) that already serves the card, read-only, with caching. Calendar servers fetch it, not people, so a fetch never counts as a visit or takes a spot.
 
 ## Where the buttons appear
 
 - On the invitation, as soon as it opens and before anyone answers: **Get a reminder before [the deadline]**, offering **Subscribe** and **Add to calendar** (Dot, December 10). The people who most need the deadline alarm are the ones who haven't answered yet. Tapping it creates no entry, takes no spot and records nothing about the person.
 - On the locked card’s page and the Plan Board after the lock: the same, for the dates and **RSVP by**.
+- **How each device subscribes:** iPhones, iPads and Macs open their own calendar. Google says its phone apps can’t subscribe to an address ([Google](https://support.google.com/calendar/answer/37100)), so Android gets only the file. Other computers get **Subscribe in Google Calendar**, which opens Google’s page for adding it.
 - It sits below the main action, so answering stays the first thing a guest does.
 - If its choices open in place, they use the one expanding motion in [design system §10](design-system.md#10-motion).
 
 The button wording is Claude’s and Dot may revise it.
+
+## How it’s built
+
+`calendar_feed` (`20261229060000_calendar_feeds.sql`) returns the fields, `src/domain/calendarFeed.ts` writes the calendar, and the Worker serves it at `/invite/<token>/calendar.ics`, or as a file with `?file`. `src/ui/Reminders.tsx` has the buttons. `planner_calendar` makes the Planner’s address.
 
 ## Planner nudges
 
@@ -66,7 +72,7 @@ Decided December 11, 2026 (D22, PRD [Cancelling a Venture](prd.md#cancelling-a-v
 
 - **The feed keeps the events** until the Venture’s original end date (or **Pick your dates by**, before a lock), with the same UID, a higher SEQUENCE, `STATUS:CANCELLED`, the title “Cancelled: [Title]” and no alarms. The prefix is there because some apps may ignore the status and show the event as normal (**unconfirmed** until real-device tests).
 - **After that date** the feed returns an empty calendar, so the events disappear on the next refresh.
-- **If the Planner deletes their account,** both feeds go empty at once, because “Cancelled: [Title]” would keep the title (Claude’s reading of D14, PRD v0.96). They stay empty until the link’s notice ends, then stop. A calendar that hasn’t refreshed since the cancel loses the event without saying why, so **Let your Crew know** is offered first ([Account deletion](account-deletion.md)).
+- **If the Planner deletes their account,** both feeds go empty at once, because “Cancelled: [Title]” would keep the title (Claude’s reading of D14, PRD v0.96). They stay empty. A calendar that hasn’t refreshed since the cancel loses the event without saying why, so **Let your Crew know** is offered first ([Account deletion](account-deletion.md)).
 - **The Planner’s feed** drops **Check in with your Crew**.
 - **A downloaded file can’t change.** Someone who used **Add to calendar** keeps the old event until they delete it, which is why **Let your Crew know** opens right after a cancel.
 

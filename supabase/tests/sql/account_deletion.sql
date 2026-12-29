@@ -115,6 +115,7 @@ select tests.as('b');
 select public.make_room((public.crew_spot_requests(tests.id('13')) -> 'requests' -> 0 ->> 'id')::uuid);
 select tests.ok(max_opt_ins = 2, 'before: a spot is held for Maya') from public.ventures where id = tests.id('13');
 reset role;
+insert into public.calendar_feeds (token_digest, venture_id) values (public.token_digest('maya-calendar'), tests.id('01'));
 insert into public.crew_ideas (id, venture_id, membership_id, day, name)
   select i, tests.id('11'), m.id, 0, n from public.memberships m, (values ('70000000-0000-4000-8000-000000000001'::uuid, 'Kayak'), ('70000000-0000-4000-8000-000000000002', 'Karaoke')) x (i, n)
   where m.venture_id = tests.id('11') and m.display_name = 'Maya';
@@ -195,6 +196,9 @@ reset role;
 select tests.ok((select ends_at from public.cancellation_notices where token_digest = public.token_digest(tests.val('01'))) = (current_date + 33)::timestamp at time zone 'Pacific/Honolulu'
   and (select ends_at from public.cancellation_notices where token_digest = public.token_digest(tests.val('02'))) = now() + interval '30 days'
   and (select count(*) from public.cancellation_notices) = 3, 'CREW-14 until its last day ends where it happens, or 30 days without a date');
+
+select tests.ok(not exists (select 1 from public.calendar_feeds) and public.calendar_feed(tests.val('01')) is null,
+  'CREW-14 her calendars hold nothing as soon as the deletion is accepted');
 
 -- Finishing ----------------------------------------------------------------------------------------------------------------
 create temp table job as select id from public.deletions where kind = 'account';

@@ -33,7 +33,7 @@ ORIVOIR helps people plan time together. This policy explains what ORIVOIR colle
 
 **For everyone**
 
-- **Private links.** Each Venture, response and calendar feed has its own private link. We store only a scrambled version, so the link can't be read from our database.
+- **Private links.** Each Venture, each response and each Planner's own calendar has a private link. We store response and calendar links only in a scrambled version, so they can't be read from our database. The Venture's link is stored so its Planner can share it again, and the Crew's calendar uses that same link.
 - **Usage events.** A record that something happened, such as "availability submitted", with a Venture ID, a member or account ID and the time. No names or contact details. We use them only to see whether ORIVOIR works for groups.
 - **Technical information.** Our hosting and database providers log your IP address, browser type and request times to deliver the site and protect it from abuse.
 - **Browser storage.** ORIVOIR saves drafts and keeps you signed in using your browser's storage. We don't use advertising cookies.
