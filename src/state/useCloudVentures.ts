@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { CloudError, type CloudRepo, type CloudUser } from '../cloud/repo';
 import { withBudgetTotal } from '../domain/budget';
+import { withCancel } from '../domain/cancel';
 import { nowIso } from '../domain/factory';
 import type { StoreActions } from './storeTypes';
 import type { Trip } from '../domain/types';
@@ -290,6 +291,32 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
     void clear().catch(clear).catch(() => undefined);
   }, [repo, saveCloudChange]);
 
+  /**
+   * **Cancel Venture** (CREW-13). Nothing on screen changes until the account holds it, so a failed save
+   * leaves the Venture live. A repeat after a lost answer finds it cancelled, which is what was asked for.
+   */
+  const cancelVenture = useCallback<StoreActions['cancelVenture']>(async (id) => {
+    if (!repo) throw new CloudError('Log in to cancel this Venture.');
+    const session = dirtyIds.current;
+    const find = () => cloudTripsRef.current.find((t) => t.id === id);
+    await flushCloud();
+    const trip = find();
+    if (!trip || session !== dirtyIds.current) throw new CloudError('This Venture changed. Review it and try again.');
+    if (session.has(id)) throw new CloudError('Your last change hasn’t saved yet. Check your connection and try again.');
+    if (trip.cancelledAt) return;
+    const own = ownVersions.current.get(id) ?? [];
+    const savingAs = crypto.randomUUID();
+    ownVersions.current.set(id, [...own, savingAs].slice(-MAX_UNCONFIRMED));
+    const result = await repo.saveVenture(withCancel(trip), trip.revision ? { madeFrom: [trip.revision, ...own], savingAs } : undefined);
+    if (session !== dirtyIds.current) return;
+    invalidateLists(); // A list asked for before this may be older.
+    session.delete(id);
+    ownVersions.current.delete(id);
+    if (result.outcome === 'gone') publish(cloudTripsRef.current.filter((t) => t.id !== id));
+    else publish(cloudTripsRef.current.map((t) => (t.id === id ? result.trip : t)));
+    if (result.outcome === 'gone' || !result.trip.cancelledAt) throw new CloudError('This Venture changed. Review it and try again.');
+  }, [repo, flushCloud, publish, invalidateLists]);
+
   const deleteCloud = useCallback((id: string) => {
     const pending = pendingDeletes.current;
     if (pending.has(id)) return true;
@@ -325,6 +352,6 @@ export function useCloudVentures(repo: CloudRepo | null, cloudUserRef: RefObject
   return {
     cloudTrips, cloudLoading, cloudSaving, cloudError, setCloudError, replaced, dismissReplaced,
     resetVentures, loadCloud, flushCloud, hasPendingWrites, prepareSignOut,
-    launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, savePhoto,
+    launchCloud, updateCloud, deleteCloud, saveInvitation, saveCloudChange, cancelVenture, savePhoto,
   };
 }

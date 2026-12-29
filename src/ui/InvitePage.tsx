@@ -43,6 +43,47 @@ const visitorOrder = (): CardDateOrder => {
  * with who invited you, the dates and the deadline. Once joining has closed, the reason takes the
  * question's place (`Departed`).
  */
+function YourVenture({ id }: { id: string }) {
+  return (
+    <div className="signin-box">
+      <p>This is your Venture.</p>
+      <a href={href({ page: 'trip', id, tab: 'plan' })}>Open Plan Board</a>
+    </div>
+  );
+}
+
+/** The page around an invitation, whatever it says. */
+function Shell({ children }: { children: ReactNode }) {
+  return (
+    <div className="signin-screen invite-screen">
+      <header className="signin-head">
+        <a className="signin-wordmark" href={href({ page: 'trips' })} aria-label="ifcancan home">
+          <Wordmark className="signin-word" />
+          <span className="signin-sub">Adventure planner</span>
+        </a>
+      </header>
+      <main className="signin-main invite-main">{children}</main>
+    </div>
+  );
+}
+
+/** A cancelled Venture (CREW-13): what it was, when it was, and who called it off. Nothing to answer. */
+function Cancelled({ invite }: { invite: Invitation }) {
+  const slide = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const fields: CardFields = { title: invite.title, planner: invite.planner, runs: [], dated: null, deadline: null, dateOrder: visitorOrder(), cancelled: true };
+  const dates = invite.dated ? [invite.dated] : invite.runs;
+  return (
+    <section className="invite-asked" aria-label="Invitation">
+      <figure className="venture-slide" role="img" aria-label={`${invite.title}, cancelled`} dangerouslySetInnerHTML={{ __html: ventureSlideSvg(fields, 'invite', slide) }} />
+      <h1>{invite.title} was cancelled.</h1>
+      <p>
+        {invite.planner && <span>{invite.planner} cancelled it.</span>}{' '}
+        {dates.length > 0 && <>{invite.dated ? 'It was set for ' : 'The dates to pick from were '}<strong>{dates.map((run) => whole(runText(run))).join(' · ')}</strong>.</>}
+      </p>
+    </section>
+  );
+}
+
 function Asked({ invite, token, closed, showDeadline, answered }: { invite: Invitation; token: string; closed: string | null; showDeadline: boolean; answered: boolean }) {
   // Only a Venture that asked for dates has an Opt in by, so its date was locked, not fixed (DATE-03).
   const locked = !!invite.dated && !!invite.optInBy;
@@ -277,15 +318,15 @@ function InvitationScreen({ token }: { token: string }) {
     }
   }
 
+  if (invite?.cancelled) return (
+    <Shell>
+      <Cancelled invite={invite} />
+      {invite.ventureId && <YourVenture id={invite.ventureId} />}
+    </Shell>
+  );
+
   return (
-    <div className="signin-screen invite-screen">
-      <header className="signin-head">
-        <a className="signin-wordmark" href={href({ page: 'trips' })} aria-label="ifcancan home">
-          <Wordmark className="signin-word" />
-          <span className="signin-sub">Adventure planner</span>
-        </a>
-      </header>
-      <main className="signin-main invite-main">
+    <Shell>
         {phase.kind === 'loading' && !error && <p className="signin-note" role="status">Opening the invitation…</p>}
         {phase.kind === 'missing' && (
           <div className="signin-form">
@@ -295,10 +336,7 @@ function InvitationScreen({ token }: { token: string }) {
         )}
         {invite && <Asked invite={invite} token={token} closed={closed ? departedTitle(invite, closed.limit, !!closed.lapsed, asked) : null} answered={phase.kind === 'answered'} showDeadline={!closed && !letBackIn && !letInLate} />}
         {invite?.ventureId && (
-          <div className="signin-box">
-            <p>This is your Venture.</p>
-            <a href={href({ page: 'trip', id: invite.ventureId, tab: 'plan' })}>Open Plan Board</a>
-          </div>
+          <YourVenture id={invite.ventureId} />
         )}
         {closed && asked && (
           <AskedForSpot asking={asking} spot={spot} planner={planner} email={(cloud.mode === 'on' && cloud.user?.email) || 'you'} busy={busy} error={error}
@@ -384,7 +422,6 @@ function InvitationScreen({ token }: { token: string }) {
           <p className="invite-account"><a href={href({ page: 'login', next: back })}>Log in or sign up</a></p>
         )}
         {error && phase.kind === 'loading' && <p className="signin-error" role="alert">{error}</p>}
-      </main>
-    </div>
+    </Shell>
   );
 }

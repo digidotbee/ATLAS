@@ -78,7 +78,7 @@ export const standing = (t: Trip, spots: number | null) =>
 export function VentureCard({ t, link, actions, photo, spots = null, heading: Name = 'h3' }: { t: Trip; link: string; photo?: string; actions?: ReactNode; spots?: number | null; heading?: 'h2' | 'h3' }) {
   const id = `thumb-${useId()}`;
   const place = placeLine(t);
-  const quiet = standing(t, spots);
+  const quiet = t.cancelledAt ? '' : standing(t, spots);
   return (
     <article className="venture-row">
       {photo === undefined
@@ -86,7 +86,7 @@ export function VentureCard({ t, link, actions, photo, spots = null, heading: Na
         : <div className="venture-thumb" aria-hidden="true">{photo && <img src={photo} alt="" />}</div>}
       <div className="venture-row-main">
         <Name><a className="stretched" href={link}>{t.name}</a></Name>
-        <p>{whenText(t)}</p>
+        <p>{t.cancelledAt ? <><strong className="venture-cancelled">Cancelled</strong> · {whenText(t)}</> : whenText(t)}</p>
         {place && <p>{place}</p>}
         {quiet && <p className="venture-row-quiet">{quiet}</p>}
       </div>

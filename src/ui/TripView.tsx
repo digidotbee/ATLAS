@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import type { Trip } from '../domain/types';
 import { useVentures, useStoreActions } from '../state/store';
 import { BudgetPanel } from './BudgetPanel';
 import { BudgetTab } from './BudgetTab';
+import { CancelledBoard } from './CancelledBoard';
 import { DatesTab } from './DatesTab';
 import { PlanBoard } from './PlanBoard';
 import { href, type TripTab } from './router';
@@ -19,6 +21,9 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
   const { data } = useVentures();
   const { updateTrip } = useStoreActions();
   const trip = data.trips.find(t => t.id === id);
+  // Cancelled while this was open, so the next step takes the focus (CREW-13).
+  const wasLive = useRef(false);
+  if (trip && !trip.cancelledAt) wasLive.current = true;
   if (!trip) return (
     <div className="page narrow">
       <h1>Venture not found</h1>
@@ -27,6 +32,7 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
     </div>
   );
   const props: TabProps = { trip, update: fn => updateTrip(id, fn) };
+  if (trip.cancelledAt) return <CancelledBoard key={trip.id} {...props} focus={wasLive.current} />;
   if (tab === 'plan' || tab === 'setup') return <PlanBoard key={trip.id} {...props} editing={tab === 'setup'} />;
   return (
     <div className={tab === 'budget' ? 'page wide trip-page' : 'page wide trip-page about-crew'}>

@@ -40,7 +40,7 @@ export function useCardPhoto(key: string | undefined, address: (key: string) => 
 }
 
 /** The photo on one of the signed-in Planner's own Ventures. */
-export function useVenturePhoto(trip: Pick<Trip, 'photoPath'>): string | undefined {
+export function useVenturePhoto(trip: Pick<Trip, 'photoPath' | 'cancelledAt'>): string | undefined {
   const { photos } = useCloud();
-  return useCardPhoto(photos ? trip.photoPath : undefined, (path) => photos!.photoUrl(path));
+  return useCardPhoto(photos && !trip.cancelledAt ? trip.photoPath : undefined, (path) => photos!.photoUrl(path));
 }

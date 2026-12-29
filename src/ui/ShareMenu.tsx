@@ -7,12 +7,12 @@ import type { useInviteShare } from './useInviteShare';
  * **More apps** where the computer has a share menu, and **Email**; then what happened, or the
  * text to copy by hand when the browser blocks copying.
  */
-export function ShareMenu({ sharer, ready = true }: { sharer: ReturnType<typeof useInviteShare>; ready?: boolean }) {
+export function ShareMenu({ sharer, ready = true, copyLabel = 'Copy invite' }: { copyLabel?: string; sharer: ReturnType<typeof useInviteShare>; ready?: boolean }) {
   const { menu, status, manual, manualRef, copy, moreApps, mail } = sharer;
   return <>
     <Reveal open={!!menu && ready} lazy enter>
       <div className="actions invite-menu" role="group" aria-label="Share your invite">
-        <button type="button" className="btn btn-small" onClick={() => void copy()}>Copy invite</button>
+        <button type="button" className="btn btn-small" onClick={() => void copy()}>{copyLabel}</button>
         {typeof navigator.share === 'function' && (
           <button type="button" className="btn btn-small btn-ghost" onClick={() => void moreApps()}>More apps</button>
         )}

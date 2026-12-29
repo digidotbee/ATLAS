@@ -3,6 +3,7 @@ import { chosenDate } from '../domain/budget';
 import { cardFieldsOf } from '../domain/card/fields';
 import { ventureSlideSvg } from '../domain/card/svg';
 import { dateOrderOf } from '../domain/share';
+import { canCancel } from '../domain/cancel';
 import { duplicateTrip } from '../domain/factory';
 import type { Trip } from '../domain/types';
 import { useVentures, useStoreActions } from '../state/store';
@@ -48,7 +49,7 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
       </button>
       {open && (
         <div className="trip-menu-list" role="menu" ref={list}>
-          {workspace ? (
+          {t.cancelledAt && workspace ? null : workspace ? (
             <>
               <a role="menuitem" href={href({ page: 'trip', id: t.id, tab: 'setup' })}>Edit Venture</a>
               <a role="menuitem" href={href({ page: 'trip', id: t.id, tab: 'dates' })}>Review dates</a>
@@ -71,7 +72,8 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
           >
             Duplicate
           </button>
-          {!workspace && <button
+          {/* A live Venture with a Crew is cancelled, which tells them; exiting would only break their link (CREW-13). */}
+          {!workspace && !canCancel(t, todayISO()) && <button
             type="button"
             role="menuitem"
             className="danger"
@@ -96,10 +98,12 @@ function VentureRow({ t, counts, heading, menu }: { t: Trip; counts: Record<stri
 export function inOrder(trips: Trip[], today = todayISO()): { next: Trip | null; rest: Trip[]; past: Trip[] } {
   const start = (t: Trip) => chosenDate(t)!.start;
   const over = (t: Trip) => (chosenDate(t)!.end || start(t)) < today;
-  const dated = trips.filter((t) => chosenDate(t)).sort((a, b) => start(a).localeCompare(start(b)));
-  const open = trips.filter((t) => !chosenDate(t)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const cancelled = trips.filter((t) => t.cancelledAt).sort((a, b) => b.cancelledAt!.localeCompare(a.cancelledAt!));
+  const live = trips.filter((t) => !t.cancelledAt);
+  const dated = live.filter((t) => chosenDate(t)).sort((a, b) => start(a).localeCompare(start(b)));
+  const open = live.filter((t) => !chosenDate(t)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const [next = null, ...rest] = [...dated.filter((t) => !over(t)), ...open];
-  return { next, rest, past: dated.filter(over).reverse() };
+  return { next, rest, past: [...cancelled, ...dated.filter(over).reverse()] };
 }
 
 /** The next Venture as its slide, the way the Crew sees it, with the way in under it. */
@@ -183,7 +187,7 @@ export function AllTrips() {
       )}
       {next && rows([next, ...rest], 'h2')}
       {past.length > 0 && <>
-        <div className="section-head"><h2>Past</h2></div>
+        <div className="section-head"><h2>{past.some((t) => t.cancelledAt) ? 'Past and cancelled' : 'Past'}</h2></div>
         {rows(past, 'h3')}
       </>}
     </main>

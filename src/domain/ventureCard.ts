@@ -19,9 +19,11 @@ const whole = (s: string) => s.replace(/ /g, '\u00a0');
  * "[Planner] invited you to [Title]…" (PRD v0.54) was cut off before its date on her phone. A
  * fixed or locked date: "Fri, Jan 22 – Sun, Jan 24. RSVP by Sat, Jan 16."; proposed dates: "Pick
  * your dates by Sat, Dec 26." Each date and the RSVP by stay whole; a range may break at its dash.
+ * A cancelled Venture says so (CREW-13).
  * With neither a date nor a deadline it says who invited you to what, as the invitation page does.
  */
 export function previewLine(f: CardFields): string {
+  if (f.cancelled) return `${f.title.trim() || 'This Venture'} was cancelled.`;
   const when = f.dated ? cardLayout(f).datesLine : null;
   const by = f.deadline ? cardDate(f.deadline, f.dateOrder) : null;
   if (when) {
@@ -44,7 +46,7 @@ export function previewDates(f: CardFields): string {
 export function cardDescription(f: CardFields): string {
   const L = cardLayout(f);
   const dates = L.datesLine ?? L.chips.join(', ');
-  const parts = [f.planner.trim() ? `From ${f.planner.trim().split(/\s+/)[0]}` : '', f.title.trim(), dates, ...deadlineWords(f)]
+  const parts = [f.planner.trim() ? `From ${f.planner.trim().split(/\s+/)[0]}` : '', f.title.trim(), f.cancelled ? 'Cancelled' : dates, ...deadlineWords(f)]
     .filter(Boolean);
   // Sentences that already end in punctuation, such as "The date is set.", take no extra period.
   return parts.reduce((out, part, i) => (i === 0 ? part : `${out}${/[.?!]$/.test(out) ? ' ' : '. '}${part}`), '');

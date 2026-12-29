@@ -157,6 +157,8 @@ export function duplicateTrip(t: Trip): Trip {
     id: newId(),
     name: `${t.name} (copy)`,
     briefShared: false,
+    cancelledAt: undefined,
+    unsharedChange: undefined,
     // The photo's file belongs to the original, and goes when it does.
     photoPath: undefined,
     photoPosition: undefined,

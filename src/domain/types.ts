@@ -309,7 +309,9 @@ export interface Trip {
    * know** until a share; `snoozed` after **Not now** shrinks it to the **Not shared yet** line.
    * Planner-only, kept in planning_data.
    */
-  unsharedChange?: { kind: 'locked' | 'date' | 'proposed'; snoozed?: boolean };
+  unsharedChange?: { kind: 'locked' | 'date' | 'proposed' | 'cancelled'; snoozed?: boolean };
+  /** When the Planner cancelled the Venture, which is final (D22). It isn't a status. */
+  cancelledAt?: string;
   /** True once the locked date has been shared, so **Who** reads **Shared** (DATE-03). */
   dateShared?: boolean;
   travelers: Travelers;

@@ -110,6 +110,8 @@ export interface StoreActions {
    * holds the change; until then the card keeps what it had. The files it replaces are deleted.
    */
   savePhoto(ventureId: string, photo: (PreparedPhoto & { position: number }) | null): Promise<void>;
+  /** **Cancel Venture** (CREW-13): resolves once the account holds it. Until then, and if it fails, the Venture stays as it was. */
+  cancelVenture(id: string): Promise<void>;
   /**
    * Sends waiting changes to the account now instead of after the autosave delay, for a change made
    * just before the Planner is likely to leave, such as sharing. A failure waits like any autosave.

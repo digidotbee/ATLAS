@@ -983,3 +983,54 @@ test('CREW-07 the Planner adds a photo to the card without its location, the gro
   await expect(page.getByRole('button', { name: 'Add a photo' })).toBeVisible();
   await expect.poll(() => sql(`select count(*) from storage.objects where name like '${path.replace(/[^/]+$/, '')}%'`)).toBe('0');
 });
+
+test('CREW-13 the Planner cancels a Venture, and the group link says so to someone who had answered', async ({ page, browser, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./settings');
+  await signInFromSettings(page, `cancel-${Date.now()}@example.test`);
+  await page.goto('./new');
+  await page.getByRole('textbox', { name: 'Destination, spot or vibe' }).fill('Dawn patrol');
+  await page.getByRole('button', { name: 'Pick dates →', exact: true }).click();
+  await page.getByRole('button', { name: /^set a date$/i }).click();
+  await page.locator('.mc-month').nth(1).locator('button[aria-label^="Select "]:not([disabled])').nth(10).click();
+  await page.getByRole('button', { name: 'Launch Venture' }).click();
+  await page.getByRole('button', { name: 'Invite your Crew' }).click();
+  await page.getByRole('spinbutton', { name: 'Max crew opt-ins' }).fill('4');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy invite' }).click();
+  await expect(page.getByText('Invite copied. Paste it into your group chat.')).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  // Linda answers, and keeps the page open.
+  const linda = await (await browser.newContext()).newPage();
+  await linda.goto(link);
+  await linda.getByLabel(/^Give .* your name$/).fill('Linda');
+  await linda.getByRole('button', { name: 'Count me in' }).click();
+  await expect(linda.getByText('Responding as')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Edit Venture' }).click();
+  await page.getByRole('button', { name: 'Cancel Venture' }).click();
+  await expect(page.getByRole('heading', { name: 'Cancel this Venture?' })).toBeFocused();
+  await page.getByRole('button', { name: 'Cancel Venture' }).click();
+  await expect(page.getByRole('heading', { name: 'Let your Crew know' })).toBeFocused();
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy message' }).click();
+  await expect(page.getByText('Not shared yet')).toHaveCount(0);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`Sorry, Dawn patrol is cancelled.\n${link}`);
+  await expect(page.getByRole('heading', { name: 'Let your Crew know' })).toHaveCount(0);
+
+  // The account holds it: still cancelled, still read-only, with nothing left to share.
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await expect(page.getByRole('img', { name: /Dawn patrol\. Cancelled$/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Let your Crew know' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Add to the Venture/ })).toHaveCount(0);
+
+  // Linda's open page learns it when she changes her answer, and so does anyone opening the link.
+  await linda.getByRole('button', { name: 'Can’t make it' }).click();
+  await expect(linda.getByRole('heading', { name: 'Dawn patrol was cancelled.' })).toBeVisible();
+  await linda.reload();
+  await expect(linda.getByText(/cancelled it\. It was set for/)).toBeVisible();
+  await expect(linda.getByRole('button')).toHaveCount(0);
+  await linda.context().close();
+});

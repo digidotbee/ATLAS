@@ -74,6 +74,18 @@ describe('invite link previews', () => {
     expect(html.match(/name="theme-color"/g)).toHaveLength(1);
   });
 
+  it('CREW-13 a cancelled Venture says so in the chat, with a new picture that has no dates or photo', () => {
+    const cancelled: InvitePreview = { ...open, cancelled: true, availability: null, runs: [], deadline: null, photo: null };
+    const fields = previewFields(cancelled);
+    expect(fields).toMatchObject({ cancelled: true, runs: [], dated: null, deadline: null });
+    expect(fields).not.toHaveProperty('photo');
+    const image = cardImageUrl('https://orivoir.com', TOKEN, fields);
+    expect(image).not.toBe(cardImageUrl('https://orivoir.com', TOKEN, previewFields({ ...cancelled, cancelled: undefined })));
+    const html = withPreview(SHELL, fields, 'https://orivoir.com/invite/x', image);
+    expect(html).toContain('<meta property="og:title" content="Cabin weekend was cancelled." />');
+    expect(html).toContain('<meta property="og:description" content="ifcancan" />');
+  });
+
   it('CREW-07 without a picture the title leads and the card is in words; every field is escaped', () => {
     const tricky = previewFields({ ...open, title: 'Tom & "Jerry" <3' });
     const plain = withPreview(SHELL, tricky, `https://orivoir.com/invite/${TOKEN}`, null);

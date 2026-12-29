@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { cancelMessages } from '../domain/cancel';
 import { awaitsShare, changeMessage, withShared } from '../domain/dateChange';
 import { dateOrderOf } from '../domain/share';
 import type { Trip } from '../domain/types';
@@ -22,20 +23,21 @@ export function LetCrewKnow({ trip, update, focus = false }: TabProps & { focus?
   return <ShareStep key={trip.id} trip={trip} update={update} kind={change.kind} snoozed={!!change.snoozed} focus={focus} />;
 }
 
-function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'date' | 'proposed'; snoozed: boolean; focus: boolean }) {
+function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'date' | 'proposed' | 'cancelled'; snoozed: boolean; focus: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (focus) heading.current?.focus(); }, [focus]);
   const { saveInvitation, savePending } = useStoreActions();
   const [open, setOpen] = useState(false);
   const url = `${window.location.origin}${href({ page: 'invite', token: trip.groupToken! })}`;
-  const message = changeMessage(trip, kind);
+  const choices = kind === 'cancelled' ? cancelMessages(trip) : null;
+  const [message, setMessage] = useState(() => (kind === 'cancelled' ? cancelMessages(trip)[0] : changeMessage(trip, kind)));
   const sharer = useInviteShare({
     title: trip.name, url, text: message, mailText: message, resetKey: trip.id,
     save: () => saveInvitation(trip, { cardTheme: 'storm', cardDateFormat: dateOrderOf() }),
     // Saved at once: the Planner often leaves for the chat right after sharing.
     onShared: () => { update((t: Trip) => withShared(t)); void savePending(); },
   });
-  const what = kind === 'date' ? 'New date' : 'New dates';
+  const what = kind === 'cancelled' ? 'Cancelled' : kind === 'date' ? 'New date' : 'New dates';
 
   const asks = !snoozed || open;
   return (
@@ -46,10 +48,15 @@ function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'd
       </p></Reveal>
       <Reveal open={asks} lazy><section className="let-crew-know stack-sm" aria-labelledby={`let-crew-${trip.id}`}>
         <h2 id={`let-crew-${trip.id}`} ref={heading} tabIndex={-1}>Let your Crew know</h2>
-        <p className="board-local">{kind === 'date'
+        <p className="board-local">{kind === 'cancelled' ? 'It’s cancelled. Tell them in your group chat.' : kind === 'date'
           ? 'The new date is saved. Your Crew won’t see it until you share it.'
           : 'Your new dates are saved. Your Crew won’t see them until you share.'}</p>
-        <p className="let-crew-message" aria-label="Your message">{message}</p>
+        {choices ? <fieldset className="let-crew-choices">
+          <legend className="sr-only">Your message</legend>
+          {choices.map((text) => <label key={text}>
+            <input type="radio" name={`message-${trip.id}`} checked={message === text} onChange={() => { sharer.clear(); setMessage(text); }} />{text}
+          </label>)}
+        </fieldset> : <p className="let-crew-message" aria-label="Your message">{message}</p>}
         <div className="board-actions">
           <button type="button" className="btn btn-primary btn-small" disabled={sharer.saving} aria-busy={sharer.saving}
             onClick={() => void sharer.share()}>Share</button>
@@ -59,7 +66,7 @@ function ShareStep({ trip, update, kind, snoozed, focus }: TabProps & { kind: 'd
             if (!snoozed) update((t) => ({ ...t, unsharedChange: t.unsharedChange && { ...t.unsharedChange, snoozed: true } }));
           }}>Not now</button>
         </div>
-        <ShareMenu sharer={sharer} />
+        <ShareMenu sharer={sharer} copyLabel={choices ? 'Copy message' : undefined} />
       </section></Reveal>
     </div>
   );

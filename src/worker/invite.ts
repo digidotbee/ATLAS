@@ -33,6 +33,8 @@ export interface InvitePreview {
   date_order: 'month_first' | 'day_first';
   /** The card's photo in the private venture-photos bucket (PRD v0.92). */
   photo?: string | null;
+  /** The Planner cancelled it (CREW-13): the picture says so, with no dates or photo. */
+  cancelled?: boolean;
 }
 
 /** How long a page or picture waits for the database before going on without the preview. */
@@ -78,6 +80,7 @@ export function previewFields(p: InvitePreview): CardFields {
     deadline: p.deadline,
     dateOrder: p.date_order,
     // The photo's ID here; `cardImage` swaps in the picture itself just before drawing.
+    ...(p.cancelled ? { cancelled: true } : {}),
     ...(p.photo ? { photo: photoId(p.photo) } : {}),
   };
 }

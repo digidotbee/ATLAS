@@ -584,4 +584,33 @@ describe('The invitation page', () => {
     expect(repo.crew.get('g1')!.members).toHaveLength(1);
     expect(repo.crew.get('g1')!.members[0].rsvp).toBe('in');
   });
+
+  it('CREW-13 a cancelled Venture says what it was, when and who cancelled it, and takes no answer, on the group link and a private one', async () => {
+    const repo = withDinner();
+    repo.crew.get('g1')!.invitation = { ...repo.crew.get('g1')!.invitation, state: 'closed', cancelled: true, rsvpOpen: false };
+    localStorage.setItem('atlas:response:g1', 't0');
+    open(repo);
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Holiday dinner was cancelled.');
+    expect(document.querySelector('.invite-asked p')!.textContent!.trim().replace(/\u00a0/g, ' ')).toBe('Dot cancelled it. It was set for Mon, Dec 21.');
+    expect(screen.getByRole('img', { name: 'Holiday dinner, cancelled' }).innerHTML).toContain('>CANCELLED<');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryByText(/Already answered|The plan|Responding as/)).toBeNull();
+  });
+
+  it('CREW-13 cancelled while the page was open, answering shows that instead of an error', async () => {
+    for (const refuse of [
+      async () => { throw new Error('Couldn’t send your answer: This Venture was cancelled.'); },
+      async () => ({ outcome: 'closed' as const }),
+    ]) {
+      const repo = withDinner();
+      open(repo);
+      fireEvent.change(await screen.findByLabelText('Give Dot your name'), { target: { value: 'Kai' } });
+      repo.crew.get('g1')!.invitation = { ...repo.crew.get('g1')!.invitation, state: 'closed', cancelled: true };
+      repo.rsvpVenture = refuse;
+      fireEvent.click(day(/^Count me in$/));
+      expect(await screen.findByRole('heading', { name: 'Holiday dinner was cancelled.' })).toBeTruthy();
+      expect(screen.queryByRole('alert')).toBeNull();
+      cleanup();
+    }
+  });
 });
