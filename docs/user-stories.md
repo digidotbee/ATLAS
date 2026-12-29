@@ -146,7 +146,7 @@ As an invitee responding to a nearly full Venture, I want to know whether I got 
 
 As a Planner, I want to see the active Crew and manage capacity so the roster and date results reflect the people taking part.
 
-- **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). On the cover, that headcount opens **Who**, or the spots filled do until I set one (PRD v0.66). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
+- **Who** shows joined members and capacity, such as **5 of 6 spots filled**; the Plan Board cover and my Venture cards show the same count, and the planning headcount only once I set it (PRD v0.45). On the cover, the whole count opens **Who**, the spots filled and the headcount alike (PRD v0.93). I can compare actual opt-ins with the planning headcount and raise the opt-in limit.
 - The [R1 measure](prd.md#pilot-targets) uses active spots filled divided by **Max crew opt-ins**. With a limit of 20, 11 meets the 55% target and 10 falls short. Editing an answer, voting, claiming an item or changing the planning headcount adds no spot.
 - When someone asks for a spot, I get one email with a link to the Plan Board, and the Plan Board’s cover and **Who** show **[Name] asked to join.** **Make room** raises **Max crew opt-ins** by one, unless a spot is free, and holds it for that person; tapping twice raises it once. I can’t lower the limit under a held spot, and **Let back in** can’t use it.
 - **Home** shows who asked, for each of my Ventures, and the number beside **Home** in the menu counts them, until I answer (PRD v0.68).

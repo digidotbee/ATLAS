@@ -5,7 +5,7 @@ import { keyOf, useBoardControls } from './useBoardControls';
 import { entryWhen, planIdea } from '../domain/board';
 import { byPart, dividesDay, PART_LABELS } from '../domain/dayParts';
 import { chosenDate, travelerCount } from '../domain/budget';
-import { peopleParts } from '../domain/budgetDisplay';
+import { peopleLine } from '../domain/budgetDisplay';
 import { FOLLOW_UP_QUESTIONS } from '../domain/questions';
 import { BoardComposer } from './BoardComposer';
 import { BudgetPill } from './BudgetTab';
@@ -103,18 +103,16 @@ function Brief({ trip, update }: TabProps) {
 }
 
 /**
- * The people count under the card. Its last part opens **Who** (Dot, December 24, 2026): the
- * headcount once it's set, otherwise the spots filled, so **Who** is always one tap away.
+ * The people count under the card. All of it is one link to **Who** (Dot, December 28, 2026), so
+ * the spots filled and the headcount both open the Crew list.
  */
 function PeopleCount({ trip, spots }: { trip: Trip; spots: number | null }) {
-  const parts = peopleParts(trip, spots);
-  const last = parts.pop();
-  if (!last) return null;
-  if (!trip.maxCrewOptIns || !trip.groupToken) return <strong>{[...parts, last].join(' · ')}</strong>;
+  const count = peopleLine(trip, spots);
+  if (!count) return null;
+  if (!trip.maxCrewOptIns || !trip.groupToken) return <strong>{count}</strong>;
   return (
     <strong className="board-people">
-      {parts.length > 0 && <span>{parts.join(' · ')} ·</span>}
-      <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })} aria-label={`${last}, see who`}>{last}</a>
+      <a className="board-link" href={href({ page: 'trip', id: trip.id, tab: 'who' })} aria-label={`${count}, see who`}>{count}</a>
     </strong>
   );
 }
