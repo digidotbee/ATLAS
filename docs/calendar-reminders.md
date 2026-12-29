@@ -66,6 +66,7 @@ Decided December 11, 2026 (D22, PRD [Cancelling a Venture](prd.md#cancelling-a-v
 
 - **The feed keeps the events** until the Venture’s original end date (or **Pick your dates by**, before a lock), with the same UID, a higher SEQUENCE, `STATUS:CANCELLED`, the title “Cancelled: [Title]” and no alarms. The prefix is there because some apps may ignore the status and show the event as normal (**unconfirmed** until real-device tests).
 - **After that date** the feed returns an empty calendar, so the events disappear on the next refresh.
+- **If the Planner deletes their account,** both feeds go empty at once, because “Cancelled: [Title]” would keep the title (Claude’s reading of D14, PRD v0.96). They stay empty until the link’s notice ends, then stop. A calendar that hasn’t refreshed since the cancel loses the event without saying why, so **Let your Crew know** is offered first ([Account deletion](account-deletion.md)).
 - **The Planner’s feed** drops **Check in with your Crew**.
 - **A downloaded file can’t change.** Someone who used **Add to calendar** keeps the old event until they delete it, which is why **Let your Crew know** opens right after a cancel.
 

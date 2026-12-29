@@ -18,7 +18,7 @@ You don't need an account to answer a Venture you've been sent. To plan a Ventur
 
 ## 3. Planning with others
 
-- **The Planner runs the Venture.** The Planner decides who's in the Crew, locks the date, and can remove people or cancel the Venture. Cancelling can't be undone.
+- **The Planner runs the Venture.** The Planner decides who's in the Crew, locks the date, and can remove people, cancel the Venture or delete it. Cancelling can't be undone.
 - **You share the links.** ORIVOIR doesn't send invitations. When you share a Venture's link, anyone who has it can see the Venture's card and join while joining is open. Your private response link lets anyone who has it answer as you, so keep it to yourself.
 - **Only share with people who'd want to hear from you,** and don't share someone else's private information without their permission.
 - **Answers aren't promises.** Availability, RSVPs, support and ideas help the group decide. They don't commit anyone to go or to pay.
@@ -31,7 +31,7 @@ You don't need an account to answer a Venture you've been sent. To plan a Ventur
 
 ## 5. Your content
 
-You keep ownership of what you add to ORIVOIR: Venture details, photos, notes, ideas and answers. You give us permission to store it and show it to the people your Venture's settings allow, only to run ORIVOIR. That permission ends when the content is deleted, except for copies we must keep by law or that remain briefly in backups.
+You keep ownership of what you add to ORIVOIR: Venture details, photos, notes, ideas and answers. You give us permission to store it and show it to the people your Venture's settings allow, only to run ORIVOIR. That permission ends when the content is deleted, except for copies we must keep by law or that remain for a limited time in backups, as the Privacy Policy describes.
 
 You're responsible for what you add. Don't add anything you don't have the right to share, including photos of people who haven't agreed to it. To report a photo, email privacy@orivoir.com.
 
@@ -47,7 +47,9 @@ We may remove content or suspend access that breaks these rules.
 
 ## 7. Ending your use
 
-You can stop using ORIVOIR any time and delete your account from your account settings. Deleting it removes you from every Crew, as the Privacy Policy describes. A Planner must cancel their live Ventures first.
+You can stop using ORIVOIR any time and delete your account from your account settings. Deleting it can't be undone, and removes you from every Crew, as the Privacy Policy describes.
+
+**A Planner's Ventures go with their account.** A Planner must cancel their active Ventures first, and cancel any outside bookings with the provider. Deleting the account then deletes every Venture they planned, past ones included, for everyone in it. We don't hand a Venture to someone else, so save or print any plan you want to keep. What a group already decided in someone else's Venture stays, without your name.
 
 We may suspend or close an account that breaks these terms or puts others at risk, and we'll tell you when we reasonably can. We may change or stop parts of ORIVOIR, and if we shut it down entirely we'll give people with accounts reasonable notice first.
 

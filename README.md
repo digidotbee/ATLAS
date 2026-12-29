@@ -6,7 +6,7 @@ Picking up the build? Start with the [handoff](docs/handoff.md).
 
 The [living PRD](docs/prd.md) records the product decisions. The [user stories](docs/user-stories.md) define the acceptance criteria. The [implementation plan](docs/implementation-plan.md) sets the build order.
 
-For the agreed creation wizard and the four MVP roles, see [Venture launch](docs/venture-launch.md). Sharing invitations, joining, Date Lock-In and **RSVP by** are specified in [Crew invitations](docs/crew-invitations.md). UI tokens and components are in [the WILDSTROM design system](docs/design-system.md).
+For the agreed creation wizard and the four MVP roles, see [Venture launch](docs/venture-launch.md). Sharing invitations, joining, Date Lock-In and **RSVP by** are specified in [Crew invitations](docs/crew-invitations.md). UI tokens and components are in [the ifcancan design system](docs/design-system.md).
 
 The live site is [orivoir.com](https://orivoir.com). [GitHub Pages](https://digidotbee.github.io/ATLAS/) serves a browser-only copy with no accounts.
 
@@ -58,7 +58,7 @@ Pull requests to `main` run the design check, unit tests, build, browser suite, 
 
 - `src/domain` holds itinerary, board, gear, budget and validation rules.
 - `src/state/store.tsx` coordinates browser storage in `src/storage` and account persistence in `src/cloud`.
-- `src/ui` renders the app. [WILDSTROM](docs/design-system.md) describes the styles and design checks.
+- `src/ui` renders the app. [The design system](docs/design-system.md) describes the styles and design checks.
 
 ## Roadmap
 

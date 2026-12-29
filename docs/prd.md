@@ -1,6 +1,6 @@
 # ifcancan Living PRD
 
-**Version 0.95 · December 29, 2026 · MVP v1.0**
+**Version 0.96 · December 29, 2026 · MVP v1.0**
 
 [User stories and acceptance criteria](user-stories.md)
 
@@ -43,7 +43,21 @@ A Planner can deliberately open a Venture to friends of the Crew, with a visible
 
 For sign-in or account creation by a Planner, a Collaborator or an invitee who chooses to log in on the invitation, ifcancan’s log in or sign up screen offers the email code, with **Continue with Google** under it (Dot, December 12, 2026). With Google, Google confirms the person’s email address and ifcancan receives only their email, name and profile photo, never their contacts or anything else from their Google account. With the email code, ifcancan emails a temporary code such as `482913` to the person’s address. They enter it in the browser. The sign-in service checks that it matches the address, is unexpired and unused, then accepts it once and signs them in. Both ways lead to the same account when the email address is the same. Google’s name and photo are only suggestions on the sign-up step; the person can change or remove them, and a photo is kept only if they keep it. Preserve the Planner’s draft and invite preview through sign-in and return them to the final launch action. For a Viewer requesting access, put a private sign-in link inside the email’s **Request to follow** button so they can complete the action without typing a code. An ordinary Attendee can respond from the Venture’s group link without an account. All invite flows work in the browser.
 
-**Deleting an account (D14).** Anyone with an account can delete it themselves from their account settings, after a confirmation that says it can't be undone. A Planner first cancels or finishes each launched Venture they plan that hasn't ended, through **Cancel Venture**. Deleting removes the person's email, name and sign-in, signs them out everywhere, and removes them from every Crew as **Remove from Crew** does, so their answers leave the counts. Pilot events keep only an account ID that no longer points to anyone. The [privacy policy](legal/privacy.md) describes it.
+### Deleting an account
+
+Decided by Dot, December 29, 2026 (D14). The checks for each rule, and what can't be erased at once, are in [Account deletion](account-deletion.md).
+
+1. **What goes.** Anyone with an account can delete it from **Settings**. Their email, name, sign-in, photos and the records tied to them are deleted for good.
+2. **Active Ventures first.** A Planner cancels each launched Venture that isn't over, one at a time or all together. Anything marked **Booked** is listed, because they still cancel it with the provider. **Let your Crew know** is offered and stays their choice.
+3. **Ventures they planned** are all deleted, past and cancelled ones too. The Crew loses the plan with them.
+4. **Links already shared** to a cancelled Venture show **This Venture was cancelled.** and nothing else, until its original last day ends, or for 30 days if no date was set.
+5. **Ventures other people planned.** The person's entry, availability, RSVP, permissions, requests, private links and ideas not in the plan are deleted, and their spot and claims are freed. This goes further than **Remove from Crew**, which keeps the entry hidden.
+6. **What the group decided stays,** without the person's name on it.
+7. **Guests** can delete their own answer from their private link, with no account. Someone who lost it can write to the privacy address.
+8. **Usage records** lose the person's identifiers. Only totals stay.
+9. **Safely.** The person confirms with a new code sent to their email. Once accepted, it can't be undone: access ends at once on every device, and the cleanup finishes by itself and is checked. The aim is 24 hours in active systems, which isn't promised to anyone until tests show it.
+10. **Limits.** The [privacy policy](legal/privacy.md) says what stays for a while in backups, at providers and in copies outside ifcancan.
+11. **After R1:** handing a Venture to another Planner, and keeping memories of past ones.
 
 ## Venture creation
 
@@ -143,9 +157,9 @@ Only the Planner can cancel a Venture, at any time after launch (D22). A child V
 | Side-plan Planners | Their side plan shows **[Side plan] was cancelled because [Venture] was.**, read-only, with its own list of **Booked** options and its own **Let your Crew know** card for their subgroup, because only they can cancel those bookings and their subgroup may have its own chat. |
 | Side-plan members | The side plan shows **[Side plan] was cancelled because [Venture] was.** |
 | Link previews | The Venture card shows **Cancelled** in place of the dates and deadline, as a stamp, and no photo, with a new card image address. Chats that saved the old card may keep showing it. |
-| Calendars | The feed keeps each event, renamed “Cancelled: [Title]”, marked cancelled and with no alarms, until the Venture’s original end date (or **Pick your dates by**, before a lock), then holds nothing. The Planner’s **Check in with your Crew** events go. A calendar file someone already added can’t change, which is why **Let your Crew know** matters. |
+| Calendars | The feed keeps each event, renamed “Cancelled: [Title]”, marked cancelled and with no alarms, until the Venture’s original end date (or **Pick your dates by**, before a lock), then holds nothing. It holds nothing at once if the Planner deletes their account. The Planner’s **Check in with your Crew** events go. A calendar file someone already added can’t change, which is why **Let your Crew know** matters. |
 
-A cancelled Venture never completes, so it is never a source for **Past Crew**. Cancelling is final in MVP: there is no reopen. **Exit Venture**, which deletes a Venture without telling anyone, shows only on past or cancelled Ventures and on ones with no group link (Dot, December 28, 2026). How long a cancelled Venture’s data is kept before it is deleted follows the general retention rule in the privacy policy (D14), not a rule of its own.
+A cancelled Venture never completes, so it is never a source for **Past Crew**. Cancelling is final in MVP: there is no reopen. **Exit Venture**, which deletes a Venture without telling anyone, shows only on past or cancelled Ventures and on ones with no group link (Dot, December 28, 2026). A cancelled Venture is deleted 90 days after its original last day, once the cleanup job exists (D14). If its Planner deletes their account first, it goes then, and its link keeps only the bare notice in [Deleting an account](#deleting-an-account).
 
 ### Budget amount and basis
 
@@ -346,7 +360,7 @@ When a Venture enters planning, the Plan Board shows what is settled and which d
 
 ## Routing and data
 
-These are proposed routes and data contracts. The implementation should map them onto the existing Vite, React, TypeScript and WILDSTROM CSS stack (hand-written CSS with no Tailwind; see the [design system](design-system.md)), adding Supabase in M1 and MapLibre GL JS with OpenFreeMap tiles in M5 (implementation plan D11, D12). GitHub Pages uses hash routing today. A future move to orivoir.com, hosted on Cloudflare (implementation plan D1), supports share previews.
+These are proposed routes and data contracts. The implementation should map them onto the existing Vite, React, TypeScript and hand-written CSS stack (no Tailwind; see the [design system](design-system.md)), adding Supabase in M1 and MapLibre GL JS with OpenFreeMap tiles in M5 (implementation plan D11, D12). GitHub Pages uses hash routing today. A future move to orivoir.com, hosted on Cloudflare (implementation plan D1), supports share previews.
 
 | Surface | Proposed route | Access |
 |---|---|---|
@@ -406,6 +420,9 @@ Launch records the Venture atomically, and repeated taps resume the same launch.
 - Two Crew members claim four chairs between them. Releasing one shows one still needed. Two concurrent requests for the last chair produce one success. A Viewer receives no list. A printout contains no claimant names.
 - A follow link shared with **Invite to follow** opens **Request to follow** and never joins the Crew. A preview of a **Request to follow** email leaves the request unsubmitted. In the ordinary one-tap flow, selecting the email button shows **Request sent** without code entry. Tapping it twice creates one pending request and takes no Crew spot.
 - A signed-in visitor can request to follow from a forwarded group link in one tap. A signed-out visitor completes the same request from a private link sent to their own inbox. A pending request grants no plan access. Approval makes the Venture visible under **Following** on another signed-in device. Revocation blocks direct access as well as removing the listing.
+- Kai answered in Dot’s Venture, added an idea Dot put in the plan and another Dot hasn’t, then deletes the account. Kai’s name, days, RSVP and waiting idea are gone, **Spots filled** drops by one, and the added idea stays with no name on it. Kai’s open tab on another device is refused at once.
+- A Planner with one active, one cancelled and one past Venture can’t delete the account until the active one is cancelled. Afterwards all three are gone. The links to the two cancelled ones read **This Venture was cancelled.** with no title, dates or name until their original last days end, and the past one’s link reads **This invitation isn’t available**.
+- Two guests named Maya answered the same Venture. One taps **Delete my answer** from their private link. The other’s answer is unchanged.
 - A Viewer cannot mutate a plan or receive redacted fields. Existing repository tests remain passing as the feature is implemented.
 
 ## Remaining ideation
@@ -533,6 +550,7 @@ The Planner signed off on this journey on November 18, 2026.
 | 0.69 | December 25, 2026 | Dot: **Add adults and children** started at 4 people and should start at one adult. Every **Family profile** had been saved with 2 adults and 2 children, chosen or not; it now starts with 1 and 0, and a saved 2 and 2 is cleared once. Usual numbers a Planner sets still apply to new Ventures, and saved Ventures keep their counts ([LAUNCH-04](user-stories.md#launch-04)). |
 | 0.71 | December 25, 2026 | ifcancan redesign step 2, the slide and the invitation. The Venture card becomes a 35 mm slide on the Plan Board’s cover, the invitation and the link preview, with the lit waves as the picture every Venture starts with; cover photos stay after R1. The invitation follows Dot’s approved mockup: slide, question, one sentence, the answer in a stitched frame, then **Log in or sign up**. Dot chose answer first (decision card), replacing the account-first order of December 12. **From [name]** and **Count you in? Respond by** leave the card. Claude’s wording: **Which dates work?** for proposed dates. The slide says ORIVOIR until the name changes. Answering without a name now moves to the name field. |
 | 0.95 | December 29, 2026 | One wordmark (Dot): in every header, on log in and on the invitation, **ifcancan** looks as it does in **Home**’s masthead, butter yellow over its stepped shades, at exactly the same size. The Venture card keeps its small mark with the name in red, and the one-sheet’s header now carries that same mark. No behavior change ([design system §1](design-system.md#1-brand)). |
+| 0.96 | December 29, 2026 | Dot approved the account deletion policy ([CREW-14](user-stories.md#crew-14), D14), which replaces v0.35’s shorter rule. Every Venture the person planned is deleted, a cancelled one’s link keeps a bare notice for a while, and their entries in other Crews are deleted instead of hidden. Usage records keep no account ID. Guests can delete their own answer ([CREW-15](user-stories.md#crew-15), the 52nd MVP story). Deleting the account overrides the 90 days a cancelled Venture is otherwise kept. Handing over a Venture and keeping memories wait until after R1. The docs also stop calling the design system WILDSTROM: that look is retired, and the design is ifcancan’s. Docs only. |
 | 0.91 | December 28, 2026 | Larger Venture cards, and a photo on each (Dot, an exception to the pause on new features before R1; it replaces “cover photos stay after R1” in v0.71). The slide becomes nearly square, after the projector slides Dot named as the inspiration, after a first mockup whose picture was too large. The link preview becomes the same slide with the app’s ground on both sides (Dot). This part is built, with no migration. One optional photo filling the window is planned next ([CREW-07](user-stories.md#crew-07)). v0.90 belongs to helping plan. |
 | 0.92 | December 28, 2026 | The Venture photo is built ([CREW-07](user-stories.md#crew-07)): **Add a photo** under the card, **Change photo**, **Move**, **Remove photo**, and the photo on the Plan Board, **Home**, lists, the invitation and the chat’s picture. Claude’s calls, for Dot to revise: one photo per Venture, in soft film colors rather than two inks; the button under the card instead of on it; the whole photo kept privately for **Move**; and the wording. |
 | 0.93 | December 28, 2026 | **Cancel Venture** is built ([CREW-13](user-stories.md#crew-13)), from a mockup Dot approved. **CANCELLED** is stamped on the slide in place of the dates, and the photo stops showing. Dot agreed that **Exit Venture**, which deletes without telling the Crew, shows only on past or cancelled Ventures. **Cancel Venture** isn’t offered once a Venture is over. Claude’s wording: “Sorry, [Title] is cancelled.”, “[Title] is cancelled. Let’s find another time.”, **It’s cancelled. Tell them in your group chat.**, **You’ll still need to cancel your bookings**, **Past and cancelled**, **[Planner] cancelled it. It was set for [dates].** and **Copy message**. Side plans, **Following** and the calendar feed get their part when they’re built. One migration. |
