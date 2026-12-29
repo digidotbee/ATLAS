@@ -16,6 +16,7 @@ import { InviteCrew } from './InviteCrew';
 import { ChangeDate } from './ChangeDate';
 import { LetCrewKnow } from './LetCrewKnow';
 import { NudgeCard, useNudge } from './NudgeCard';
+import { PlannerReminders } from './Reminders';
 import { SpotRequests } from './SpotRequests';
 import { canChangeDate } from '../domain/dateChange';
 import { useCrewRoster } from './useCrewRoster';
@@ -255,6 +256,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
             <BudgetPill trip={trip} />
             {!fixed && <a className="list-row" href={href({page:'trip', id:trip.id, tab:'dates'})}><CalendarDays size={18} aria-hidden />Review dates<ChevronRight size={18} aria-hidden /></a>}
             {canChangeDate(trip) && <button ref={changeLink} type="button" className="list-row" onClick={() => setChanging(true)}><CalendarDays size={18} aria-hidden />Change the date<ChevronRight size={18} aria-hidden /></button>}
+            {trip.groupToken && <PlannerReminders ventureId={trip.id} />}
           </div>
         </InviteCrew>
         </>}

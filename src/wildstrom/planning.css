@@ -265,5 +265,13 @@ ol.how > li > * + * {
 .when-picker select { width: 100%; min-height: 48px; margin-top: 4px; }
 .plan-board .when-picker { margin: 12px 0 16px; }
 
+/* Reminders from someone's own calendar (CREW-11), on the invitation and the Plan Board. */
+.reminders-body { display: flex; flex-wrap: wrap; gap: 12px 10px; padding: 4px 0 16px; }
+.reminders .reminders-body > p { flex: 1 0 100%; margin: 0; color: var(--ink-soft); font: 400 15px/20px var(--sans); }
+.reminders .reminders-body > .btn { flex: 1 0 auto; max-width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.reminders .reminders-body > .btn-ghost { flex-grow: 0; }
+.reminders .reminders-body > .btn[aria-disabled] { opacity: .5; }
+.invite-screen .reminders { border-block: 1px solid var(--line); }
+
 /* A Planner's nudge (CREW-12) sits where Let your Crew know does, with the same choices. */
 .nudge .let-crew-choices label { text-wrap: pretty; }

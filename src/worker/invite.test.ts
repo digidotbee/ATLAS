@@ -224,6 +224,46 @@ describe('invite link previews', () => {
     timeout.mockRestore();
   });
 
+  describe('the calendar', () => {
+    const FEED = { uid: 'abc', title: 'Cabin', planner: 'Maya', time_zone: 'UTC', group_token: TOKEN, start: '2099-01-22', end: '2099-01-24',
+      start_time: null, end_time: null, opt_in_by: null, rsvp_by: null, cancelled: false, changed_at: '2026-12-29T00:00:00Z', venture_id: null };
+    const get = (query = '', method = 'GET') => new Request(`https://orivoir.com/invite/${TOKEN}/calendar.ics${query}`, { method });
+    const answering = (body: unknown, status = 200) => {
+      const { env: e, calls } = env(null);
+      const asked = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify(body), { status }));
+      vi.stubGlobal('fetch', asked);
+      return { e, calls, asked };
+    };
+
+    it('CREW-11 serves the Venture as a calendar, or as a file to add once', async () => {
+      const { e, calls, asked } = answering(FEED);
+      const res = await handle(get(), e, null);
+      expect(res.headers.get('content-type')).toBe('text/calendar; charset=utf-8');
+      expect(res.headers.get('content-disposition')).toMatch(/^inline/);
+      expect(await res.text()).toContain('SUMMARY:Cabin\r\n');
+      expect(asked.mock.calls[0][0]).toContain('/rpc/calendar_feed');
+      expect(asked.mock.calls[0][1].body).toBe(JSON.stringify({ feed_token: TOKEN }));
+      expect((await handle(get('?file'), e, null)).headers.get('content-disposition')).toBe('attachment; filename="ifcancan.ics"');
+      const head = await handle(get('', 'HEAD'), e, null);
+      expect([head.status, await head.text()]).toEqual([200, '']);
+      expect(calls).toEqual([]);
+    });
+
+    it('CREW-14 an address nothing answers to is an empty calendar, so the events go', async () => {
+      const res = await handle(get(), answering(null).e, null);
+      expect(res.status).toBe(200);
+      expect(await res.text()).not.toContain('VEVENT');
+    });
+
+    it('CREW-11 when the database can’t answer, calendars are told to try later and keep what they have', async () => {
+      expect((await handle(get(), answering({}, 500).e, null)).status).toBe(503);
+      const { e } = answering(FEED);
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('timed out'); }));
+      expect((await handle(get(), e, null)).status).toBe(503);
+      expect((await handle(get(), { ASSETS: e.ASSETS } as Env, null)).status).toBe(503);
+    });
+  });
+
   it('CREW-07 words added to a picture\'s address don\'t draw it again', async () => {
     const { env: e } = env(open);
     const draw = vi.fn(async () => new Uint8Array([1]));

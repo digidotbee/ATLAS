@@ -190,6 +190,8 @@ export interface CrewApi {
   crewRoster(ventureId: string): Promise<CrewMember[]>;
   /** Frees the member's spot and revokes their private response access (CREW-05). */
   removeFromCrew(memberId: string): Promise<void>;
+  /** A new secret address for the Planner's own calendar (CREW-12). */
+  plannerCalendar(ventureId: string): Promise<string>;
   /** Makes a lapsed member active again with their earlier answers and private access (CREW-08). */
   letBackIn(memberId: string): Promise<LetBackInResult>;
   /** Approves a member to see home addresses, or takes it back (BOARD-06). */

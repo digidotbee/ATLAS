@@ -10,6 +10,7 @@
  * still opens with ifcancan's own title, so a message without a card keeps a readable link.
  */
 import { CARD_HEIGHT, CARD_WIDTH, cardDescription, previewBarColor, previewDates, previewLine, runsInPlannerOrder, type CardFields } from '../domain/ventureCard';
+import { calendarText, type CalendarFeed } from '../domain/calendarFeed';
 import { cardVersion } from './cardImage';
 import { secured } from './headers';
 import { photoId } from '../cloud/photos';
@@ -49,6 +50,7 @@ const PREVIEW_TIMEOUT_MS = 3000;
 const INVITE_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/?$/;
 const CARD_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/card\.(?:png|jpg)$/;
 const PHOTO_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/photo\.jpg$/;
+const CALENDAR_PATH = /^\/invite\/([A-Za-z0-9_-]{16,128})\/calendar\.ics$/;
 
 export function inviteToken(pathname: string): string | null {
   return INVITE_PATH.exec(pathname)?.[1] ?? null;
@@ -147,8 +149,11 @@ export function withPreview(html: string, fields: CardFields, pageUrl: string, i
 }
 
 /** Asks a database function about a group link, as anyone with the link could. */
-async function ask(env: Env, name: string, token: string, fetcher: typeof fetch = fetch): Promise<unknown> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return null;
+async function ask(env: Env, name: string, token: string, fetcher: typeof fetch = fetch, argument = 'group_token', mustAnswer = false): Promise<unknown> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+    if (mustAnswer) throw new Error('No database');
+    return null;
+  }
   const response = await fetcher(`${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: {
@@ -156,10 +161,11 @@ async function ask(env: Env, name: string, token: string, fetcher: typeof fetch 
       'content-type': 'application/json',
       accept: 'application/json',
     },
-    body: JSON.stringify({ group_token: token }),
+    body: JSON.stringify({ [argument]: token }),
     // A slow database can't hold up the invitation page: it opens without the preview's tags.
     signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
   });
+  if (!response.ok && mustAnswer) throw new Error(`The database answered ${response.status}`);
   return response.ok ? response.json() : null;
 }
 
@@ -187,6 +193,8 @@ export async function handle(request: Request, env: Env, draw: DrawCard | null, 
   if (imageToken && draw) return cardImage(request, env, imageToken, draw, cache);
   const pictured = PHOTO_PATH.exec(url.pathname)?.[1];
   if (pictured) return photo(request, env, pictured, cache);
+  const subscribed = CALENDAR_PATH.exec(url.pathname)?.[1];
+  if (subscribed) return calendar(request, env, subscribed);
   const token = inviteToken(url.pathname);
   if (!token) return secured(await env.ASSETS.fetch(request));
   // The app's shell: index.html, as the single-page app setting serves it for every route.
@@ -232,6 +240,28 @@ async function photo(request: Request, env: Env, token: string, cache: ImageCach
   if (!cached) await cache?.put(key, picture(`public, max-age=${PICTURE_SECONDS}`)).catch(() => undefined);
   // Only this visitor's browser keeps it, for a day.
   return secured(headOf(request, picture(`private, max-age=${PICTURE_SECONDS}`)));
+}
+
+/**
+ * A Venture's calendar (CREW-11, CREW-12), for a calendar app that comes back for changes, or once as a file.
+ * An address nothing answers to gets an empty calendar, so a deleted Venture leaves the calendars that hold it.
+ * If the database can't be asked, the app is told to try later and keeps what it has.
+ */
+async function calendar(request: Request, env: Env, token: string): Promise<Response> {
+  const url = new URL(request.url);
+  let feed: CalendarFeed | null;
+  try {
+    feed = (await ask(env, 'calendar_feed', token, fetch, 'feed_token', true)) as CalendarFeed | null;
+  } catch {
+    return secured(new Response('Try again later', { status: 503, headers: { 'retry-after': '600', 'cache-control': 'no-store' } }));
+  }
+  return secured(headOf(request, new Response(calendarText(feed, url.origin), {
+    headers: {
+      'content-type': 'text/calendar; charset=utf-8',
+      'content-disposition': `${url.searchParams.has('file') ? 'attachment' : 'inline'}; filename="ifcancan.ics"`,
+      'cache-control': 'private, max-age=300',
+    },
+  })));
 }
 
 /** A photo as the address inside the card's drawing. */
