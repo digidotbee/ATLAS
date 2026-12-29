@@ -33,7 +33,7 @@ const weekend = (): Trip => ({
   availability: { earliestDeparture: '2027-06-04', latestReturn: '2027-06-06', preferredRanges: [], excludedRanges: [], proposedRanges: [{ start: '2027-06-04', end: '2027-06-06' }], struckDays: [], lengthNights: 2 },
 });
 
-function withCrew(trip: Trip, repo = fakeRepo()): FakeRepo {
+function withCrew(trip: Trip, repo = fakeRepo({ id: 'u1', email: 'planner@example.test' })): FakeRepo {
   repo.rosters.set(trip.id, [
     { id: 'm2', name: 'Cora Bell', loggedIn: true, photoUrl: 'https://storage.example/c.jpg', answered: true, days: ['2027-06-04', '2027-06-05', '2027-06-06'], rsvp: null },
     { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: true, days: ['2027-06-05'], rsvp: null },
@@ -51,7 +51,7 @@ afterEach(() => {
 describe('Who', () => {
   it('DATE-04 shows who is going and who can’t make it, with attendance counted apart from spots', async () => {
     const trip = weekend();
-    const repo = fakeRepo();
+    const repo = fakeRepo({ id: 'u1', email: 'planner@example.test' });
     repo.rosters.set(trip.id, [
       { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'in' },
       { id: 'm2', name: 'Ben', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'out' },
@@ -66,7 +66,7 @@ describe('Who', () => {
 
   it('CREW-05 someone who answered for others shows how many, and every count is of people', async () => {
     const trip = { ...weekend(), maxCrewOptIns: 6 };
-    const repo = fakeRepo();
+    const repo = fakeRepo({ id: 'u1', email: 'planner@example.test' });
     repo.rosters.set(trip.id, [
       { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'in', party: 3 },
       { id: 'm2', name: 'Ben', loggedIn: false, photoUrl: null, answered: false, days: [], rsvp: 'out', party: 1 },
@@ -103,6 +103,7 @@ describe('Who', () => {
     expect(rows[0].querySelector('img')?.getAttribute('src')).toBe('https://storage.example/c.jpg');
     expect(rows[1].textContent).toContain('Linda · Saturday works');
     expect(rows[1].querySelector('img')).toBeNull();
+    expect(rows[1].querySelector('.who-avatar')?.textContent).toBe('L');
   });
 
   it('BOARD-06 offers each person’s approval only once a place is someone’s home, off until the Planner turns it on', async () => {
@@ -178,7 +179,7 @@ describe('Who', () => {
     const base = weekend();
     const trip: Trip = { ...base, chosenDateId: 'd1', rsvpBy: '2026-01-01T23:59',
       dateOptions: [{ ...blankDateOption(), id: 'd1', start: '2096-06-04', end: '2096-06-06', fixedDates: true }] };
-    const repo = fakeRepo();
+    const repo = fakeRepo({ id: 'u1', email: 'planner@example.test' });
     repo.rosters.set(trip.id, [
       { id: 'm2', name: 'Marcus', loggedIn: true, photoUrl: null, answered: true, days: ['2027-06-05'], rsvp: null, lapsed: true },
       { id: 'm1', name: 'Linda', loggedIn: false, photoUrl: null, answered: true, days: ['2027-06-05'], rsvp: 'in' },

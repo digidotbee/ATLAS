@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.104. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** The date ranking change still needs a [phone check](#phone-checks-still-to-do).
+**Last updated December 29, 2026,** at PRD v0.104. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
 
 ## Start here
 
@@ -56,6 +56,8 @@ These close M3, and the last one CREW-11. Dot does them on real phones, each wit
 - Calendar reminders on an iPhone, an Android phone and a computer: the event arrives with its alarm, and a subscribed one changes after the date does. Whether each app keeps the alarms is unconfirmed.
 
 **Date ranking** ([DATE-01](user-stories.md#date-01), [DATE-03](user-stories.md#date-03)). Compare both production builds on the same phone and synthetic Venture. Record the first load separately, then time opening the Plan Board, opening Review dates and tapping a different day ten times each. Capture a performance trace and check that the highlighted dates, attendance and lock button agree.
+
+**Crew refreshes** ([CREW-05](user-stories.md#crew-05), [CREW-09](user-stories.md#crew-09), [BOARD-02](user-stories.md#board-02)). On the same phone, compare opening and returning to Dates, Who and the Plan Board on a linked test Venture with and without photos. For one refresh each, expect one Crew call on Dates, two on Who and three on the board. Only Who signs photos, in one batch when needed. Record request names and counts only. Check sign-out and changing accounts with a refresh pending.
 
 ## Moving to ifcancan.app
 

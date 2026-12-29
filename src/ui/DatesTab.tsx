@@ -42,7 +42,7 @@ export function DatesTab({ trip, update }: TabProps) {
   // unlocking would reopen voting without telling the Crew. Travel-window dates keep their own path.
   const keepsLock = !!trip.groupToken && !!locked && !locked.fromWindowId;
   const legacy = trip.dateOptions.filter((d) => d.legacyAvailability);
-  const { inAccount, members, error } = useCrewRoster(trip);
+  const { inAccount, members, error } = useCrewRoster(trip, 'dates');
   const runs = proposedRuns(trip.availability);
   // In an account, a proposed date is locked from the counts per day, the only calendar here (Dot,
   // December 23, 2026). A date nobody proposed goes through **Change proposed dates** first.
