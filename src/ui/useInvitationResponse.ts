@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCloud } from '../state/store';
 import { isAsking, isKeeping, saveResponseToken, savedResponseToken, setAsking, setKeeping, type CrewApi, type CrewIdeas, type CrewPlan, type Invitation, type Rsvp, type SpotRequest } from '../cloud/crew';
 
@@ -30,10 +30,10 @@ function sendResponse(
     : crew.joinVenture({ ...identity, days: answer.days });
 }
 
-/** Someone let back in can RSVP after RSVP by, when the invitation itself no longer can (CREW-08). */
 /** What the server answers once the Venture is cancelled (20261229020000_cancel_venture.sql). */
 const CANCELLED = 'This Venture was cancelled';
 
+/** Someone let back in can RSVP after RSVP by, when the invitation itself no longer can (CREW-08). */
 const forMember = (invite: Invitation, me: { rsvpOpen?: boolean; letBackIn?: boolean }): Invitation & { letBackIn?: boolean } =>
   ({ ...invite, rsvpOpen: me.rsvpOpen ?? invite.rsvpOpen, letBackIn: me.letBackIn });
 
@@ -151,7 +151,7 @@ export function useInvitationResponse(token: string) {
     crew.crewIdeas(token, planFor || null).then((next) => { if (live) setHelping(next); }, () => {});
     return () => { live = false; };
   }, [crew, token, planFor, looked]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (planFor === null) return;
     const onShow = () => { if (document.visibilityState === 'visible') setLooked((n) => n + 1); };
     document.addEventListener('visibilitychange', onShow);
@@ -160,7 +160,8 @@ export function useInvitationResponse(token: string) {
 
   const waiting = spot?.status === 'asked';
   // The Planner may make room while this page waits in another tab: look again when it comes back.
-  useEffect(() => {
+  // Listening starts as the page says so, so coming back right then isn't missed.
+  useLayoutEffect(() => {
     if (!waiting) return;
     const onShow = () => { if (document.visibilityState === 'visible') reload(); };
     document.addEventListener('visibilitychange', onShow);

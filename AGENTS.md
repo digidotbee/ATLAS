@@ -18,7 +18,7 @@ For the Venture creation wizard and the four MVP roles, follow [Venture launch](
 
 For **Invite your Crew**, the Venture card, account-free responses, Date Lock-In and **RSVP by**, follow [Crew invitations](docs/crew-invitations.md). ifcancan sends no Crew invitations; the Planner shares the group link from their own phone. The guide includes the data contract, acceptance scenarios, and source references with licenses.
 
-For WILDSTROM, read [the design system](docs/design-system.md) before any UI change. Edit canonical tokens in `src/wildstrom/tokens.json`, regenerate with `npm run sync:design`, and add component rules to their owning stylesheet rather than a new global override layer. `npm run check:design` must pass. Use the developer-only `/wildstrom.html` showcase and verify desktop and phone widths. There is one look for everyone, with no themes. Dot is redesigning the app as ifcancan in steps (design system, top): keep the jobs of its colors (coral primary buttons and links, sky chosen, butter for notice) and keep Fugaz One to the headline moments it names. Every Venture is drawn as one 35 mm slide (design system §9). Any view that needs waves reuses the **lit waves** in design system §9; never redraw them. On the Venture card, no shape crosses or touches text. **Every part that expands, in every new or changed component, uses `Reveal`** (`src/ui/Reveal.tsx`, [design system §10](docs/design-system.md#10-motion)); never write another expanding animation or show the part at once.
+For WILDSTROM, read [the design system](docs/design-system.md) before any UI change. Edit canonical tokens in `src/wildstrom/tokens.json`, regenerate with `npm run sync:design`, and add component rules to their owning stylesheet rather than a new global override layer. `npm run check:design` must pass. Use the developer-only `/wildstrom.html` showcase and verify desktop and phone widths. There is one look for everyone, with no themes. The ifcancan redesign is finished (design system, top): keep the jobs of its colors (coral primary buttons and links, sky chosen, butter for notice) and keep Fugaz One to the headline moments it names. Every Venture is drawn as one 35 mm slide (design system §9). Any view that needs waves reuses the **lit waves** in design system §9; never redraw them. On the Venture card, no shape crosses or touches text. **Every part that expands, in every new or changed component, uses `Reveal`** (`src/ui/Reveal.tsx`, [design system §10](docs/design-system.md#10-motion)); never write another expanding animation or show the part at once.
 
 ## How to work
 
@@ -27,11 +27,15 @@ For WILDSTROM, read [the design system](docs/design-system.md) before any UI cha
 - Flag scope creep, risks and contradictions directly, even when nobody asked. When sources disagree, point out the conflict instead of choosing.
 - Mark anything you couldn't verify as unconfirmed, and cite sources for prices, limits and terms. Correct your own mistakes openly.
 - Report what you ran and what it showed. Don't claim a check passed that you didn't run.
+- Show Dot a mockup before building a new screen. Run [Impeccable](https://github.com/digidotbee/impeccable)'s (a design reviewer) critique and audit on it first, from outside this repo, and say what you fixed and what you left.
+- Keep screens and copy brief. Dot's rule is "less is more", and Dot wants to hear when a cut goes too far.
 
 ## Approval
 
 - Show Dot the exact change and get explicit approval before any push, merge, branch deletion, message, purchase or other change outside your workspace.
 - "Push" or "open the PR" approves pushing that branch and opening the PR. Only "merge" approves a merge.
+- A new migration runs before its pull request merges. Give Dot the SQL to paste into `orivoir-staging`, and get a yes that it ran before you merge.
+- Merging deploys `main` to the live site. Watch that run finish, and tell Dot if it fails.
 - Praise isn't approval, and agreeing with a recommendation is a decision, not permission to push.
 
 ## Working in lanes
@@ -39,9 +43,8 @@ For WILDSTROM, read [the design system](docs/design-system.md) before any UI cha
 Several sessions can work at once, one per lane. The handoff's [Active lanes](docs/handoff.md#active-lanes) table says which lanes exist, what each owns and what each is working on now.
 
 - **Start by checking:** `git fetch origin`, the open PRs, and the *Active lanes* table. If another lane's open PR touches the files you need, stop and tell Dot.
-- **Stay in your lane.** If a task needs files another lane owns, describe it to Dot instead of doing it. She decides which lane takes it.
+- **Stay in your lane.** If a task needs files another lane owns, describe it to Dot instead of doing it. Dot decides which lane takes it.
 - **Only the Build lane** adds migrations under `supabase/migrations/`, dependencies in `package.json`, or changes to CI workflows.
-- **Shared files:** the PRD revision history, the plan's *Decisions made* log and the handoff. Before asking Dot to merge, rebase onto `origin/main` and diff your additions against `main` to make sure no other lane's text was dropped.
+- **Shared files:** the PRD revision history, the plan's *Decisions made* log and the handoff. Before asking Dot to merge, rebase onto `origin/main` and diff your additions against `main` to make sure no other lane's text was dropped. Never `git reset` your work onto a newer `main`: that undoes what others merged. Two open pull requests can't share a PRD version, so check the open ones before taking the next number.
 - **In the handoff,** update only your own lane's row, the *Last updated* line, and status your PR changes. A lane that finishes its work says so in its row.
-- **Approvals don't change.** Each PR needs Dot's own "open a pull request" and "merge". She merges one at a time, so the second PR rebases after the first merges.
-- **Lane 4 (Cloudflare host, M1 part 4)** opens only after M1 part 2 merges, because both change routing. Until then it belongs to the Build lane.
+- **Approvals don't change.** Each PR needs Dot's own "open a pull request" and "merge". They merge one at a time, so the second PR rebases after the first merges.

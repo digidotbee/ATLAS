@@ -6,24 +6,25 @@ Picking up the build? Start with the [handoff](docs/handoff.md).
 
 The [living PRD](docs/prd.md) records the product decisions. The [user stories](docs/user-stories.md) define the acceptance criteria. The [implementation plan](docs/implementation-plan.md) sets the build order.
 
-For the agreed creation wizard and the four MVP roles, see [Venture launch](docs/venture-launch.md). Sharing invitations, joining, Date Lock-In and **RSVP by** are specified in [Crew invitations](docs/crew-invitations.md) and are not built yet. UI tokens and components are in [the WILDSTROM design system](docs/design-system.md).
+For the agreed creation wizard and the four MVP roles, see [Venture launch](docs/venture-launch.md). Sharing invitations, joining, Date Lock-In and **RSVP by** are specified in [Crew invitations](docs/crew-invitations.md). UI tokens and components are in [the WILDSTROM design system](docs/design-system.md).
 
-[GitHub Pages](https://digidotbee.github.io/ATLAS/) serves the deployed build. The features below describe this branch.
+The live site is [orivoir.com](https://orivoir.com). [GitHub Pages](https://digidotbee.github.io/ATLAS/) serves a browser-only copy with no accounts.
 
 ## How it works
 
 1. Start with a place or a vibe. Choose a fixed date or propose dates, set the planning headcount, then set or skip a budget and launch.
 2. Both schedules open the [Plan Board](docs/plan-board.md). Use **Review dates** while the schedule is open. Plan on a day or for the **Whole Venture**.
-3. Choose **+ Add to the Venture**. Type an answer and **Lock it in** to add it immediately. To leave the choice open, use **Ask Collaborators for ideas** or **Share as an idea**.
+3. Choose **+ Add to the Venture**. Type an answer and **Lock it in** to add it immediately. To leave the choice open, use **Save as a question**.
 4. For a potluck, pick **Food → Potluck**. Use **What to bring** for dishes, shared gear or things each person needs. **My list** keeps packed checkmarks on this device.
-5. **Edit Venture** opens details on the board. The budget pill opens costs and the target. Find **Print one-sheet** in the Venture actions menu.
+5. **Invite your Crew** shares one link in the group chat. Friends pick dates or RSVP without an account, then see the plan. With an account, they can also help plan.
+6. **Edit Venture** opens details on the board, and **Cancel Venture**. The budget pill opens costs and the target. Find **Print one-sheet** in the Venture actions menu.
 
-This increment gives the Planner a working board. The Planner can try questions, votes and claims privately. No invitation is sent. Real Crew access, simultaneous claims, plan comparison and child Ventures remain in the [implementation plan](docs/implementation-plan.md).
+Votes on ideas, shared supply claims, plan comparison, the shared budget and side plans remain in the [implementation plan](docs/implementation-plan.md).
 
 ## Saving
 
 - Browser-only builds save Ventures on this site in this browser. Settings offers a JSON backup and optional private Gist sync.
-- Account-enabled builds use email-code sign-in. The Planner can import browser Ventures into the account. Imported briefs stay private drafts, and a connected Gist is export-only in this mode. See the [handoff](docs/handoff.md#m1-part-3-as-built).
+- Account-enabled builds use email-code sign-in. The Planner can import browser Ventures into the account. Imported briefs stay private drafts, and a connected Gist is export-only in this mode. See the [build history](docs/archive/build-history.md#m1-part-3-as-built).
 - Packed checkmarks stay outside Venture backups, account saves and print. A duplicate keeps the supply requests and clears the commitments.
 
 ## Development

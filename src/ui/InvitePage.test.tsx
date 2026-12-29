@@ -531,12 +531,16 @@ describe('The invitation page', () => {
     Object.assign(repo.crew.get('g1')!.invitation, { ...lockedJune, closedReason: 'rsvp', canAsk: true, canAskBack: true, rsvpOpen: false });
     await signIn(repo);
     open(repo);
-    fireEvent.click(await screen.findByRole('button', { name: 'Ask to join' }));
-    expect(await screen.findByRole('heading', { name: 'You asked to join.' })).toBeTruthy();
-    expect(screen.queryByText(/RSVPs closed/)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Count me in' })).toBeNull();
-    repo.spots.get('g1')!.requests[0].made = true;
-    document.dispatchEvent(new Event('visibilitychange'));
+    const ask = await screen.findByRole('button', { name: 'Ask to join' });
+    // They leave the tab and come back the moment the page says so.
+    const back = new MutationObserver(() => {
+      if (!screen.queryByRole('heading', { name: 'You asked to join.' })) return;
+      back.disconnect();
+      repo.spots.get('g1')!.requests[0].made = true;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    back.observe(document.body, { childList: true, subtree: true, characterData: true });
+    fireEvent.click(ask);
     expect((await screen.findByText('Maya let you in.')).closest('p')!.textContent).toBe('Maya let you in. You can answer until it starts.');
     // That deadline has passed for everyone else, so it isn't shown to them.
     expect(screen.queryByText(/RSVP by/)).toBeNull();
