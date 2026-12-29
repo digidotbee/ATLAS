@@ -161,7 +161,7 @@ M4 part 4 ([CREW-08](user-stories.md#crew-08), [PRD v0.65](prd.md#date-lock-in))
 
 ## Who from the people count
 
-Dot found the **Who** link beside **Invite your Crew** confusing (December 24). **Edit Venture**, with a pencil, takes its place at the top of the Plan Board's cover (`InviteCrew.tsx`). The last part of the count under the card opens **Who** (`PeopleCount` in `PlanBoard.tsx`): **8 people** in **1 of 10 spots filled · 8 people**, or the spots filled until a headcount is set, which is Claude's call for Dot to revise. PRD v0.66, [CREW-05](user-stories.md#crew-05), no migration. Merged in #130 (December 24).
+Dot found the **Who** link beside **Invite your Crew** confusing (December 24). **Edit Venture**, with a pencil, takes its place at the top of the Plan Board's cover (`InviteCrew.tsx`). The last part of the count under the card opens **Who** (`PeopleCount` in `PlanBoard.tsx`): **8 people** in **1 of 10 spots filled · 8 people**, or the spots filled until a headcount is set, which is Claude's call for Dot to revise. PRD v0.66, [CREW-05](user-stories.md#crew-05), no migration. Merged in #130 (December 24). Since PRD v0.94 the whole count is one link, because Dot expected the spots filled to open **Who** too (December 28; `fix/spots-filled-link`, no migration).
 
 ## Ask for a spot
 

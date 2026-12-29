@@ -81,16 +81,17 @@ describe('Share in the header (LAUNCH-06)', () => {
 });
 
 describe('The way to Who and Edit Venture (CREW-05)', () => {
-  it('CREW-05 the headcount opens Who, after the spots filled', async () => {
+  it('CREW-05 the spots filled and the headcount are one link to Who', async () => {
     const trip = party({ headcountSet: true });
     await show(trip, [member('Ana', [])], true);
-    const link = await screen.findByRole('link', { name: '4 people, see who' });
+    const link = await screen.findByRole('link', { name: '1 of 6 spots filled · 4 people, see who' });
     expect(link.getAttribute('href')).toContain(`/ventures/${trip.id}/who`);
-    expect(link.parentElement!.textContent).toBe('1 of 6 spots filled ·4 people');
+    expect(link.textContent).toBe('1 of 6 spots filled · 4 people');
+    expect(screen.getAllByRole('link', { name: /see who/ })).toHaveLength(1);
     expect(screen.queryByRole('link', { name: 'Who' })).toBeNull();
   });
 
-  it('CREW-05 the spots filled open Who until a headcount is set', async () => {
+  it('CREW-05 the spots filled open Who before a headcount is set', async () => {
     const trip = party();
     await show(trip, [member('Ana', [])], true);
     const link = await screen.findByRole('link', { name: '1 of 6 spots filled, see who' });
