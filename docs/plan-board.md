@@ -35,6 +35,8 @@ The title is editable. Opening a prompt saves nothing. **Lock it in** is the mai
 
 Someone the Planner approved on **Who** adds ideas from the plan on their invitation (PRD v0.90, [BOARD-02](user-stories.md#board-02)). Each stands in its day as **[Name]’s idea**, with **Add to the plan** and **Set aside**. The open questions on this board still don’t reach the Crew.
 
+If the person deletes their account, an idea already in the plan stays, with no name on it. One still waiting or set aside is deleted ([Account deletion](account-deletion.md), not built). The plan keeps the idea’s words, so a name typed into them stays until someone asks for it to go.
+
 ## Places and homes
 
 Once **Where** has a place, **Edit details** asks **Public place** or **Someone’s home** (`placeKind` on the option, PRD v0.86, [BOARD-06](user-stories.md#board-06)). Changing a public place’s text clears the mark, so a new address is asked about again. A home then adds **Can see home addresses** beside each person on **Who**, off until the Planner turns it on (`memberships.sees_homes`, set by `set_sees_homes`).
@@ -63,7 +65,7 @@ A potluck and a hike use the same list. Open it from any day or from **Potluck**
 
 [Collaborators](user-stories.md#flow-03) can suggest ideas. All active Crew can vote on open choices and claim their own units, including Attendees using a private guest credential. A [Viewer](user-stories.md#view-03) has neither permission and receives no list or claim data.
 
-M5 needs server-authorized records. Keep the private Planner row out of Crew responses. Derive the actor from membership, recheck access, revision and available units in a single transaction, and return current quantities on conflict. Release a departing member’s claims. Test two sessions racing for the last unit, removal during an edit, and redaction for Viewers. Local reducer checks alone cannot enforce this across devices.
+M5 needs server-authorized records. Keep the private Planner row out of Crew responses. Derive the actor from membership, recheck access, revision and available units in a single transaction, and return current quantities on conflict. Release a departing member’s claims, and delete their claims and votes when they delete their account. Test two sessions racing for the last unit, removal during an edit, and redaction for Viewers. Local reducer checks alone cannot enforce this across devices.
 
 ## Verification
 

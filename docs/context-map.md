@@ -8,10 +8,11 @@ For product work, find the affected story IDs in [user stories](user-stories.md)
 
 | Work | Additional reading and checks |
 | --- | --- |
-| Any visual change | Read the [design system](design-system.md) first. Inspect the component, owning stylesheet and tokens. Compare before and after at phone and desktop widths. Follow all WILDSTROM checks. |
+| Any visual change | Read the [design system](design-system.md) first. Inspect the component, owning stylesheet and tokens. Compare before and after at phone and desktop widths. Run `npm run check:design`. |
 | Anything that expands or collapses | Use `Reveal` or `Details` from `src/ui/Reveal.tsx`, as [design system §10](design-system.md#10-motion) describes. It is the treatment for every new expanding component. |
 | Wizard or scheduling | [Venture launch](venture-launch.md), plus [Crew invitations](crew-invitations.md) for shared dates and [reminders](calendar-reminders.md) for calendar exports |
 | Crew, sign-in or sharing | [Crew invitations](crew-invitations.md), relevant access rules, privacy requirements and tests |
+| Deleting an account or an answer | [Account deletion](account-deletion.md), the [privacy policy](legal/privacy.md) and the [terms](legal/terms.md). A new place that stores something about a person gets a row in the guide. |
 | Board or claims | [Plan Board](plan-board.md) and linked visibility rules |
 | Workflow documentation only | Instructions, affected guides and inbound links. Check that references resolve. |
 | Any new wording Dot hasn't chosen | Add it to [wording Claude drafted](claude-drafted-copy.md). |

@@ -1,7 +1,7 @@
-# WILDSTROM Design System
-### Source of Truth — ifcancan Adventure Planner
+# ifcancan Design System
+### Source of Truth
 
-> **The look changed on December 25, 2026.** Dot is redesigning the app as **ifcancan**, in six steps. Step 1, the foundation (this document), sets the colors, type, buttons, fields, header and phone bar for every screen. Step 2 brought the slide and the invitation; step 3, with the new name, brought **Home**, **Ventures**, log in and the launch steps. The remaining screens follow.
+> **ifcancan has its own design identity. WILDSTROM, the look before December 25, 2026, is retired** (Dot, December 29, 2026): no Storm or Daylight, no gold, no Fraunces. The redesign is finished on every screen. Files and folders still named `wildstrom` hold today's styles, and the change log keeps the old name in its dated entries.
 >
 > `src/wildstrom/tokens.json` is the canonical token source; `tokens.generated.css` is generated and must not be hand edited. `src/theme.css` is the ordered entry point, and component rules live in the modules it imports. Every UI change updates its module, the tokens if affected and this document in the same pull request, and adds a line to the change log (§13).
 
@@ -76,7 +76,7 @@ Flat. Nothing is raised and nothing grows under the pointer; hover changes color
 
 ### Library
 
-WILDSTROM uses **[Lucide React](https://lucide.dev)** (MIT license) as its icon foundation.  
+ifcancan uses **[Lucide React](https://lucide.dev)** (MIT license) as its icon foundation.  
 No custom SVG files. No generator script. Import and render directly.
 
 - **Package:** `lucide-react`
@@ -181,7 +181,7 @@ import { Icon } from '@/ui/Icon';
 - **Home:** at most 1210px wide. Before the first Venture, the printed picture (4:3 on phones, 2:1 beside the headline from 800px; `public/home/`), the headline with its end in coral, one sentence and **Plan something**, then **How it works** (`src/ui/Welcome.tsx`): three steps, side by side from 800px, each a small picture made from the app's own slide and calendar. The pictures are decoration and never look tappable. After that, **Next up** and the next Venture's slide with **Open it**, then rows.
 - **Venture rows (`.venture-row`):** thin rules between them, no boxes. A 6:5 printed picture, 104px wide (80px under 360px), in a light line, the title in Bebas Neue sky, then dates, place and budget. The picture is the sea in one of three inks (coral, butter, sky), picked from the Venture's ID so it never changes; the Venture’s photo takes its place (PRD v0.92). Two columns from 800px.
 - **Phone bar:** Home, Ventures and Planner on deep teal, each an icon over its label; the current one is coral with a thin rule under it.
-- **Lit waves (reusable, from the approved C Waves art, Dot, December 3, 2026):** WILDSTROM's wave art for any view that needs it, not only the Venture card. Five layered waves along the bottom of a surface, with no sun; the crests catch the light. Reuse this exact drawing; don't redraw it.
+- **Lit waves (reusable, from the approved C Waves art, Dot, December 3, 2026):** ifcancan's wave art for any view that needs it, not only the Venture card. Five layered waves along the bottom of a surface, with no sun; the crests catch the light. Reuse this exact drawing; don't redraw it.
   - **Geometry**, in a 1200 × 628 frame (scale the whole SVG to other sizes): the waves have their own band, 170 high from y 458, drawn in a 1440 × 320 space stretched to the band. Each wave is a sine of cubic curves, `[baseline, amplitude, period]` back to front: `[78, -42, 720]`, `[130, 36, 720]`, `[180, -32, 1440]`, `[228, 28, 1440]`, `[272, -20, 1440]`, with control points at each sixth of the period. Paths run 2880 wide, two periods, so a drift loops without a seam. Back waves are shorter, front waves longer, as with distance.
   - **How it prints:** always as a two-ink dot screen (`src/domain/card/svg.ts`): the waves in grays with light along each crest, then pushed to `--deep` and one light ink. The live, drifting version is retired with ORIVOIR's look.
   - **Rules that travel with it:** no wave touches text, and long content never moves the waves. Colors come from `src/wildstrom/tokens.json`.
@@ -242,6 +242,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-29 | PRD v0.96, docs only: this document is the ifcancan design system. The WILDSTROM name is retired; no token, style or file name changes. |
 | 2026-12-29 | PRD v0.95: one wordmark. Every header's name takes the masthead's butter and stepped shades (`NameArt` in `Masthead.tsx`, `NAME_SHADES` in `wordmark.ts`), at exactly the masthead’s size on every screen (one shared `font-size` in `shell.css`). The slide keeps its mark and brick name, and the one-sheet takes the same pair in place of its ink name. No token changes. |
 | 2026-12-28 | PRD v0.94 ([CREW-05](user-stories.md#crew-05)): the people count under the card (`.board-people`) is one coral link to **Who**, no longer ink with a link at its end. |
 | 2026-12-28 | PRD v0.93 ([CREW-13](user-stories.md#crew-13)): a cancelled Venture's slide has **CANCELLED** in a `--brick` stamp, tipped by hand, where its dates were, over the waves. **Cancel Venture** is the last row of **Edit Venture**, in `--danger`, and its question opens in its place. Two messages to pick from are `.let-crew-choices`: rows with a round mark, the chosen one outlined in `--selected`. |

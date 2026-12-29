@@ -2,12 +2,12 @@
 
 **Journey 1 · MVP v1.0 · December 12, 2026**
 
-The 51 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ifcancan Living PRD v0.40, December 12, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
+The 52 MVP stories follow a Planner and their crew from a rough idea to a locked date, a shared itinerary, and a confirmed budget. They cover the free consumer core and the optional Gemini pilot. Planning together includes FLOW-01 through FLOW-03 and CREW-10 in MVP v1.0. Three more stories, PAID-01 to PAID-03, record the paid-link rules for after MVP v1.0 and are counted separately. The bullets under each story are its acceptance criteria. [ifcancan Living PRD v0.40, December 12, 2026](prd.md) · [Crew invitations engineering guide](crew-invitations.md)
 
 | Journey | Stories | Source sections in the PRD |
 |---|---|---|
 | [Launch a Venture](#launch-a-venture) | LAUNCH-01 to 06 | Homepage entry · Creation wizard · Roles and accounts |
-| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 14 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Cancelling a Venture · Roles and accounts · Date Lock-In · MVP acceptance checks |
+| [Join and manage the Crew](#join-and-manage-the-crew) | CREW-01 to 09, CREW-11 to 15 | Crew opt-in and sharing · Calendar reminders and Planner nudges · Cancelling a Venture · Roles and accounts · Date Lock-In · MVP acceptance checks |
 | [Choose a date and confirm attendance](#choose-a-date-and-confirm-attendance) | DATE-01 to 04 | Date Lock-In · Routing and data · MVP acceptance checks |
 | [Follow a Venture](#follow-a-venture) | VIEW-01 to 03 | View-only access · Roles and accounts |
 | [Build the shared itinerary](#build-the-shared-itinerary) | BOARD-01 to 09 | Plan Board · What to bring · Venture brief · Suggestions and provider searches · Support and decision lock · Itinerary, time, and booking · Paid booking links |
@@ -15,7 +15,7 @@ The 51 MVP stories follow a Planner and their crew from a rough idea to a locked
 | [Organize a child Venture](#organize-a-child-venture) | CHILD-01 to 03 | Delegated planning · Child Ventures |
 | [Find dinner ideas with Gemini](#find-dinner-ideas-with-gemini) | PILOT-01 to 03 | Plan Board · AI-assisted suggestions · Pilot connection |
 | [Planning together](#planning-together) | FLOW-01 to 03, CREW-10 | Planning together · Roles and accounts · Child Ventures |
-| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 51) | Paid booking links |
+| [After MVP v1.0 · gated by D17](#after-mvp-v1-0) | PAID-01 to 03 (not counted in the 52) | Paid booking links |
 
 ## Launch a Venture
 
@@ -235,7 +235,7 @@ As a Planner, I want to cancel a Venture that isn’t happening so my Crew knows
 
 - Only I can cancel, from the Venture’s settings, any time after launch. **Cancel this Venture?** says the Crew will see it was cancelled and that it can’t be undone, lists any options marked **Booked** so I can cancel them with the provider, and offers **Cancel Venture** and **Keep it**. A double tap cancels once; a failed save changes nothing. If there are side plans, the panel names each with its Planner, how many are going and how many options are booked, and cancelling cancels them in the same save.
 - Once it is saved, **Let your Crew know** offers two fixed messages and opens the same share menu as **Invite your Crew**. Closing the menu keeps the card until I share or dismiss it.
-- Anyone opening the group link or a private response link sees **[Title] was cancelled.** with the dates it had and my first name, and no plan, brief or Crew. The server refuses answers, RSVPs, support, ideas and requests. Viewers see **Cancelled** under **Following**. The Venture card shows **Cancelled** in place of the dates.
+- Anyone opening the group link or a private response link sees **[Title] was cancelled.** with the dates it had and my first name, and no plan, brief or Crew. If I later delete my account, only a bare notice stays ([CREW-14](#crew-14)). The server refuses answers, RSVPs, support, ideas and requests. Viewers see **Cancelled** under **Following**. The Venture card shows **Cancelled** in place of the dates.
 - A side plan’s Planner and members see **[Side plan] was cancelled because [Venture] was.** Its Planner also gets its own **Booked** list and its own **Let your Crew know** card for their subgroup.
 - The calendar feed keeps each event as “Cancelled: [Title]”, marked cancelled and without alarms, until the original end date, then holds nothing; my **Check in with your Crew** events go. The Venture stays in my list as **Cancelled**, read-only, and never appears as a **Past Crew** source.
 
@@ -243,12 +243,29 @@ As a Planner, I want to cancel a Venture that isn’t happening so my Crew knows
 
 ### CREW-14 · Delete my account
 
-As anyone with an account, I want to delete it myself so ifcancan no longer holds my email and name.
+As anyone with an account, I want to delete it myself so ifcancan no longer holds information about me.
 
-- **Delete account** is in my account settings. A confirmation says what goes and that it can't be undone, with **Delete account** and **Keep it**. A double tap deletes once; a failed delete changes nothing.
-- If I plan a launched Venture that hasn't ended or been cancelled, the confirmation lists it and asks me to cancel it first ([CREW-13](#crew-13)).
-- Deleting removes my email, name and sign-in and signs me out on every device. In every Crew I'm removed as **Remove from Crew** does: my private links stop working and my answers leave the counts.
-- Pilot events keep only my account ID, which no longer points to anyone. Nothing else about me remains, except what the law requires.
+The rules are in the [PRD](prd.md#deleting-an-account), and the checks behind each line in [Account deletion](account-deletion.md).
+
+- **Delete account** is in **Settings**. It says what goes, with how many Ventures and Crews, and that it can't be undone, with **Delete account** and **Keep it**.
+- If I plan a launched Venture that isn't over or cancelled, I see each one and can cancel them one at a time or all together ([CREW-13](#crew-13)). Everything marked **Booked** is listed first. **Let your Crew know** is offered, and I can skip it. The server refuses the deletion while one is still active.
+- I confirm with a new code sent to my email, whether I log in with email or Google. An old, wrong or used code deletes nothing.
+- Until the server accepts, any failure changes nothing. Once it accepts, every device I'm signed in on is refused at its next request. A double tap makes one request, and an interrupted cleanup finishes by itself. I'm told it's finished only when it is.
+- My email, name, sign-in and photos are deleted, with every Venture I planned. If I sign up again with the same email, nothing comes back.
+- The link to a Venture I cancelled shows **This Venture was cancelled.** and nothing else, until its original last day ends, or for 30 days if no date was set. Its card picture and photo are no longer served.
+- In every other Venture, my entry, answers, requests, private links and ideas not in the plan are deleted, and my spot and claims are freed. An idea already in the plan stays, without my name.
+- Usage records keep no ID of mine. The [privacy policy](legal/privacy.md) says what stays for a while in backups and at providers.
+
+<a id="crew-15"></a>
+
+### CREW-15 · Delete my answer without an account
+
+As a guest, I want to delete the answer I gave so my name isn't kept for a Venture I've left.
+
+- From my private link, or the browser I answered in, **Delete my answer** asks once, then deletes my name, availability, RSVP and private links and frees my spot. A failed delete changes nothing.
+- It works after a lock, after **Cancel Venture** and after the Venture is over. While joining is open, I can answer again as someone new.
+- It deletes only the entry my link opens, even if someone else has my name. The group link alone deletes nothing.
+- If I lost my private link, the page tells me to write to the privacy address. Nothing is deleted on my name alone.
 
 ## Choose a date and confirm attendance
 
@@ -642,7 +659,7 @@ As a participant, I want to invite people I met on a particular Venture to anoth
 
 ## After MVP v1.0 · gated by D17
 
-These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 51. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
+These stories record the rules in [Paid booking links](prd.md#paid-booking-links). They are outside MVP v1.0 and outside the count of 52. Build them only after Dot turns paid links on (D17). PAID-03 follows the D19 recommendation. If Dot decides D19 differently, update it in the same change.
 
 <a id="paid-01"></a>
 

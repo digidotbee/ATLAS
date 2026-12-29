@@ -59,7 +59,7 @@ We don't sell or rent personal information, use it for advertising, or send mark
 - **The Crew** sees the Venture, each other's names and answers, and the ideas people add to the plan, with whose they are. If a place is marked as someone's home, its address shows only to the people the Planner approves.
 - **Link previews and calendar feeds** show only the Venture title, dates, deadlines, the Planner's first name, the Venture's photo if it has one, and the link. (Calendar feeds never include the photo.) Never Crew names, answers or a place. Anyone you share a feed or link with sees the same. The Planner can reset the feed link, which stops updates for everyone subscribed.
 - Anyone you forward your private response link to can answer as you. Keep it to yourself, or use **Copy your private link** to move to another device.
-- If a Venture is cancelled, its links show only that it was cancelled, its dates and the Planner's first name.
+- If a Venture is cancelled, its links show only its title, that it was cancelled, its dates and the Planner's first name. If the Planner then deletes their account, they show only that it was cancelled.
 
 ## 4. Who else handles your information
 
@@ -74,13 +74,26 @@ They handle information only to provide their service to us. We may also share i
 
 ## 5. How long we keep it
 
-We keep a Venture and its answers until the Planner deletes it, someone deletes their account, or you ask us to delete your information. [[Once the cleanup job is built: "A cancelled Venture is deleted 90 days after the end date it had."]] [[Confirm with Dot: "Usage events are deleted when our pilot ends."]] We keep only what the law requires after that.
+We keep a Venture and its answers until its Planner deletes it or their account. You can delete your own answers sooner (section 6). [[Once the cleanup job is built: "A cancelled Venture is deleted 90 days after the end date it had, or 90 days after it was cancelled if it had no date."]] [[Confirm with Dot: "Usage events are deleted when our pilot ends."]] We keep longer only what the law requires.
+
+Some copies last a little longer:
+
+- **Backups** of our database are kept for up to [[7 days, once production is on Supabase Pro]]. If we ever restore one, we delete your account again before using it. To do that, we keep a scrambled account number and the date, only until those backups are gone.
+- **Emails we sent you** stay with our email provider for up to [[30 days; check Resend's plan when publishing]].
+- **Security logs** at our hosting and database providers last [[period to confirm]].
 
 ## 6. Your choices
 
-- **Delete your account.** You can delete your account yourself from your account settings. [[Describe exactly what deletion removes once the Delete account story is written.]]
+- **Delete your account.** You can do this yourself in Settings, and it can't be undone. [[Publish this item only once it is built and tested.]]
+  - We ask for a new code sent to your email, then sign you out everywhere.
+  - We delete your email, name, photos and sign-in, and every Venture you planned, past ones included. People you planned with lose those plans too. If you have an active Venture, you cancel it first.
+  - In Ventures other people planned, we delete your name, answers, requests and any ideas that aren't in the plan. An idea already in the plan stays, without your name.
+  - A link to a Venture you cancelled says only that it was cancelled, until the last day it was planned for, or for 30 days if it had no date.
+  - We remove your identifiers from usage events and keep only totals.
+  - We can't delete copies outside ORIVOIR, such as chat messages, previews, screenshots, or calendar files and backups someone downloaded. If another person typed your name or address into their Venture, email us and we'll help remove it.
+- **Delete an answer you gave without an account.** Open your private link and choose **Delete my answer**. [[Publish once built.]] If you lost the link, email privacy@orivoir.com with your name and the Venture. We'll check with its Planner that the answer is yours before deleting it.
 - **See or correct your information.** Email privacy@orivoir.com from the address involved, or tell us your name and the Venture. We'll respond within 30 days. While a Venture is open you can change your answers with your private link.
-- **Leave a Venture.** Ask the Planner to remove you, which revokes your private links and removes your answers from the counts.
+- **Leave a Venture.** Ask the Planner to remove you, which revokes your private links and removes your answers from the counts. To have them deleted, delete your answer or your account.
 - **Do Not Track.** ORIVOIR doesn't track you across other websites, so it treats every visitor the same whether or not their browser sends a Do Not Track signal. No third party collects information about your activity on ORIVOIR across other sites.
 
 ## 7. Security

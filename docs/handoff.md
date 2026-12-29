@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.95. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
+**Last updated December 29, 2026,** at PRD v0.96. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
 
 ## Start here
 
@@ -27,7 +27,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 | Fixed-date RSVPs, best stretches, **Lock this date**, **Change the date**, missed RSVPs, **Ask for a spot**, RSVPs after a lock | DATE-01, DATE-03, DATE-04, CREW-08 | Live |
 | The Crew's plan, helping plan, larger cards with a photo (moved into R1 by Dot) | CREW-01, CREW-03, BOARD-02, CREW-07 | Live |
 | **Cancel Venture** | CREW-13 | Live (#157) |
-| **Delete account** | CREW-14 | Next. Mocked up; Dot hasn't approved the build |
+| **Delete account**, and a guest's **Delete my answer** | CREW-14, CREW-15 | Next. Policy approved; the design and mockups aren't yet |
 | Calendar feed and reminders | CREW-11 | Not started. Read [Calendar reminders](calendar-reminders.md) |
 | Planner nudges | CREW-12 | Not started. It uses the feed and **Let your Crew know** |
 | An inconclusive vote | DATE-02 | Partly built: the cutoff, moving it forward and revising the dates work. Answers already given are kept when the dates change; the story asks for fresh ones |
@@ -36,16 +36,14 @@ After M4, the plan's [R1 gate](implementation-plan.md#m4--date-decision-and-lock
 
 ## Next task: Delete account
 
-[CREW-14](user-stories.md#crew-14) and the PRD's *Deleting an account (D14)* have the rules. The mockup is with Dot, in the project's files and not in this repo: **Delete account** is the last row of **Settings** and opens **Delete your account?** in its place. **Don't build it until Dot approves it.**
+Dot approved the policy on December 29, 2026 (PRD v0.96). [Account deletion](account-deletion.md) has the rules, the check for each one, where a person's information is today and what can't be erased at once. The stories are [CREW-14](user-stories.md#crew-14) and [CREW-15](user-stories.md#crew-15).
 
-**Dot's to settle first:** deleting an account also deletes every Venture that person planned, past and cancelled ones too, because `ventures.planner_id` cascades. Their group links then stop working, so the Crew no longer reads **[Title] was cancelled.** Claude recommends that, with the Crew told first, over keeping past Ventures without the Planner's name.
+**Don't build it yet.** Dot approves two things first:
 
-What the build needs:
+1. **A short technical design** covering every row of the guide's *Where a person's information is today*.
+2. **New mockups** in ifcancan's look. The first one, in the project's files, came before the policy and lacks cancelling all at once, the code and the guest's **Delete my answer**.
 
-- **On the server:** refuse while the person has a shared Venture that isn't over or cancelled (the client's test is `canCancel`). A double tap deletes once, and a failed delete changes nothing.
-- **Their photos:** delete the account's files in the `venture-photos` and `profile-photos` buckets. A database cascade can't do that.
-- **Their answers elsewhere:** `memberships.account_id` only empties today, which leaves their name and answers in each Crew. Remove them as **Remove from Crew** does, and clear the name. In a cancelled Venture, `refuse_when_cancelled` allows only the update that empties that column, so clear the rest in the same one.
-- **Docs:** say what is deleted in [`legal/privacy.md`](legal/privacy.md), section 6.
+**Waiting on Dot:** which parts the R1 pilot needs, and the lines marked **(Claude)** in the guide.
 
 ## Phone checks still to do
 
@@ -72,7 +70,7 @@ Several agent sessions can work at once, one per lane. Each has its own branch p
 | Lane | Owns | Branch prefix | Works on now | Leaves alone |
 | --- | --- | --- | --- | --- |
 | **1 · Build** | The milestone chain, migrations, dependencies and CI | `feat/`, `fix/` | [Delete account](#next-task-delete-account), then the calendar feed and nudges | Restyling existing screens, `src/wildstrom/tokens.json`, open-decision drafts |
-| **2 · Design and quality** | WILDSTROM, accessibility and polish that changes no behavior | `design/`, `refactor/` | Nothing open. Waiting: the [new card when the date changes](implementation-plan.md#ticket-new-card-date-change), after R1 | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
+| **2 · Design and quality** | The design system, accessibility and polish that changes no behavior | `design/`, `refactor/` | Nothing open. Waiting: the [new card when the date changes](implementation-plan.md#ticket-new-card-date-change), after R1 | `src/state/`, `src/storage/`, `supabase/`, `package.json`, CI workflows |
 | **3 · Decisions and docs** | Drafts of open decisions, with a recommendation for each | `docs/` | D13, publishing D14, and the open paid-link rules | All code |
 
 ## Build notes
@@ -85,7 +83,7 @@ Only the Planner cancels, from the bottom of **Edit Venture**, and it's final ([
 
 **Exit Venture** shows only where **Cancel Venture** doesn't (`canCancel`; Dot, December 28).
 
-The migration is `20261229020000_cancel_venture.sql`, after `20261229010000_venture_photos.sql`; the client reads `cancelled_at`, so it must run first. Not built: side plans (M8), **Following** and the calendar feed, which don't exist yet. A cancelled Venture is kept until its cleanup job exists.
+The migration is `20261229020000_cancel_venture.sql`, after `20261229010000_venture_photos.sql`; the client reads `cancelled_at`, so it must run first. Not built: side plans (M8), **Following** and the calendar feed, which don't exist yet. A cancelled Venture is kept until its cleanup job exists, or until its Planner deletes their account.
 
 Merged in #157 and live (December 29).
 
@@ -136,7 +134,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 - **Emails about spots (PRD v0.67):** create a sending-only Resend key and save it in `orivoir-staging`'s Vault as `resend_api_key`. The site works without it, but nobody is emailed.
 - **Production, before the first real invitation (D2):** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
-- **The registered business for D14:** in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are drafted in [`legal/terms.md`](legal/terms.md). Before publishing: the Supabase production region, what **Delete account** removes in final wording, and whether pilot events are deleted when the pilot ends. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
+- **The registered business for D14:** in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are drafted in [`legal/terms.md`](legal/terms.md). Before publishing: the Supabase production region, checking the deletion wording against what gets built, how long provider logs are kept, and whether pilot events are deleted when the pilot ends. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
 
 ### Migrations
 
@@ -167,14 +165,14 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 - **Approval:** see [`AGENTS.md`](../AGENTS.md#approval). Nothing leaves your workspace without Dot's explicit word.
 - **Docs move with decisions:**
   - A changed decision updates the PRD (with a dated revision-history row), the affected stories, the guides, the plan's traceability and the *Decisions made* log, all in the same PR.
-  - A UI change updates the owning WILDSTROM module and `docs/design-system.md` together (and the canonical token map plus generated CSS if values change) and adds a design-system change-log line.
+  - A UI change updates the stylesheet that owns the component and `docs/design-system.md` together (and the canonical token map plus generated CSS if values change) and adds a design-system change-log line.
 - **Small PRs:** each one cites its story IDs, leaves `main` deployable, and passes CI before it merges.
 - **Vocabulary:**
   - Say **Venture**, never "trip" or "event", in UI copy and new code.
   - Legacy names stay: `TripView.tsx`, `NewTrip.tsx`, the `atlas:` storage keys and the package name. Renaming the storage keys would strand saved Ventures.
   - There are four MVP roles: **Planner**, **Collaborator**, **Attendee** and **Viewer**.
   - Use the PRD's bold UI strings word for word.
-- **Style:** hand-written WILDSTROM CSS (the ordered `src/theme.css` entry point and `src/wildstrom/` modules), with one look for everyone. Every part that expands, new ones included, uses `Reveal` ([design system §10](design-system.md#10-motion)). No Tailwind or other CSS framework, and no color or font changes without Dot.
+- **Style:** ifcancan's own look, in hand-written CSS (the ordered `src/theme.css` entry point and its modules in `src/wildstrom/`, a folder still named for the retired look), with one look for everyone. Every part that expands, new ones included, uses `Reveal` ([design system §10](design-system.md#10-motion)). No Tailwind or other CSS framework, and no color or font changes without Dot.
 - **Maps (M5):** MapLibre GL JS with OpenFreeMap tiles, loaded only on **Show map** or **Drop a pin**. No Mapbox.
 - **AI:** none in scheduling, budgeting or state. The only AI feature in MVP is the optional Gemini dinner-ideas pilot (M9).
 - **No invented live data:** an estimate is always labeled as one.

@@ -26,7 +26,7 @@ The planner and the invitation page keep their current visual design. The next d
 
 ## Checks and rollout
 
-1. Run `npm run typecheck`, `npm test`, `npm run check:design`, `npm run build` and `npm run test:e2e`. The visual tests need the historical WILDSTROM baseline.
+1. Run `npm run typecheck`, `npm test`, `npm run check:design`, `npm run build` and `npm run test:e2e`. The visual tests need the historical visual baseline.
 2. Run `npm run test:db:local` against disposable PostgreSQL. The new SQL tests cover rollback, retry, computed budget, the group link, unchanged window identity and date removal. Run `npm run test:e2e:cloud` with a migrated local Supabase stack and Mailpit before release.
 3. Apply [the additive migration](../supabase/migrations/20261221230000_atomic_venture_write.sql) to the target database **before deploying the new client**. Confirm the API exposes `write_venture` to signed-in planners. Keep `set_proposed_dates` for existing clients and the new function. A client rollback can leave the migration in place.
 4. Check a fixed date and multiple proposed ranges across two browser sessions. On a real phone, try a slow save, a failed save followed by retry, and a canceled native share. Check a fresh link because a messaging app may cache an older preview.
