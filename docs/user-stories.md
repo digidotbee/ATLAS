@@ -225,7 +225,7 @@ As a Planner, I want a reminder and a ready-made message so I can nudge my group
 - My own calendar feed adds **Check in with your Crew** two days before **Pick your dates by** and before **RSVP by**, opening the Venture. The Crew's feed doesn't hold these events.
 - In those two days the Venture shows a card, such as "5 have answered. The last day to pick dates is Friday.", with **Send a reminder**. It offers two or three fixed messages with the deadline and the group link, and opens the same share menu as **Invite your Crew**. I pick the group chat and send it myself; ifcancan fills in no recipients and keeps no phone numbers.
 - Before the lock it is one reminder to the whole group. Before **RSVP by**, the card names members who opted in but haven't RSVPed, such as "Sam and Priya haven't confirmed."
-- When I change a locked date (D7), **Let your Crew know** offers the message already written. I can dismiss any of these cards.
+- When I change a locked date (D7), **Let your Crew know** offers the message already written. I can dismiss any of these cards. **Not now** puts a nudge away on this device until the deadline changes.
 
 <a id="crew-13"></a>
 

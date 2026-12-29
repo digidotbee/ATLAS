@@ -24,14 +24,14 @@ import { VenturePhoto } from './VenturePhoto';
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
  * Planner's date order, which the Venture card is drawn in (CREW-07).
  */
-type InviteProps = TabProps & { onWho?: boolean; focus?: boolean; afterCard?: ReactNode; children?: ReactNode };
+type InviteProps = TabProps & { onWho?: boolean; focus?: boolean; /** Something else on the page is the main step now, such as a nudge. */ quiet?: boolean; afterCard?: ReactNode; children?: ReactNode };
 
 export function InviteCrew(props: InviteProps) {
   const { saveInvitation, savePending } = useStoreActions();
   return <InvitePanel {...props} saveInvitation={saveInvitation} savePending={savePending} />;
 }
 
-export function InvitePanel({ trip, update, onWho = false, focus = false, afterCard, children, saveInvitation, savePending }:
+export function InvitePanel({ trip, update, onWho = false, focus = false, quiet = false, afterCard, children, saveInvitation, savePending }:
   InviteProps & Pick<StoreActions, 'saveInvitation' | 'savePending'>) {
   const id = useId();
   const [expanded, setExpanded] = useState(false);
@@ -79,7 +79,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, afterC
   };
 
   // Inviting is the page's main step until the panel is open, where **Share** takes over.
-  const toggle = expanded || (locked && trip.dateShared) ? 'btn btn-small' : 'btn btn-primary btn-small';
+  const toggle = expanded || quiet || (locked && trip.dateShared) ? 'btn btn-small' : 'btn btn-primary btn-small';
 
   return (
     <div className={onWho ? 'stack-sm invite-crew' : 'invite-crew'}>

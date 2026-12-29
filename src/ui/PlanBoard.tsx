@@ -15,6 +15,7 @@ import { DecisionCard } from './DecisionCard';
 import { InviteCrew } from './InviteCrew';
 import { ChangeDate } from './ChangeDate';
 import { LetCrewKnow } from './LetCrewKnow';
+import { NudgeCard, useNudge } from './NudgeCard';
 import { SpotRequests } from './SpotRequests';
 import { canChangeDate } from '../domain/dateChange';
 import { useCrewRoster } from './useCrewRoster';
@@ -121,6 +122,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
   const roster = useCrewRoster(trip);
   const { inAccount, members, reload, ideas, setIdeaAside } = roster;
   const asking = members?.filter(m => m.help === 'asked' && m.rsvp !== 'out') ?? [];
+  const nudging = useNudge(trip, inAccount ? members : null);
   const filled = inAccount && members ? members.length : null;
   const ids = useId();
   const [changing, setChanging] = useState(false);
@@ -231,10 +233,11 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <h1 className="board-title">{trip.name}</h1>
         {/* After a new date is saved, sharing it comes first (D7; Dot, December 23, 2026). */}
         <LetCrewKnow trip={trip} update={update} focus={dateSaved} />
+        <NudgeCard trip={trip} {...nudging} />
         <SpotRequests roster={roster} />
         {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card;
             then the note, then the budget and details last. */}
-        <InviteCrew trip={trip} update={update} focus={dateSaved} afterCard={<>
+        <InviteCrew trip={trip} update={update} focus={dateSaved} quiet={nudging.showing} afterCard={<>
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           <PeopleCount trip={trip} spots={filled} />

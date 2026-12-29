@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.98. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
+**Last updated December 29, 2026,** at PRD v0.100. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
 
 ## Start here
 
@@ -29,7 +29,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 | **Cancel Venture** | CREW-13 | Live (#157) |
 | **Delete account**, and a guest's **Delete my answer** | CREW-14, CREW-15 | In progress. The server's half is built and closed to everyone; the screens are next |
 | Calendar feed and reminders | CREW-11 | Not started. Read [Calendar reminders](calendar-reminders.md) |
-| Planner nudges | CREW-12 | Not started. It uses the feed and **Let your Crew know** |
+| Planner nudges | CREW-12 | The card on the Plan Board is built (`feat/planner-nudges`). **Check in with your Crew** comes with the calendar feed |
 | An inconclusive vote | DATE-02 | Partly built: the cutoff, moving it forward and revising the dates work. Answers already given are kept when the dates change; the story asks for fresh ones |
 
 After M4, the plan's [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) lists what must be true before the first link goes outside the household.
