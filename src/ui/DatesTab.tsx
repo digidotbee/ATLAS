@@ -14,15 +14,12 @@ import { ProposalEditor } from './ProposalEditor';
 import { DayCounts } from './CrewCalendar';
 import { answerLabel, countsByDay, daysOfRuns, partyOf, peopleIn, type Run } from '../domain/crewAnswer';
 import { proposedRuns } from '../domain/proposal';
-import { rankStretches, stretchAt, stretchDays, stretchOf, stretchSummary } from '../domain/stretches';
+import { reviewStretches, stretchAt, stretchDays, stretchOf, stretchSummary } from '../domain/stretches';
 import type { CrewMember } from '../cloud/crew';
 import { useCrewRoster } from './useCrewRoster';
 import { OptInCountdown } from './OptInCountdown';
 import { BestStretches } from './BestStretches';
 import { Reveal } from './Reveal';
-
-/** How many of the best stretches Review dates lists (Claude's call). */
-const STRETCHES_SHOWN = 3;
 
 /**
  * Unlock the Venture's dates. Dates locked from a saved travel window (the retired
@@ -160,14 +157,16 @@ function WhoCanMake({ trip, runs, members, onLock }: {
   const proposed = daysOfRuns(runs);
   const today = wallTimeAt(Date.now(), ventureTimeZone(trip)).slice(0, 10);
   const length = trip.availability?.lengthNights ?? null;
-  const ranked = length === null ? [] : rankStretches(runs, length, members).filter((s) => s.all + s.part > 0);
-  const best = ranked.slice(0, STRETCHES_SHOWN);
+  const { top: best, chosen: suggested } = length === null
+    ? { top: [], chosen: null }
+    : reviewStretches(runs, length, members, today);
   const canPick = (day: string) => length === null ? day >= today : stretchAt(runs, length, day, today) !== null;
 
   // A tap made before the proposed dates or the length changed may not fit them any more.
   const fits = tapped && tapped.start >= today && runs.some((r) => r.start <= tapped.start && tapped.end <= r.end)
     && (length === null || daysOfRuns([tapped]).length === stretchDays(length));
-  const chosen = fits ? tapped : ranked.find((s) => s.start >= today) ?? null;
+  const chosen = fits ? tapped : suggested;
+  const chosenRow = chosen && best.find((s) => s.start === chosen.start && s.end === chosen.end);
 
   /** People whose answer is from before the newest proposed days (DATE-02). */
   const outdated = members.filter((m) => m.outdated).length;
@@ -204,7 +203,7 @@ function WhoCanMake({ trip, runs, members, onLock }: {
             chosen={chosen ? daysOfRuns([chosen]) : []} canPick={canPick} onTap={tap} />
           {chosen && (
             <div className="lock-choice">
-              {members.length > 0 && <p className="muted small" role="status">{stretchSummary(stretchOf(chosen, members))}</p>}
+              {members.length > 0 && <p className="muted small" role="status">{stretchSummary(chosenRow ?? stretchOf(chosen, members))}</p>}
               <button type="button" className="btn btn-primary" onClick={() => onLock({ start: chosen.start, end: chosen.end })}>
                 <Lock size={17} aria-hidden />{lockLabel(chosen)}
               </button>

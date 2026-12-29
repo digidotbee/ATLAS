@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.103. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).**
+**Last updated December 29, 2026,** at PRD v0.103. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** The date ranking change still needs a [phone check](#phone-checks-still-to-do).
 
 ## Start here
 
@@ -53,6 +53,8 @@ These close M3, and the last one CREW-11. Dot does them on real phones, each wit
 - A slow save, a failed save then a retry, and a cancelled share sheet. A slow save may open ifcancan's own menu instead of the phone's.
 - A fixed date and several proposed ranges, across two browsers.
 - Calendar reminders on an iPhone, an Android phone and a computer: the event arrives with its alarm, and a subscribed one changes after the date does. Whether each app keeps the alarms is unconfirmed.
+
+**Date ranking** ([DATE-01](user-stories.md#date-01), [DATE-03](user-stories.md#date-03)). Compare both production builds on the same phone and synthetic Venture. Record the first load separately, then time opening the Plan Board, opening Review dates and tapping a different day ten times each. Capture a performance trace and check that the highlighted dates, attendance and lock button agree.
 
 ## Moving to ifcancan.app
 

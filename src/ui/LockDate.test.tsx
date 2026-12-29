@@ -66,6 +66,22 @@ afterEach(() => {
 });
 
 describe('Lock the date (DATE-03)', () => {
+  it('DATE-03 a tap outside the best three saves the dates and attendance shown for that choice', async () => {
+    const trip = cabin();
+    trip.availability!.lengthNights = 0;
+    const { repo } = await show(trip, 'dates', [...crew, { ...member('Jo', ['2027-01-28']), party: 2 }]);
+    await screen.findByRole('button', { name: 'Lock Sat, Jan 23' });
+    expect(screen.queryByRole('button', { name: /^Thu, Jan 28/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /January 28, 2027, 2 of 5 can make it/ }));
+    expect(screen.getByRole('button', { name: /January 28, 2027/, pressed: true })).toBeTruthy();
+    const panel = await openPanel('Thu, Jan 28');
+    expect(panel.getByText('2 can make it')).toBeTruthy();
+    fireEvent.click(panel.getByRole('button', { name: /^Lock / }));
+    await waitFor(() => expect(repo.rows.get(trip.id)).toMatchObject({
+      status: 'planning', schedule_start_date: '2027-01-28', schedule_end_date: '2027-01-28',
+    }));
+  });
+
   it('DATE-03 locks a best stretch with RSVP by in one save, then the Plan Board leads with Share the date', async () => {
     const trip = cabin();
     const { repo, go } = await show(trip);
