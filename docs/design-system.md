@@ -244,6 +244,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-30 | PRD v0.106 ([CREW-08](user-stories.md#crew-08)). **Change the RSVP date** is a contents-list row on the Plan Board (`.list-row`) that opens in place with `Reveal`; its day at the right never wraps. No new tokens. |
 | 2026-12-29 | PRD v0.105 ([LAUNCH-01](user-stories.md#launch-01), [LAUNCH-06](user-stories.md#launch-06)). The board uses the invitation’s brand row and Home’s rules. All gears are 16px in 44px targets. The board keeps sharing in Invite your Crew. |
 | 2026-12-29 | PRD v0.104 ([CREW-07](user-stories.md#crew-07), [LAUNCH-01](user-stories.md#launch-01)): **Add a photo** is a `--deep` pill with coral words in the middle of the slide's window; the whole window is its button. With a photo, a smaller **Photo** pill sits in the window's lower right corner. Both are placed by `windowPlace` (`layout.ts`) and turned with the slide; they're controls over the drawing, never part of the card people get. Framing moves to the app's first modal, a native `<dialog>` (`.photo-dialog`, `venture-card.css`): `--deep`, a `--line` border, 480px at most, a 200ms fade. No new token. |
 | 2026-12-29 | M4 polish: paragraphs no longer end on a one-word line (`text-wrap: pretty` on `p` in `base.css`), and the nudge card’s title breaks evenly. No token or copy changes. |

@@ -53,6 +53,11 @@ language sql as $$
   select string_agg(display_name || '=' || coalesce(rsvp, 'pending') || '/' || status, ',' order by display_name)
     from public.memberships where venture_id = venture;
 $$;
+-- The app's roles can't call rsvp_open themselves.
+create function tests.rsvps_open(venture uuid) returns boolean
+language sql security definer as $$
+  select public.rsvp_open(v) from public.ventures v where v.id = venture;
+$$;
 grant execute on all functions in schema tests to authenticated;
 
 set local role authenticated;
@@ -67,6 +72,14 @@ begin
   perform tests.save(cabin, '{"title":"Cabin weekend!"}');
   perform tests.ok(tests.rsvps(cabin) = 'Ana=in/active,Ben=out/active,Cy=in/removed',
     'DATE-03 an edit that keeps the dates keeps every RSVP');
+
+  -- Change the RSVP date: the deadline moves on its own, and one that had passed opens RSVPs again.
+  perform tests.save(cabin, jsonb_build_object('rsvp_by', now() - interval '1 day'));
+  perform tests.ok(not tests.rsvps_open(cabin), 'CREW-08 RSVPs close at RSVP by');
+  perform tests.save(cabin, jsonb_build_object('rsvp_by', deadline));
+  perform tests.ok(tests.rsvps(cabin) = 'Ana=in/active,Ben=out/active,Cy=in/removed'
+      and tests.rsvps_open(cabin) and (select rsvp_by = deadline from public.ventures where id = cabin),
+    'CREW-08 a new RSVP by keeps every RSVP and opens RSVPs again');
 
   perform tests.save(cabin, jsonb_build_object('schedule_start_date', current_date + 37,
     'schedule_end_date', current_date + 39, 'rsvp_by', deadline));
