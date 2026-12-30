@@ -165,6 +165,87 @@ describe('Change the date (D7)', () => {
   });
 });
 
+describe('Change the RSVP date', () => {
+  const row = () => screen.findByRole('button', { name: /^Change the RSVP date/ });
+  const field = () => screen.getByLabelText(/^RSVP by/) as HTMLInputElement;
+
+  it('CREW-08 moves RSVP by alone, keeps every answer, then offers Let your Crew know', async () => {
+    const trip = cabin();
+    const { repo } = await openBoard(trip);
+    const button = await row();
+    expect(button.textContent).toContain('Mon, Dec 28');
+    fireEvent.click(button);
+    expect([field().value, field().min, field().max]).toEqual(['2026-12-28', '2026-12-23', '2027-01-12']);
+    fireEvent.change(field(), { target: { value: '2027-01-02' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save RSVP date' }));
+    const step = await screen.findByRole('heading', { name: 'Let your Crew know' });
+    await waitFor(() => expect(document.activeElement).toBe(step));
+    const saved = repo.rows.get(trip.id)!;
+    expect([saved.schedule_start_date, saved.rsvp_by]).toEqual(['2027-01-15', '2027-01-03T07:59:00.000Z']);
+    expect(repo.rosters.get(trip.id)!.map((m) => m.rsvp)).toEqual(['in', 'out', null]);
+    expect(screen.getByLabelText('Your message').textContent).toBe('The RSVP date for Cabin weekend is now Sat, Jan 2. Count you in?');
+
+    // Changed again while that waits: the message carries the newest day.
+    fireEvent.click(await row());
+    fireEvent.change(field(), { target: { value: '2026-12-30' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save RSVP date' }));
+    await waitFor(() => expect(screen.getByLabelText('Your message').textContent).toContain('now Wed, Dec 30.'));
+    expect(document.activeElement).toBe(await row());
+  });
+
+  it('CREW-08 refuses a day outside the rules, and a failed save changes nothing', async () => {
+    const trip = cabin();
+    const { repo } = await openBoard(trip);
+    fireEvent.click(await row());
+    fireEvent.change(field(), { target: { value: '2027-01-14' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save RSVP date' }));
+    expect(screen.getByRole('alert').textContent).toBe('Pick a day from Wed, Dec 23 to Tue, Jan 12.');
+    fireEvent.change(field(), { target: { value: '2027-01-02' } });
+    repo.failNext = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Save RSVP date' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('Your change didn’t save. Check your connection and try again.');
+    expect(current(trip.id)!.rsvpBy).toBe('2026-12-28T23:59');
+  });
+
+  it('CREW-08 opens RSVPs again after the day has passed, and says who still needs Let back in', async () => {
+    const trip = cabin({ rsvpBy: '2026-12-20T23:59' });
+    const { repo } = await openBoard(trip);
+    repo.rosters.get(trip.id)![2].lapsed = true;
+    cleanup();
+    render(<StoreProvider repo={repo}><Screen id={trip.id} tab="plan" /></StoreProvider>);
+    fireEvent.click(await row());
+    expect(screen.getByText('RSVPs closed Sun, Dec 20. A new day opens them again.')).toBeTruthy();
+    expect((await screen.findByText(/^1 person didn’t respond in time/)).textContent).toContain('Let back in on Who');
+    fireEvent.change(field(), { target: { value: '2026-12-30' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save RSVP date' }));
+    await waitFor(() => expect(current(trip.id)!.rsvpBy).toBe('2026-12-30T23:59'));
+  });
+
+  it('CREW-08 too close to the start to pick a day, saving takes RSVPs until it starts', async () => {
+    vi.setSystemTime(new Date('2027-01-14T20:00:00Z'));
+    const trip = cabin();
+    await openBoard(trip);
+    fireEvent.click(await row());
+    expect(screen.queryByLabelText(/^RSVP by/)).toBeNull();
+    expect(screen.getByText('RSVPs closed Mon, Dec 28. Saving opens them again.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save RSVP date' }));
+    await waitFor(() => expect(current(trip.id)!.rsvpBy).toBe('2027-01-15T23:59'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Change the RSVP date/ })).toBeNull());
+  });
+
+  it('CREW-08 Change the date saves a new RSVP by on its own, and nobody is asked again', async () => {
+    const trip = cabin();
+    const { repo } = await openBoard(trip);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change the date' }));
+    expect(field().value).toBe('2026-12-28');
+    fireEvent.change(field(), { target: { value: '2027-01-02' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save new date' }));
+    expect(await screen.findByRole('heading', { name: 'Let your Crew know' })).toBeTruthy();
+    expect(repo.rows.get(trip.id)!.rsvp_by).toBe('2027-01-03T07:59:00.000Z');
+    expect(repo.rosters.get(trip.id)!.map((m) => m.rsvp)).toEqual(['in', 'out', null]);
+  });
+});
+
 describe('Let your Crew know after new proposed dates', () => {
   function june(): Trip {
     return {

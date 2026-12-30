@@ -68,6 +68,7 @@
   color: var(--ink-soft);
 }
 .plan-board .board-brief { padding: 0; }
+.plan-board .board-brief > .list-row > small { white-space: nowrap; }
 .plan-board .invite-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
 .plan-board .board-venture-actions {
   display: flex;

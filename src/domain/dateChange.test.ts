@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canChangeDate, canLetBackIn, changeMessage, crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, withSchedule } from './dateChange';
+import { canChangeDate, canChangeRsvpBy, canLetBackIn, changeMessage, crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, withRsvpBy, withSchedule } from './dateChange';
 import { createTrip } from './factory';
 import type { Trip } from './types';
 
@@ -53,6 +53,27 @@ describe('Change the date (D7)', () => {
     const dinner = withSchedule(weekend(), { start: '2027-01-15', end: '2027-01-15', startTime: '19:00' });
     expect(canLetBackIn(dinner, at('2027-01-16T02:59:00Z'))).toBe(true);
     expect(canLetBackIn(dinner, at('2027-01-16T03:00:00Z'))).toBe(false);
+  });
+
+  it('CREW-08 offers Change the RSVP date from the first invitation until the last chance to RSVP', () => {
+    const at = (iso: string) => Date.parse(iso);
+    const trip = weekend({ rsvpBy: '2026-12-28T23:59' });
+    expect(canChangeRsvpBy(trip, at('2026-12-23T20:00:00Z'))).toBe(true);
+    // Passed, and three days or less before the start: the start is still a later deadline.
+    expect(canChangeRsvpBy(trip, at('2027-01-14T20:00:00Z'))).toBe(true);
+    expect(canChangeRsvpBy({ ...trip, rsvpBy: '2027-01-15T23:59' }, at('2027-01-14T20:00:00Z'))).toBe(false);
+    expect(canChangeRsvpBy(trip, at('2027-01-16T08:00:00Z'))).toBe(false);
+    expect(canChangeRsvpBy(weekend(), at('2026-12-23T20:00:00Z'))).toBe(false);
+    expect(canChangeRsvpBy({ ...trip, cancelledAt: '2026-12-22T00:00:00Z' }, at('2026-12-23T20:00:00Z'))).toBe(false);
+  });
+
+  it('CREW-08 a new RSVP by keeps the date, and never hides news still waiting to be shared', () => {
+    const trip = weekend({ rsvpBy: '2026-12-28T23:59' });
+    const moved = withRsvpBy(trip, '2027-01-02T23:59', true);
+    expect([moved.dateOptions, moved.unsharedChange]).toEqual([trip.dateOptions, { kind: 'rsvp' }]);
+    expect(changeMessage(moved, 'rsvp', 'en-US')).toBe('The RSVP date for Cabin weekend is now Sat, Jan 2. Count you in?');
+    expect(withRsvpBy(trip, '2027-01-02T23:59', false).unsharedChange).toBeUndefined();
+    expect(withRsvpBy({ ...trip, unsharedChange: { kind: 'locked' } }, '2027-01-02T23:59', true).unsharedChange).toEqual({ kind: 'locked' });
   });
 
   it('DATE-03 asks to share only when the Crew may have the link: shared before, or someone joined', () => {

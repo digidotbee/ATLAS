@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, scheduleText, withSchedule, type Schedule } from '../domain/dateChange';
+import { crewMayHaveLink, sameSchedule, scheduleError, scheduleOf, scheduleText, withRsvpBy, withSchedule, type Schedule } from '../domain/dateChange';
 import type { CrewMember } from '../cloud/crew';
 import { countsByDay, daysOfRuns, peopleIn } from '../domain/crewAnswer';
 import { endsNextDay } from '../domain/newTrip';
@@ -53,7 +53,8 @@ export function ChangeDate({ trip, members, onClose }: Props) {
   const moved = withSchedule(trip, next);
   const invited = crewMayHaveLink(trip, crew);
   const choice = invited && complete ? rsvpByChoice(moved) : null;
-  const rsvpDay = draftDay ?? choice?.suggested ?? '';
+  // Until the date itself changes, the field holds the **RSVP by** the Crew has now.
+  const rsvpDay = draftDay ?? (changed ? undefined : trip.rsvpBy?.slice(0, 10)) ?? choice?.suggested ?? '';
   const rsvpBy = choice ? rsvpByFor(moved, rsvpDay) : null;
 
   async function save(event: FormEvent) {
@@ -61,14 +62,17 @@ export function ChangeDate({ trip, members, onClose }: Props) {
     if (saving) return;
     const problem = scheduleError(next, multi);
     if (problem) return setError(problem);
-    if (!changed) return onClose(false);
+    // Nothing touched, or the day the Crew already has.
+    if (!changed && (draftDay === null || rsvpBy === trip.rsvpBy)) return onClose(false);
     if (invited && !rsvpBy) {
       return setError(choice ? `Pick an RSVP by day from ${shortDate(choice.today)} to ${shortDate(choice.latest)}.` : 'Pick the new date.');
     }
     setError('');
     setSaving(true);
     try {
-      await saveChange(trip, (t) => ({
+      // A new RSVP by alone keeps everyone's answers (CREW-08).
+      if (!changed) await saveChange(trip, (t) => withRsvpBy(t, rsvpBy!, invited));
+      else await saveChange(trip, (t) => ({
         ...withSchedule(t, next),
         // A Venture nobody has been sent asks for RSVP by when it's first shared (CREW-08).
         rsvpBy: invited ? rsvpBy ?? undefined : undefined,
@@ -116,7 +120,7 @@ export function ChangeDate({ trip, members, onClose }: Props) {
       />
       <TimeRangePicker startTime={startTime} endTime={endTime} onChange={(t) => { setStartTime(t.startTime); setEndTime(t.endTime); }} />
       {!multi && endsNextDay(next) && <p className="board-local" role="status">Ends {formatLocalTime(endTime)} the next day.</p>}
-      {choice && <RsvpByField choice={choice} day={rsvpDay} onChange={setDraftDay} />}
+      {choice && (changed || !choice.atStart) && <RsvpByField choice={choice} day={rsvpDay} onChange={setDraftDay} />}
       {changed && answered > 0 && (
         <p className="board-local change-date-warning">
           {answered === 1 ? '1 person has answered.' : `${answered} people have answered.`} When you save, everyone is asked to RSVP again.

@@ -12,7 +12,7 @@ import { chosenDate, nightsBetween } from './budget';
 import { blankDateOption } from './factory';
 import { endsNextDay } from './newTrip';
 import { instantOf, ventureTimeZone } from './timeZone';
-import { rsvpBySettled, shortDate } from './share';
+import { lastRsvpTime, rsvpByChoice, rsvpBySettled, shortDate } from './share';
 import type { DateOption, Trip } from './types';
 
 /** When a fixed or locked Venture happens: its days and, if set, its clock times. */
@@ -62,6 +62,25 @@ export function canLetBackIn(trip: Trip, now = Date.now()): boolean {
   const chosen = chosenDate(trip);
   const last = chosen ? instantOf(`${chosen.start}T${chosen.startTime || '23:59'}`, ventureTimeZone(trip)) : null;
   return last !== null && now < last;
+}
+
+/**
+ * Whether **Change the RSVP date** is offered (CREW-08): an account's Venture with a date and an
+ * **RSVP by**, until its last chance to RSVP. Before the first invitation, **Invite your Crew** asks
+ * for the date instead. Too close to the start to pick a day, the start is the only later deadline.
+ */
+export function canChangeRsvpBy(trip: Trip, now = Date.now()): boolean {
+  if (!trip.groupToken || !trip.rsvpBy || trip.cancelledAt || !canLetBackIn(trip, now)) return false;
+  const { start, startTime } = chosenDate(trip)!;
+  return !rsvpByChoice(trip, now)!.atStart || trip.rsvpBy !== lastRsvpTime(start, startTime);
+}
+
+/**
+ * The Venture with a new **RSVP by** and the same date, so no answer resets. The Crew is told with
+ * **Let your Crew know**, unless other news is already waiting: its message carries the deadline.
+ */
+export function withRsvpBy(trip: Trip, rsvpBy: string, invited: boolean): Trip {
+  return { ...trip, rsvpBy, unsharedChange: trip.unsharedChange ?? (invited ? { kind: 'rsvp' } : undefined) };
 }
 
 /** The Venture with its fixed or locked date moved to `next`. */
@@ -141,14 +160,16 @@ export function scheduleText(s: Schedule, locale?: string): string {
  * The short message shared with the link after a change (Dot, December 23): "Cabin weekend has a
  * new date: Fri, Jan 22 – Sun, Jan 24. Count you in? Respond by Wed, Dec 30." for a fixed or locked
  * date, and "Cabin weekend has new dates to choose from. Pick the ones that work for you by Wed,
- * Dec 30." for proposed dates (Claude's wording).
+ * Dec 30." for proposed dates, and "The RSVP date for Cabin weekend is now Wed, Dec 30. Count you
+ * in?" for a new **RSVP by** alone (Claude's wording).
  */
-export function changeMessage(trip: Trip, kind: 'date' | 'proposed', locale?: string): string {
+export function changeMessage(trip: Trip, kind: 'date' | 'proposed' | 'rsvp', locale?: string): string {
   if (kind === 'date') {
     const s = scheduleOf(trip);
     const by = trip.rsvpBy ? ` Respond by ${shortDate(trip.rsvpBy, locale)}.` : '';
     return s ? `${trip.name} has a new date: ${scheduleText(s, locale)}. Count you in?${by}` : `${trip.name} has a new date.`;
   }
+  if (kind === 'rsvp') return `The RSVP date for ${trip.name} is now ${shortDate(trip.rsvpBy!, locale)}. Count you in?`;
   const optInBy = trip.availability?.optInBy;
   const by = optInBy && /^\d{4}-\d{2}-\d{2}/.test(optInBy) ? ` by ${shortDate(optInBy, locale)}` : '';
   return `${trip.name} has new dates to choose from. Pick the ones that work for you${by}.`;

@@ -14,11 +14,12 @@ import { CrewIdeaCard } from './CrewIdeaCard';
 import { DecisionCard } from './DecisionCard';
 import { InviteCrew } from './InviteCrew';
 import { ChangeDate } from './ChangeDate';
+import { ChangeRsvpDate } from './ChangeRsvpDate';
 import { LetCrewKnow } from './LetCrewKnow';
 import { NudgeCard, useNudge } from './NudgeCard';
 import { PlannerReminders } from './Reminders';
 import { SpotRequests } from './SpotRequests';
-import { canChangeDate } from '../domain/dateChange';
+import { canChangeDate, canChangeRsvpBy } from '../domain/dateChange';
 import { useCrewRoster } from './useCrewRoster';
 import { VentureGear } from './GearList';
 import { LegPanel } from './LegPanel';
@@ -252,6 +253,10 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
             <BudgetPill trip={trip} />
             {!fixed && <a className="list-row" href={href({page:'trip', id:trip.id, tab:'dates'})}><CalendarDays size={18} aria-hidden />Review dates<ChevronRight size={18} aria-hidden /></a>}
             {canChangeDate(trip) && <button ref={changeLink} type="button" className="list-row" onClick={() => setChanging(true)}><CalendarDays size={18} aria-hidden />Change the date<ChevronRight size={18} aria-hidden /></button>}
+            {canChangeRsvpBy(trip) && <ChangeRsvpDate trip={trip} members={members ?? []} missed={roster.lapsed.length} onSaved={(step) => {
+              setDateSaved(step);
+              void reload();
+            }} />}
             {trip.groupToken && <PlannerReminders ventureId={trip.id} />}
           </div>
         </InviteCrew>

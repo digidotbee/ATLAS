@@ -305,11 +305,11 @@ export interface Trip {
   cardDateFormat?: 'month_first' | 'day_first';
   /**
    * New dates the Crew hasn't been sent yet (D7, DATE-03): a date just locked, a changed fixed or
-   * locked date, or new proposed dates. The Plan Board shows **Share the date** or **Let your Crew
+   * locked date, new proposed dates, or a new **RSVP by**. The Plan Board shows **Share the date** or **Let your Crew
    * know** until a share; `snoozed` after **Not now** shrinks it to the **Not shared yet** line.
    * Planner-only, kept in planning_data.
    */
-  unsharedChange?: { kind: 'locked' | 'date' | 'proposed' | 'cancelled'; snoozed?: boolean };
+  unsharedChange?: { kind: 'locked' | 'date' | 'proposed' | 'rsvp' | 'cancelled'; snoozed?: boolean };
   /** When the Planner cancelled the Venture, which is final (D22). It isn't a status. */
   cancelledAt?: string;
   /** True once the locked date has been shared, so **Who** reads **Shared** (DATE-03). */

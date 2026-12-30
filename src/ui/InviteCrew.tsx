@@ -93,7 +93,7 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, quiet 
           }}>
           {expanded ? <X size={17} aria-hidden /> : <Send size={17} aria-hidden />}{expanded ? 'Close invite' : leads || (locked && !trip.dateShared) ? 'Share the date' : locked ? 'Share again' : 'Invite your Crew'}
         </button>
-        {(locked || leads) && <span className="invite-shared">{trip.dateShared ? 'Shared' : 'Not shared yet'}</span>}
+        {(leads || (locked && !(trip.dateShared && trip.unsharedChange))) && <span className="invite-shared">{trip.dateShared ? 'Shared' : 'Not shared yet'}</span>}
         {!onWho && (
           <div className="board-venture-actions">
             <a className="board-link edit-venture" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>

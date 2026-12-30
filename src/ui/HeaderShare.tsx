@@ -25,7 +25,7 @@ export function HeaderShare({ id }: { id: string }) {
 function ShareButton({ trip, url }: { trip: Trip; url: string }) {
   const { saveInvitation, savePending, updateTrip } = useStoreActions();
   const kind = trip.unsharedChange?.kind;
-  const text = awaitsShare(trip) && (kind === 'date' || kind === 'proposed') ? changeMessage(trip, kind) : '';
+  const text = awaitsShare(trip) && (kind === 'date' || kind === 'proposed' || kind === 'rsvp') ? changeMessage(trip, kind) : '';
   const sharer = useInviteShare({
     title: trip.name, url, text, mailText: text || inviteMessage(trip), resetKey: trip.id,
     save: () => saveInvitation(trip, { cardTheme: 'storm', cardDateFormat: dateOrderOf() }),
