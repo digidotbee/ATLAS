@@ -29,12 +29,6 @@
   gap: 16px;
   text-decoration: none;
 }
-.signin-sub {
-  font: 500 13px/16px var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
 .signin-main {
   position: relative;
   z-index: 1;

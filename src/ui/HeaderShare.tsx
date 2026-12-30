@@ -9,7 +9,7 @@ import { ShareMenu } from './ShareMenu';
 import { useInviteShare } from './useInviteShare';
 
 /**
- * **Share** in the app's header on every page of a Venture (LAUNCH-06; Dot, December 23, 2026), so
+ * **Share** in the app's header on Venture pages outside the Plan Board (LAUNCH-06; Dot, December 23, 2026), so
  * the Planner can update the Crew from wherever they are. It sends the same link as **Invite your
  * Crew**, with the short message when a new date is waiting to be shared (D7). It appears once
  * **Invite your Crew** has what sharing needs, because that panel asks for it the first time.

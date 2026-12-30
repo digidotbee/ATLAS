@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Lightbulb, NotebookPen, Plus, UsersRound } from 'lucide-react';
+import { CalendarCheck, CalendarDays, ChevronDown, ChevronRight, Lightbulb, NotebookPen, Plus, UsersRound } from 'lucide-react';
 import { boardSchedule } from '../domain/boardSchedule';
 import { keyOf, useBoardControls } from './useBoardControls';
 import { entryWhen, planIdea } from '../domain/board';
@@ -213,17 +213,12 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
 
   return (
     <main ref={board} className="page narrow plan-board">
-      {/* The view is the Plan Board, so its label sits above the cover, between the way back and the Venture's menu. */}
-      <div className="board-meta board-heading">
-        <a className="board-link" href={href({ page: 'all' })}><ChevronLeft size={16} aria-hidden />All Ventures</a>
-        <span className="board-label">Plan Board</span>
-        <span className="board-heading-end">{!editing && <TripMenu t={trip} workspace />}</span>
-      </div>
       {/* One card holds the invite and the Venture's setup: Invite your Crew, the Venture card the Crew
           receives (CREW-07), then the budget, details, dates, headcount and brief (PRD v0.49). */}
       <header className="board-cover">
         {editing ? <VentureDetails {...{ trip, update }} members={members ?? []} /> : changing ? <>
         <h1 className="board-title">{trip.name}</h1>
+        <div className="board-venture-actions"><TripMenu t={trip} workspace /></div>
         <ChangeDate trip={trip} members={members ?? []} onClose={(saved) => {
           setChanging(false);
           setDateSaved(saved);
@@ -239,7 +234,7 @@ export function PlanBoard({ trip, update, editing }: TabProps & { editing: boole
         <SpotRequests roster={roster} />
         {/* Dot, December 19: adults and children belong to inviting, so they sit right under the card;
             then the note, then the budget and details last. */}
-        <InviteCrew trip={trip} update={update} focus={dateSaved} quiet={nudging.showing} afterCard={<>
+        <InviteCrew trip={trip} update={update} focus={dateSaved} quiet={nudging.showing} actions={<TripMenu t={trip} workspace />} afterCard={<>
           {/* The card shows the title and dates, so these add only what it doesn't (PRD v0.48). */}
           {place && <p>{place}</p>}
           <PeopleCount trip={trip} spots={filled} />

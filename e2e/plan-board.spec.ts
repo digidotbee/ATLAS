@@ -11,9 +11,14 @@ async function openDinner(page: Page, width: number) {
   });
   await page.evaluate(data => localStorage.setItem('atlas:data:v1', JSON.stringify(data)), { ...emptyData(), trips: [trip] });
   await page.reload();
+  await expect(page.locator('.cover-volume')).toHaveText(/^Vol\. \d+$/);
   await page.getByRole('link', { name: 'Open it: ' + trip.name }).click();
   await expect(page).toHaveURL(/\/plan$/);
-  await expect(page.getByText('Plan Board', { exact: true })).toBeVisible();
+  await expect(page.locator('.board-brand').getByText('Adventure planner', { exact: true })).toBeVisible();
+  await expect(page.locator('.board-heading').getByRole('link', { name: 'Settings' })).toBeVisible();
+  await expect(page.locator('.header-share')).toHaveCount(0);
+  await expect(page.locator('.board-heading').getByRole('link', { name: 'All Ventures' })).toBeVisible();
+  await expect(page.locator('.board-cover').getByRole('button', { name: 'Actions for ' + trip.name })).toBeVisible();
   await expect(page.getByText(/Shape it|Explore|When & how long|Lodging style|Print one-sheet/)).toHaveCount(0);
 }
 
@@ -381,4 +386,28 @@ test('BOARD-09: A dish sign-up uses the same gear list and keeps an unfinished f
   await expect(page.getByRole('article', { name: 'Bean salad' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'What to bring' })).toHaveCount(1);
   await expect(page.getByText('Shared gear covered')).toBeVisible();
+});
+
+test('LAUNCH-06: a shareable Venture keeps Share off the board and on Budget', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('./');
+  const trip = createTrip({
+    name: 'Cabin Weekend', destination: '', region: '', timeZone: 'UTC',
+    currency: 'USD', budgetTotal: null, adults: 3, children: 0, flexibility: '', dateOptions: [],
+  });
+  trip.groupToken = 'sample';
+  trip.maxCrewOptIns = 6;
+  await page.evaluate(data => localStorage.setItem('atlas:data:v1', JSON.stringify(data)), { ...emptyData(), trips: [trip] });
+  const share = page.getByRole('button', { name: 'Share with your Crew' });
+  const gear = page.getByRole('link', { name: 'Settings' }).locator('svg');
+  for (const path of ['./', './ventures', './settings', './ventures/' + trip.id + '/budget', './ventures/' + trip.id + '/plan']) {
+    await page.goto(path);
+    await expect(gear).toHaveCSS('width', '16px');
+    await expect(gear).toHaveCSS('height', '16px');
+    await expect(page.getByRole('link', { name: 'Settings' })).toHaveCSS('width', '44px');
+    await expect(page.getByRole('link', { name: 'Settings' })).toHaveCSS('height', '44px');
+    if (path.endsWith('/budget')) await expect(share).toBeVisible();
+  }
+  await expect(page.locator('.board-cover').getByRole('button', { name: /Invite your Crew/i })).toBeVisible();
+  await expect(share).toHaveCount(0);
 });

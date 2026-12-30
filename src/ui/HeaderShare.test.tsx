@@ -53,7 +53,7 @@ afterEach(() => {
 });
 
 describe('Share in the header (LAUNCH-06)', () => {
-  it('LAUNCH-06 shares the group link from any Venture page, and Escape closes its menu', async () => {
+  it('LAUNCH-06 shares the group link from the Venture header, and Escape closes its menu', async () => {
     await show(party());
     fireEvent.click(await screen.findByRole('button', { name: 'Share with your Crew' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Copy invite' }));
@@ -102,7 +102,10 @@ describe('The way to Who and Edit Venture (CREW-05)', () => {
     const trip = party({ maxCrewOptIns: undefined, headcountSet: true });
     await show(trip, [], true);
     const edit = await screen.findByRole('link', { name: 'Edit Venture' });
-    expect(edit.parentElement).toBe(screen.getByRole('button', { name: 'Invite your Crew' }).parentElement);
+    const row = screen.getByRole('button', { name: 'Invite your Crew' }).closest('.invite-head');
+    expect(row?.contains(edit)).toBe(true);
+    const menu = screen.getByRole('button', { name: 'Actions for Game night' });
+    expect(menu.parentElement?.parentElement).toBe(edit.parentElement);
     expect(edit.querySelector('svg')).toBeTruthy();
     // No link to Who yet: there is no Crew to see.
     expect(screen.queryByRole('link', { name: /see who/ })).toBeNull();

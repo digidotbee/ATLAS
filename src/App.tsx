@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import type { AtlasData } from './domain/types';
 import { useCloud, useStoreActions, useSync, useVentures } from './state/store';
 import { downloadJson } from './storage/local';
@@ -33,6 +34,12 @@ export function App() {
   const route = useRoute();
   const isPrint = route.page === 'print';
   const home = route.page === 'trips';
+  const board = route.page === 'trip' && (route.tab === 'plan' || route.tab === 'setup');
+  const settings = (
+    <a className="icon-btn" href={href({ page: 'settings' })} aria-label="Settings" title="Settings">
+      <SettingsIcon />
+    </a>
+  );
   // Stopping the masthead lasts until the page is reloaded, on every visit to Home.
   const [paused, setPaused] = useState(false);
 
@@ -61,19 +68,27 @@ export function App() {
       {!isPrint && (
         <>
         {home && <Masthead paused={paused} onToggle={() => setPaused((p) => !p)} />}
-        <header className={`app-header no-print${home ? ' cover-header' : ''}`}>
+        {board && (
+          <div className="signin-head board-brand no-print">
+            <a className="signin-wordmark" href={href({ page: 'trips' })} aria-label="ifcancan home">
+              <Wordmark />
+              <span className="signin-sub">Adventure planner</span>
+            </a>
+          </div>
+        )}
+        <header className={`app-header no-print${home || board ? ' cover-header' : ''}${board ? ' board-heading' : ''}`}>
           {home ? <>
-            <span className="cover-volume">Vol. {__APP_VERSION__}</span>
+            <span className="cover-volume">Vol. {__APP_VERSION__.split('.')[1]}</span>
             <span className="cover-label">Adventure planner</span>
-          </> : (
+          </> : board ? (
+            <a className="cover-volume" href={href({ page: 'all' })}><ChevronLeft size={13} aria-hidden />All Ventures</a>
+          ) : (
             <a className="logo" href={href({ page: 'trips' })} aria-label="ifcancan home"><Wordmark /></a>
           )}
           <div className="header-actions">
             <AppNav route={route} className="app-nav" />
-            {route.page === 'trip' && <Suspense fallback={null}><HeaderShare key={route.id} id={route.id} /></Suspense>}
-            <a className="icon-btn" href={href({ page: 'settings' })} aria-label="Settings" title="Settings">
-              <SettingsIcon />
-            </a>
+            {route.page === 'trip' && !board && <Suspense fallback={null}><HeaderShare key={route.id} id={route.id} /></Suspense>}
+            {settings}
           </div>
         </header>
         </>
