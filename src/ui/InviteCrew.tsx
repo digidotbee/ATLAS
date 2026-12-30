@@ -24,14 +24,14 @@ import { VenturePhoto } from './VenturePhoto';
  * menu, and **Email**. Sharing records nothing about who it went to and uses no spot; it saves the
  * Planner's date order, which the Venture card is drawn in (CREW-07).
  */
-type InviteProps = TabProps & { onWho?: boolean; focus?: boolean; /** Something else on the page is the main step now, such as a nudge. */ quiet?: boolean; afterCard?: ReactNode; children?: ReactNode };
+type InviteProps = TabProps & { onWho?: boolean; focus?: boolean; /** Something else on the page is the main step now, such as a nudge. */ quiet?: boolean; actions?: ReactNode; afterCard?: ReactNode; children?: ReactNode };
 
 export function InviteCrew(props: InviteProps) {
   const { saveInvitation, savePending } = useStoreActions();
   return <InvitePanel {...props} saveInvitation={saveInvitation} savePending={savePending} />;
 }
 
-export function InvitePanel({ trip, update, onWho = false, focus = false, quiet = false, afterCard, children, saveInvitation, savePending }:
+export function InvitePanel({ trip, update, onWho = false, focus = false, quiet = false, actions, afterCard, children, saveInvitation, savePending }:
   InviteProps & Pick<StoreActions, 'saveInvitation' | 'savePending'>) {
   const id = useId();
   const [expanded, setExpanded] = useState(false);
@@ -95,9 +95,12 @@ export function InvitePanel({ trip, update, onWho = false, focus = false, quiet 
         </button>
         {(locked || leads) && <span className="invite-shared">{trip.dateShared ? 'Shared' : 'Not shared yet'}</span>}
         {!onWho && (
-          <a className="board-link edit-venture" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>
-            <Pencil size={17} aria-hidden />Edit Venture
-          </a>
+          <div className="board-venture-actions">
+            <a className="board-link edit-venture" href={href({ page: 'trip', id: trip.id, tab: 'setup' })}>
+              <Pencil size={17} aria-hidden />Edit Venture
+            </a>
+            {actions}
+          </div>
         )}
       </div>
       {/* **Share the date**'s menu, which stays after the share so **Invite copied** can be read. */}

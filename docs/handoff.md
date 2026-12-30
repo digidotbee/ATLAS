@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 29, 2026,** at PRD v0.104. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
+**Last updated December 29, 2026,** at PRD v0.105. Mobile header changes are in review. The board uses the invitation’s wordmark row and keeps sharing in Invite your Crew. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
 
 ## Start here
 

@@ -32,7 +32,7 @@ export function TripView({ id, tab }: { id: string; tab: TripTab }) {
     </div>
   );
   const props: TabProps = { trip, update: fn => updateTrip(id, fn) };
-  if (trip.cancelledAt) return <CancelledBoard key={trip.id} {...props} focus={wasLive.current} />;
+  if (trip.cancelledAt) return <CancelledBoard key={trip.id} {...props} focus={wasLive.current} showBack={tab !== 'plan' && tab !== 'setup'} />;
   if (tab === 'plan' || tab === 'setup') return <PlanBoard key={trip.id} {...props} editing={tab === 'setup'} />;
   return (
     <div className={tab === 'budget' ? 'page wide trip-page' : 'page wide trip-page about-crew'}>

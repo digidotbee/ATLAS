@@ -99,10 +99,10 @@
   padding: 0 var(--cover-inset);
   border: 0;
 }
-.cover-header::before {
+.app-header.cover-header::before {
   content: '';
   position: absolute;
-  inset: 4px var(--cover-inset);
+  inset: 8px var(--cover-inset) 0;
   border-block: 1px solid var(--ink);
   pointer-events: none;
 }
@@ -111,11 +111,26 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.cover-label {
-  font: 700 clamp(14px, 3.7vw, 16px) / 1.1 var(--sans);
-  letter-spacing: 0.1em;
+.cover-label,
+.signin-sub {
+  font: 500 13px/16px var(--sans);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  white-space: nowrap;
+  color: var(--ink-soft);
+}
+/* Keep the 36px between rules flush with the texture and center the controls between them. */
+.cover-header > * { top: 4px; }
+.signin-head.board-brand { border-bottom-color: transparent; }
+.app-header.cover-header.board-heading { grid-template-columns: 1fr auto; }
+.board-heading .cover-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: start;
+  margin-left: -4px; /* Align the chevron stroke with the wordmark. */
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--accent);
 }
 .cover-header .header-actions { justify-self: end; }
 .cover-header .app-nav a { white-space: nowrap; }
@@ -124,9 +139,8 @@
   .app-header.cover-header { grid-template-columns: auto 1fr auto; }
   .cover-label { text-align: center; }
 }
-/* Beside the label's capitals, so smaller than in the other headers. The margin puts its edge on the rules' end; the target stays 44px. */
+/* Align the 16px gear with the end of the rule inside its 44px target. */
 .cover-header .icon-btn { margin-right: max(-14px, calc(-1 * var(--cover-inset))); }
-.cover-header .icon-btn svg { width: 16px; height: 16px; stroke-width: 2; }
 
 .app-header .app-nav { flex-wrap: nowrap; }
 .app-header .header-actions {
@@ -148,7 +162,9 @@
 
 /* Share, in the header on a Venture's pages once its link is set up (LAUNCH-06) */
 .header-share { flex: 0 0 auto; }
-.header-share > .btn { gap: 6px; min-height: 40px; padding-inline: 12px; }
+.header-share > .btn { position: relative; gap: 6px; min-height: 40px; padding-inline: 12px; }
+/* Expand the touch area around the 42 × 40px icon without enlarging its outline. */
+.header-share > .btn::after { content: ''; position: absolute; inset: -4px; }
 .header-share-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -172,7 +188,15 @@
 }
 
 @media (max-width: 640px) {
+  /* Match the invitation header while keeping Home's controls in their own sticky row. */
+  .masthead, .app-header { --cover-inset: 24px; }
+  .masthead-window { padding-block: 0; }
+  .masthead { display: flex; flex-direction: column; justify-content: center; height: 64px; }
+  .app-header.cover-header::before { border-color: var(--line); }
+  .app-header.cover-header { gap: 0 6px; }
   .app-header {
+    padding-inline: var(--cover-inset);
+    border-bottom-color: var(--line);
     gap: 0.6rem;
     height: 64px;
     min-height: 64px;
