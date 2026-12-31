@@ -15,6 +15,7 @@ export interface Env {
   RESTORE_LIST: {
     get(key: string): Promise<string | null>;
     put(key: string, value: string, options: { expirationTtl: number }): Promise<void>;
+    delete(key: string): Promise<void>;
   };
   /** Cloudflare Email Service (https://developers.cloudflare.com/email-service/api/send-emails/workers-api/). */
   EMAIL?: { send(message: { to: string; from: string; subject: string; text: string }): Promise<unknown> };
@@ -29,6 +30,8 @@ interface StoredFile { bucket: string; name: string }
 /** Supabase Pro keeps daily backups for 7 days; one more covers the day a backup was made. */
 const RESTORE_LIST_SECONDS = 8 * 24 * 60 * 60;
 const DAY_SECONDS = 24 * 60 * 60;
+/** A database that can't be asked can't say what's late, so this long without an answer is reported too. */
+const UNREACHED_HOURS = 1;
 /** At most this many lots of 1,000 files in one run; the next minute goes on. */
 const FILE_LOTS = 10;
 const TIMEOUT_MS = 20_000;
@@ -65,18 +68,30 @@ async function finish(env: Env, job: Job): Promise<void> {
   await ask(env, 'finish_deletion', { job: job.id });
 }
 
-/** Tells Dot, at most once a day, that something has waited more than 24 hours. How many and how long, never who. */
-async function alert(env: Env, overdue: number, hours: number): Promise<void> {
-  console.error(`Overdue deletions: ${overdue}, the oldest ${hours} hours`);
+/** Emails Dot, at most once a day. What's wrong and for how long, never who. */
+async function email(env: Env, subject: string, text: string): Promise<void> {
   if (!env.EMAIL || !env.ALERT_FROM || !env.ALERT_TO || await env.RESTORE_LIST.get('alerted')) return;
-  await env.EMAIL.send({
-    to: env.ALERT_TO,
-    from: env.ALERT_FROM,
-    subject: overdue === 1 ? 'A deletion hasn’t finished' : `${overdue} deletions haven’t finished`,
-    text: `${overdue === 1 ? 'One deletion has' : `${overdue} deletions have`} been waiting for more than 24 hours, the oldest for ${hours}. `
-      + 'The Worker keeps trying every minute. Its logs in Cloudflare say which step fails.',
-  });
+  await env.EMAIL.send({ to: env.ALERT_TO, from: env.ALERT_FROM, subject, text });
   await env.RESTORE_LIST.put('alerted', 'yes', { expirationTtl: DAY_SECONDS });
+}
+
+/** Something has waited more than 24 hours. */
+async function alertOverdue(env: Env, overdue: number, hours: number): Promise<void> {
+  console.error(`Overdue deletions: ${overdue}, the oldest ${hours} hours`);
+  await email(env, overdue === 1 ? 'A deletion hasn’t finished' : `${overdue} deletions haven’t finished`,
+    `${overdue === 1 ? 'One deletion has' : `${overdue} deletions have`} been waiting for more than 24 hours, the oldest for ${hours}. `
+      + 'The Worker keeps trying every minute. Its logs in Cloudflare say which step fails.');
+}
+
+/** The database hasn't answered, as when its key is wrong, so nothing can finish and nothing can say it's late. */
+async function noteUnreached(env: Env, now: number): Promise<void> {
+  const since = Number(await env.RESTORE_LIST.get('unreached'));
+  if (!since) return env.RESTORE_LIST.put('unreached', String(now), { expirationTtl: 30 * DAY_SECONDS });
+  const hours = Math.floor((now - since) / 3_600_000);
+  if (hours < UNREACHED_HOURS) return;
+  await email(env, 'Deletions can’t run',
+    `The cleanup Worker hasn’t reached the database for ${hours === 1 ? 'an hour' : `${hours} hours`}, so no deletion can finish. `
+      + 'Check its SUPABASE_SECRET_KEY in Cloudflare, and that the Supabase project is running. It keeps trying every minute.');
 }
 
 /** One run. A job that fails never holds up the others or the alert. */
@@ -86,7 +101,9 @@ export async function clean(env: Env): Promise<void> {
   const jobs = (await ask(env, 'deletion_jobs').catch(failed('Reading the jobs')) ?? []) as Job[];
   for (const job of jobs) await finish(env, job).catch(failed(`Finishing an ${job.kind}`));
   const late = (await ask(env, 'tidy_deletions').catch(failed('Tidying'))) as { overdue: number; hours: number } | undefined;
-  if (late?.overdue) await alert(env, late.overdue, late.hours).catch(failed('The alert'));
+  if (!late) return noteUnreached(env, Date.now()).catch(failed('The alert'));
+  if (late.overdue) await alertOverdue(env, late.overdue, late.hours).catch(failed('The alert'));
+  if (await env.RESTORE_LIST.get('unreached').catch(() => null)) await env.RESTORE_LIST.delete('unreached').catch(failed('The alert'));
 }
 
 export default {

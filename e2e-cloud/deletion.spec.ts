@@ -46,7 +46,7 @@ function surroundings() {
   const list = new Map<string, string>();
   const env: Env = {
     SUPABASE_URL: URL, SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY!,
-    RESTORE_LIST: { get: async (k) => list.get(k) ?? null, put: async (k, v) => void list.set(k, v) },
+    RESTORE_LIST: { get: async (k) => list.get(k) ?? null, put: async (k, v) => void list.set(k, v), delete: async (k) => void list.delete(k) },
   };
   return { env, list };
 }

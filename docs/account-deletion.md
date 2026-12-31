@@ -67,6 +67,7 @@ Checked December 28–29, 2026, against each provider's own pages. What isn't on
 | Access tokens | One already issued lasts until it expires, 1 hour by default ([docs](https://supabase.com/docs/guides/auth/sessions)). Our server has to refuse it sooner. |
 | Emails sent through Resend | 30 days on the Free, Pro and Scale plans ([pricing](https://resend.com/pricing)). Copies in someone's inbox are theirs. |
 | Sign-in and server logs at Supabase and Cloudflare | How long each is kept on our plans is **unconfirmed**. |
+| Photos already signed for | A photo’s temporary address works until the file is deleted, normally within a minute or two of acceptance. On Supabase Pro its own cache can keep it up to 60 seconds more ([docs](https://supabase.com/docs/guides/storage/cdn/smart-cdn)). A browser that has shown the photo may keep its copy |
 | Pictures in Cloudflare's cache | The Worker controls what it serves, but deleting a cached file clears one data center only ([docs](https://developers.cloudflare.com/workers/runtime-apis/cache/)). |
 | Copies outside ifcancan | Chat messages and their previews, screenshots, printed plans, downloaded calendar files and backups, and a GitHub Gist. We can't reach these. |
 | Words other people typed | A Planner may have written someone's name or address in a title, note or plan item. Nothing marks it as theirs, so it's removed on request. |
@@ -90,7 +91,7 @@ Read from the code at `93fe37b`, before the server's half was built. **Once dele
 | `profile-photos`, `venture-photos` | Framed and whole photos | Deleted through the Storage API before the sign-in. Supabase's page says an account that owns files can't be deleted ([docs](https://supabase.com/docs/guides/auth/managing-user-data)); on the local stack it could, and left the files behind with no owner, so the order matters either way |
 | Cloudflare's cache | Card pictures and photos | The Worker asks the database before it serves any card picture, and keeps a copy for a day instead of a year (`cardImage` in `src/worker/invite.ts`). A browser or chat app that already has a picture keeps its own |
 | This browser | Private links, drafts, packed checks, sign-in | Stays until cleared. Clear what belongs to the account; other devices clear when next opened |
-| Email queue in the database (`pg_net`) | A spot email's address and text | Cleared by the extension on its own schedule (**unconfirmed**) |
+| Email queue in the database (`pg_net`) | A spot email's address and text | Gone from the queue as soon as it’s sent (tested on the local stack, December 31, 2026). The extension keeps Resend’s answer for 6 hours, which has no address |
 | Usage events | Nothing yet: D15 isn't built | Design them so point 8 holds from the start |
 
 ## How it's built
@@ -100,7 +101,7 @@ Dot approved this and the two pull requests on December 29, 2026: the server's h
 1. **Accepting is one transaction** (`delete_account` in `20261229040000_account_deletion.sql`). It needs a code entered after `start_deletion`, within 10 minutes; Supabase records that in the login itself, so a code from logging in, or Google, doesn't count. It refuses while a Venture is active and names them. Then it leaves the bare notices, deletes the person's rows and ends their sessions. If any of it fails, nothing changed.
 2. **The door.** `check_request` runs before every request for data (`pgrst.db_pre_request` on the `authenticator` role) and answers 401 for an account that's being deleted or gone. Storage doesn't run it, so a restrictive policy on `storage.objects` asks the same. **A new way in that skips both, such as Realtime, must ask `account_open()` too.**
 3. **The cleanup Worker** (`src/cleanup/`, `wrangler.cleanup.jsonc`) runs every minute and has no address. It holds its own Supabase secret key, so it's kept apart from the public Worker. For each deletion it writes the restore list, deletes the files, then calls `finish_deletion`, which deletes the sign-in and its history and looks for what's left in every table that points at an account. Only when nothing is left does the page's receipt say done. A run that's cut off is picked up by the next.
-4. **Late work.** After 15 minutes the page is told it's late. After 24 hours the Worker writes to its log and emails Dot, at most once a day, with how many and how long and never who.
+4. **Late work.** After 15 minutes the page is told it's late. After 24 hours the Worker writes to its log and emails Dot, at most once a day, with how many and how long and never who. If the Worker can't reach the database for an hour, as when its key is wrong, nothing can say what's late, so it emails Dot about that instead **(Claude)**.
 
 **Different from the approved design:** the design deleted the sign-in through Supabase's admin API. It's done in the database instead, so the sign-in, its history and the last check succeed or fail together. The migration stops and changes nothing if its role may not delete from the auth tables. Hosted Supabase allows it: the migration ran on `orivoir-staging` on December 29, 2026.
 
@@ -115,6 +116,25 @@ Dot approved this and the two pull requests on December 29, 2026: the server's h
 
 **To take it out:** after that, `supabase/rollback/20261229040000_account_deletion.sql` puts the database back as it was. It refuses while a deletion is unfinished. Turn the Worker off first.
 
+### Checked before the pilot
+
+December 31, 2026, at `81503e6`, with made-up accounts on a local Supabase and both Workers in Cloudflare's local runtime. Each row is one of the policy's points.
+
+| # | Result |
+| --- | --- |
+| 1 | Passed. Whole rows of all 67 tables in every schema, and the storage disk, hold no ID, email, Google ID, title, link or file. The same email signs up again to nothing |
+| 2 | Passed. One tap cancelled 19 of 20 in a browser, named the one made to fail, and a second tap cancelled it. **Booked** came first |
+| 3 | Passed. Someone else's Ventures, entries and profile were identical before and after |
+| 4 | Passed, on the page, in the chat preview, for the card picture and for a calendar. Old picture addresses give the bare picture |
+| 5, 6 | Passed, except shared claims and votes, which arrive with M5 |
+| 7 | Passed after a lock, a cancel and the end, with two people of the same name. Writing in without the link is a person's job and wasn't tested |
+| 8 | **Not yet:** waits for the usage events table (D15) |
+| 9 | Passed, for a Google login too. A dropped request changed nothing and needed no second code |
+| 10 | Passed. A copy of the database's files taken before the deletion was put back, and the restore list cleared the account and three guests' answers in one run |
+| 11 | Passed: neither is offered, and the terms say so |
+
+**Timing.** Accepting took under 0.1 seconds and one run of the Worker under 0.2, so the wait is mostly for the next minute's run. That's on one machine with small accounts. No deletion has run on hosted Supabase and Cloudflare, so the privacy policy should promise no time. Delete one made-up account on production before its first link goes out.
+
 ### Setting up the cleanup Worker
 
 Dot does this once for each environment, before its database gets the screens' migration.
@@ -123,9 +143,18 @@ Dot does this once for each environment, before its database gets the screens' m
 2. In GitHub, set the repository variable `ORIVOIR_CLEANUP` to `on`, then run the deploy again. It creates `orivoir-cleanup` and its restore list. The deploy token may need permission for Workers KV (**unconfirmed**).
 3. In Cloudflare, add three secrets to `orivoir-cleanup`: `SUPABASE_SECRET_KEY`, `ALERT_FROM`, an address on a domain set up for sending, and `ALERT_TO`, an address Cloudflare has verified ([docs](https://developers.cloudflare.com/email-service/configuration/send-bindings/)). Until the key is there, each run does nothing.
 
+**The alert's addresses.** `ALERT_FROM` needs its domain added under **Compute → Email Service → Email Sending**, which puts its records on `cf-bounce` and leaves Email Routing's and Resend's alone ([docs](https://developers.cloudflare.com/email-service/configuration/domains/)). Set it up once, on ifcancan.app after the move. Add the domain's own DMARC record first: Cloudflare adds a strict one (`p=reject`) if there is none. `ALERT_TO` is the inbox itself, not an address that forwards to it. Sending to a verified address is free ([pricing](https://developers.cloudflare.com/email-service/platform/pricing/)).
+
+**When the Worker moves to another project,** change its address and its key together. A key from the old project is refused, and any deletion accepted there that hasn't finished stays unfinished, so check that `select public.deletion_jobs();` returns `[]` on the old one first.
+
+**To see an alert arrive,** on a new project before anyone uses it:
+
+1. Run `revoke execute on function public.finish_deletion(uuid) from service_role; insert into public.deletions (kind, subject, accepted_at) values ('answer', gen_random_uuid(), now() - interval '25 hours');`. The email comes within a minute or two.
+2. Run `grant execute on function public.finish_deletion(uuid) to service_role;`. The next run clears it.
+
 ### After restoring a backup
 
 1. Keep the site closed: people must not reach the restored database yet.
-2. In Cloudflare, copy the names in the restore list (KV), leaving out `alerted`.
+2. In Cloudflare, copy the 64-character names in the restore list (KV), leaving out `alerted` and `unreached`.
 3. In the restored database, run `select public.delete_again(array['…', '…']);`. It returns how many it found and deletes their rows again.
 4. Let the cleanup Worker run until `select public.deletion_jobs();` returns `[]`. Then open the site.
