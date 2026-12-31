@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fakeRepo, FAKE_CODE, type FakeRepo } from '../cloud/fakeRepo';
@@ -53,6 +54,15 @@ describe('Log in or sign up screen (PRD v0.40)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
     expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('dot@example.test');
+  });
+
+  it('M1 the code screen names the email people should look for', async () => {
+    await open(fakeRepo(), '/');
+    await askForCode();
+    const subject = /subject = "(Your .+ code)"/.exec(readFileSync('supabase/config.toml', 'utf8'))?.[1];
+    const help = screen.getByText(/Junk or Spam/).textContent;
+    expect(subject).toBe('Your ifcancan code');
+    expect(help).toContain(`“${subject}” from greetings@mail.ifcancan.app`);
   });
 
   it('M1 the right code signs in and returns to where the person came from', async () => {

@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 30, 2026,** at PRD v0.106. **Change the RSVP date** (`feat/change-rsvp-date`, [CREW-08](user-stories.md#crew-08), no migration) is in review. Mobile header changes (#176) are merged. The board uses the invitation’s wordmark row and keeps sharing in Invite your Crew. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
+**Last updated December 31, 2026,** at PRD v0.108. **Change the RSVP date** (`feat/change-rsvp-date`, [CREW-08](user-stories.md#crew-08), no migration) is in review. Mobile header changes (#176) are merged. The board uses the invitation’s wordmark row and keeps sharing in Invite your Crew. `main` is live on https://ifcancan.app. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
 
 ## Start here
 
@@ -16,7 +16,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 
 ## Where things stand
 
-- **Live:** https://orivoir.com, a Cloudflare Worker deployed by CI from `main`, using the Supabase project `orivoir-staging`. There is no production database yet. https://digidotbee.github.io/ATLAS/ is a browser-only copy with no accounts.
+- **Live:** https://ifcancan.app, a Cloudflare Worker deployed by CI from `main`, using the Supabase project `orivoir-staging`. There is no production database yet. https://digidotbee.github.io/ATLAS/ is a browser-only copy with no accounts.
 - **Done:** M0, M1 and M2. M3 is built and waits only for its [phone checks](#phone-checks-still-to-do).
 - **The order from here (Dot):** the rest of M4, then [the move to ifcancan.app](#moving-to-ifcancanapp), then the R1 pilot. Side plans and the shared calendar with stickers come after the pilot.
 
@@ -61,9 +61,13 @@ These close M3, and the last one CREW-11. Dot does them on real phones, each wit
 
 ## Moving to ifcancan.app
 
-**Not yet.** Dot bought `ifcancan.app` at Cloudflare on December 25, 2026, and on December 26 agreed to move just before the R1 pilot, after the remaining screens and M4. Until then the app is called ifcancan but lives at `orivoir.com`, and its emails (sign-in codes and spot requests) still say ORIVOIR and come from `mail.orivoir.com`. The code screen names that email's subject and sender so people can find it in Junk (`src/ui/SignIn.tsx`), so its wording changes with the move too. The draft policy and terms keep ORIVOIR too.
+`feat/move-to-ifcancan-app` (PRD v0.108) moves the app: the Worker's addresses, the emails' sender and links, the code email, the code screen that names it (`src/ui/SignIn.tsx`) and the privacy contact. The policy and terms change in their own pull request.
 
-The move is its own PR: the Worker's routes, the deploy address, the emails' sender and links (one migration), the code email, and the policy and terms. It needs Dot's setup in Cloudflare, Supabase, Google and Resend first. The deploy token must include the `ifcancan.app` zone, or the deploy fails. Old invitation links need redirects from `orivoir.com` that keep the path. A new address is a new place to a browser: people log in again, and a signed-out Venture saved at `orivoir.com` doesn't move, so back up first.
+**Before it merges,** Dot finishes the setup in Cloudflare, Resend and Supabase. Google needs none, because it returns people through Supabase. The deploy token must include the `ifcancan.app` zone, or the deploy fails and the site stays as it was. `20261231170000_ifcancan_emails.sql` runs only once Resend shows `mail.ifcancan.app` as verified; its rollback puts the old sender back.
+
+**Old links:** `orivoir.com` stays on the same Worker, so they work the moment this merges. A Redirect Rule on it then sends every page to the same page on `ifcancan.app`, keeping the path, the query and, in the browser, the private part after `#`. Turn it on only after logging in works at the new address. Links are rows in the database, so they also need the same data behind the new address. Unconfirmed until tried: whether each calendar app follows the redirect for a calendar someone subscribed to.
+
+**What doesn't move:** a new address is a new place to a browser. People log in again, someone who answered without an account needs their private link to change it, and a Venture saved at `orivoir.com` without an account stays there, so download a backup from **Settings** first.
 
 Internal names stay as they are, because changing them would lose saved data or connections: the `ORIVOIR_*` variables, the Supabase projects, the Worker's name and the `orivoir:` browser keys.
 

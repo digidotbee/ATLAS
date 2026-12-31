@@ -16,7 +16,7 @@ async function codeFor(email: string, after: number): Promise<string> {
     const fresh = list.messages.filter((m) => Date.parse(m.Created) >= after);
     if (fresh.length > 0) {
       const message = (await (await fetch(`${MAILPIT}/api/v1/message/${fresh[0].ID}`)).json()) as { Subject: string; Text: string };
-      expect(message.Subject).toBe('Your ORIVOIR code');
+      expect(message.Subject).toBe('Your ifcancan code');
       const code = /\b(\d{6})\b/.exec(message.Text)?.[1];
       if (!code) throw new Error(`No 6-digit code in the email: ${message.Text}`);
       return code;

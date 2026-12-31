@@ -8,7 +8,7 @@ The [living PRD](docs/prd.md) records the product decisions. The [user stories](
 
 For the agreed creation wizard and the four MVP roles, see [Venture launch](docs/venture-launch.md). Sharing invitations, joining, Date Lock-In and **RSVP by** are specified in [Crew invitations](docs/crew-invitations.md). UI tokens and components are in [the ifcancan design system](docs/design-system.md).
 
-The live site is [orivoir.com](https://orivoir.com). [GitHub Pages](https://digidotbee.github.io/ATLAS/) serves a browser-only copy with no accounts.
+The live site is [ifcancan.app](https://ifcancan.app). [GitHub Pages](https://digidotbee.github.io/ATLAS/) serves a browser-only copy with no accounts.
 
 ## How it works
 

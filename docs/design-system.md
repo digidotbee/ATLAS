@@ -20,7 +20,7 @@ The [Plan Board](plan-board.md) uses a single column. The wordmark and **Adventu
 
 ## 1. Brand
 
-The product is **ifcancan** (it was ORIVOIR until PRD v0.74). It stays at `orivoir.com` until the move to `ifcancan.app`, just before the R1 pilot. Always lowercase, also at the start of a sentence. The feel is a vintage surf magazine that is still plainly an app (Dot, December 25, 2026): a worn teal cover, stitched frames, fun type, flat shapes. Dot approved this look from their own page, which wins where the earlier mockup PDF differs.
+The product is **ifcancan** (it was ORIVOIR until PRD v0.74). It lives at `ifcancan.app`; `orivoir.com` sends old links there (PRD v0.108). Always lowercase, also at the start of a sentence. The feel is a vintage surf magazine that is still plainly an app (Dot, December 25, 2026): a worn teal cover, stitched frames, fun type, flat shapes. Dot approved this look from their own page, which wins where the earlier mockup PDF differs.
 
 The name has one look and one size on every deep teal header (Dot, December 29, 2026): butter over three stepped shades, on deep teal. On paper (the slide, its chat picture and the one-sheet), where butter can’t be read, the small mark stands beside the name in brick instead (`slideMark` in `svg.ts`; Dot, December 29, 2026). Use no third version. It is drawn, never typed in a font: `src/brand/wordmark.ts` holds its outlines, the two quiet words of the masthead and the small mark (sun over waves on butter), which is also the site icon.
 

@@ -9,7 +9,7 @@ const feed = (patch: Partial<CalendarFeed> = {}): CalendarFeed => ({
 });
 const VOTING = { opt_in_by: '2027-01-09T07:59:00Z' };
 const DATED = { start: '2027-01-22', end: '2027-01-24', rsvp_by: '2027-01-09T07:59:00Z' };
-const text = (f: CalendarFeed | null, now = NOW) => calendarText(f, 'https://orivoir.com', now).replace(/\r\n /g, '');
+const text = (f: CalendarFeed | null, now = NOW) => calendarText(f, 'https://ifcancan.app', now).replace(/\r\n /g, '');
 const events = (f: CalendarFeed, now = NOW) => text(f, now).split('BEGIN:VEVENT').slice(1);
 const alarms = (event: string) => [...event.matchAll(/TRIGGER:(\S+)/g)].map((m) => m[1]);
 
@@ -43,7 +43,7 @@ describe('calendarText', () => {
 
   it('CREW-11: it holds the group link and the Planner’s first name, and no place, attendee or organizer', () => {
     const whole = text(feed(DATED));
-    expect(whole).toContain('DESCRIPTION:Planned by Maya. https://orivoir.com/invite/grouptokengrouptoken');
+    expect(whole).toContain('DESCRIPTION:Planned by Maya. https://ifcancan.app/invite/grouptokengrouptoken');
     expect(whole).toContain('METHOD:PUBLISH');
     expect(whole).not.toMatch(/LOCATION|GEO|ATTENDEE|ORGANIZER|Check in/);
   });
@@ -60,7 +60,7 @@ describe('calendarText', () => {
 
   it('CREW-12: only the Planner’s calendar says Check in with your Crew, two days before, and opens the Plan Board', () => {
     const [deadline, checkIn] = events(feed({ ...VOTING, venture_id: 'v1' }));
-    expect(deadline).toContain('URL:https://orivoir.com/ventures/v1/plan');
+    expect(deadline).toContain('URL:https://ifcancan.app/ventures/v1/plan');
     expect(checkIn).toContain('SUMMARY:Check in with your Crew: Cabin weekend');
     expect(checkIn).toContain('DTSTART:20270106T180000Z');
     expect(alarms(checkIn)).toEqual(['PT0M']);
@@ -86,7 +86,7 @@ describe('calendarText', () => {
   });
 
   it('CREW-11: titles are escaped, and long lines fold at 75 bytes without splitting a character', () => {
-    const raw = calendarText(feed({ ...DATED, title: `Sun, sea; and\nBEGIN:VALARM ${'🏖️ā'.repeat(30)}` }), 'https://orivoir.com', NOW);
+    const raw = calendarText(feed({ ...DATED, title: `Sun, sea; and\nBEGIN:VALARM ${'🏖️ā'.repeat(30)}` }), 'https://ifcancan.app', NOW);
     expect(raw.replace(/\r\n /g, '')).toContain('SUMMARY:Sun\\, sea\\; and\\nBEGIN:VALARM 🏖️ā');
     for (const line of raw.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     expect(raw).not.toContain('\uFFFD');

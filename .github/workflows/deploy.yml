@@ -97,7 +97,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # M1 part 4 (D1): orivoir.com on Cloudflare. Runs once Dot adds the CLOUDFLARE_ACCOUNT_ID
+  # M1 part 4 (D1): ifcancan.app on Cloudflare. Runs once Dot adds the CLOUDFLARE_ACCOUNT_ID
   # repository variable and the CLOUDFLARE_API_TOKEN secret; until then it shows as skipped.
   # The build talks to the Supabase project named by the ORIVOIR_SUPABASE_URL and
   # ORIVOIR_SUPABASE_PUBLISHABLE_KEY variables, and is browser-only while they're empty.
@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: cloudflare
-      url: https://orivoir.com
+      url: https://ifcancan.app
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
