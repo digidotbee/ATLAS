@@ -26,6 +26,7 @@ function world({ jobs = [account] as object[], files = [] as { bucket: string; n
     RESTORE_LIST: {
       get: async (key) => kept.get(key)?.value ?? null,
       put: async (key, value, { expirationTtl }) => { steps.push(`keep ${key.slice(0, 7)}`); kept.set(key, { value, ttl: expirationTtl }); },
+      delete: async (key) => { kept.delete(key); },
     },
     EMAIL: { send: async (m) => { sent.push(m); } },
   };
@@ -86,6 +87,32 @@ describe('The cleanup Worker', () => {
     await clean(w.env);
     expect(w.kept.has('alerted')).toBe(false);
     expect(logged[0]).toBe('Overdue deletions: 1, the oldest 25 hours');
+  });
+
+  it('CREW-14 a database that can\'t be reached for an hour, as with a wrong key, emails Dot once, and starts again once it answers', async () => {
+    vi.useFakeTimers({ now: 0, toFake: ['Date'] });
+    try {
+      let status: number | false = 401;
+      const w = world({ jobs: [], fail: () => status });
+      const at = async (minutes: number) => { vi.setSystemTime(1 + minutes * 60_000); await clean(w.env); };
+      await at(0);
+      await at(59);
+      expect(w.sent).toHaveLength(0);
+      await at(60);
+      await at(61);
+      expect(w.sent).toHaveLength(1);
+      expect(w.sent[0].subject).toBe('Deletions can’t run');
+      expect(w.sent[0].text).toContain('for an hour');
+      // It answers, so a later fault counts from its own start.
+      status = false;
+      await at(62);
+      expect(w.kept.has('unreached')).toBe(false);
+      w.kept.delete('alerted');
+      status = 401;
+      await at(500);
+      await at(530);
+      expect(w.sent).toHaveLength(1);
+    } finally { vi.useRealTimers(); }
   });
 
   it('does nothing until its key is entered', async () => {
