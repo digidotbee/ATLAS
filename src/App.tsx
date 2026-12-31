@@ -8,6 +8,7 @@ import { href, parsePath, stripBase, useRoute, type Route } from './ui/router';
 import { noticeCount, NoticesProvider, useNotices } from './ui/Notices';
 import { MainNav, type NavLink } from './ui/MainNav';
 import { Masthead, Wordmark } from './ui/Masthead';
+import { legalReady } from './ui/legal';
 import { SettingsIcon } from './ui/headerIcons';
 import { AccountDeleted } from './ui/AccountDeleted';
 
@@ -23,15 +24,20 @@ const TripView = lazy(() => loadPlanner().then((m) => ({ default: m.TripView }))
 const HeaderShare = lazy(() => loadPlanner().then((m) => ({ default: m.HeaderShare })));
 const PrintView = lazy(() => loadPlanner().then((m) => ({ default: m.PrintView })));
 const SignInScreen = lazy(() => import('./ui/SignIn').then((m) => ({ default: m.SignInScreen })));
+const LegalPage = lazy(() => import('./ui/LegalPage').then((m) => ({ default: m.LegalPage })));
 const InvitePage = lazy(() => import('./ui/InvitePage').then((m) => ({ default: m.InvitePage })));
 
 // Opening the planner itself starts its download straight away, alongside the shell.
 const firstPath = stripBase(window.location.pathname);
 const firstPage = firstPath === null ? 'notFound' : parsePath(firstPath).page;
-if (firstPage !== 'invite' && firstPage !== 'login') void loadPlanner();
+if (firstPage !== 'invite' && firstPage !== 'login' && firstPage !== 'privacy' && firstPage !== 'terms') void loadPlanner();
+
+// The site serves these two pages with their text already in them (vite.config.ts): keep it on screen while the page loads.
+const servedLegal = document.querySelector('main.legal-page')?.innerHTML;
 
 export function App() {
   const route = useRoute();
+  const legal = route.page === 'privacy' || route.page === 'terms' ? route.page : null;
   const isPrint = route.page === 'print';
   const home = route.page === 'trips';
   const board = route.page === 'trip' && (route.tab === 'plan' || route.tab === 'setup');
@@ -96,7 +102,7 @@ export function App() {
 
       <AppBanners route={route} />
 
-      <Suspense fallback={<div className="page" aria-busy="true" />}>
+      <Suspense fallback={legal && servedLegal ? <main className="page narrow legal-page" dangerouslySetInnerHTML={{ __html: servedLegal }} /> : <div className="page" aria-busy="true" />}>
         {route.page === 'trips' && <TripList />}
         {route.page === 'all' && <AllTrips />}
         {route.page === 'new' && <NewTrip />}
@@ -104,8 +110,9 @@ export function App() {
         {route.page === 'settings' && <SettingsPage />}
         {route.page === 'trip' && <TripView key={route.id} id={route.id} tab={route.tab} />}
         {route.page === 'print' && <PrintView id={route.id} />}
+        {legal && legalReady && <LegalPage key={legal} name={legal} />}
       </Suspense>
-      {route.page === 'notFound' && (
+      {(route.page === 'notFound' || (legal && !legalReady)) && (
         <div className="page narrow">
           <h1>Page not found</h1>
           <a className="btn" href={href({ page: 'trips' })}>Back to Home</a>
@@ -115,6 +122,7 @@ export function App() {
         <footer className="app-footer no-print">
           <div className="footer-inner">
             <p className="footer-tag">The ifcancan app was built with aloha for friends and fam.</p>
+            {legalReady && <p className="footer-tag footer-legal"><a href={href({ page: 'privacy' })}>Privacy Policy</a><a href={href({ page: 'terms' })}>Terms</a></p>}
           </div>
         </footer>
       )}

@@ -16,6 +16,7 @@ import { CrewPlan } from './CrewPlan';
 import { runText } from './ProposedDates';
 import { Reminders } from './Reminders';
 import { DeleteAnswer, LostLink } from './DeleteAnswer';
+import { AgreeNote } from './AgreeNote';
 import { PartySize } from './PartySize';
 import { HelpPlanAsk, HelpPlanGuest } from './HelpPlan';
 import { href } from './router';
@@ -478,6 +479,7 @@ function InvitationScreen({ token }: { token: string }) {
               <button type="submit" className="signin-primary" disabled={busy || days.length === 0}>{busy ? 'Sending…' : 'Send my answer'}</button>
               <button type="button" className="signin-secondary" disabled={busy} onClick={() => void submit({ days: [] })}>None of these work</button>
             </>}
+            <AgreeNote doing="answering" />
           </form>
         )}
         {phase.kind === 'ready' && !closed && !signedIn && (

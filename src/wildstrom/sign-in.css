@@ -108,6 +108,8 @@
   line-height: 20px;
   color: var(--ink-soft);
 }
+.agree-note { margin: 0; font: 400 14px/20px var(--sans); text-align: center; text-wrap: pretty; color: var(--ink-soft); }
+.agree-note a { color: inherit; text-underline-offset: 3px; }
 .signin-error {
   margin: 0;
   font-size: 14px;
