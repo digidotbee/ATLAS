@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 30, 2026,** at PRD v0.106. **Change the RSVP date** (`feat/change-rsvp-date`, [CREW-08](user-stories.md#crew-08), no migration) is in review. Mobile header changes (#176) are merged. The board uses the invitation’s wordmark row and keeps sharing in Invite your Crew. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
+**Last updated December 31, 2026,** at PRD v0.107. **Change the RSVP date** (`feat/change-rsvp-date`, [CREW-08](user-stories.md#crew-08), no migration) is in review. Mobile header changes (#176) are merged. The board uses the invitation’s wordmark row and keeps sharing in Invite your Crew. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
 
 ## Start here
 
@@ -61,9 +61,9 @@ These close M3, and the last one CREW-11. Dot does them on real phones, each wit
 
 ## Moving to ifcancan.app
 
-**Not yet.** Dot bought `ifcancan.app` at Cloudflare on December 25, 2026, and on December 26 agreed to move just before the R1 pilot, after the remaining screens and M4. Until then the app is called ifcancan but lives at `orivoir.com`, and its emails (sign-in codes and spot requests) still say ORIVOIR and come from `mail.orivoir.com`. The code screen names that email's subject and sender so people can find it in Junk (`src/ui/SignIn.tsx`), so its wording changes with the move too. The draft policy and terms keep ORIVOIR too.
+**Not yet.** Dot bought `ifcancan.app` at Cloudflare on December 25, 2026, and on December 26 agreed to move just before the R1 pilot, after the remaining screens and M4. Until then the app is called ifcancan but lives at `orivoir.com`, and its emails (sign-in codes and spot requests) still say ORIVOIR and come from `mail.orivoir.com`. The code screen names that email's subject and sender so people can find it in Junk (`src/ui/SignIn.tsx`), so its wording changes with the move too. The draft policy and terms already say ifcancan and `ifcancan.app`, and are published with the move or after it.
 
-The move is its own PR: the Worker's routes, the deploy address, the emails' sender and links (one migration), the code email, and the policy and terms. It needs Dot's setup in Cloudflare, Supabase, Google and Resend first. The deploy token must include the `ifcancan.app` zone, or the deploy fails. Old invitation links need redirects from `orivoir.com` that keep the path. A new address is a new place to a browser: people log in again, and a signed-out Venture saved at `orivoir.com` doesn't move, so back up first.
+The move is its own PR: the Worker's routes, the deploy address, the emails' sender and links (one migration), and the code email. It needs Dot's setup in Cloudflare, Supabase, Google and Resend first. The deploy token must include the `ifcancan.app` zone, or the deploy fails. Old invitation links need redirects from `orivoir.com` that keep the path. A new address is a new place to a browser: people log in again, and a signed-out Venture saved at `orivoir.com` doesn't move, so back up first.
 
 Internal names stay as they are, because changing them would lose saved data or connections: the `ORIVOIR_*` variables, the Supabase projects, the Worker's name and the `orivoir:` browser keys.
 
@@ -143,7 +143,7 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 - **Emails about late deletions (PRD v0.97):** two Cloudflare secrets, `ALERT_FROM` and `ALERT_TO`, and a domain set up for sending ([steps](account-deletion.md#setting-up-the-cleanup-worker)). Until then a late deletion shows only in the cleanup Worker's logs.
 - **Emails about spots (PRD v0.67):** create a sending-only Resend key and save it in `orivoir-staging`'s Vault as `resend_api_key`. The site works without it, but nobody is emailed.
 - **Production, before the first real invitation (D2):** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
-- **The registered business for D14:** in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are drafted in [`legal/terms.md`](legal/terms.md). Before publishing: the Supabase production region, checking the deletion wording against what gets built, how long provider logs are kept, and whether pilot events are deleted when the pilot ends. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
+- **Publishing the privacy policy and terms (D14):** the pages are built (PRD v0.107) and hidden, links included, until no `[[bracket]]` is left in [`legal/privacy.md`](legal/privacy.md) or [`legal/terms.md`](legal/terms.md). To review them, build with `ORIVOIR_LEGAL_DRAFTS=1`. Still to fill in: the registered business's details (Dot), the production database's region and plan, and the usage events lines (D15), once deleting them is tested. The other deletion lines match what was tested on a local copy on December 31, 2026; no deletion has run on the hosted services, so the policy promises no timing. Fill in the effective date last: merging it publishes both. They gate the R1 pilot. A lawyer hasn't reviewed them.
 
 ### Migrations
 
@@ -158,7 +158,7 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | Decision | Blocks |
 | --- | --- |
 | D13 · Gemini pilot scope and key storage | M9 |
-| D14 · privacy policy and terms drafted (`docs/legal/`); not yet published | the R1 pilot (M3 is built without them) |
+| D14 · privacy policy and terms: pages built, hidden until [their brackets are filled in](#waiting-on-dot) | the R1 pilot (M3 is built without them) |
 | D15 · instrumentation for the [55% filled-spots target](prd.md#pilot-targets) | the R1 pilot |
 | D16 · order after R1 | M5 onward |
 | D17–D20 · paid links (dining, lodging and activities; **Find a table** and the funnel D17 reads added in PRD v0.28) | after MVP |

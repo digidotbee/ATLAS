@@ -3,6 +3,7 @@ import { markJustSignedIn } from '../storage/local';
 import { useCloud, useStoreActions } from '../state/store';
 import { AccountProfileForm } from './AccountProfileForm';
 import { seaSvg } from '../domain/card/svg';
+import { AgreeNote } from './AgreeNote';
 import { Wordmark } from './Masthead';
 import { BASE, goToPath, href } from './router';
 
@@ -216,6 +217,7 @@ export function SignInScreen({ next }: { next: string }) {
                 </button>
               </>
             )}
+            <AgreeNote doing="continuing" />
             <div className="signin-box">
               {ctx.lead && <p>{ctx.lead}</p>}
               <a href={backHref}>{ctx.back}</a>

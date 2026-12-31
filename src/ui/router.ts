@@ -18,6 +18,9 @@ export type Route =
   | { page: 'login'; next: string }
   /** The invitation the group link opens (M2 part 4, CREW-01). */
   | { page: 'invite'; token: string }
+  /** The privacy policy and terms (D14), at the same address for everyone. */
+  | { page: 'privacy' }
+  | { page: 'terms' }
   | { page: 'notFound'; path: string };
 
 export type TripTab = 'plan' | 'dates' | 'setup' | 'budget' | 'who';
@@ -70,6 +73,7 @@ export function parsePath(path: string): Route {
     if (a === 'new' && !b) return { page: 'new' };
     if (a === 'profile' && !b) return { page: 'profile' };
     if (a === 'settings' && !b) return { page: 'settings' };
+    if ((a === 'privacy' || a === 'terms') && !b) return { page: a };
     if (a === 'login' && !b) return { page: 'login', next: '/' };
     if (a === 'invite' && b && !c) return { page: 'invite', token: decodeURIComponent(b) };
     if (a === 'ventures') {

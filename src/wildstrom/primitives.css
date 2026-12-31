@@ -377,6 +377,16 @@ details > summary,
   line-height: 18px;
   color: var(--ink-soft);
 }
+.footer-legal { display: flex; justify-content: center; gap: 24px; }
+.footer-legal a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
+/* The privacy policy and terms (D14): long reading, so a short line and room between sections. */
+.legal-page { max-width: 720px; font-size: 17px; line-height: 26px; }
+.legal-page h2 { margin-top: 40px; }
+.legal-page ul { margin: 0 0 16px; padding-left: 22px; }
+.legal-page li { margin-bottom: 8px; }
+.legal-page li > ul { margin: 8px 0 0; }
+.legal-page p { margin-bottom: 14px; }
+.legal-page a { overflow-wrap: anywhere; }
 /* ---------- Printed one-sheet: ink on white ---------- */
 .sheet {
   --ink: #102b34;
