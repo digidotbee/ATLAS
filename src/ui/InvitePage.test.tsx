@@ -102,12 +102,31 @@ describe('The invitation page', () => {
     const repo = withDinner();
     repo.crew.get('g1')!.invitation.canAskBack = true;
     open(repo);
-    expect(await screen.findByRole('button', { name: 'Add it to your calendar' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Add to calendar' })).toBeTruthy();
     cleanup();
     repo.crew.get('g1')!.members[0].rsvp = 'out';
     open(repo);
     expect(await screen.findByText('Responding as')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Add it to your calendar' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Add to calendar' })).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('CREW-11 Count me in puts Add to calendar in the box, under Saved, and Can’t make it takes it away', async () => {
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android');
+    const repo = withDinner();
+    repo.crew.get('g1')!.invitation.canAskBack = true;
+    open(repo);
+    fireEvent.change(await screen.findByLabelText('Give Dot your name'), { target: { value: 'Ben' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Count me in' }));
+    const note = (await screen.findByText(/Dot can see you’re in\./)).closest('p')!;
+    const add = screen.getByRole('link', { name: 'Add to calendar' });
+    expect(note.nextElementSibling!.contains(add)).toBe(true);
+    expect(add.getAttribute('href')).toBe('/invite/g1/calendar.ics?file');
+    expect(screen.queryByRole('link', { name: /Subscribe/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Can’t make it' }));
+    await screen.findByText(/Dot can see you can’t make it\./);
+    expect(screen.queryByRole('link', { name: 'Add to calendar' })).toBeNull();
     vi.useRealTimers();
   });
 

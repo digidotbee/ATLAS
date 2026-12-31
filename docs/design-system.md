@@ -244,6 +244,7 @@ Text needs at least 4.5:1 and a control's edge 3:1. Computed from the token valu
 
 | Date       | Change |
 |------------|--------|
+| 2026-12-31 | PRD v0.110 ([CREW-11](user-stories.md#crew-11)): **Add to calendar** in the invitation’s box is a `.signin-primary` with Lucide `CalendarPlus`, and **Subscribe** a `.signin-secondary` under it (`.invite-calendar` in `sign-in.css`), at the RSVP buttons’ size. No new token. |
 | 2026-12-31 | The privacy policy and terms (`.legal-page`, `primitives.css`): 17/26px text in a 720px column. Quiet links to them in the footer (`.footer-legal`), and `.agree-note` under the log in and invitation buttons. Hidden until both are published |
 | 2026-12-30 | PRD v0.106 ([CREW-08](user-stories.md#crew-08)). **Change the RSVP date** is a contents-list row on the Plan Board (`.list-row`) that opens in place with `Reveal`; its day at the right never wraps. No new tokens. |
 | 2026-12-29 | PRD v0.105 ([LAUNCH-01](user-stories.md#launch-01), [LAUNCH-06](user-stories.md#launch-06)). The board uses the invitation’s brand row and Home’s rules. All gears are 16px in 44px targets. The board keeps sharing in Invite your Crew. |

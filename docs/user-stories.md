@@ -219,7 +219,7 @@ As a Planner, I want each person's name beside their answer so I can see at a gl
 
 As an invitee, I want the Venture's deadlines and dates in my own calendar so my phone reminds me without ifcancan messaging me.
 
-- As soon as I open the invitation, before I answer, I see **Get a reminder before [the deadline]** below the main action. It offers **Subscribe** first and **Add to calendar**; on Android, only **Add to calendar**. Once I've picked my dates and until they're set, it offers only **Subscribe**. Tapping it creates no entry, takes no spot and records nothing about me.
+- As soon as I open the invitation, before I answer, I see **Get a reminder before [the deadline]** below the main action. It offers **Subscribe** first and **Add to calendar**; on Android, only **Add to calendar**. Once I've picked my dates and until they're set, it offers only **Subscribe**. After **Count me in**, **Add to calendar** is a full button in the box, under **Saved**, with **Subscribe** below it except on Android (PRD v0.110). Tapping it creates no entry, takes no spot and records nothing about me.
 - My calendar gets the **Pick your dates by** deadline with an alarm the day before, at 10 AM in the Venture time zone. With **Subscribe**, the locked dates (alarms one day and two hours before; two hours only when times are set) and **RSVP by** (one day before) appear after the lock, and later changes follow, when my calendar app next refreshes. With **Add to calendar**, I can add the dates and **RSVP by** again from the locked card's page or the Plan Board.
 - Events show only what the Venture card shows, in the Venture time zone, with the group link: no location, Crew names, private links or contact details. ifcancan sends me no email, text or push.
 

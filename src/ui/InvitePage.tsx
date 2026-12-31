@@ -14,7 +14,7 @@ import { Wordmark } from './Masthead';
 import { CrewCalendar } from './CrewCalendar';
 import { CrewPlan } from './CrewPlan';
 import { runText } from './ProposedDates';
-import { Reminders } from './Reminders';
+import { AddToCalendar, Reminders } from './Reminders';
 import { DeleteAnswer, LostLink } from './DeleteAnswer';
 import { AgreeNote } from './AgreeNote';
 import { PartySize } from './PartySize';
@@ -148,13 +148,14 @@ function Asked({ invite, token, closed, showDeadline, answered }: { invite: Invi
 /**
  * **Get a reminder before [the deadline]** (CREW-11), under the answer and never in its way. Someone who
  * picked their dates has met that deadline, so they're offered the date itself, once it's set.
+ * Someone who's in gets `AddToCalendar` in the answer's box instead.
  */
 function InviteReminders({ invite, token, answered }: { invite: Invitation; token: string; answered: boolean }) {
   if (started(invite)) return null;
   const by = invite.dated ? invite.rsvpBy : invite.optInBy;
   const waiting = answered && !invite.dated;
   return <Reminders token={token} later={waiting}
-    label={waiting ? 'Get the date in your calendar' : !answered && by ? `Get a reminder before ${whole(rsvpDay(by, invite.timeZone))}` : 'Add it to your calendar'}
+    label={waiting ? 'Get the date in your calendar' : by ? `Get a reminder before ${whole(rsvpDay(by, invite.timeZone))}` : 'Add it to your calendar'}
     note={waiting ? `It shows up after ${invite.planner || 'the Planner'} sets it.` : 'Your own calendar reminds you the day before.'} />;
 }
 
@@ -427,6 +428,7 @@ function InvitationScreen({ token }: { token: string }) {
               <button type="button" className="signin-secondary" disabled={busy || phase.changesClosed} onClick={() => void submit({ days: [] })}>None of these work</button>
             </>}
             {saved && <SavedNote party={party} saved={saved} planner={invite?.planner || 'The Planner'} />}
+            {rsvp === 'in' && !started(phase.invite) && <AddToCalendar token={token} />}
             {/* An account's own answer opens wherever they log in, so only a guest's has anything to keep. */}
             {phase.token && !phase.invite.mine && (
               <div className="signin-box">
@@ -439,7 +441,7 @@ function InvitationScreen({ token }: { token: string }) {
             )}
           </form>
         )}
-        {phase.kind === 'answered' && rsvp !== 'out' && <InviteReminders invite={phase.invite} token={token} answered={!!rsvp || !phase.invite.dated} />}
+        {phase.kind === 'answered' && !rsvp && <InviteReminders invite={phase.invite} token={token} answered={!phase.invite.dated} />}
         {phase.kind === 'answered' && phase.token && !phase.invite.mine && rsvp !== 'out' && cloud.mode === 'on' && (
           <HelpPlanGuest login={signedIn ? null : href({ page: 'login', next: back })} onLogin={keepAfterLogin} onKeep={() => void keepPlan()} busy={busy} />
         )}

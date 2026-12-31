@@ -28,7 +28,7 @@ A calm, collaborative web app where a group plans a shared **Venture** of any si
 | The Crew's plan, helping plan, larger cards with a photo (moved into R1 by Dot) | CREW-01, CREW-03, BOARD-02, CREW-07 | Live |
 | **Cancel Venture** | CREW-13 | Live (#157) |
 | **Delete account**, and a guest's **Delete my answer** | CREW-14, CREW-15 | The server's half is live (#163). The screens are built (PRD v0.99); the cleanup Worker runs and their migration is on `orivoir-staging` |
-| Calendar feed and reminders | CREW-11 | Built (`feat/calendar-feed`). Waits for its [phone checks](#phone-checks-still-to-do) |
+| Calendar feed and reminders | CREW-11 | Built (`feat/calendar-feed`), with **Add to calendar** in the box after **Count me in** (`feat/calendar-after-rsvp`, PRD v0.110). Waits for its [phone checks](#phone-checks-still-to-do) |
 | Planner nudges | CREW-12 | Built: the card on the Plan Board (`feat/planner-nudges`) and **Check in with your Crew** (`feat/calendar-feed`) |
 | An inconclusive vote | DATE-02 | Built. A page left open since before the new days counts as having seen them once it saves |
 
