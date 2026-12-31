@@ -186,3 +186,30 @@ test('the ⋯ menu stays on the screen under a long Venture title on a phone', a
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(360);
 });
+
+test('the last cancelled Venture keeps every action above the phone navigation', async ({ page }) => {
+  const data = emptyData();
+  data.trips = Array.from({ length: 8 }, (_, i) => ({
+    ...createTrip({
+      name: 'Cruising ' + i, destination: 'Home', region: '', timeZone: 'UTC', currency: 'USD', budgetTotal: null,
+      adults: 4, children: 0, flexibility: '',
+      dateOptions: [{ label: '', start: '2030-06-15', end: '2030-06-15', flightPerPerson: null, flightStatus: 'estimated', notes: '' }],
+    }),
+    cancelledAt: '2026-12-29T12:00:00Z',
+  }));
+  await page.setViewportSize({ width: 360, height: 610 });
+  await page.addInitScript(value => localStorage.setItem('atlas:data:v1', JSON.stringify(value)), data);
+  await page.goto('./ventures');
+  const trigger = page.locator('.venture-row .more-btn').last();
+  await expect(trigger).toBeAttached();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await trigger.click();
+  const menu = page.getByRole('menu');
+  const nav = page.locator('.bottom-nav');
+  await expect(menu).toBeVisible();
+  expect(await menu.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(
+    await nav.evaluate(el => el.getBoundingClientRect().top),
+  );
+  await page.getByRole('menuitem', { name: 'Exit' }).click({ trial: true, timeout: 2000 });
+});

@@ -36,7 +36,28 @@ export function TripMenu({ t, workspace = false }: { t: Trip; workspace?: boolea
   // a phone, it opens rightward instead, so it never leaves the screen.
   const list = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (open && list.current && list.current.getBoundingClientRect().left < 0) list.current.classList.add('from-left');
+    const menu = list.current;
+    const anchor = ref.current;
+    if (!open || !menu || !anchor) return;
+    const header = document.querySelector('.app-header');
+    const nav = document.querySelector('.bottom-nav');
+    const place = () => {
+      const box = anchor.getBoundingClientRect();
+      menu.classList.toggle('from-left', box.right < menu.offsetWidth);
+      // Reserve the fixed bars, the 4px trigger gap and 4px of clearance.
+      const above = box.top - (header?.getBoundingClientRect().bottom ?? 0) - 8;
+      const below = (nav?.getBoundingClientRect().top || window.innerHeight) - box.bottom - 8;
+      const up = menu.scrollHeight + menu.offsetHeight - menu.clientHeight > below && above > below;
+      menu.classList.toggle('opens-up', up);
+      menu.style.maxHeight = Math.max(0, up ? above : below) + 'px';
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place);
+    };
   }, [open]);
   return (
     <div className="trip-menu" ref={ref}>

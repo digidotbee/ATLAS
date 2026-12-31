@@ -256,6 +256,8 @@
 }
 .trip-menu-list {
   position: absolute;
+  box-sizing: border-box;
+  overflow-y: auto;
   right: 0;
   top: calc(100% + 4px);
   min-width: 180px;
@@ -268,10 +270,12 @@
   flex-direction: column;
   z-index: 30;
 }
+.trip-menu-list.opens-up { top: auto; bottom: calc(100% + 4px); }
 .trip-menu-list.from-left { right: auto; left: 0; }
 .trip-menu-list a,
 .trip-menu-list button {
   all: unset;
+  flex-shrink: 0;
   box-sizing: border-box;
   padding: 9px 12px;
   border-radius: 4px;
