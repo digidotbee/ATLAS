@@ -261,8 +261,8 @@ export function SignInScreen({ next }: { next: string }) {
             </button>
             <div className="signin-box">
               <p>
-                Didn’t get it? Look in your Junk or Spam folder for “Your ORIVOIR code” from
-                greetings@mail.orivoir.com.
+                Didn’t get it? Look in your Junk or Spam folder for “Your ifcancan code” from
+                greetings@mail.ifcancan.app.
               </p>
               <div className="signin-box-actions">
                 <button type="button" onClick={() => void resend()} disabled={busy}>

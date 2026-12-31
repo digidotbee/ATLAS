@@ -111,8 +111,10 @@ select tests.ok(public.ask_for_spot(tests.val('v1')) ->> 'outcome' = 'asked'
     and public.ask_for_spot(tests.val('v1')) ->> 'outcome' = 'asked', 'CREW-04 asking for a spot, twice');
 select tests.ok(tests.email_count() = 1 and e ->> 'subject' = 'Linda <b> asked for a spot in Cabin weekend'
     and e -> 'to' = '["planner-a@example.test"]'::jsonb and e ->> 'html' like '%Linda &lt;b&gt; asked%'
-    and e ->> 'text' like '%https://orivoir.com/ventures/90000000-0000-4000-8000-000000000001/plan',
+    and e ->> 'text' like '%https://ifcancan.app/ventures/90000000-0000-4000-8000-000000000001/plan',
   'CREW-04 the Planner is emailed once, with the name escaped') from tests.emails() e;
+select tests.ok(e ->> 'from' = 'ifcancan <greetings@mail.ifcancan.app>' and e::text not ilike '%orivoir%',
+  'CREW-04 the email comes from ifcancan and names no other address') from tests.emails() e;
 select tests.ok(public.spot_request(tests.val('v1')) = '{"status":"asked","notified":true,"email_me":false}'::jsonb,
   'CREW-04 the person sees that the Planner was notified');
 select tests.ok(public.join_venture(tests.val('v1'), 'Linda', array[current_date + 31], gen_random_uuid()) ->> 'outcome' = 'full',
@@ -146,7 +148,7 @@ select tests.ok(public.make_room(tests.request('Linda')) = '{"outcome":"made","l
   'CREW-05 Make room raises the limit by one, once');
 select tests.ok(tests.email_count() = 2 and e -> 'to' = '["linda@example.test"]'::jsonb
     and e ->> 'subject' = 'There’s room for you in Cabin weekend' and e ->> 'text' like '%Log in and answer by %to take it.%'
-    and e ->> 'text' like '%https://orivoir.com/invite/' || tests.val('v1'),
+    and e ->> 'text' like '%https://ifcancan.app/invite/' || tests.val('v1'),
   'CREW-05 Make room emails Linda once, because she chose it') from (select * from tests.emails() limit 1) x(e);
 select tests.ok((tests.requests(1) #>> '{requests,0,emailed}')::boolean, 'CREW-05 the Planner sees that Linda was emailed');
 select tests.ok(public.my_notices() = '{"asked": [], "let_in": []}', 'CREW-05 making room clears the Planner''s notice');

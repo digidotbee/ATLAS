@@ -41,7 +41,7 @@ export function LostLink() {
     <div className="lost-link">
       <button type="button" className="invite-link" aria-expanded={open} aria-controls="lost-link" onClick={() => setOpen(!open)}>Delete an earlier answer</button>
       <Reveal id="lost-link" open={open} lazy>
-        <p>Open your private link, or this page on the device you answered from. Lost both? Write to <a href="mailto:privacy@orivoir.com">privacy@orivoir.com</a> with your name and this Venture.</p>
+        <p>Open your private link, or this page on the device you answered from. Lost both? Write to <a href="mailto:privacy@ifcancan.app">privacy@ifcancan.app</a> with your name and this Venture.</p>
       </Reveal>
     </div>
   );

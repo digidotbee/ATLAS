@@ -252,11 +252,11 @@ otp_expiry = 3600
 # M1 part 2: sign-in emails carry the 6-digit code ({{ .Token }}), not a link. A first sign-in
 # sends the confirmation template and a returning one the magic link template, so both use it.
 [auth.email.template.magic_link]
-subject = "Your ORIVOIR code"
+subject = "Your ifcancan code"
 content_path = "./supabase/templates/sign-in-code.html"
 
 [auth.email.template.confirmation]
-subject = "Your ORIVOIR code"
+subject = "Your ifcancan code"
 content_path = "./supabase/templates/sign-in-code.html"
 
 # Uncomment to customize email template

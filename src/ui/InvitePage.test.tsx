@@ -730,7 +730,7 @@ describe('The invitation page', () => {
       if (token) localStorage.setItem('atlas:response:g1', token);
       open(repo);
       fireEvent.click(await screen.findByRole('button', { name: 'Delete an earlier answer' }));
-      expect(screen.getByRole('link', { name: 'privacy@orivoir.com' }).getAttribute('href')).toBe('mailto:privacy@orivoir.com');
+      expect(screen.getByRole('link', { name: 'privacy@ifcancan.app' }).getAttribute('href')).toBe('mailto:privacy@ifcancan.app');
       expect(screen.queryByRole('button', { name: 'Delete my answer' })).toBeNull();
       expect(repo.calls.filter((c) => c.startsWith('deleteAnswer'))).toHaveLength(0);
       cleanup();

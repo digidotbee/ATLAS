@@ -1,4 +1,4 @@
-// M1 part 4 (D1): ORIVOIR on Cloudflare, as static assets. Requests for files and app routes are
+// M1 part 4 (D1): ifcancan on Cloudflare, as static assets. Requests for files and app routes are
 // free static-asset requests. M3 part 3 adds the invite-preview Worker (src/worker/),
 // which runs first only for /invite/*: it adds the Venture card's preview tags to the app's shell
 // and draws the card picture at /invite/<token>/card.png (CREW-07). CI deploys with `wrangler deploy` after every check passes, passing the Supabase URL
@@ -17,5 +17,12 @@
     // Paths like /ventures/:id/budget have no file; they get index.html with 200 OK.
     "not_found_handling": "single-page-application"
   },
-  "routes": [{ "pattern": "orivoir.com", "custom_domain": true }]
+  // ifcancan.app is the app's address. orivoir.com stays, so old links keep working: a Redirect Rule
+  // on each of the other two sends every path to ifcancan.app (Cloudflare dashboard, docs/handoff.md).
+  // The Worker keeps its old internal name.
+  "routes": [
+    { "pattern": "ifcancan.app", "custom_domain": true },
+    { "pattern": "www.ifcancan.app", "custom_domain": true },
+    { "pattern": "orivoir.com", "custom_domain": true }
+  ]
 }
