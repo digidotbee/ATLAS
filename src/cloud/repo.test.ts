@@ -159,3 +159,12 @@ describe('How many people an answer covers', () => {
     ]);
   });
 });
+
+describe('Usage events (D15)', () => {
+  it('CREW-11 a tap sends the link and what was tapped, and one that can’t be recorded is ignored', async () => {
+    const rpc = vi.fn(async (_name: string, _args: object) => ({ data: null, error: null }));
+    await supabaseRepo(async () => ({ rpc }) as unknown as SupabaseClient).recordTap('g1', 'subscribe_tapped');
+    expect(rpc.mock.calls).toEqual([['record_tap', { group_token: 'g1', event: 'subscribe_tapped' }]]);
+    await expect(supabaseRepo(async () => { throw new Error('offline'); }).recordTap('g1', 'reminder_tapped')).resolves.toBeUndefined();
+  });
+});

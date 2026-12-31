@@ -7,7 +7,7 @@ import { cardLayout } from '../domain/card/layout';
 import { ventureSlideSvg } from '../domain/card/svg';
 import { allSpotsFilled } from '../domain/crewAnswer';
 import { plannerZoneSuffix, wallTimeAt } from '../domain/timeZone';
-import { useStoreActions } from '../state/store';
+import { useCloud, useStoreActions } from '../state/store';
 import { useCardPhoto } from './useCardPhoto';
 import { useInvitationResponse, type SavedAnswer } from './useInvitationResponse';
 import { Wordmark } from './Masthead';
@@ -149,10 +149,11 @@ function Asked({ invite, token, closed, showDeadline, answered }: { invite: Invi
  * picked their dates has met that deadline, so they're offered the date itself, once it's set.
  */
 function InviteReminders({ invite, token, answered }: { invite: Invitation; token: string; answered: boolean }) {
+  const { crew } = useCloud();
   if (started(invite)) return null;
   const by = invite.dated ? invite.rsvpBy : invite.optInBy;
   const waiting = answered && !invite.dated;
-  return <Reminders token={token} later={waiting}
+  return <Reminders token={token} later={waiting} onTap={(tap) => void crew?.recordTap(token, tap)}
     label={waiting ? 'Get the date in your calendar' : !answered && by ? `Get a reminder before ${whole(rsvpDay(by, invite.timeZone))}` : 'Add it to your calendar'}
     note={waiting ? `It shows up after ${invite.planner || 'the Planner'} sets it.` : 'Your own calendar reminds you the day before.'} />;
 }

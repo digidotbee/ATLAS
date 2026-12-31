@@ -1,6 +1,6 @@
 # ifcancan handoff
 
-**Last updated December 30, 2026,** at PRD v0.106. **Change the RSVP date** (`feat/change-rsvp-date`, [CREW-08](user-stories.md#crew-08), no migration) is in review. Mobile header changes (#176) are merged. The board uses the invitation’s wordmark row and keeps sharing in Invite your Crew. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
+**Last updated December 31, 2026,** at PRD v0.109. **Usage events for the pilot** (`feat/pilot-spots`, D15, one migration) are in review. **Change the RSVP date** ([CREW-08](user-stories.md#crew-08)) is merged (#177). Mobile header changes (#176) are merged. The board uses the invitation’s wordmark row and keeps sharing in Invite your Crew. `main` is live on https://orivoir.com. The redesign is finished, and [M4](implementation-plan.md#m4--date-decision-and-lock-in) is the milestone in progress. **The next task is [Delete account](#next-task-delete-account).** Date ranking (#172) is live. Date ranking and Crew refreshes still need [phone checks](#phone-checks-still-to-do).
 
 ## Start here
 
@@ -81,6 +81,10 @@ Several agent sessions can work at once, one per lane. Each has its own branch p
 
 What a later change is most likely to touch. Notes on everything else are in the [build history](archive/build-history.md), by feature: [change the date](archive/build-history.md#change-the-date-and-let-your-crew-know), [best stretches](archive/build-history.md#best-stretches-on-review-dates), [lock this time](archive/build-history.md#lock-this-time), [missed RSVPs](archive/build-history.md#missed-rsvps-and-let-back-in), [ask for a spot](archive/build-history.md#ask-for-a-spot), [RSVPs after a lock](archive/build-history.md#rsvp-after-the-date-is-set), [ask to come back and notices](archive/build-history.md#ask-to-come-back-and-notices), [link previews](archive/build-history.md#m3-part-3-as-built), [sign-in](archive/build-history.md#m1-part-2-as-built) and [hosting](archive/build-history.md#m1-part-4-as-built).
 
+### Usage events
+
+Dot chose an events table for the pilot (December 31, D15, [Pilot measures](pilot-measures.md)). Triggers on `memberships`, `availability` and `ventures` record answers and the first share; `record_tap` takes the three taps. All go through `record_event`, which writes only between the dates in `public.pilot`, empty until the pilot. `tidy_deletions` empties `events` once it ends. Add a new event's name to the table's check and to the guide.
+
 ### Answers for several people
 
 Dot asked for it and chose a number only, behind **Bringing anyone?** (December 29, [PRD v0.103](prd.md#revision-history), [CREW-06](user-stories.md#crew-06)). `memberships.party` is the number. Count spots with `spots_taken`, never by counting rows, and check an answer with `party_room`. In the browser, `peopleIn` counts people. An answer from a page that names no number keeps the one saved. The migration is `20261229080000_party_size.sql`, after `20261229070000_new_dates.sql`; it replaces four functions with ones that also take a number, so the live client keeps working once it runs, and the new client needs it first. A later migration that recreates `invitation`, `my_response` or `crew_roster` must start from these.
@@ -142,14 +146,15 @@ These happen outside the repo. Agents never ask for keys in chat: Dot enters sec
 
 - **Emails about late deletions (PRD v0.97):** two Cloudflare secrets, `ALERT_FROM` and `ALERT_TO`, and a domain set up for sending ([steps](account-deletion.md#setting-up-the-cleanup-worker)). Until then a late deletion shows only in the cleanup Worker's logs.
 - **Emails about spots (PRD v0.67):** create a sending-only Resend key and save it in `orivoir-staging`'s Vault as `resend_api_key`. The site works without it, but nobody is emailed.
+- **The pilot's dates (D15):** one line of SQL in production, once the policy is published ([how](pilot-measures.md#starting-and-ending-the-pilot)).
 - **Production, before the first real invitation (D2):** A Free account can have only two active projects, which dev and staging use, so `orivoir-prod` goes in a separate organization on the Pro plan, in the same region. Pro's $10 compute credit covers one Micro project, so the bill stays about $25 a month ([pricing](https://supabase.com/pricing), [billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Keep the spend cap on.
-- **The registered business for D14:** in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are drafted in [`legal/terms.md`](legal/terms.md). Before publishing: the Supabase production region, checking the deletion wording against what gets built, how long provider logs are kept, and whether pilot events are deleted when the pilot ends. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
+- **The registered business for D14:** in progress. Its legal name is settled. The privacy policy is drafted in [`legal/privacy.md`](legal/privacy.md) (December 11); the terms are drafted in [`legal/terms.md`](legal/terms.md). Before publishing: the Supabase production region, checking the deletion wording against what gets built and how long provider logs are kept. They gate the R1 pilot, not M3’s build (December 4). The policy's effective date is the day it's published to production, a step in the plan's M4 [R1 gate](implementation-plan.md#m4--date-decision-and-lock-in) (December 11). Texting registration is no longer needed (D4, December 3).
 
 ### Migrations
 
 Dot runs each new migration by pasting it into `orivoir-staging`'s SQL Editor, **before** the pull request that needs it merges. Ask for it plainly, and get a yes that it ran: a merge without it breaks the live site.
 
-**All 32 files in `supabase/migrations/`, through `20261229080000_party_size.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). Any other database needs them all, in file-name order, before its client deploys, and `20261229050000_open_account_deletion.sql` only once its cleanup Worker has a key and has run. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
+**All 32 files in `supabase/migrations/`, through `20261229080000_party_size.sql`, are on `orivoir-staging`** (Dot, December 29, 2026). `20261231180000_usage_events.sql` (D15) comes next and hasn’t run there. The live client works without it. Any other database needs them all, in file-name order, before its client deploys, and `20261229050000_open_account_deletion.sql` only once its cleanup Worker has a key and has run. Because they were pasted, a CLI workflow must first mark them applied with `supabase migration repair --status applied`. The [setup history](archive/build-history.md#setup-and-migrations-dot-finished) has each date and what Dot set up in Supabase, Resend, Google and Cloudflare.
 
 ## Open decisions
 
@@ -159,7 +164,6 @@ Plan section 4 has each recommendation. Record Dot's choice in the *Decisions ma
 | --- | --- |
 | D13 · Gemini pilot scope and key storage | M9 |
 | D14 · privacy policy and terms drafted (`docs/legal/`); not yet published | the R1 pilot (M3 is built without them) |
-| D15 · instrumentation for the [55% filled-spots target](prd.md#pilot-targets) | the R1 pilot |
 | D16 · order after R1 | M5 onward |
 | D17–D20 · paid links (dining, lodging and activities; **Find a table** and the funnel D17 reads added in PRD v0.28) | after MVP |
 

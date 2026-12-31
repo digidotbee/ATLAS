@@ -26,7 +26,7 @@ async function open(trip: Trip, names = ['Sam', 'Priya']) {
   const view = render(<StoreProvider repo={repo}><Board id={trip.id} /></StoreProvider>);
   await act(async () => {});
   await act(() => launch!(trip));
-  return view;
+  return { ...view, repo };
 }
 const title = () => screen.queryByRole('heading', { name: 'Sam and Priya haven’t confirmed' });
 
@@ -47,10 +47,11 @@ describe('NudgeCard', () => {
     const share = vi.fn(async (_: ShareData) => {});
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });
     Object.defineProperty(window, 'matchMedia', { configurable: true, value: (q: string) => ({ matches: q === '(pointer: coarse)', addEventListener() {}, removeEventListener() {} }) });
-    await open(cabin());
+    const { repo } = await open(cabin());
     await waitFor(() => expect(title()).toBeTruthy());
     expect(screen.queryByRole('radio')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Send a reminder' }));
+    expect(repo.calls.filter((c) => c.startsWith('recordTap'))).toEqual(['recordTap g1 reminder_tapped']);
     fireEvent.click(screen.getByRole('radio', { name: 'Last call for Cabin weekend. RSVP by Mon, Dec 28.' }));
     fireEvent.click(document.querySelector<HTMLButtonElement>('.nudge .btn-primary')!);
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));

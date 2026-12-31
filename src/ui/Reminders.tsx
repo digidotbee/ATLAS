@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { CalendarPlus, ChevronDown } from 'lucide-react';
+import type { Tap } from '../cloud/crew';
 import { useCloud } from '../state/store';
 import { Reveal } from './Reveal';
 import { href } from './router';
@@ -21,11 +22,11 @@ const calendarPath = (token: string) => `${href({ page: 'invite', token })}/cale
 
 /**
  * Reminders from the person's own calendar (CREW-11): **Subscribe** first, then **Add to calendar**.
- * ifcancan sends nothing and records nothing about who tapped. With `later`, there's nothing to add yet, so
+ * ifcancan sends nothing. `onTap` counts the tap for the pilot (D15), never who tapped. With `later`, there's nothing to add yet, so
  * only subscribing helps. Without a token the buttons wait for it.
  */
-export function Reminders({ label, note, token, later = false, error, onOpen }: {
-  label: string; note: string; token: string | null; later?: boolean; error?: string | null; onOpen?: () => void;
+export function Reminders({ label, note, token, later = false, error, onOpen, onTap }: {
+  label: string; note: string; token: string | null; later?: boolean; error?: string | null; onOpen?: () => void; onTap?: (tap: Tap) => void;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -41,8 +42,10 @@ export function Reminders({ label, note, token, later = false, error, onOpen }: 
       <Reveal id={id} open={open}><div className="reminders-body">
         <p>{note}{!later && (subscribe ? ' Subscribe keeps up if the date changes. Add to calendar adds it once.' : ' If the date changes, add it again.')}</p>
         {error ? <p className="signin-error" role="alert">{error}</p> : <>
-          {subscribe && <a className="btn" role="link" href={path ? subscribe.url : undefined} {...(subscribe.url.startsWith('https:') ? { target: '_blank', rel: 'noreferrer' } : {})} {...waiting}>{subscribe.label}</a>}
-          {!later && <a className={subscribe ? 'btn btn-ghost' : 'btn'} role="link" href={path ? `${path}?file` : undefined} {...waiting}>Add to calendar</a>}
+          {subscribe && <a className="btn" role="link" href={path ? subscribe.url : undefined} {...(subscribe.url.startsWith('https:') ? { target: '_blank', rel: 'noreferrer' } : {})} {...waiting}
+            onClick={() => { if (path) onTap?.('subscribe_tapped'); }}>{subscribe.label}</a>}
+          {!later && <a className={subscribe ? 'btn btn-ghost' : 'btn'} role="link" href={path ? `${path}?file` : undefined} {...waiting}
+            onClick={() => { if (path) onTap?.('add_to_calendar_tapped'); }}>Add to calendar</a>}
         </>}
       </div></Reveal>
     </div>

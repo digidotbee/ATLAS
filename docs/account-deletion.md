@@ -2,7 +2,7 @@
 
 **Status: the policy (D14, PRD v0.96), the [design](#how-its-built) and the screens are approved by Dot, December 29, 2026.** Both halves are built: the server's (PRD v0.97) and the screens (PRD v0.99). Stories [CREW-14](user-stories.md#crew-14) and [CREW-15](user-stories.md#crew-15). Where this guide and the [PRD](prd.md#deleting-an-account) disagree, the PRD wins.
 
-**All eleven points come before the R1 pilot** (Dot, December 29, 2026), over Claude's recommendation to build the core first. The parts about usage records (D15) and shared claims and votes (M5) apply when those features are built.
+**All eleven points come before the R1 pilot** (Dot, December 29, 2026), over Claude's recommendation to build the core first. The parts about shared claims and votes (M5) apply when those are built.
 
 Lines marked **(Claude)** fill a gap in the policy and are Dot's to change.
 
@@ -91,7 +91,7 @@ Read from the code at `93fe37b`, before the server's half was built. **Once dele
 | Cloudflare's cache | Card pictures and photos | The Worker asks the database before it serves any card picture, and keeps a copy for a day instead of a year (`cardImage` in `src/worker/invite.ts`). A browser or chat app that already has a picture keeps its own |
 | This browser | Private links, drafts, packed checks, sign-in | Stays until cleared. Clear what belongs to the account; other devices clear when next opened |
 | Email queue in the database (`pg_net`) | A spot email's address and text | Cleared by the extension on its own schedule (**unconfirmed**) |
-| Usage events | Nothing yet: D15 isn't built | Design them so point 8 holds from the start |
+| `events` | What happened, when, in which Venture and from which entry (D15, since PRD v0.109) | The IDs are cleared and the rest stays as a total. All go when the pilot ends ([Pilot measures](pilot-measures.md)) |
 
 ## How it's built
 

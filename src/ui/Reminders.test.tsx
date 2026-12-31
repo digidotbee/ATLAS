@@ -44,6 +44,16 @@ describe('Reminders', () => {
     expect(url.searchParams.get('cid')).toBe(`webcal://${window.location.host}/invite/grouptokengrouptoken/calendar.ics`);
   });
 
+  it('CREW-11: each tap is counted for the pilot, and opening the section isn’t one', () => {
+    on('iphone');
+    const onTap = vi.fn();
+    render(<Reminders label="Get a reminder" note="Note." token="grouptokengrouptoken" onTap={onTap} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Get a reminder' }));
+    expect(onTap).not.toHaveBeenCalled();
+    for (const name of ['Subscribe', 'Add to calendar']) fireEvent.click(link(name)!);
+    expect(onTap.mock.calls).toEqual([['subscribe_tapped'], ['add_to_calendar_tapped']]);
+  });
+
   it('CREW-12: the Planner’s calendar has its own address, made once when opened, and a failure can be retried', async () => {
     on('iphone');
     const repo = fakeRepo({ id: 'u1', email: 'a@b.c' });
