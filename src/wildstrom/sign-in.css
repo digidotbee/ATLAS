@@ -479,6 +479,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .invite-screen .invite-saved { animation: invite-saved-in 200ms ease; }
 }
+/* **Add to calendar**, as full as the RSVP buttons above it. Saved scrolls far enough to show it too. */
+.invite-screen .invite-saved:has(+ .invite-calendar) { scroll-margin-bottom: 200px; }
+.invite-calendar { display: flex; flex-direction: column; gap: 10px; }
+.invite-calendar .signin-primary,
+.invite-calendar .signin-secondary { font-size: 16px; }
+.invite-calendar p { margin: 0; text-align: center; }
 .invite-screen .invite-departed p { margin: 0; color: var(--ink-soft); }
 .invite-screen .invite-departed .invite-saved { color: var(--ink); }
 .invite-departed-why { display: flex; flex-direction: column; gap: 8px; }

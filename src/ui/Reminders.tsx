@@ -49,6 +49,22 @@ export function Reminders({ label, note, token, later = false, error, onOpen }: 
   );
 }
 
+/**
+ * The same choice as full buttons, in the answer's box once someone is in (Dot, December 31, 2026). **Add to
+ * calendar** leads here, because it's the same on every phone and says what it does.
+ */
+export function AddToCalendar({ token }: { token: string }) {
+  const path = calendarPath(token);
+  const subscribe = subscribeLink(path);
+  return (
+    <div className="invite-calendar">
+      <a className="signin-primary" href={`${path}?file`}><CalendarPlus size={20} aria-hidden />Add to calendar</a>
+      {subscribe && <a className="signin-secondary" href={subscribe.url} {...(subscribe.url.startsWith('https:') ? { target: '_blank', rel: 'noreferrer' } : {})}>{subscribe.label}</a>}
+      <p className="signin-hint">{subscribe ? 'Subscribe keeps up if the date changes.' : 'If the date changes, add it again.'}</p>
+    </div>
+  );
+}
+
 const KEY = (id: string) => `atlas:calendar:${id}`;
 const kept = (id: string) => { try { return localStorage.getItem(KEY(id)); } catch { return null; } };
 

@@ -181,6 +181,15 @@ describe('The Crew’s plan', () => {
     await waitFor(() => expect(screen.queryByText('Bonfire')).toBeNull());
   });
 
+  it('CREW-03 the Planner who answers their own Venture isn’t asked to help plan it', async () => {
+    const repo = await linda();
+    repo.crew.get('g1')!.invitation.ventureId = 'v1';
+    open(repo);
+    expect(await screen.findByText('Kayak')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open Plan Board' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Help plan it' })).toBeNull();
+  });
+
   it('CREW-03 someone who can’t make it isn’t asked to help', async () => {
     open(venture(), 't1');
     expect(await screen.findByText('Keep this private link to change your answer on another device.')).toBeTruthy();

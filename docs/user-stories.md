@@ -124,7 +124,7 @@ As an Attendee, I want to return to the response I submitted so I can update it 
 As an Attendee, I want to become a Collaborator so I can suggest ideas or organize a side plan and keep the responses I already gave.
 
 - I sign in or create an account with **Continue with Google** or an email one-time code, from the invitation or later. Google and the code reach the same account for the same email address. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
-- After I answer while logged in, unless I can’t make it, I see **Help plan it** with **Ask to help plan**. One tap sends it and shows **You asked to help plan.** I can send one request per Venture (PRD v0.90).
+- After I answer while logged in, unless I can’t make it, I see **Help plan it** with **Ask to help plan**. One tap sends it and shows **You asked to help plan.** I can send one request per Venture (PRD v0.90). The Planner, answering their own Venture, doesn’t see it.
 - The Planner sees **[Name] wants to help plan** on the Plan Board and at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, shown as **Helps plan**, and I can add ideas the next time I open the Venture. **Not now** leaves **Can add ideas** off on my row, and I’m not told. The Planner can turn **Can add ideas** on or off for anyone who logged in and isn’t **Can’t make it**, whether or not they asked. ifcancan sends no message either way.
 - I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
 
@@ -219,7 +219,7 @@ As a Planner, I want each person's name beside their answer so I can see at a gl
 
 As an invitee, I want the Venture's deadlines and dates in my own calendar so my phone reminds me without ifcancan messaging me.
 
-- As soon as I open the invitation, before I answer, I see **Get a reminder before [the deadline]** below the main action. It offers **Subscribe** first and **Add to calendar**; on Android, only **Add to calendar**. Once I've picked my dates and until they're set, it offers only **Subscribe**. Tapping it creates no entry, takes no spot and records nothing about me.
+- As soon as I open the invitation, before I answer, I see **Get a reminder before [the deadline]** below the main action. It offers **Subscribe** first and **Add to calendar**; on Android, only **Add to calendar**. Once I've picked my dates and until they're set, it offers only **Subscribe**. After **Count me in**, **Add to calendar** is a full button in the box, under **Saved**, with **Subscribe** below it except on Android (PRD v0.110). Tapping it creates no entry, takes no spot and records nothing about me.
 - My calendar gets the **Pick your dates by** deadline with an alarm the day before, at 10 AM in the Venture time zone. With **Subscribe**, the locked dates (alarms one day and two hours before; two hours only when times are set) and **RSVP by** (one day before) appear after the lock, and later changes follow, when my calendar app next refreshes. With **Add to calendar**, I can add the dates and **RSVP by** again from the locked card's page or the Plan Board.
 - Events show only what the Venture card shows, in the Venture time zone, with the group link: no location, Crew names, private links or contact details. ifcancan sends me no email, text or push.
 
