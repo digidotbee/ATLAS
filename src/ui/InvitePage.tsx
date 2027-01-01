@@ -442,10 +442,11 @@ function InvitationScreen({ token }: { token: string }) {
           </form>
         )}
         {phase.kind === 'answered' && !rsvp && <InviteReminders invite={phase.invite} token={token} answered={!phase.invite.dated} />}
-        {phase.kind === 'answered' && phase.token && !phase.invite.mine && rsvp !== 'out' && cloud.mode === 'on' && (
+        {/* The Planner already plans it, so their own answer isn't asked to help. */}
+        {phase.kind === 'answered' && !invite?.ventureId && phase.token && !phase.invite.mine && rsvp !== 'out' && cloud.mode === 'on' && (
           <HelpPlanGuest login={signedIn ? null : href({ page: 'login', next: back })} onLogin={keepAfterLogin} onKeep={() => void keepPlan()} busy={busy} />
         )}
-        {phase.kind === 'answered' && plan && (helping?.help === 'ask' || helping?.help === 'asked') && (
+        {phase.kind === 'answered' && !invite?.ventureId && plan && (helping?.help === 'ask' || helping?.help === 'asked') && (
           <HelpPlanAsk asked={helping.help === 'asked'} planner={planner} onAsk={() => help((api) => api.askToHelp(token))} />
         )}
         {phase.kind === 'answered' && plan && <CrewPlan plan={plan} dated={phase.invite.dated} planner={planner} ideas={helping?.ideas} nights={phase.invite.lengthNights}

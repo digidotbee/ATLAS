@@ -124,7 +124,7 @@ As an Attendee, I want to return to the response I submitted so I can update it 
 As an Attendee, I want to become a Collaborator so I can suggest ideas or organize a side plan and keep the responses I already gave.
 
 - I sign in or create an account with **Continue with Google** or an email one-time code, from the invitation or later. Google and the code reach the same account for the same email address. Linking an entry I made as a guest requires both the verified account and that entry’s private response credential.
-- After I answer while logged in, unless I can’t make it, I see **Help plan it** with **Ask to help plan**. One tap sends it and shows **You asked to help plan.** I can send one request per Venture (PRD v0.90).
+- After I answer while logged in, unless I can’t make it, I see **Help plan it** with **Ask to help plan**. One tap sends it and shows **You asked to help plan.** I can send one request per Venture (PRD v0.90). The Planner, answering their own Venture, doesn’t see it.
 - The Planner sees **[Name] wants to help plan** on the Plan Board and at the top of **Who**, with **Approve** and **Not now**. **Approve** makes me a Collaborator, shown as **Helps plan**, and I can add ideas the next time I open the Venture. **Not now** leaves **Can add ideas** off on my row, and I’m not told. The Planner can turn **Can add ideas** on or off for anyone who logged in and isn’t **Can’t make it**, whether or not they asked. ifcancan sends no message either way.
 - I keep my Crew entry, spot, availability, RSVP, and support votes. The private credential restores response access across devices. Collaborator actions require the linked account and the Planner’s approval.
 
