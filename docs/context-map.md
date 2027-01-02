@@ -13,6 +13,7 @@ For product work, find the affected story IDs in [user stories](user-stories.md)
 | Wizard or scheduling | [Venture launch](venture-launch.md), plus [Crew invitations](crew-invitations.md) for shared dates and [reminders](calendar-reminders.md) for calendar exports |
 | Crew, sign-in or sharing | [Crew invitations](crew-invitations.md), relevant access rules, privacy requirements and tests |
 | Deleting an account or an answer | [Account deletion](account-deletion.md), the [privacy policy](legal/privacy.md) and the [terms](legal/terms.md). A new place that stores something about a person gets a row in the guide. |
+| Pilot measures or usage events | [Pilot measures](pilot-measures.md), [Account deletion](account-deletion.md) point 8 and the [privacy policy](legal/privacy.md) |
 | Board or claims | [Plan Board](plan-board.md) and linked visibility rules |
 | Workflow documentation only | Instructions, affected guides and inbound links. Check that references resolve. |
 | Any new wording Dot hasn't chosen | Add it to [wording Claude drafted](claude-drafted-copy.md). |

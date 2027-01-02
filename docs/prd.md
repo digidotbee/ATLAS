@@ -1,6 +1,6 @@
 # ifcancan Living PRD
 
-**Version 0.107 · December 31, 2026 · MVP v1.0**
+**Version 0.109 · December 31, 2026 · MVP v1.0**
 
 [User stories and acceptance criteria](user-stories.md)
 
@@ -441,7 +441,7 @@ Use the [design system](design-system.md) throughout. There is one look for ever
 
 ## Pilot targets
 
-**R1 · Fill at least 55% of Crew spots.** Divide active spots filled in **Who** ([CREW-05](user-stories.md#crew-05)), which count people and not answers (PRD v0.103), by **Max crew opt-ins** ([LAUNCH-04](user-stories.md#launch-04)). Eleven of twenty meets the target. The Planner shares links privately, so ifcancan cannot count everyone who received one. A headcount edit, a vote or a gear claim does not fill a spot.
+**R1 · Fill at least 55% of Crew spots.** Divide active spots filled in **Who** ([CREW-05](user-stories.md#crew-05)), which count people and not answers (PRD v0.103), by **Max crew opt-ins** ([LAUNCH-04](user-stories.md#launch-04)). Eleven of twenty meets the target. The Planner shares links privately, so ifcancan cannot count everyone who received one. A headcount edit, a vote or a gear claim does not fill a spot. [Pilot measures](pilot-measures.md) says how it’s counted, and what usage events add (D15).
 
 **R2 · Repeat use.** At least 35% of Planners start another Venture within 45 days.
 
@@ -562,6 +562,7 @@ The Planner signed off on this journey on November 18, 2026.
 | 0.100 | December 29, 2026 | Dot approved the Planner’s nudge card from its pictures ([CREW-12](user-stories.md#crew-12), D21). It sits at the top of the Plan Board from two days before **Pick your dates by** or **RSVP by**, and waits while **Let your Crew know** has news to share. After a lock it goes once everyone has confirmed. Sending the reminder, or **Not now**, puts it away on that device until the deadline changes. |
 | 0.101 | December 29, 2026 | Dot approved calendar reminders from their pictures ([CREW-11](user-stories.md#crew-11), [CREW-12](user-stories.md#crew-12), D21). Three changes from v0.33: the Crew’s calendar uses the group link instead of a secret address of its own, so it can’t be reset apart from the link; Android gets only **Add to calendar**; and alarms the day before a deadline or an all-day date come at 10 AM. After someone picks dates, and before the lock, the invitation offers only **Subscribe**, as **Get the date in your calendar**. |
 | 0.102 | December 29, 2026 | Dot approved how new proposed dates ask again ([DATE-02](user-stories.md#date-02)). Only added days ask: someone who answered before them sees “[Planner] added [dates]. Do those work for you?” over the calendar, with their earlier days still picked, until they save an answer. Taking days away asks nobody. **Who** says **Hasn’t answered your new dates**, **Review dates** counts them, and the nudge card leaves them out of “N have answered”. |
+| 0.109 | December 31, 2026 | D15: Dot chose a usage events table for the R1 pilot over reading only what the app already saves, which Claude recommended. Events hold IDs and a time, are recorded only between the pilot’s two dates and are all deleted when it ends. Spots filled is still counted from the Crew, because an event holds no number of people. Claude’s calls, for Dot to revise: taps name the Venture and never the person, opening the invitation isn’t recorded, a Venture nobody shared doesn’t count and a cancelled one does. [Pilot measures](pilot-measures.md) has the rest. No screen changes and no story added. |
 | 0.107 | December 31, 2026 | The privacy policy and terms get their pages, `/privacy` and `/terms` (D14, [LAUNCH-05](user-stories.md#launch-05), [CREW-01](user-stories.md#crew-01)), linked from the footer, the log in screen and the invitation. They’re built but stay out of the app, links included, until every bracket in both drafts is filled in. The drafts say ifcancan and match what the app does now: the policy no longer says the Crew sees each other’s answers or that a calendar link can be reset, and it promises no 90-day deletion, because that cleanup job doesn’t exist. |
 | 0.106 | December 30, 2026 | Dot asked that Planners can change the RSVP date on launched Ventures ([CREW-08](user-stories.md#crew-08)). It could only be changed inside **Invite your Crew**, not at all between **Lock this date** and the first share, and a new **RSVP by** typed in **Change the date** was dropped when the date stayed the same. Now **Change the RSVP date** is on the Plan Board, and it’s the one change that resets nobody. Claude’s calls, for Dot to revise: the wording, offering **Let your Crew know** afterwards, and keeping people who missed the earlier day out until **Let back in**. No migration. |
 | 0.105 | December 29, 2026 | Align phone headers with the invitation. Home shows the volume as a whole number. The Plan Board matches the invitation and keeps sharing in **Invite your Crew** ([LAUNCH-01](user-stories.md#launch-01)). |

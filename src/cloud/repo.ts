@@ -443,6 +443,11 @@ export function supabaseRepo(connect: () => Promise<SupabaseClient>, visit: () =
       if (error) fail("Couldn't open your calendar", error);
       return data as string;
     },
+    async recordTap(groupToken, tap) {
+      try {
+        await (await db()).rpc('record_tap', { group_token: groupToken, event: tap });
+      } catch { /* One tap goes uncounted. */ }
+    },
     async letBackIn(memberId) {
       const client = await db();
       const { data, error } = await client.rpc('let_back_in', { membership: memberId });

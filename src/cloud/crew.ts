@@ -174,6 +174,9 @@ export interface CrewMember {
 /** **Let back in**: done, no spot free under Max crew opt-ins, or the Venture has started. */
 export type LetBackInResult = { outcome: 'let_in' } | { outcome: 'full'; limit: number } | { outcome: 'started' };
 
+/** Taps counted for the pilot (D15): what was tapped, in which Venture and when, never who tapped. */
+export type Tap = 'subscribe_tapped' | 'add_to_calendar_tapped' | 'reminder_tapped';
+
 export interface CrewApi {
   invitation(groupToken: string): Promise<Invitation | null>;
   nameInUse(groupToken: string, name: string): Promise<boolean>;
@@ -212,6 +215,8 @@ export interface CrewApi {
   removeFromCrew(memberId: string): Promise<void>;
   /** A new secret address for the Planner's own calendar (CREW-12). */
   plannerCalendar(ventureId: string): Promise<string>;
+  /** Counts a tap during the pilot. It never fails: whatever was tapped works without it. */
+  recordTap(groupToken: string, tap: Tap): Promise<void>;
   /** Makes a lapsed member active again with their earlier answers and private access (CREW-08). */
   letBackIn(memberId: string): Promise<LetBackInResult>;
   /** Approves a member to see home addresses, or takes it back (BOARD-06). */

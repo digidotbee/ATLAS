@@ -92,7 +92,7 @@ Google Calendar (web and Android), Apple Calendar (iPhone and Mac) and Outlook: 
 
 ## What to measure
 
-First-party events with IDs and timestamps only (D15): taps on **Subscribe**, **Add to calendar** and **Send a reminder** per Venture, and the share of those Ventures whose members answer before **Pick your dates by** and RSVP before **RSVP by**.
+First-party events with IDs and timestamps only (D15; built in PRD v0.109, [Pilot measures](pilot-measures.md)). They name the Venture and never who tapped: taps on **Subscribe**, **Add to calendar** and **Send a reminder** per Venture, and the share of those Ventures whose members answer before **Pick your dates by** and RSVP before **RSVP by**.
 
 ## Not part of this
 

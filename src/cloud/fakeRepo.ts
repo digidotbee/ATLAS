@@ -360,6 +360,9 @@ export function fakeRepo(initialUser: CloudUser | null = null): FakeRepo {
       if (repo.failNext) { repo.failNext = false; throw new CloudError("Couldn't open your calendar"); }
       return `calendar-of-${ventureId}`;
     },
+    async recordTap(groupToken, tap) {
+      repo.calls.push(`recordTap ${groupToken} ${tap}`);
+    },
     async removeFromCrew(memberId) {
       repo.calls.push(`removeFromCrew ${memberId}`);
       for (const [id, list] of repo.rosters) repo.rosters.set(id, list.filter((m) => m.id !== memberId));

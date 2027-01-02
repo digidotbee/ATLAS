@@ -4,7 +4,7 @@ import { awaitsShare } from '../domain/dateChange';
 import { nudgeFor, type Nudge } from '../domain/nudge';
 import { dateOrderOf } from '../domain/share';
 import type { Trip } from '../domain/types';
-import { useStoreActions } from '../state/store';
+import { useCloud, useStoreActions } from '../state/store';
 import { Reveal } from './Reveal';
 import { href } from './router';
 import { ShareMenu } from './ShareMenu';
@@ -39,6 +39,7 @@ export function NudgeCard({ trip, nudge, showing, putAway }: { trip: Trip } & Re
 function Card({ trip, nudge, onDone }: { trip: Trip; nudge: Nudge; onDone: () => void }) {
   const id = useId();
   const { saveInvitation } = useStoreActions();
+  const { crew } = useCloud();
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState(nudge.messages[0]);
@@ -60,7 +61,7 @@ function Card({ trip, nudge, onDone }: { trip: Trip; nudge: Nudge; onDone: () =>
       </fieldset></Reveal>
       <div className="board-actions">
         <button type="button" className="btn btn-primary btn-small" disabled={sharer.saving} aria-busy={sharer.saving}
-          onClick={() => { if (open) void sharer.share(); else setOpen(true); }}>{open ? 'Share' : 'Send a reminder'}</button>
+          onClick={() => { if (open) void sharer.share(); else { setOpen(true); void crew?.recordTap(trip.groupToken!, 'reminder_tapped'); } }}>{open ? 'Share' : 'Send a reminder'}</button>
         <button type="button" className="btn btn-ghost btn-small" onClick={onDone}>{sent ? 'Done' : 'Not now'}</button>
       </div>
       <ShareMenu sharer={sharer} copyLabel="Copy message" />

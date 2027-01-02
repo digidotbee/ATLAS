@@ -36,7 +36,7 @@ ifcancan helps people plan time together. This policy explains what ifcancan col
 **For everyone**
 
 - **Private links.** Each Venture, each answer and each Planner's own calendar has a private link. We store answer and calendar links only in a scrambled version, so they can't be read from our database. The Venture's link is stored as it is, so its Planner can share it again, and the Crew's calendar uses that same link.
-- **Usage events.** A record that something happened, such as "availability submitted", with a Venture ID, a member or account ID and the time. No names or contact details. We use them only to see whether ifcancan works for groups.
+- **Usage events.** During our pilot, a record that something happened, such as "availability submitted", with the time, a Venture ID and, for an answer, the ID of that answer's entry. If someone taps a calendar or reminder button, we record the Venture but not who tapped. No names or contact details. We use them only to see whether ifcancan works for groups.
 - **Technical information.** Our hosting and database providers log your IP address, browser type and request times to deliver the site and protect it from abuse.
 - **Browser storage.** Your browser keeps what ifcancan needs on that device: your sign-in, drafts, private links to answers you gave there, and what you've packed. We don't use advertising cookies.
 - **Emails you send us.** We keep them for as long as we need to help you.
@@ -78,7 +78,7 @@ They handle information only to provide their service to us. We may also share i
 
 ## 5. How long we keep it
 
-We keep a Venture and its answers until its Planner deletes it or their account. You can delete your own answers sooner (section 6). A cancelled Venture is kept the same way. [[Confirm with Dot: "Usage events are deleted when our pilot ends."]] We keep longer only what the law requires.
+We keep a Venture and its answers until its Planner deletes it or their account. You can delete your own answers sooner (section 6). A cancelled Venture is kept the same way. Usage events are deleted when our pilot ends; we keep only totals, with no names or IDs. We keep longer only what the law requires.
 
 Some copies last a little longer:
 
