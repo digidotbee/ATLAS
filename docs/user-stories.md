@@ -78,6 +78,7 @@ As a Planner, I want to launch as soon as I know what and when, so I can invite 
 - **Launch Venture** is the final action of **Schedule**; there are no Crew or Budget steps and no **Skip for now**. Signed out, it opens log in or sign up; after **Continue with Google** or the email one-time code, I return with the same draft. Completing sign-in alone never launches or shares anything. Signed out on the homepage, **Log in** sits beside **Plan something**.
 - **Launch Venture** creates the Venture and opens its Plan Board, led by **Invite your Crew**. Its panel opens right under the button, with the Venture card below it as the preview, and the first time asks for **Max crew opt-ins** and, for fixed dates, **RSVP by** ([CREW-08](#crew-08)). The budget is optional on the board (**+Set budget**) and never blocks.
 - Retrying a launch after a network interruption returns to the same Venture.
+- Once the [privacy policy](legal/privacy.md) and [terms](legal/terms.md) are published (D14), log in or sign up says that continuing agrees to them and links both. The links open a new tab, so I keep what I typed. The footer links them on every page that has one.
 
 <a id="launch-06"></a>
 
@@ -103,6 +104,7 @@ As an invitee, I want to respond from the link someone sent me so I can join wit
 - My first successful submission creates an active Attendee entry and takes one spot for each person it covers. Opening the page or triggering a message preview uses none.
 - Once an answer or RSVP saves, I see **Saved. [Planner] can see your answer.** under the buttons, or **…can see you’re in.** or **…can see you can’t make it.** for an RSVP, scrolled into view on a phone. A failed save shows its error instead, and my next tap on the calendar clears it until that change saves.
 - Once I’ve answered, and unless I can’t make it, I see **The plan** under my answer: what’s decided for the Whole Venture and each day, what to bring and the shared note, read only (PRD v0.87). The group link alone never opens it.
+- Under the buttons, once the privacy policy and terms are published (D14), the invitation says that answering agrees to them and links both in a new tab.
 - As a guest, I can tap **Log in or sign up** to open the plan on any device. I come back to this invitation with my answer linked to my account, and both open on any device.
 
 <a id="crew-02"></a>
